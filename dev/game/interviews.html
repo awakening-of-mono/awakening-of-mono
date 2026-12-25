@@ -402,7 +402,7 @@
 <div class="aom-under">
   
   <div class="aom-versions">
-    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.0.0-rc.1</b></span>
+    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.0.0</b></span>
     <span class="aom-version" tabindex="0" data-tip="The mod API version the game provides; a mod's api in mod.json may not be higher.">Mod API <b>2</b></span>
   </div>
 
@@ -6141,7 +6141,7 @@ one. Story, art direction and plans are left out: the code cannot speak to them.
 the player (<a href="https://web.archive.org/web/20060509144926/http://www.playstation-club.com/index/index0511/wander/wander1.html">PlayStation Club, November 2005</a>).</p>
 <p><span class="aom-tag aom-tag--flag aom-tag--core">Confirmed</span>
 The world is a grid of 10 by 10 squares, <code>A0</code> to <code>J9</code>. <code>YattsukeGetSeamlessAreaCenter</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/stage/area_preload_and_connect_points.h#L18" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/stage/area_preload_and_connect_points.h#L18" title="The source on GitHub" aria-label="Source"></a>
 puts their centres 600 units apart, and <code>GetStageContext</code> names the square a position is in. In the PAL <code>NICO.DAT</code>,
 46 squares hold terrain, each as 16 stage chunks (<code>STAGE_&lt;square&gt;_&lt;n&gt;</code>); 20 more carry only small placeholder
 chunks, and 34 have none. The code does not say how long a unit is. See <a href="stages.html">Stages</a>.</p>
@@ -6150,7 +6150,7 @@ things the team worked on from the first day to the last (<a href="https://web.a
 December 2004, he had promised a ride between colossi with no stop for the disc).</p>
 <p><span class="aom-tag aom-tag--flag aom-tag--core">Confirmed</span>
 <code>stageSegmentStreamTask</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/stage/segment_stream_task.h#L39" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/stage/segment_stream_task.h#L39" title="The source on GitHub" aria-label="Source"></a>
 rebuilds the list of areas around the camera each tick and loads or drops the stages that joined or left it. The
 sheet servicer that reads the disc runs beside the game instead of stopping it. See
 <a href="stages.html#streaming-around-the-camera">Streaming around the camera</a>.</p>
@@ -6159,7 +6159,7 @@ among them, and that low-detail models stand in for the distant view.</p>
 <p><span class="aom-tag aom-tag--flag aom-tag--core">Confirmed</span>
 Every collision triangle has a 64-bit attribute (<a href="climbing.html#what-can-be-held">What can be held</a>), and the camera
 reads it: <code>doit_camera_place_status</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/camera/camera_place_status.h#L45" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/camera/camera_place_status.h#L45" title="The source on GitHub" aria-label="Source"></a>
 keeps the surface under the camera's target and the camera region it is in, and camera modes switch on their
 attributes (<code>get_cam_region_col_attr_camera_place_status</code>, <code>get_on_boss_camera_col_attr_camera_place_status</code>). The
 same word marks a colossus's damage parts, weak points and triggers. On the disc, distant-model sets
@@ -6182,10 +6182,10 @@ picture is shrunk to 64 by 64, mixed with the previous frame at each box's ratio
 glow (<a href="https://web.archive.org/web/20160427093955/http://game.watch.impress.co.jp/docs/20051207/3dwa.htm">Game Watch, 7 December 2005</a>).</p>
 <p><span class="aom-tag aom-tag--flag aom-tag--optional">Refined</span>
 The places are the fog volumes, spheres as well as boxes. Each carries a screen-effect record that <code>fsEffectApply</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/manager/effects/fs_effect_apply.cpp#L24" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/manager/effects/fs_effect_apply.cpp#L24" title="The source on GitHub" aria-label="Source"></a>
 copies into the glow's settings: on or off, how much of the last frame to keep, a glow level and a colour.
 <code>solarFlareBloomLadder</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/manager/render/graph_frame.h#L904" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/manager/render/graph_frame.h#L904" title="The source on GitHub" aria-label="Source"></a>
 then shrinks not the picture itself but a mask of it: white where nothing nearer than a set depth (<code>solarFlarePanelZ</code>)
 was drawn, the code's side of the depth mask the article describes. The mask goes down three times with bilinear
 filtering (256, 128, 64), is mixed with the 64 by 64 image kept from the last frame, blurred with twelve offset copies,
@@ -6202,7 +6202,7 @@ action (<a href="https://web.archive.org/web/20050113122258/https://www.famitsu.
 <p><span class="aom-tag aom-tag--flag aom-tag--core">Confirmed</span>
 A colossus's collision triangles have no fixed corners: each corner is placed from the skeleton's node matrices and
 the vertex groups it depends on, and <code>ClipCollisionDB</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/manager/collision/clip_collision_db.h#L29" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/manager/collision/clip_collision_db.h#L29" title="The source on GitHub" aria-label="Source"></a>
 rebuilds a triangle's plane from them when a test reaches it. The point a character stands on is kept as a
 geometry pointer (<code>GeometryPointer</code>: in one of its forms an object, a node and two coordinates across the surface),
 so it is found again wherever the body has moved.</p>
@@ -6228,7 +6228,7 @@ in the game's script data. In the port's test runs, holding R1 grips a colossus'
 (<a href="https://dengekionline.com/soft/recommend/wander/">Dengeki PlayStation, 28 October 2005</a>).</p>
 <p><span class="aom-tag aom-tag--flag aom-tag--core">Confirmed</span>
 The sword's own loop, <code>nico_swordstart</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/player/sword_start.h#L49" title="The source on GitHub" aria-label="Source"></a>,
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/player/sword_start.h#L49" title="The source on GitHub" aria-label="Source"></a>,
 calls <code>updateWeakpointEffectDisplay</code> every tick while a colossus is present, whether or not the light is raised. It
 tests the weak-point triangles by distance (<code>checkBossWeakPointHit</code>), between 3 and 5 units from the sword
 (<code>swordGlowDistMin</code>, <code>swordGlowDistMax</code>). See <a href="colossus.html#weak-points-and-damage">Weak points and damage</a>.</p>
@@ -6248,7 +6248,7 @@ December 2004).</p>
 <p><span class="aom-tag aom-tag--flag aom-tag--core">Confirmed</span>
 The drop is measured from the top of the fall (<code>GetCharaRootDynamics</code> keeps it as <code>fallDownDamage</code>),
 <code>nico_SendPlayerFallDownDamageMail</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/script/nico_mail_and_sprite_anim.h#L26" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/script/nico_mail_and_sprite_anim.h#L26" title="The source on GitHub" aria-label="Source"></a>
 sends it as damage, and <code>processCharacterActionDamage</code> turns it into life lost: nothing up to 5 units, death from
 50, and up to 100 in between (<a href="../tutorials/player-abilities.html#reading-the-numbers">the player's numbers</a>). The
 landing motion is chosen on the same height (the <code>FallDownDamage</code> condition of <code>CheckControlDef</code>). His other point,
@@ -6259,7 +6259,7 @@ does (EDGE, December 2004).</p>
 Each colossus felled raises the maximum life and grip by that colossus's row (<code>playerMaxHpBonus</code>,
 <code>playerMaxGripBonus</code>, in <code>st_boss_dead</code>), except in Time Attack, and a fruit or a lizard's tail adds what its own
 record says (<code>handleFruitTailReward</code>). His look changes in steps: <code>gStatLoadPlayerAccessories</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/gamestat/gstat_player_chara.h#L78" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/gamestat/gstat_player_chara.h#L78" title="The source on GitHub" aria-label="Source"></a>
 loads his head, body and cloak from the active colossus's row, out of five sets used after 0, 1, 4, 8 and 12
 colossi, each with darker textures. A sixth set dresses him for the ending.</p>
 <p><strong>Kaido</strong> said Wander can stand on Agro's back and hang from her side while she runs
@@ -6268,13 +6268,13 @@ colossi, each with darker textures. A sixth set dresses him for the ending.</p>
 The player has control modes for both: standing (<code>PLAYER_RIDING_STAND</code>, with a weapon <code>PLAYER_RIDINGSTAND_WEAPON</code>,
 with the bow <code>PLAYER_RIDING_STD_BOW</code>) and hanging (<code>PLAYER_RIDING_HANG</code>, <code>PLAYER_RIDING_HANG_DOWN_L</code> and <code>_R</code>).
 <code>GAMEUTIL_is_player_obj_standing_on_horse</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/player/player_sight_on_getters.h#L49" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/player/player_sight_on_getters.h#L49" title="The source on GitHub" aria-label="Source"></a>
 tests the first group.</p>
 <p><strong>Ueda</strong> said the sword held up in sunlight points the way to the next colossus, and that the patches of sun and
 shade where it works were placed on purpose (<a href="https://web.archive.org/web/20060509144926/http://www.playstation-club.com/index/index0511/wander/wander1.html">PlayStation Club, November 2005</a>).</p>
 <p><span class="aom-tag aom-tag--flag aom-tag--core">Confirmed</span>
 <code>computeDirectionDotProducts</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/player/direction_dot_products.h#L44" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/player/direction_dot_products.h#L44" title="The source on GitHub" aria-label="Source"></a>
 aims the beam from the sword at the active colossus's position (<code>bossStatGetBossCloudPos</code>), grows a line of light
 as the aim comes onto it, and asks for a rumble when it is on target in enough light (<code>shockRequest</code>). Its strength
 comes from how brightly the sword itself is lit where it stands (<code>GetAmbientBrightnessOfLayoutObject</code>), between two
@@ -6284,7 +6284,7 @@ test and always shines fully.</p>
 <p><strong>Kaido</strong> said the horse has an AI of her own and acts as Wander's partner (<a href="http://archive.videogamesdaily.com/features/shadowofthecolossus_interview_march05.asp">Kikizo, 21 March 2005</a>).</p>
 <p><span class="aom-tag aom-tag--flag aom-tag--core">Confirmed</span>
 Agro runs her own controller every tick, ridden or not (<code>charaAIActionDecision</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/character/chara_aiaction_decision.h#L205" title="The source on GitHub" aria-label="Source"></a>).
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/character/chara_aiaction_decision.h#L205" title="The source on GitHub" aria-label="Source"></a>).
 It drops the rider's steering while he is in certain moves, slows her down once the controller has been left alone
 for a while, stops or turns her before walls and cliff edges at distances of her own (<code>forceStopLength</code>,
 <code>cliffForceStopLength</code>), and holds her at top speed for a time after three quick presses (<code>SCRHorseRepeateAccele</code>).</p>
@@ -6294,7 +6294,7 @@ the player steers the rider, not the horse (<a href="https://web.archive.org/web
 <p><span class="aom-tag aom-tag--flag aom-tag--optional">Refined</span>
 The delay is built from the rider's animation. Wander's kick calls the script function <code>SCRHorseKick</code>, which hands
 <code>setHorseForceKeyIfRiding</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/horse/player_horse_riding_control.h#L410" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/horse/player_horse_riding_control.h#L410" title="The source on GitHub" aria-label="Source"></a>
 to the motion system for his next motion change. Only then does Agro get the kick, as a control key
 (<code>SCRHorseKicked</code>) that her own controller takes in. The wait is the length of Wander's kick.</p>
 <p>The CG World feature (December 2005) said the horse's whole body changes its posture to fit the ground through an
@@ -6302,7 +6302,7 @@ expression system that runs on the console, and <strong>Ueda</strong> listed mot
 engine's techniques (Digital Media World, April 2006).</p>
 <p><span class="aom-tag aom-tag--flag aom-tag--core">Confirmed</span>
 <code>nico_horseBodyExpression</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/horse/horse_body_expression.h#L17" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/horse/horse_body_expression.h#L17" title="The source on GitHub" aria-label="Source"></a>
 reads the height adjustment found for each of the four feet (<code>MotRootHeightAdjustNodeDef_HORSE_FRONT_RIGHT</code> and the
 other three), then sets the root and twelve bones (waist, hips, chest, shoulders, upper forelegs, neck) from fixed,
 hand-written formulas of those four numbers. The root's pitch, for one, is the front pair less the rear pair, times
@@ -6321,14 +6321,14 @@ camera in all of them (Digital Media World, April 2006).</p>
 The cutscenes are LightWave scene data (<code>*_LWS</code> entries such as <code>DEMO1_LWS</code>, played through the LWS orient objects
 and <code>boot_camera_lws_animation</code>). The engine has an MPEG movie player, but the code reaches it only from the title
 menu's bonus movie (<code>titleBonusPlayMovie</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/ui/titlemenu.h#L254" title="The source on GitHub" aria-label="Source"></a>).
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/ui/titlemenu.h#L254" title="The source on GitHub" aria-label="Source"></a>).
 The second half is not settled: the cutscene camera code read for this page does not show where the stick comes in.</p>
 <p>The CG World feature (December 2005) and <strong>Ueda</strong> (Digital Media World, April 2006) both named additive motion, one
 motion laid over another when the player breaks into a move, as a technique the game relies on.</p>
 <p><span class="aom-tag aom-tag--flag aom-tag--core">Confirmed</span>
 A character has addition-motion slots beside its main motion (<code>additionMotionCount</code>).
 <code>RequestCharacterClassAdditionMotionChange</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/manager/character/character_class_motion_request.h#L21" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/manager/character/character_class_motion_request.h#L21" title="The source on GitHub" aria-label="Source"></a>
 queues one, the control tables request them on their conditions (<code>requestChildConditionAdditionMotions</code>), and
 <code>FinishCharacterObjAllAdditionMotion</code> ends them all.</p>
 <p><strong>Ueda</strong> said the battle music changes at turning points, such as meeting a colossus or getting a hold on it, and
@@ -6337,7 +6337,7 @@ that music following where Wander is on the body was dropped for lack of space
 <p><span class="aom-tag aom-tag--flag aom-tag--core">Confirmed</span>
 A colossus's music is a package of whole streamed tracks, each with a condition to start, a condition to keep
 playing, and a wait before a failed condition stops it. <code>bgmPackageTickProc</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/audio/bgm_package_tick.h#L149" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/audio/bgm_package_tick.h#L149" title="The source on GitHub" aria-label="Source"></a>
 tests them every tick (<code>execConditionSlotLoop</code>, <code>execConditionSlotLoopCurrent</code>). Nothing on that path changes a
 track's tempo or follows Wander's position.</p>
 <p><strong>Ueda</strong> said the project's working name was NICO, short for Next ICO (<a href="https://dengekionline.com/soft/recommend/wander/">Dengeki PlayStation, 28 October 2005</a>).</p>
@@ -6363,10 +6363,10 @@ and the release lacks. The moves stayed: standing on her back and hanging from h
 <p><span class="aom-tag aom-tag--flag aom-tag--core">Confirmed</span>
 Each colossus's row in the boss table points, through a layout entry, at a game object, and
 <code>bossStatInitCloudLayout</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/gameflow/boss_flow.h#L231" title="The source on GitHub" aria-label="Source"></a>,
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/gameflow/boss_flow.h#L231" title="The source on GitHub" aria-label="Source"></a>,
 run by the game flow, shows that object once the colossus's flag has been cleared and hides it otherwise.
 <code>bossStatSetDeadBoss</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/boss/boss_status_records.h#L59" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/boss/boss_status_records.h#L59" title="The source on GitHub" aria-label="Source"></a>
 clears the flag when the colossus falls (<a href="save-data.html">Save data</a>). The PAL data's always-loaded group holds the
 beam: a boss-light texture (<code>tex_yk_boss_light</code>), a <code>MEMORY_BOSS_CLOUD</code> model and fifteen game objects named after
 the colossi (<code>MINOTOUR_A_MEMORY_CLOUD</code> and the rest), one for each colossus but the last. The preview build has none
@@ -6375,7 +6375,7 @@ of them.</p>
 (<a href="https://web.archive.org/web/20160525005456/http://www.1up.com/features/shadow-colossus-postmortem-interview">1UP, 29 January 2009</a>).</p>
 <p><span class="aom-tag aom-tag--flag aom-tag--core">Confirmed</span>
 Eating applies the four numbers of the food's record (<code>handleFruitTailReward</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/player/player_control.h#L501" title="The source on GitHub" aria-label="Source"></a>):
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/player/player_control.h#L501" title="The source on GitHub" aria-label="Source"></a>):
 maximum life, maximum grip, life and grip. The garden's fruit, <code>FORBIDDEN_FRUIT_A</code> in the PAL data, holds
 -10, -10, +20, +20: it lowers both maximums by 10 and gives back a little of the current values. A fruit from the
 field's trees (<code>FRUIT_A</code>) holds +5, 0, 10000, 0: more maximum life and a full refill. Neither maximum goes below 100.</p>
@@ -6536,7 +6536,7 @@ field's trees (<code>FRUIT_A</code>) holds +5, 0, 10000, 0: more maximum life an
   <div class="aom-footer-docs">
     
   <div class="aom-versions">
-    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.0.0-rc.1</b></span>
+    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.0.0</b></span>
     <span class="aom-version" tabindex="0" data-tip="The mod API version the game provides; a mod's api in mod.json may not be higher.">Mod API <b>2</b></span>
   </div>
 

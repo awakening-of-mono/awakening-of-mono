@@ -402,7 +402,7 @@
 <div class="aom-under">
   
   <div class="aom-versions">
-    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.0.0-rc.1</b></span>
+    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.0.0</b></span>
     <span class="aom-version" tabindex="0" data-tip="The mod API version the game provides; a mod's api in mod.json may not be higher.">Mod API <b>2</b></span>
   </div>
 
@@ -6042,10 +6042,10 @@
 <strong>collision attributes</strong> that say which surfaces can be held, and the <strong>hang tests</strong> that look for one near the
 hands each tick.</p>
 <h2 id="the-grip-gauge">The grip gauge<a class="headerlink" href="#the-grip-gauge" title="Permanent link">&para;</a></h2>
-<p>Grip is one number with a maximum. <code>setPlayerGrip</code> and <code>addPlayerGrip</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/player/player_vitals.h#L35" title="The source on GitHub" aria-label="Source"></a>
+<p>Grip is one number with a maximum. <code>setPlayerGrip</code> and <code>addPlayerGrip</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/player/player_vitals.h#L35" title="The source on GitHub" aria-label="Source"></a>
 keep it between 0 and the maximum and update the gauge on screen (<code>setgrip</code>). The maximum stays between 100 and 700
 (<code>setPlayerMaxGrip</code>, <code>addPlayerMaxGrip</code>); a fruit or a lizard's tail raises it.</p>
-<p>What changes the gauge each tick is in <code>processCharacterActionDamage</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/character/character_action_damage.h#L193" title="The source on GitHub" aria-label="Source"></a>,
+<p>What changes the gauge each tick is in <code>processCharacterActionDamage</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/character/character_action_damage.h#L193" title="The source on GitHub" aria-label="Source"></a>,
 in this order:</p>
 <pre class="mermaid"><code>flowchart TD
     A["Grip damage from scripts?"] -- yes --&gt; A1[take it off the grip]
@@ -6102,12 +6102,12 @@ the brain's script calling <code>player_SetGripDamage</code> on each tick of a s
 in the same way, and the loss stays at the climbing rate.</p>
 <p>A shake can still cost grip in a roundabout way. How sharply the ground under the player changes speed is one of the
 conditions that move them from one motion to another (<code>evalCharaCtrlConditionRow</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/manager/character/check_control_def.h" title="The source on GitHub" aria-label="Source"></a>), so it can throw them into a hang, and each motion has its
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/manager/character/check_control_def.h" title="The source on GitHub" aria-label="Source"></a>), so it can throw them into a hang, and each motion has its
 own rate.</p>
 <p>Scripts can also test the gauge: <code>SCRConditionOverPlayerGrip</code> and <code>SCRConditionLessPlayerGrip</code>.</p>
 <h2 id="what-can-be-held">What can be held<a class="headerlink" href="#what-can-be-held" title="Permanent link">&para;</a></h2>
 <p>Every collision triangle has an <strong>attribute</strong>: a 64-bit word of flags. The hang tests read it through
-<code>nico_GetGeometryPointerAttr</code>, and <code>checkGeoCollisionStatus</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/collision/geo_collision_status.h#L22" title="The source on GitHub" aria-label="Source"></a>
+<code>nico_GetGeometryPointerAttr</code>, and <code>checkGeoCollisionStatus</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/collision/geo_collision_status.h#L22" title="The source on GitHub" aria-label="Source"></a>
 sorts what a hand touches:</p>
 <ul>
 <li>a <strong>climbable wall</strong>: a wall found within 0.55 of the probe by <code>charrootdyn_detectCharClimbableWall</code>, unless its
@@ -6207,7 +6207,7 @@ once the surface is under 135 again. The ground limit is not drawn: it is measur
 </figure>
 <h2 id="push-and-fly-walls">Push and fly walls<a class="headerlink" href="#push-and-fly-walls" title="Permanent link">&para;</a></h2>
 <p>Two attribute ACTIONs make a surface solid only for some motions. <code>collisionSlideExceptionCheck</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/manager/root_dynamics/charrootdyn_get_collision_db.h#L110" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/manager/root_dynamics/charrootdyn_get_collision_db.h#L110" title="The source on GitHub" aria-label="Source"></a>
 filters what a moving character collides with. <code>charrootdyn_getCollisionDB</code> builds the filter from the current
 motion's collision bits (the motion-def's word at +0x68, <code>MotionKind::motionFlags</code>) and the character's velocity:</p>
 <table>
@@ -6323,7 +6323,7 @@ exact pair. With the walls as they are, he slid along the walls twice (13 ticks 
 them passed through, he fell to the ground. As plain walls, he landed on the body at pelvis height. Later falls start
 at other moments of Valus's walk, so for those only the totals compare.</p>
 <h2 id="looking-for-a-hold">Looking for a hold<a class="headerlink" href="#looking-for-a-hold" title="Permanent link">&para;</a></h2>
-<p><code>player_updateAttrStatusAndFindHangPosWithFallDown</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/player/player_attr_status.h#L435" title="The source on GitHub" aria-label="Source"></a>
+<p><code>player_updateAttrStatusAndFindHangPosWithFallDown</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/player/player_attr_status.h#L435" title="The source on GitHub" aria-label="Source"></a>
 runs each tick for the player:</p>
 <pre class="mermaid"><code>flowchart TD
     C[Clear last tick's hang and slip statuses] --&gt; E["On an edge?&lt;br/&gt;set the hand-slip statuses"]
@@ -6448,7 +6448,7 @@ in the game's script data, not in the C++ code.</p>
   <div class="aom-footer-docs">
     
   <div class="aom-versions">
-    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.0.0-rc.1</b></span>
+    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.0.0</b></span>
     <span class="aom-version" tabindex="0" data-tip="The mod API version the game provides; a mod's api in mod.json may not be higher.">Mod API <b>2</b></span>
   </div>
 
