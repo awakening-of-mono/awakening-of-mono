@@ -11,7 +11,7 @@ namespace gamecore {
 
 // Forward declarations
 extern std::uintptr_t _SCRMallocAlign(std::uintptr_t memory, uint32_t size, uint32_t align);
-extern std::uint64_t getEditWorkInitData(std::uint32_t obj);
+extern std::uintptr_t getEditWorkInitData(std::uint32_t obj);
 extern void initScriptDataSystem(std::uintptr_t obj, uint32_t scriptData);
 extern void setSearchRadius(float radius, std::uintptr_t pathWork);
 extern void setForceRouteAttrPathWork(std::uintptr_t pathWork, int attr);

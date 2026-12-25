@@ -13,7 +13,11 @@
 #ifndef _WIN32
 #include <pthread.h>
 #include <signal.h>
+#ifdef __APPLE__
+#include <sys/ucontext.h>
+#else
 #include <ucontext.h>
+#endif
 #endif
 
 namespace kernel {
@@ -120,8 +124,12 @@ std::atomic<bool> g_sampled{false};
 
 void sampleHandler(int, siginfo_t*, void* ucv) {
     std::uintptr_t pc = 0;
-#if defined(__x86_64__)
+#if defined(__APPLE__) && defined(__x86_64__)
+    pc = static_cast<ucontext_t*>(ucv)->uc_mcontext->__ss.__rip;
+#elif defined(__x86_64__)
     pc = static_cast<std::uintptr_t>(static_cast<ucontext_t*>(ucv)->uc_mcontext.gregs[REG_RIP]);
+#elif defined(__APPLE__) && defined(__aarch64__)
+    pc = static_cast<ucontext_t*>(ucv)->uc_mcontext->__ss.__pc;
 #elif defined(__aarch64__)
     pc = static_cast<std::uintptr_t>(static_cast<ucontext_t*>(ucv)->uc_mcontext.pc);
 #endif

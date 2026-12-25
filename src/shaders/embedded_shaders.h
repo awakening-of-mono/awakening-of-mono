@@ -1,7 +1,7 @@
 #pragma once
 // Embedded compiled bgfx shaders.
 // Color-only (vs_color/fs_color) and textured (vs_textured/fs_textured).
-// Supports DX11 (Windows), SPIRV (Vulkan), GLSL (OpenGL) and ESSL (OpenGL ES, Android).
+// Supports DX11 (Windows), SPIRV (Vulkan), GLSL (OpenGL), Metal and ESSL (OpenGL ES, Android).
 
 #include <bgfx/bgfx.h>
 #include <cstdlib>
@@ -554,6 +554,10 @@ inline void esslOf(const uint8_t*& data, uint32_t& size) {
 }
 #endif
 
+#ifdef __APPLE__
+const bgfx::Memory* metalShader(const uint8_t* spirv, uint32_t size);
+#endif
+
 inline bgfx::ProgramHandle createProgram(const uint8_t* vsDx, uint32_t vsDxSz, const uint8_t* fsDx, uint32_t fsDxSz,
                                          const uint8_t* vsSp, uint32_t vsSpSz, const uint8_t* fsSp, uint32_t fsSpSz,
                                          const uint8_t* vsGl, uint32_t vsGlSz, const uint8_t* fsGl, uint32_t fsGlSz) {
@@ -570,6 +574,11 @@ inline bgfx::ProgramHandle createProgram(const uint8_t* vsDx, uint32_t vsDxSz, c
         fsData = fsDx;
         fsSize = fsDxSz;
         break;
+#ifdef __APPLE__
+    case bgfx::RendererType::Metal:
+        return bgfx::createProgram(bgfx::createShader(metalShader(vsSp, vsSpSz)),
+                                   bgfx::createShader(metalShader(fsSp, fsSpSz)), true);
+#endif
     case bgfx::RendererType::Vulkan:
         vsData = vsSp;
         vsSize = vsSpSz;

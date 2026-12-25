@@ -14,6 +14,12 @@
 #include <dlfcn.h>
 #include <signal.h>
 #include <sys/mman.h>
+#ifdef __APPLE__
+#include <pthread.h>
+inline auto gettid() {
+    return pthread_mach_thread_np(pthread_self());
+}
+#endif
 #include <unistd.h>
 
 extern "C" {
@@ -148,8 +154,11 @@ inline HostFiber* hostFiberCreate(std::size_t size, void (*fn)(void*), void* arg
     const std::size_t page = hostFiberPageSize();
     const std::size_t stack = (size + page - 1) / page * page;
     const std::size_t total = stack + page;
-    void* mem =
-        mmap(nullptr, total, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE | MAP_STACK, -1, 0);
+    int flags = MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE;
+#ifdef MAP_STACK
+    flags |= MAP_STACK;
+#endif
+    void* mem = mmap(nullptr, total, PROT_READ | PROT_WRITE, flags, -1, 0);
     if (mem == MAP_FAILED)
         return nullptr;
     if (mprotect(mem, page, PROT_NONE) != 0) {

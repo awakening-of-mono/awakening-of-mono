@@ -28,6 +28,11 @@ int DldSysUndefSymbol = kDldSysUndefSymbolValue;
 #pragma comment(linker, "/alternatename:?g_nullSentinel@gamecore@@3HA=?DldSysUndefSymbol@gamecore@@3HA")
 // The manager-namespace declarations name the same cell.
 #pragma comment(linker, "/alternatename:?DldSysUndefSymbol@manager@@3HA=?DldSysUndefSymbol@gamecore@@3HA")
+#elif defined(__APPLE__)
+asm(".globl __ZN8gamecore14g_nullSentinelE\n"
+    ".set __ZN8gamecore14g_nullSentinelE, __ZN8gamecore17DldSysUndefSymbolE\n"
+    ".globl __ZN7manager17DldSysUndefSymbolE\n"
+    ".set __ZN7manager17DldSysUndefSymbolE, __ZN8gamecore17DldSysUndefSymbolE");
 #else
 extern int g_nullSentinel __attribute__((alias("_ZN8gamecore17DldSysUndefSymbolE")));
 }  // namespace gamecore

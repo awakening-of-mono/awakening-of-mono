@@ -26,7 +26,7 @@ std::uint8_t* GetCollisionDBPlane(std::uint8_t* collResult);
 inline std::uint8_t* GetGeometryPointerCollisionDB(::manager::GeometryPointer* geo);
 }
 namespace gamecore {
-std::uint64_t getEditWorkInitData(std::uint32_t obj);
+std::uintptr_t getEditWorkInitData(std::uint32_t obj);
 void* _SCRMallocAlign(void* part, int size, int align);
 inline void AI_InitAnimalWork(std::uintptr_t work, std::uint32_t animalType);  // 0x4018ABC0
 inline void AI_InitAnimalOptimize(std::uintptr_t work);                        // 0x4018AA40

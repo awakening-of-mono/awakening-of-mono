@@ -15,6 +15,13 @@
 #include <cerrno>
 #include <sys/mman.h>
 #include <unistd.h>
+#ifdef __APPLE__
+#include <mach/mach.h>
+#endif
+#ifdef AOM_MAC_LOW_RAM
+// Reserve main RAM before dyld can allocate in it. The linker places __RAM directly above __PAGEZERO.
+asm(".zerofill __RAM,__ram,_aomMainRam,0x7ff0000,12");
+#endif
 #endif
 
 namespace kernel {
@@ -130,10 +137,26 @@ struct HostMapping {
     std::uintptr_t lo, hi;
     bool exec;
 };
-// /proc/self/maps, read on the first query (the guard runs inside reserve()).
+// Read once during reserve(), before checking for executable low addresses.
 const std::vector<HostMapping>& hostMappings() {
     static const std::vector<HostMapping> maps = [] {
         std::vector<HostMapping> v;
+#ifdef __APPLE__
+        vm_address_t base = 0;
+        vm_size_t size = 0;
+        while (base <= UINT32_MAX) {
+            vm_region_basic_info_data_64_t info{};
+            mach_msg_type_number_t count = VM_REGION_BASIC_INFO_COUNT_64;
+            mach_port_t object = MACH_PORT_NULL;
+            if (vm_region_64(mach_task_self(), &base, &size, VM_REGION_BASIC_INFO_64,
+                             reinterpret_cast<vm_region_info_t>(&info), &count, &object) != KERN_SUCCESS)
+                break;
+            if (object != MACH_PORT_NULL)
+                mach_port_deallocate(mach_task_self(), object);
+            v.push_back({base, base + size, (info.protection & VM_PROT_EXECUTE) != 0});
+            base += size;
+        }
+#else
         if (std::FILE* f = std::fopen("/proc/self/maps", "r")) {
             char line[512];
             while (std::fgets(line, sizeof(line), f)) {
@@ -144,6 +167,7 @@ const std::vector<HostMapping>& hostMappings() {
             }
             std::fclose(f);
         }
+#endif
         std::sort(v.begin(), v.end(), [](const HostMapping& x, const HostMapping& y) { return x.lo < y.lo; });
         return v;
     }();
@@ -287,6 +311,10 @@ bool reserve() {
 #ifdef _WIN32
                 VirtualFree(reinterpret_cast<void*>(kRegions[i].base), 0, MEM_RELEASE);
 #else
+#ifdef AOM_MAC_LOW_RAM
+                if (i == kMainRamHi - 1 || i == kMainRamHi)
+                    continue;
+#endif
                 munmap(reinterpret_cast<void*>(kRegions[i].base), kRegions[i].size);
 #endif
                 mapped[i] = false;
@@ -299,12 +327,16 @@ bool reserve() {
                      reinterpret_cast<void*>(&reserve));
         std::abort();
     }
+    int mapFlags = MAP_PRIVATE | MAP_ANONYMOUS;
+#ifdef MAP_FIXED_NOREPLACE
+    mapFlags |= MAP_FIXED_NOREPLACE;
+#endif
     // The forced-collision test: hold the PS2 scratchpad range as ART's boot image can, PROT_NONE, so a path that
     // reaches it without ps2ptr faults instead of reading ART's memory. Where the scratchpad is not rebased the
     // reserve below fails, the control.
     if (AOM_DBG_ON(DiagSprOccupied)) {
         void* const want = reinterpret_cast<void*>(static_cast<std::uintptr_t>(SPR_BASE));
-        void* const held = mmap(want, SPR_SIZE, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
+        void* const held = mmap(want, SPR_SIZE, PROT_NONE, mapFlags, -1, 0);
         if (held != want && held != MAP_FAILED)
             munmap(held, SPR_SIZE);
         std::fprintf(stderr, "ps2mem: AOM_DIAG_SPR_OCCUPIED -- 0x%08X..0x%08zX %s\n", SPR_BASE,
@@ -333,8 +365,20 @@ bool reserve() {
                 ok = false;
                 continue;
             }
-            void* p = mmap(reinterpret_cast<void*>(r.base), r.size, PROT_READ | PROT_WRITE,
-                           MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
+#ifdef AOM_MAC_LOW_RAM
+            if (i == kMainRamHi - 1 || i == kMainRamHi) {
+                mapped[i] = true;
+                continue;
+            }
+            vm_address_t addr = r.base;
+            const auto result = vm_allocate(mach_task_self(), &addr, r.size, VM_FLAGS_FIXED);
+            if (result != KERN_SUCCESS) {
+                std::fprintf(stderr, "ps2mem::reserve FAILED %s: %s\n", r.name, mach_error_string(result));
+                ok = ok && r.optional;
+                continue;
+            }
+#else
+            void* p = mmap(reinterpret_cast<void*>(r.base), r.size, PROT_READ | PROT_WRITE, mapFlags, -1, 0);
             if (p != reinterpret_cast<void*>(r.base)) {
                 std::fprintf(stderr, "ps2mem::reserve FAILED %s @ 0x%08zx (got %p errno=%d)\n", r.name, (size_t)r.base,
                              p, errno);
@@ -343,6 +387,7 @@ bool reserve() {
                 ok = ok && r.optional;
                 continue;
             }
+#endif
             mapped[i] = true;
         }
 #else

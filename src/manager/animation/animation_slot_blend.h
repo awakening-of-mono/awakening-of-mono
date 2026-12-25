@@ -231,7 +231,7 @@ inline void setupAnimationSlot(float speed, void* buf, uint64_t animRes) {
                                           uint32_t matchVal);
     extern float GetMotionStretchRatio(int32_t motionPlusOffset);  // float-return (0x40235020); unused in this body
 
-    uint64_t animCC = reinterpret_cast<std::uintptr_t>(
+    std::uintptr_t animCC = reinterpret_cast<std::uintptr_t>(
         ::manager::GetCharacterClass(::kernel::ps2mem::ps2ptr<uint8_t>(static_cast<uint32_t>(animRes))));
     uint8_t* const charClassPtr = ::kernel::ps2mem::ps2ptr<uint8_t>(animCC);
     ::manager::CharacterClass* const charClass = reinterpret_cast<::manager::CharacterClass*>(charClassPtr);

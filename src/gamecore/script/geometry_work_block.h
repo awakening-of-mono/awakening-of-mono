@@ -12,7 +12,7 @@
 
 namespace gamecore {
 
-extern std::uint64_t getEditWorkInitData(std::uint32_t obj);
+extern std::uintptr_t getEditWorkInitData(std::uint32_t obj);
 
 inline int32_t AI_UpdateVelocity(float target, float rate, float* current);  // ai/ai_acceleration_direction.h
 
