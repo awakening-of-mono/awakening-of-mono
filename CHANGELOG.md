@@ -6,7 +6,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 
 ## [Unreleased]
 
-- Controllers in XInput mode (ROG Ally, GameSir, 8BitDo and others) work on Windows, and a button that Steam also sends as a key counts once in menus
+- Back on the title screen's main list asks whether to exit the game
 
 ## [1.0.0] - 2026-12-25
 
