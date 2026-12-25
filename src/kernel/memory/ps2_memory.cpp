@@ -17,6 +17,7 @@
 #include <unistd.h>
 #ifdef __APPLE__
 #include <mach/mach.h>
+#include "macos_address_backend.h"
 #endif
 #ifdef AOM_MAC_LOW_RAM
 // Reserve main RAM before dyld can allocate in it. The linker places __RAM directly above __PAGEZERO.
@@ -365,12 +366,16 @@ bool reserve() {
                 ok = false;
                 continue;
             }
+#if defined(AOM_MAC_LOW_RAM) || defined(AOM_MAC_HIGH_RAM)
 #ifdef AOM_MAC_LOW_RAM
             if (i == kMainRamHi - 1 || i == kMainRamHi) {
                 mapped[i] = true;
                 continue;
             }
             vm_address_t addr = r.base;
+#else
+            vm_address_t addr = aom::mac::window + r.base;
+#endif
             const auto result = vm_allocate(mach_task_self(), &addr, r.size, VM_FLAGS_FIXED);
             if (result != KERN_SUCCESS) {
                 std::fprintf(stderr, "ps2mem::reserve FAILED %s: %s\n", r.name, mach_error_string(result));
