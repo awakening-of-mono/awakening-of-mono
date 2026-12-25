@@ -6,6 +6,8 @@ Each release has one section here. Its text becomes the release notes. Versions 
 
 ## [Unreleased]
 
+A trial of the first release, to test its packages. [The changelog](CHANGELOG.md) lists what 1.0.0 brings.
+
 ## [1.0.0] - not released
 
 The first public release.
@@ -29,7 +31,6 @@ The first public release.
 
 ### Known limits
 
-- Nobody has checked a full play-through to the ending on this version yet
 - Linux has only been run under WSL
 - Android is experimental: it has been played on one device, a Retroid Pocket 6. If you try it on a phone, please tell us how it runs
 - Android 16: tried on the emulator only. About one device start in four leaves no room for the game; it then says so, and restarting the device helps
