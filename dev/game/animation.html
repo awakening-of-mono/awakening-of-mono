@@ -687,6 +687,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../play/updating.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Updating
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../play/crash-reports.html" class="md-nav__link">
         
   
@@ -6256,9 +6284,9 @@ another, and which IK each motion runs.</p>
 <h2 id="skeletons-and-motions">Skeletons and motions<a class="headerlink" href="#skeletons-and-motions" title="Permanent link">&para;</a></h2>
 <p>A <strong>skeleton</strong> (<code>.skb</code>, see <a href="data.html">Game data</a>) is a tree of nodes. Each node has an offset from its parent and a
 rest rotation. A skeleton can also have <strong>option nodes</strong>: extra nodes that hang from a node and carry no mesh, such as
-the IK feet <code>OptBone_IKFoot*</code>. <code>InitCharacterObj</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/manager/character/character_obj/init_character_obj.h#L36" title="The source on GitHub" aria-label="Source"></a>
+the IK feet <code>OptBone_IKFoot*</code>. <code>InitCharacterObj</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/character/character_obj/init_character_obj.h#L36" title="The source on GitHub" aria-label="Source"></a>
 reads the skeleton from the character's definition and sizes the per-node buffers from it.</p>
-<p>A <strong>pose</strong> is one rotation per node. <code>GetMotionMatrix</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/manager/motion/motion_direct_resource_frame.h#L122" title="The source on GitHub" aria-label="Source"></a>
+<p>A <strong>pose</strong> is one rotation per node. <code>GetMotionMatrix</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/motion/motion_direct_resource_frame.h#L122" title="The source on GitHub" aria-label="Source"></a>
 walks the tree from the root and builds each node's world matrix from its parent's matrix, its own rotation, and its
 offset times the character's scale.</p>
 <p>A <strong>motion</strong> is a record in the character's motion table (Wander's is <code>ph_motion_def</code>). It names an <code>.anb</code> animation
@@ -6306,7 +6334,7 @@ and says how to play it:</p>
 <strong>control statuses</strong> (<code>CharaCtrlSetScriptCtrlStatus</code>); for a colossus that is its brain, see
 <a href="colossus.html#the-brain">A colossus</a>.</p>
 <p>Each tick the control pass walks the mode's rows in <code>collisionSubtaskDispatch</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/manager/collision/collision_subtask.h#L55" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/collision/collision_subtask.h#L55" title="The source on GitHub" aria-label="Source"></a>
 (a name the port gave it). A row has:</p>
 <ul>
 <li><strong>conditions</strong>, tested in turn by <code>evalCharaCtrlConditionRow</code>; all must pass;</li>
@@ -6319,30 +6347,30 @@ The <code>MotOriKind_</code> keys adjust instead: they turn the character toward
 slope, a wall), speed the play up or down, make it slip, or switch to another control mode and walk that mode's rows.</p>
 <p>A key is not a motion. Where it leads is up to the motion that is playing: its <strong>shift list</strong> holds entries of the
 form "from this motion, on this key, go to that motion". Wander's are in <code>ph_motion_orient</code>.</p>
-<p>Then <code>GetMainAnimation</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/manager/animation/animation_class.h#L441" title="The source on GitHub" aria-label="Source"></a>
-moves the motion on. <code>setupAnimationSlot</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/manager/animation/animation_slot_blend.h#L223" title="The source on GitHub" aria-label="Source"></a>:</p>
+<p>Then <code>GetMainAnimation</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/animation/animation_class.h#L441" title="The source on GitHub" aria-label="Source"></a>
+moves the motion on. <code>setupAnimationSlot</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/animation/animation_slot_blend.h#L223" title="The source on GitHub" aria-label="Source"></a>:</p>
 <ol>
 <li>advances the frame by the time step times the play rate (<code>GetMotionFrame</code>). The play rate is the motion's frame
    rate times the character's speed scale, the motion's own speed, the play speed ratio, the water scale and the
    stretch ratio;</li>
 <li>looks for a shift. With a request waiting, <code>setupCrossfadeAnimSlot</code>
-   <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/manager/animation/motion_setup_slot.h#L214" title="The source on GitHub" aria-label="Source"></a>
+   <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/animation/motion_setup_slot.h#L214" title="The source on GitHub" aria-label="Source"></a>
    looks for an entry for the playing motion and that key. Otherwise, or when no entry matched,
-   <code>setupSingleAnimSlot</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/manager/animation/motion_setup_slot.h#L22" title="The source on GitHub" aria-label="Source"></a>
+   <code>setupSingleAnimSlot</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/animation/motion_setup_slot.h#L22" title="The source on GitHub" aria-label="Source"></a>
    looks for the motion's <strong>else</strong> entry, which fires at a set frame or when the motion ends;</li>
 <li>clears the request. A key the playing motion has no entry for is dropped.</li>
 </ol>
 <p>An entry gives the next motion, when the shift may happen (once the playing motion passes a set frame, or when it
 ends), the blend length and a callback. The new motion starts where the left-over time of the tick puts it.</p>
 <h2 id="changing-motion">Changing motion<a class="headerlink" href="#changing-motion" title="Permanent link">&para;</a></h2>
-<p>When a shift is found, <code>startMotionTransition</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/manager/motion/motion_transition.h#L46" title="The source on GitHub" aria-label="Source"></a>
+<p>When a shift is found, <code>startMotionTransition</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/motion/motion_transition.h#L46" title="The source on GitHub" aria-label="Source"></a>
 (a name the port gave it) switches:</p>
 <ul>
 <li>A script's control status can carry enter, leave and cancel functions. The live one leaves. If a passing row held
   the status the script is waiting on and this shift answers that row's request, the status becomes live and enters;
   otherwise it is cancelled.</li>
 <li>The old motion's leave code runs, then the new motion's entry code.</li>
-<li><code>ForceAcceptMotion</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/manager/root_dynamics/motrootdyn_startmotionfall.h#L48" title="The source on GitHub" aria-label="Source"></a>
+<li><code>ForceAcceptMotion</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/root_dynamics/motrootdyn_startmotionfall.h#L48" title="The source on GitHub" aria-label="Source"></a>
   makes the new motion current and sets the blend-in length: the entry's blend frames times the motion's stretch, at
   most the motion's length.</li>
 <li>Going into a fall motion, the take-off velocity is worked out (<code>calcJumpTakeoffVelocity</code>).</li>
@@ -6351,32 +6379,32 @@ ends), the blend length and a callback. The new motion starts where the left-ove
 <li>The new motion can name two animation objects; they are started and play in step with it.</li>
 </ul>
 <h2 id="blending">Blending<a class="headerlink" href="#blending" title="Permanent link">&para;</a></h2>
-<p><strong>Blend-in.</strong> <code>advanceMainMotion</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/manager/animation/character_anim_mode_dispatch.h#L208" title="The source on GitHub" aria-label="Source"></a>
+<p><strong>Blend-in.</strong> <code>advanceMainMotion</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/animation/character_anim_mode_dispatch.h#L213" title="The source on GitHub" aria-label="Source"></a>
 sets a blend ratio each tick: the frame over the blend-in length, until it reaches 1. A motion with flag bit 18, or a
 character with blending off, starts at 1. A blend-out ratio is kept the same way.</p>
-<p>In the geometry pass <code>CalcNodeInterp</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/manager/character/calc_node_interp.h#L59" title="The source on GitHub" aria-label="Source"></a>
+<p>In the geometry pass <code>CalcNodeInterp</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/character/calc_node_interp.h#L59" title="The source on GitHub" aria-label="Source"></a>
 applies it. At 1 the motion's rotations are used as they are. Below 1 it keeps a blended pose: each tick every node's
 rotation moves from its last value toward the new motion's by the ratio, and is normalised. So the new motion takes
 over from wherever the body was.</p>
 <p><strong>Addition motions.</strong> A character has slots for extra motions played on top of the main one, such as a reaction. The
 control mode has a second list of rows for them: <code>requestChildConditionAdditionMotions</code> tests each row's conditions and
 requests the motion of each row that passes (<code>RequestCharacterClassAdditionMotionChange</code>). <code>GetSubAnimation</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/gamecore/character/sub_animation_slots.h#L517" title="The source on GitHub" aria-label="Source"></a>
-moves the slots on. <code>AddCharacterClassSubGeometries</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/manager/character/character_class_core.h#L146" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/gamecore/character/sub_animation_slots.h#L517" title="The source on GitHub" aria-label="Source"></a>
+moves the slots on. <code>AddCharacterClassSubGeometries</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/character/character_class_core.h#L146" title="The source on GitHub" aria-label="Source"></a>
 adds them into the pose, each by its own weight, averaged when the character is set to. An addition motion's root kind
 says when it is added: before the IK, after it, or onto the finished matrices.</p>
 <p><strong>Following a partner.</strong> A character can also play in step with another (its sync mode): each tick it takes its
 partner's frame and finds its own motion for the partner's. Ending a ride, <code>nico_ResetPlayerHorseRidingControl</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/gamecore/horse/horse_bridle.h#L439" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/gamecore/horse/horse_bridle.h#L439" title="The source on GitHub" aria-label="Source"></a>
 gives Wander and Agro their own control back and clears Wander's sync mode.</p>
 <h2 id="root-motion">Root motion<a class="headerlink" href="#root-motion" title="Permanent link">&para;</a></h2>
 <p>A motion moves the body through its <strong>root</strong>: an offset and a move each frame. In the geometry pass
-<code>processAnimationIK</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/manager/animation/process_animation_ik.h#L59" title="The source on GitHub" aria-label="Source"></a>
+<code>processAnimationIK</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/animation/process_animation_ik.h#L59" title="The source on GitHub" aria-label="Source"></a>
 (a name the port gave it) samples the root (<code>charrootdyn_getMotionRootInfo</code>) and the node rotations for the frame. It
 scales the root by the character's scale (the move also by its root scale ratio) and adds the addition motions'
 roots.</p>
 <p>The motion's <strong>root-dynamics kind</strong> decides what the move does. <code>GetCharaRootDynamics</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/manager/root_dynamics/get_chara_root_dynamics_subtree.h#L285" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/root_dynamics/get_chara_root_dynamics_subtree.h#L285" title="The source on GitHub" aria-label="Source"></a>
 runs the handler for the kind:</p>
 <table>
 <thead>
@@ -6430,11 +6458,11 @@ runs the handler for the kind:</p>
 </table>
 <p>Two more steps turn the body. For a character whose definition asks for it, the motion's root-direction track turns
 the root, scaled by the character's root turn ratio (<code>GetMotionRootDirInfo</code>). And in the control pass, after the
-motion has moved on, <code>updateBlendIn</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/manager/animation/animation_slot_blend.h#L373" title="The source on GitHub" aria-label="Source"></a>
+motion has moved on, <code>updateBlendIn</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/animation/animation_slot_blend.h#L373" title="The source on GitHub" aria-label="Source"></a>
 (a name the port gave it) turns the root toward the direction a row asked for, within the motion's turn limit.</p>
 <h2 id="the-ik-pass">The IK pass<a class="headerlink" href="#the-ik-pass" title="Permanent link">&para;</a></h2>
 <p>The IK is switched <strong>per motion</strong>. A motion record can name an <strong>IK chain</strong>: a list of rows, each a node, a function
-and a parameter record. <code>CalcNodeQuaternionWithIK</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/manager/animation/calc_node_quaternion_with_ik.h#L34" title="The source on GitHub" aria-label="Source"></a>
+and a parameter record. <code>CalcNodeQuaternionWithIK</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/animation/calc_node_quaternion_with_ik.h#L34" title="The source on GitHub" aria-label="Source"></a>
 builds the node matrices from the blended pose, then calls each row's function in order. It runs only while the
 character's IK switch is on; <code>InitCharacterObj</code> turns it on for every character.</p>
 <p>A node the chain did not visit this tick but that still has an IK rotation and a weight left does not snap back: it
@@ -6509,9 +6537,9 @@ eases from that rotation to the motion's, its weight falling to 0 over the node'
 <p>Which motions name which chain is in the game's data, not the code.</p>
 <h3 id="feet-on-the-ground">Feet on the ground<a class="headerlink" href="#feet-on-the-ground" title="Permanent link">&para;</a></h3>
 <p>One leg is five rows, in this order. <code>nico_IK_footPosCalc</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/gamecore/animation/nico_ik_leg_calc.h#L38" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/gamecore/animation/nico_ik_leg_calc.h#L38" title="The source on GitHub" aria-label="Source"></a>
 casts a ray at the ground under the foot's option node and keeps the point it hits as the target. The next two rows
-read the lower and upper leg. <code>nico_IK_legCalcAndSetUpper</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/gamecore/nico/nico_ik_upper_leaf.h#L14" title="The source on GitHub" aria-label="Source"></a>
+read the lower and upper leg. <code>nico_IK_legCalcAndSetUpper</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/gamecore/nico/nico_ik_upper_leaf.h#L14" title="The source on GitHub" aria-label="Source"></a>
 solves the leg as two bones and sets the thigh; the last row bends the shin. The solver bends the knee about the
 bone's X axis. For a mod colossus, see <a href="../tutorials/leg-ik.html">Feet on the ground</a>.</p>
 <figure class="aom-panels" id="feet-pair" style="--ratio: 720 / 654">
@@ -6532,7 +6560,7 @@ bone's X axis. For a mod colossus, see <a href="../tutorials/leg-ik.html">Feet o
 </figcaption>
 </figure>
 <p>Placing the hooves is not enough for a horse. Her front and hind legs stand at different heights on a slope, and her body
-has to follow. <code>nico_horseBodyExpression</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/gamecore/horse/horse_body_expression.h#L17" title="The source on GitHub" aria-label="Source"></a>
+has to follow. <code>nico_horseBodyExpression</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/gamecore/horse/horse_body_expression.h#L17" title="The source on GitHub" aria-label="Source"></a>
 does that. From four numbers, the ground heights at her front and rear, left and right feet, it moves and tilts her root,
 and bends her hips, spine, shoulders and neck a little.</p>
 <figure class="aom-panels" id="agro-slope" style="--ratio: 960 / 720">
@@ -6558,24 +6586,24 @@ way. These are two moments of her idle motion, so her tail and reins differ by t
 <ul>
 <li><strong>The target.</strong> The brain's script data names a gaze status per mode: what to look at (nothing, the player, a
   point) and how far round. Each tick <code>updateScriptDataSystem</code> passes it to <code>updateGazeCtrlWork</code>
-  <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/gamecore/animation/gaze_ctrl_work.h#L225" title="The source on GitHub" aria-label="Source"></a>,
+  <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/gamecore/animation/gaze_ctrl_work.h#L225" title="The source on GitHub" aria-label="Source"></a>,
   which hands the target to the character's gaze work.</li>
-<li><strong>The turn.</strong> In the IK chain, <code>nico_gazeHeadIK4</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/gamecore/animation/gaze_head_ik4.h#L28" title="The source on GitHub" aria-label="Source"></a>
+<li><strong>The turn.</strong> In the IK chain, <code>nico_gazeHeadIK4</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/gamecore/animation/gaze_head_ik4.h#L28" title="The source on GitHub" aria-label="Source"></a>
   compares where the head node points with where the target is. Within the limits it writes a turn and a pitch, each
   -1 to 1. It turns no bone itself. It is active only while the playing motion, and every addition motion playing,
   has flag bit 0.</li>
 </ul>
-<p>After the IK, <code>GetCharacterClassGazeAddMotions</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/manager/motion/motion_matrix_of_childs.h#L895" title="The source on GitHub" aria-label="Source"></a>
+<p>After the IK, <code>GetCharacterClassGazeAddMotions</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/motion/motion_matrix_of_childs.h#L895" title="The source on GitHub" aria-label="Source"></a>
 plays a short look motion on top of the pose, at the frame the turn and pitch pick. It runs only for characters whose
 definition turns the gaze on. Agro's leg chain (<code>HORSE_LOOKAT_FOOT</code>) starts with the same <code>nico_gazeHeadIK4</code> row.</p>
-<p>Wander looks differently. <code>nico_playerIK_attention_head</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/gamecore/player/player_control.h#L72" title="The source on GitHub" aria-label="Source"></a>
+<p>Wander looks differently. <code>nico_playerIK_attention_head</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/gamecore/player/player_control.h#L72" title="The source on GitHub" aria-label="Source"></a>
 turns his head, and <code>nico_playerIK_attention_chest</code> his chest; the playing motion's data says which, or neither. The
 target follows the camera: the colossus when the camera is turned to it (or when a script asks for it), else Agro
 while the camera is in its object-interest mode. With no target the turn is let go.</p>
 <p>For a mod colossus, see <a href="../tutorials/look-at.html">A head that follows the player</a>.</p>
 <h3 id="beard-and-fur">Beard and fur<a class="headerlink" href="#beard-and-fur" title="Permanent link">&para;</a></h3>
 <p><strong>Beard.</strong> Barba's data has a <code>MINOTOUR_BEARD_IK</code> chain. <code>nico_BeardTop</code> starts the chain at its first node.
-<code>nico_BeardNext</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/gamecore/animation/beard_ik.h#L172" title="The source on GitHub" aria-label="Source"></a>
+<code>nico_BeardNext</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/gamecore/animation/beard_ik.h#L172" title="The source on GitHub" aria-label="Source"></a>
 runs once per node. Each node keeps its own position and speed. Its next point comes from a pull toward the node
 above, a pull down and part of its own speed; it is then held at its bone's length. Rays keep it out of the body it
 hangs from and out of other collision. The joint is aimed at that point, limited to a turn speed and a largest angle.
@@ -6584,7 +6612,7 @@ hangs from and out of other collision. The joint is aimed at that point, limited
 triangles. Nothing in the animation code moves it. See <a href="climbing.html#what-can-be-held">Climbing</a>.</p>
 <h3 id="a-long-body">A long body<a class="headerlink" href="#a-long-body" title="Permanent link">&para;</a></h3>
 <p>Dirge, Phalanx and Hydrus are chains of joints that follow the path of the head. <code>nico_calcWormGenealogicalNodeHead</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/gamecore/boss/worm/worm_ik_work.h#L408" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/gamecore/boss/worm/worm_ik_work.h#L408" title="The source on GitHub" aria-label="Source"></a>
 runs once a tick for the first joint. Each time the joint behind the head has moved one step, it adds a point to a trail
 of 32 points, the oldest one making room. <code>nico_calcWormGenealogicalNodeNext</code> then runs once for each joint behind it: it
 finds the place on the trail one bone's length further back, on a curve through the points, and turns the joint before
@@ -6618,27 +6646,27 @@ the point where the head turned. Where the trail does not reach far enough back,
 joint behind it was a tick before.</p>
 <h3 id="hands-and-hanging">Hands and hanging<a class="headerlink" href="#hands-and-hanging" title="Permanent link">&para;</a></h3>
 <p>While Wander climbs, his motions run the <code>colfit</code> rows: <code>nico_player_colfit_Shoulder</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/gamecore/player/player_colfit_effectors.h#L435" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/gamecore/player/player_colfit_effectors.h#L435" title="The source on GitHub" aria-label="Source"></a>
 searches the collision near the shoulder for a point to reach and solves the arm as two bones, and the hand rows set
 the hands on it. Hanging motions run the <code>pendulum</code> rows, with the <code>PENDULUM</code> root kind swinging the body. Which hold
 he is on is decided elsewhere; see <a href="climbing.html">Climbing</a>.</p>
 <h2 id="after-the-pose">After the pose<a class="headerlink" href="#after-the-pose" title="Permanent link">&para;</a></h2>
 <p>Once the matrices are built, <code>UpdateLayoutClassGeometry</code> passes them on for drawing and the skinned meshes get their
 palettes. Then the cloth runs: <code>GetClothDynamics</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/manager/geometry/geometry_pointer/cloth_dynamics.h#L438" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/geometry/geometry_pointer/cloth_dynamics.h#L438" title="The source on GitHub" aria-label="Source"></a>
 moves Wander's <a href="../tutorials/cloth-chains.html#mantle-points">mantle</a>, his hair and Agro's bridle chains from the new pose. See
 <a href="../tutorials/cloth-chains.html">Cloth and chains</a>.</p>
 <p>The port adds two steps of its own at this point, both off unless chosen: the skirt bones of a player character that
 has them, and the big-head cheat.</p>
 <h2 id="one-tick">One tick<a class="headerlink" href="#one-tick" title="Permanent link">&para;</a></h2>
-<p>The control pass is the <code>st_controltarget</code> task <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/gamecore/stage/stage_manager.h#L550" title="The source on GitHub" aria-label="Source"></a>.
+<p>The control pass is the <code>st_controltarget</code> task <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/gamecore/stage/stage_manager.h#L550" title="The source on GitHub" aria-label="Source"></a>.
 It walks the characters: the one the camera follows gets the pad (<code>CharaCtrlPlayableControl</code>), the others run on their
 scripts (<code>CharaCtrlAIControl</code>). Both lead to <code>processCharaCtrlMailAndMotion</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/manager/character/charactrl_proc.h#L48" title="The source on GitHub" aria-label="Source"></a>,
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/character/charactrl_proc.h#L48" title="The source on GitHub" aria-label="Source"></a>,
 which works on the character and on the one it controls: Wander's control target is Agro while he rides.</p>
 <p>The geometry pass is the <code>st_defaultAI</code> task. It walks the characters on display through <code>execObjectWithNonTaskSwitch</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/gamecore/script/exec_object_with_non_task_switch.h#L40" title="The source on GitHub" aria-label="Source"></a>
-and <code>ExecCharaGeometry</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/manager/character/exec_chara_geometry.h#L29" title="The source on GitHub" aria-label="Source"></a>.
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/gamecore/script/exec_object_with_non_task_switch.h#L40" title="The source on GitHub" aria-label="Source"></a>
+and <code>ExecCharaGeometry</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/character/exec_chara_geometry.h#L29" title="The source on GitHub" aria-label="Source"></a>.
 The control task has priority 2 and the geometry task priority 4, and the script groups run in priority order (see
 <a href="tick.html">One frame</a>), so a character's motion is chosen before it is posed in the same tick.</p>
 <pre class="mermaid"><code>flowchart TD
@@ -6661,7 +6689,7 @@ The control task has priority 2 and the geometry task priority 4, and the script
         SK --&gt; C["GetClothDynamics&lt;br/&gt;cloth"]
     end
     S -- "later in the tick" --&gt; P</code></pre>
-<p><code>CalcRootFitting</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/manager/root_dynamics/calc_root_fitting.h#L9" title="The source on GitHub" aria-label="Source"></a>
+<p><code>CalcRootFitting</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/root_dynamics/calc_root_fitting.h#L9" title="The source on GitHub" aria-label="Source"></a>
 copies the blended pose into the one the rest of the pass works on. For a character whose definition turns root
 fitting on, it runs a terrain fit (<code>terrainFitWorkDispatcher</code>) instead.</p>
 <p>Some characters are updated less often. When a character's definition has a view-interval record, <code>ViewIntervalClip</code>
