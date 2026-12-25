@@ -1,0 +1,415 @@
+/* The Progress page (progress.md, assets/javascripts/progress.js): the function rework timelapse in the docs' look.
+   Each chart sits in a framed panel on a solid ground, so the label masks and hollow dots that paint the ground
+   colour match what is behind them. The four series take the site's progression colours from aom.css.
+   No divider lines: headings, figures and table rows are set apart by space, weight and a faint row fill. */
+
+.pg {
+  --pg-ink: rgba(var(--aom-ink), 1);
+  --pg-dim: rgba(var(--aom-ink), 0.72);
+  --pg-faint: rgba(var(--aom-ink), 0.64);
+  --pg-mute: rgba(var(--aom-ink), 0.45);
+  --pg-era: rgba(var(--aom-ink), 0.06);
+  --pg-bg: var(--aom-popup, var(--aom-ground));
+  --pg-s1: rgb(var(--aom-teal, 47, 174, 152));
+  --pg-s2: rgb(var(--aom-amber, 196, 146, 58));
+  --pg-s3: rgb(var(--aom-rose, 217, 101, 159));
+  --pg-s4: rgb(var(--aom-azure, 110, 186, 240));
+}
+[data-md-color-scheme="default"] .pg {
+  --pg-s1: rgb(var(--aom-teal, 6, 143, 120));
+  --pg-s2: rgb(var(--aom-amber, 168, 119, 10));
+  --pg-s3: rgb(var(--aom-rose, 184, 67, 127));
+  --pg-s4: rgb(var(--aom-azure, 14, 98, 158));
+}
+
+.md-typeset .pg .pg-headline {
+  margin: 0;
+  max-width: 34em;
+  font-size: 1.35em;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--pg-ink);
+  text-wrap: balance;
+}
+.md-typeset .pg h2 {
+  margin: 2em 0 0.5em;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.md-typeset .pg .pg-lede {
+  margin: 0.8em 0 0;
+  max-width: 46em;
+  color: var(--pg-dim);
+}
+
+/* ---------------------------------------------------------------- controls: the popup frame */
+
+.md-typeset .pg .pg-btn,
+.md-typeset .pg .pg-tg,
+.md-typeset .pg .pg-q,
+.md-typeset .pg .pg-hits button {
+  font-family: inherit;
+  color: var(--pg-ink);
+  background: var(--aom-button);
+  border: 2px solid var(--aom-frame);
+  border-radius: var(--aom-radius, 7px);
+  box-shadow: 2px 2px 0 var(--aom-frame-shadow);
+}
+.md-typeset .pg .pg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 1em;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.md-typeset .pg .pg-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+.md-typeset .pg .pg-btn:hover,
+.md-typeset .pg .pg-hits button:hover,
+.md-typeset .pg .pg-tg:hover,
+.md-typeset .pg .pg-q:hover,
+.md-typeset .pg .pg-q:focus {
+  color: var(--aom-lit);
+  background: var(--aom-button-hover);
+}
+
+.md-typeset .pg .pg-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 1.4em 0 0;
+  padding: 0;
+  border: 0;
+}
+.md-typeset .pg .pg-kinds legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 0.88em;
+  color: var(--pg-dim);
+}
+.md-typeset .pg .pg-tg {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 0.2em 12px;
+  font-size: 0.88em;
+  line-height: 1.3;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s;
+}
+.md-typeset .pg .pg-tg input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--aom-lit);
+}
+.md-typeset .pg .pg-tg:has(input:focus-visible) {
+  outline: 2px solid var(--aom-lit);
+  outline-offset: 2px;
+}
+.md-typeset .pg .pg-tg input:focus-visible {
+  outline: none;
+}
+.md-typeset .pg .pg-tg:has(input:not(:checked)) {
+  color: var(--pg-dim);
+  background: transparent;
+  text-decoration: line-through;
+}
+
+/* ---------------------------------------------------------------- where the scrubber is */
+
+.md-typeset .pg .pg-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 1.4em;
+}
+.md-typeset .pg .pg-when {
+  font-size: 1.15em;
+  font-weight: 700;
+  color: var(--pg-ink);
+}
+.md-typeset .pg .pg-count {
+  font-size: clamp(32px, 5.4vw, 52px);
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--pg-ink);
+  font-variant-numeric: tabular-nums;
+}
+.md-typeset .pg .pg-count small {
+  font-size: clamp(16px, 2.2vw, 20px);
+  font-weight: 400;
+  color: var(--pg-dim);
+}
+.md-typeset .pg .pg-ms {
+  margin: 0;
+  min-height: 1.55em;
+  font-size: 0.88em;
+  color: var(--pg-dim);
+}
+
+/* ---------------------------------------------------------------- the charts */
+
+.md-typeset .pg .pg-panel {
+  margin-top: 16px;
+  padding: 10px 12px 6px;
+  background: var(--pg-bg);
+  border: 2px solid var(--aom-frame);
+  border-radius: var(--aom-radius, 7px);
+  box-shadow: 2px 2px 0 var(--aom-frame-shadow);
+}
+.md-typeset .pg .pg-ch {
+  display: block;
+  width: 100%;
+  font-size: 13px;
+  text-shadow: none;
+  touch-action: pan-y;
+}
+.pg-ch .gl { stroke: var(--aom-rule); stroke-width: 1; }
+.pg-ch .ax { stroke: var(--pg-dim); stroke-width: 1; }
+.pg-ch .tk { fill: var(--pg-dim); font-variant-numeric: tabular-nums; }
+.pg-ch .era { fill: var(--pg-era); }
+.pg-ch .swl { stroke: var(--pg-ink); stroke-width: 2; }
+.pg-ch .eralb { fill: var(--pg-ink); font-weight: 700; }
+.pg-ch .strip.p { fill: var(--aom-rule); }
+.pg-ch .strip.r { fill: var(--aom-frame); opacity: 0.45; }
+.pg-ch .ln { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.pg-ch .cur { stroke: var(--pg-ink); stroke-width: 1; }
+.pg-ch .m { fill: var(--pg-dim); opacity: 0.45; cursor: pointer; }
+.pg-ch line.m { stroke: var(--pg-dim); }
+.pg-ch text.m { fill: var(--pg-faint); opacity: 1; }
+.pg-ch .m.past { fill: var(--pg-ink); opacity: 1; }
+.pg-ch .lb { fill: var(--pg-bg); }
+.pg-ch .bar { fill: var(--pg-s1); }
+.pg-ch .bar.z { fill: var(--pg-mute); }
+
+.md-typeset .pg .pg-scrub {
+  --p: 100%;
+  display: block;
+  height: 36px;
+  margin: 4px 0 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.pg-scrub::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--pg-ink) var(--p), var(--aom-soft) var(--p));
+}
+.pg-scrub::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--aom-soft);
+}
+.pg-scrub::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--pg-ink);
+}
+.pg-scrub::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--pg-ink);
+  border: 3px solid var(--pg-bg);
+  box-shadow: 0 0 0 1px var(--aom-frame);
+  -webkit-appearance: none;
+}
+.pg-scrub::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--pg-ink);
+  border: 3px solid var(--pg-bg);
+  box-shadow: 0 0 0 1px var(--aom-frame);
+}
+
+/* ---------------------------------------------------------------- legends and figures */
+
+.md-typeset .pg .pg-lg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0.6em 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.82em;
+  color: var(--pg-dim);
+}
+.md-typeset .pg .pg-lg li {
+  margin: 0;
+}
+.md-typeset .pg .pg-sw {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+.md-typeset .pg .pg-sw--l {
+  height: 3px;
+  border-radius: 2px;
+  vertical-align: 3px;
+}
+.md-typeset .pg .pg-sw--era {
+  box-sizing: border-box;
+  background: var(--pg-era);
+  border: 1px solid var(--aom-soft);
+}
+.md-typeset .pg .pg-dot {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 50%;
+}
+
+.md-typeset .pg .pg-figs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 20px;
+  margin: 2.6em 0 0;
+}
+.md-typeset .pg .pg-figs div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+}
+.md-typeset .pg .pg-figs dd {
+  margin: 0;
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--pg-ink);
+}
+.md-typeset .pg .pg-figs dt {
+  font-size: 0.82em;
+  font-weight: 400;
+  color: var(--pg-dim);
+}
+
+/* ---------------------------------------------------------------- the histogram and the table */
+
+.md-typeset .pg .pg-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 2.4em;
+}
+/* Two columns only when the page column itself is wide enough, sidebars or not. */
+.md-typeset .pg {
+  container-type: inline-size;
+}
+@container (min-width: 40rem) {
+  .md-typeset .pg .pg-two {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.md-typeset .pg .pg-table .md-typeset__scrollwrap {
+  margin: 16px 0 0;
+}
+.md-typeset .pg .pg-table .md-typeset__table {
+  display: block;
+  width: 100%;
+  padding: 0 4px 4px 0;
+}
+.md-typeset .pg .pg-table table:not([class]) {
+  display: table;
+  width: 100%;
+  margin: 0;
+}
+.md-typeset .pg .pg-table th,
+.md-typeset .pg .pg-table td {
+  border: 0;
+}
+.md-typeset .pg .pg-table tbody tr:nth-child(odd) {
+  background: rgba(var(--aom-ink), 0.05);
+}
+.md-typeset .pg .pg-table tbody tr:hover {
+  background: rgba(var(--aom-ink), 0.1);
+}
+.md-typeset .pg .pg-table td:first-child {
+  overflow-wrap: anywhere;
+}
+.md-typeset .pg .pg-table .pg-n {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- the lookup */
+
+.md-typeset .pg .pg-q {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 1em;
+}
+.md-typeset .pg .pg-q::placeholder {
+  color: var(--pg-dim);
+}
+.md-typeset .pg .pg-hits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0.8em 0 0;
+  padding: 0;
+  list-style: none;
+}
+.md-typeset .pg .pg-hits li {
+  max-width: 100%;
+  margin: 0;
+}
+.md-typeset .pg .pg-hits button {
+  max-width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 0.88em;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.md-typeset .pg .pg-hits button[aria-pressed="true"] {
+  font-weight: 700;
+  color: var(--aom-lit);
+  background: var(--aom-button-hover);
+}
+.md-typeset .pg .pg-fx {
+  margin: 0.6em 0 0;
+  font-size: 0.88em;
+  color: var(--pg-dim);
+}
+.md-typeset .pg .pg-note {
+  margin: 2.2em 0 0;
+  max-width: 46em;
+  font-size: 0.88em;
+  color: var(--pg-dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-typeset .pg .pg-btn,
+  .md-typeset .pg .pg-tg,
+  .md-typeset .pg .pg-hits button {
+    transition: none;
+  }
+}

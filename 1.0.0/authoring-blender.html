@@ -1,0 +1,7873 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Playing Awakening of Mono, how it works, making Lua mods for it, and working on it.">
+      
+      
+      
+        <link rel="canonical" href="https://awakening-of-mono.github.io/awakening-of-mono/1.0.0/authoring-blender.html">
+      
+      
+        <link rel="prev" href="formats.html">
+      
+      
+        <link rel="next" href="workbench.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>Authoring a colossus in Blender - Awakening of Mono</title>
+      
+    
+    
+      <link rel="stylesheet" href="assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="assets/stylesheets/aom.css">
+    
+      <link rel="stylesheet" href="assets/stylesheets/code.css">
+    
+      <link rel="stylesheet" href="assets/stylesheets/progress.css">
+    
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <script>
+    (function () {
+      try {
+        var palette = localStorage.getItem("aom-code-palette");
+        var theme = localStorage.getItem("aom-code-theme");
+        if (["lavender", "forbidden", "two", "ember", "quiet"].indexOf(palette) >= 0)
+          document.documentElement.setAttribute("data-aom-code-palette", palette);
+        if (theme === "dark" || theme === "light")
+          document.documentElement.setAttribute("data-aom-code-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#authoring-a-colossus-in-blender" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      <header class="md-header aom-header" data-md-component="header">
+  <div class="aom-header__inner">
+    <a class="aom-mark" href="index.html" aria-label="Awakening of Mono: home" data-tip="Home" data-md-component="logo">
+      <img class="aom-mark__eye" src="assets/images/app_icon.png" alt="" width="34" height="34">
+      <img class="aom-mark__word aom-mark__word--on-dark" src="assets/images/v6_flat_on-dark.svg" alt="" width="167" height="18">
+      <img class="aom-mark__word aom-mark__word--on-light" src="assets/images/v6_flat_on-light.svg" alt="" width="167" height="18">
+    </a>
+    <div class="aom-nav">
+      <label class="aom-navbtn" for="__drawer" role="button" tabindex="0" data-tip="Menu: the sections and their pages">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>
+        <span>Menu</span>
+      </label>
+      
+        
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+      
+        
+          
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="play/index.html" class="md-tabs__link">
+          
+  
+  
+  Play
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+        
+      
+        
+          
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="game/index.html" class="md-tabs__link">
+          
+  
+  
+  How the game works
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+        
+      
+        
+          
+  
+  
+  
+    
+  
+  
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="mods/index.html" class="md-tabs__link">
+          
+  
+  
+  Mods
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+        
+      
+        
+          
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="contributing/index.html" class="md-tabs__link">
+          
+  
+  
+  Contributing
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+        
+      
+        
+          
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="port/index.html" class="md-tabs__link">
+          
+  
+  
+  The port
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+        
+      
+    </ul>
+  </div>
+</nav>
+      
+    </div>
+    <div class="aom-ext">
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Light theme" data-tip="Switch to the light theme"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" data-tip="Switch to the light theme" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Dark theme" data-tip="Switch to the dark theme"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" data-tip="Switch to the dark theme" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+      
+        <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+      
+      
+        
+        
+          <label class="md-header__button md-icon" for="__search" role="button" tabindex="0" aria-label="Search" data-tip="Search">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+          </label>
+          <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+        
+      
+      
+      <a class="aom-ext__link" href="https://awakeningofmono.org/" aria-label="Awakening of Mono website" data-tip="Awakening of Mono website">
+  <svg class="aom-stroke" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9s1.2-6.4 3.7-9z"/></svg>
+</a>
+
+  <a class="aom-ext__link" href="https://github.com/awakening-of-mono/awakening-of-mono" aria-label="GitHub" data-tip="GitHub">
+    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+  </a>
+
+<a class="aom-ext__link" href="https://discord.gg/cxHx6m6aqU" aria-label="Discord" data-tip="Discord">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.028C.533 9.046-.32 13.58.099 18.058a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.042-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+</a>
+
+  <a class="aom-ext__link" href="https://www.reddit.com/r/awakeningofmono" aria-label="Reddit" data-tip="Reddit">
+
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0C5.373 0 0 5.373 0 12c0 3.314 1.343 6.314 3.515 8.485l-2.286 2.286C.775 23.225 1.097 24 1.738 24H12c6.627 0 12-5.373 12-12S18.627 0 12 0Zm4.388 3.199c1.104 0 1.999.895 1.999 1.999 0 1.105-.895 2-1.999 2-.946 0-1.739-.657-1.947-1.539v.002c-1.147.162-2.032 1.15-2.032 2.341v.007c1.776.067 3.4.567 4.686 1.363.473-.363 1.064-.58 1.707-.58 1.547 0 2.802 1.254 2.802 2.802 0 1.117-.655 2.081-1.601 2.531-.088 3.256-3.637 5.876-7.997 5.876-4.361 0-7.905-2.617-7.998-5.87-.954-.447-1.614-1.415-1.614-2.538 0-1.548 1.255-2.802 2.803-2.802.645 0 1.239.218 1.712.585 1.275-.79 2.881-1.291 4.64-1.365v-.01c0-1.663 1.263-3.034 2.88-3.207.188-.911.993-1.595 1.959-1.595Zm-8.085 8.376c-.784 0-1.459.78-1.506 1.797-.047 1.016.64 1.429 1.426 1.429.786 0 1.371-.369 1.418-1.385.047-1.017-.553-1.841-1.338-1.841Zm7.406 0c-.786 0-1.385.824-1.338 1.841.047 1.017.634 1.385 1.418 1.385.785 0 1.473-.413 1.426-1.429-.046-1.017-.721-1.797-1.506-1.797Zm-3.703 4.013c-.974 0-1.907.048-2.77.135-.147.015-.241.168-.183.305.483 1.154 1.622 1.964 2.953 1.964 1.33 0 2.47-.81 2.953-1.964.057-.137-.037-.29-.184-.305-.863-.087-1.795-.135-2.769-.135Z"/></svg>
+</a>
+<a class="aom-ext__link" href="https://gamebanana.com/games/26776" aria-label="GameBanana" data-tip="GameBanana: mods">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M18.25 0.50C18.36 0.84 18.73 1.91 18.88 2.54C19.02 3.16 19.00 3.89 19.15 4.24C19.29 4.59 19.48 4.33 19.75 4.63C20.01 4.93 20.44 5.37 20.76 6.02C21.08 6.68 21.50 7.54 21.69 8.57C21.88 9.59 22.05 10.88 21.89 12.17C21.73 13.46 21.38 14.99 20.73 16.32C20.07 17.64 19.08 19.05 17.96 20.10C16.84 21.15 15.36 22.06 14.00 22.62C12.64 23.19 11.09 23.43 9.79 23.50C8.49 23.57 7.21 23.29 6.21 23.02C5.20 22.75 4.37 22.25 3.75 21.87C3.12 21.48 2.72 21.01 2.45 20.70C2.18 20.40 2.17 20.16 2.11 20.05L2.79 17.31C2.87 17.24 3.00 17.05 3.27 16.85C3.54 16.64 3.96 16.38 4.39 16.08C4.82 15.78 5.35 15.42 5.82 15.04C6.30 14.66 6.81 14.22 7.26 13.80C7.71 13.38 8.13 12.92 8.54 12.51C8.95 12.10 9.31 11.71 9.72 11.33C10.12 10.95 10.54 10.61 10.97 10.22C11.40 9.84 11.87 9.45 12.31 9.02C12.75 8.59 13.20 8.12 13.59 7.67C13.98 7.22 14.34 6.72 14.64 6.32C14.95 5.92 15.21 5.52 15.42 5.27C15.62 5.03 15.87 5.11 15.88 4.84C15.88 4.56 15.62 4.05 15.43 3.62C15.23 3.19 14.81 2.47 14.69 2.24ZM17.37 6.76C17.44 6.89 17.69 7.15 17.79 7.55C17.88 7.96 18.07 8.52 17.95 9.21C17.84 9.89 17.47 10.88 17.12 11.67C16.77 12.45 16.33 13.21 15.84 13.91C15.35 14.60 14.78 15.26 14.16 15.85C13.55 16.45 12.87 16.99 12.15 17.45C11.43 17.91 10.65 18.32 9.86 18.64C9.06 18.96 8.06 19.28 7.37 19.37C6.68 19.45 6.13 19.25 5.73 19.14C5.32 19.02 5.08 18.77 4.95 18.69L4.95 18.69C5.07 18.61 5.35 18.37 5.70 18.18C6.06 17.98 6.50 17.75 7.09 17.53C7.67 17.32 8.53 17.17 9.21 16.90C9.89 16.62 10.55 16.27 11.16 15.88C11.77 15.48 12.35 15.02 12.88 14.52C13.40 14.01 13.89 13.45 14.31 12.85C14.73 12.26 15.11 11.61 15.41 10.95C15.71 10.28 15.90 9.43 16.13 8.85C16.37 8.28 16.62 7.84 16.83 7.49C17.04 7.14 17.28 6.88 17.37 6.76Z"/></svg>
+</a>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll(".aom-header label[role=button]").forEach(function (label) {
+      label.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          label.click();
+        }
+      });
+    });
+  </script>
+</header>
+<div class="aom-under">
+  
+  <div class="aom-versions">
+    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.0.0</b></span>
+    <span class="aom-version" tabindex="0" data-tip="The mod API version the game provides; a mod's api in mod.json may not be higher.">Mod API <b>2</b></span>
+  </div>
+
+</div>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="index.html" title="Awakening of Mono" class="md-nav__button md-logo" aria-label="Awakening of Mono" data-md-component="logo">
+      <img src="assets/images/app_icon.png" alt="">
+    </a>
+    Awakening of Mono
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Play
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Play
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="play/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="play/first-start.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your copy of the game
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="play/saves.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saves and settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="play/mods.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mods
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="play/crash-reports.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Crash reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Settings
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="play/options.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Options
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="play/enhancements.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Enhancements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="play/touch-controls.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Touch controls
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extras
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Extras
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="play/extras.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="play/extras/mono.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Playing as Mono
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="play/extras/coop.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Co-op
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="play/extras/achievements.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Achievements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="play/extras/restored-items.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Restored items
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="play/extras/boss-rush.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Boss Rush
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="play/extras/records.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Records
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="play/extras/photo-mode.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Photo mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="play/extras/skins.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Skins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How the game works
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    How the game works
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_1" id="__nav_3_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About the game
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    About the game
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="game/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="game/original-and-new.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Original and new
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="game/glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="game/interviews.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The interviews
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A frame
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    A frame
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="game/tick.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    One frame
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="game/rendering.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Drawing a frame
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The world
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The world
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="game/stages.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="game/fog-and-light.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fog and light
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="game/sound.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sound and music
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Characters
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Characters
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="game/colossus.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A colossus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="game/climbing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Climbing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="game/animation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Animation and IK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="game/agro-and-wildlife.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agro and wildlife
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Data
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="game/data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Game data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="game/save-data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Save data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mods
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Mods
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_1" id="__nav_4_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="mods/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="mods/examples.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Example mods
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="getting-started/what-is-a-mod.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What a mod is
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="getting-started/installing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installing a mod
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="getting-started/mod-json.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    mod.json
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="getting-started/folder-layout.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Folder layout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="getting-started/developer-mode.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="getting-started/vscode.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VS Code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/first-mod.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A first mod
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/callbacks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Callbacks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/hooks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hooks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/game-data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Game data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/colossus-fight.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A colossus fight
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/table-brain.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A brain written as data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/colossus-paths.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A path to walk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/look-at.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A head that follows the player
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/leg-ik.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feet on the ground
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/several-colossi.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Several colossi at once
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/colossus-from-a-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building a colossus from a model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/route-tests.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Route tests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/arena.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An arena
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/replacing-assets.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Replacing the game's files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/input-screen-sound-text.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Buttons, the screen, sounds and text
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/cutscenes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cutscenes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/shrine-lines-and-hints.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dormin's lines and hints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/world-map-progress.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The sword's light, the map and saved progress
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/fog-and-light.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fog and light
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/sky-and-weather.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sky and weather
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/music-and-sound.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Music and ambient sound
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/terrain-chip.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A piece of the world's ground
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/creatures-and-agro.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Creatures and Agro
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/water.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Water
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/placed-objects.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Objects placed in the world
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/breakables.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Breaking ruins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/another-mount.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Another mount
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/player-abilities.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Player abilities and items
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/particle-effects.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Particle effects of your own
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/cloth-chains.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloth and chains
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/rope.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A rope to swing on
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/ball.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A beach ball
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/pool.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A pool in the map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tutorials/lounger.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A place to lie down
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/api_changes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API changes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/api/core.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Core
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/api/data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Game data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/api/hook.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hooks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/api/colossus.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Colossus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/api/arena.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arena
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/api/interface.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Input, screen, sound and text
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/api/cutscene.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cutscenes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/api/shrine.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shrine and hints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/api/world.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    World and map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/api/ambient.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fog and light
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/api/weather.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sky and weather
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/api/music.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Music and sound
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/api/terrain.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terrain
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/api/wildlife.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Creatures and Agro
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/api/water.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Water
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/api/player.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Player
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/api/photo.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Photo mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/api/placed.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Placed objects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/api/effect.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Particle effects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/api/cloth.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloth and chains
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/api/ball.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Balls
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hookable functions
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hookable functions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/a.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/b.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    B
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/c.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/d.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    D
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/e.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    E
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/f.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    F
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/g.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    G
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/h.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    H
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/i.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    I
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/j.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    J
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/k.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    K
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/l.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    L
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/m.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/n.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    N
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/o.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/p.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    P
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/q.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Q
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/r.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/s.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/t.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    T
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/u.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    U
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/v.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    V
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/w.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    W
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/x.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    X
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/y.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Y
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/z.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Z
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/functions/other.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Other
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_5" id="__nav_4_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Game data
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Game data
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/data/cells.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cells
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reference/data/views.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Struct views
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_6" id="__nav_4_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tools
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="formats.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Formats
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Authoring a colossus in Blender
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="authoring-blender.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Authoring a colossus in Blender
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-add-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The add-on
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#marking-a-material" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Marking a material
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#surface-kinds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Surface kinds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#textures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Textures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-games-own-textures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The game's own textures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#moss-dirt-and-wear" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Moss, dirt and wear
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fur" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fur
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#weak-points" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Weak points
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ledges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ledges
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#eyes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Eyes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-rig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The rig
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#motions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Motions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#legs-that-fit-the-ground" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Legs that fit the ground
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chains-hair-tails-and-hanging-things" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chains: hair, tails and hanging things
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#root-height" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Root height
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-games-own-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The game's own models
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#collision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Collision
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#export-and-import" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Export and import
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#checking-what-you-got" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checking what you got
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#checking-the-climb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checking the climb
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#arena-pieces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Arena pieces
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="workbench.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The colossus workbench
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_1" id="__nav_5_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Working on the port
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Working on the port
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="contributing/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="contributing/building.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="contributing/rules.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The rules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="contributing/gates.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checking a change
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docs and the mod API
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Docs and the mod API
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="contributing/docs.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="contributing/mod-api.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changing the mod API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The port
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The port
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_1" id="__nav_6_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How it was rebuilt
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    How it was rebuilt
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="port/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="port/from-the-disc.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From the disc to names
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="port/reading-the-code.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reading the code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="port/function-by-function.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Porting function by function
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="port/retail-switch.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The retail switch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="port/checking.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checking every change
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Progress
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="progress.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The rework timelapse
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-add-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The add-on
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#marking-a-material" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Marking a material
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#surface-kinds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Surface kinds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#textures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Textures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-games-own-textures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The game's own textures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#moss-dirt-and-wear" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Moss, dirt and wear
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fur" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fur
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#weak-points" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Weak points
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ledges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ledges
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#eyes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Eyes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-rig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The rig
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#motions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Motions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#legs-that-fit-the-ground" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Legs that fit the ground
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chains-hair-tails-and-hanging-things" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chains: hair, tails and hanging things
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#root-height" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Root height
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-games-own-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The game's own models
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#collision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Collision
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#export-and-import" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Export and import
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#checking-what-you-got" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checking what you got
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#checking-the-climb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checking the climb
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#arena-pieces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Arena pieces
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="authoring-a-colossus-in-blender">Authoring a colossus in Blender<a class="headerlink" href="#authoring-a-colossus-in-blender" title="Permanent link">&para;</a></h1>
+<div class="admonition note">
+<p class="admonition-title">In progress</p>
+<p>The material names and the tools may change between releases. The import itself is described in <a href="formats.html">Formats</a>.</p>
+</div>
+<p>A colossus made in Blender (or any tool that exports glTF) is imported with <code>tools/import_gltf.py</code>. What each part of
+the body does in the game comes from its <strong>material</strong>: whether it can be climbed, what it is made of, and which weak
+point it belongs to. You set this in Blender; no code is needed.</p>
+<p>The <strong>Awakening of Mono Colossus</strong> add-on does all of it from Blender: it marks the materials, adds the rig, fills the
+motion slots, picks the game's textures, and exports and imports the model with one button, showing the import's
+report. Without it, everything below works by hand: the custom properties, a map file written in a text editor, and
+the import run from the command line.</p>
+<h2 id="the-add-on">The add-on<a class="headerlink" href="#the-add-on" title="Permanent link">&para;</a></h2>
+<p><strong>Blender 5.3 or later.</strong> The add-on is a Blender extension; it is tested on Blender 5.3.0, the newest release when
+it was made (its Python is 3.13).</p>
+<ol>
+<li><strong>Package it.</strong> In the repository: <code>python tools/package_blender_addon.py</code> writes <code>dist/aom_colossus-&lt;version&gt;.zip</code>,
+   with the Python tools it runs inside it (no checkout is needed to use it).</li>
+<li><strong>Install it.</strong> Blender, Edit, Preferences, Get Extensions, the menu at the top right, <strong>Install from Disk</strong>, the
+   zip. It appears as <em>Awakening of Mono Colossus</em>.</li>
+<li>
+<p><strong>Point it at your game.</strong> The first time Blender opens with the add-on (and whenever something is missing) a
+   setup window opens by itself: pick your <code>NICO.DAT</code> (or the game's folder holding it), check the folders it writes
+   to, and it installs Pillow and xxhash at once, showing the progress. <strong>Done</strong> closes it; <strong>Cancel</strong> leaves it for
+   later, once a session, and the sidebar's <strong>Set up</strong> button opens it again. The same settings are in the
+   preferences; each field has a folder or file picker and says at once whether the path is right:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tools folder (developers)</td>
+<td>optional: a checkout's <code>tools</code> folder to run instead of the tools bundled with the add-on; picking the checkout's root fills in its <code>tools</code> folder</td>
+</tr>
+<tr>
+<td>NICO.DAT</td>
+<td><code>NICO.DAT</code> from your own copy of the game</td>
+</tr>
+<tr>
+<td>Work folder</td>
+<td>where the template made from your game goes (default <code>aom_colossus</code> in your home folder)</td>
+</tr>
+<tr>
+<td>Game textures</td>
+<td>where the game's textures are exported for the preview (default <code>aom_game_textures</code> in your home folder)</td>
+</tr>
+<tr>
+<td>Game assets</td>
+<td>where <strong>Import from game</strong> reads the game's models to (default <code>aom_game_assets</code> in your home folder)</td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p><strong>Pillow and xxhash.</strong> The tools run with Blender's own Python, which has numpy but not Pillow (the textures) or
+   xxhash (the texture export). The setup window installs them once, from the internet, into a folder of the add-on's
+   own; the preferences' <strong>Install Pillow and xxhash</strong> does the same and <strong>Check</strong> says what is there.</p>
+</li>
+<li><strong>Make the template.</strong> Every colossus takes the place of Dormin's giant form (its group 136, the game object
+   <code>DORMIN_P</code>): its skeleton, motion slots and collision groups. The <strong>Make the template from the game</strong> button in the
+   3D view's sidebar (the <em>Colossus</em> tab) extracts it from your <code>NICO.DAT</code> into the work folder. It stays on your
+   machine: the add-on holds none of the game's data, and the template never goes into a mod.</li>
+</ol>
+<p>Until all are done, the top of the sidebar's <em>Colossus</em> tab lists what is missing: the tools, <code>NICO.DAT</code>, Pillow and
+xxhash, the template.</p>
+<p><strong>Long work runs in the background.</strong> Import from game, Read the game's list, Install Pillow and xxhash, Check, Make
+the template, Export game textures, Export and import and Check only each start a tool and return at once: Blender
+keeps working, the sidebar's <em>Progress</em> panel (and the preferences, for the install) shows the step, a bar, the
+latest output and a <strong>Cancel</strong> button (Esc also stops it), and the status bar shows the step. One runs at a time.
+When it ends, the panel says what happened (what was imported and where, or why it failed); <strong>Show the log</strong> opens
+the whole output, also kept in the text block <em>aom_colossus log</em>. The game's list and each asset read from the game
+are kept in the <em>Game assets</em> folder for your <code>NICO.DAT</code>, so the second time is quick. Texture previews load a few
+at a time with a plain icon until they are in.</p>
+<p>The sidebar's <em>Colossus</em> tab works on the selected armature (or the armature of the selected mesh). Its sections
+are below, each where its subject is described; <strong>Open a map</strong> fills them from an existing map file, such as a
+sample's.</p>
+<h2 id="marking-a-material">Marking a material<a class="headerlink" href="#marking-a-material" title="Permanent link">&para;</a></h2>
+<p>The add-on's <strong>Colossus surface</strong> panel (Material Properties) sets all of this per material: the kind, climbable
+(as the kind, yes or no), the weak point (0 for none), overlay, death mask, weak-point glow, game texture and game
+overlay. It writes the custom properties of point 2 below, and nothing else.</p>
+<p>Three ways, the later one winning:</p>
+<ol>
+<li><strong>The material's name.</strong> Start the name with any of the words below, joined by <code>_</code>:
+   <code>fur_climb_back</code>, <code>armor_shell</code>, <code>skin_weak2_head</code>. The words are read from the start of the name and stop at the
+   first word that is not one of them.</li>
+<li>
+<p><strong>Custom properties on the material</strong> (Material Properties, Custom Properties). Blender exports them to glTF as the
+   material's <code>extras</code> when <strong>Include, Custom Properties</strong> is ticked in the glTF export settings.</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>aom_surface</code></td>
+<td>one of the surface kinds below, as text</td>
+</tr>
+<tr>
+<td><code>aom_climb</code></td>
+<td><code>true</code> or <code>false</code> (a Boolean property)</td>
+</tr>
+<tr>
+<td><code>aom_weak_point</code></td>
+<td>a weak point number, 1 to 12 (an Integer property)</td>
+</tr>
+<tr>
+<td><code>aom_overlay</code></td>
+<td><code>true</code>: the material has a second texture drawn over its base colour (below)</td>
+</tr>
+<tr>
+<td><code>aom_game_texture</code></td>
+<td>the name of one of the game's textures, drawn instead of the material's image (below)</td>
+</tr>
+<tr>
+<td><code>aom_game_overlay</code></td>
+<td>the name of one of the game's textures, drawn as the second texture (below)</td>
+</tr>
+<tr>
+<td><code>aom_death_mask</code></td>
+<td><code>true</code>: the black blood of a colossus's death spreads over this material from the wound. Its triangles are written once more as a death-mask surface, as the game's colossi have them; the stain grows over the material's UV map, so lay the body out once over the 0..1 square</td>
+</tr>
+<tr>
+<td><code>aom_weak_texture</code></td>
+<td><code>true</code>: the material's textures (its base colour, then its overlay) are its weak point's glow textures (below); needs <code>aom_weak_point</code></td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p><strong>The import's map file</strong>, for a model you cannot edit: <code>"materials": { "&lt;material name&gt;": { "surface": "fur",
+   "climb": true, "weak_point": 2, "overlay": true, "game_texture": "sz_iwa_k5", "death_mask": true,
+   "weak_texture": true } }</code>. A map can also set these per skeleton node, for the triangles that follow that
+   node: <code>"nodes": { "&lt;node name&gt;": { "weak_point": 1 } }</code>.</p>
+</li>
+</ol>
+<p>A material with none of these is <code>default_surface</code> from the map file (<code>skin</code> when the map does not say).</p>
+<h2 id="surface-kinds">Surface kinds<a class="headerlink" href="#surface-kinds" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th><code>aom_surface</code></th>
+<th>Climbable unless <code>aom_climb</code> says otherwise</th>
+<th>What the game is told</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>skin</code></td>
+<td>yes</td>
+<td>Material SKIN</td>
+</tr>
+<tr>
+<td><code>fur</code></td>
+<td>yes</td>
+<td>Material FUR (the fur of the game's own colossi)</td>
+</tr>
+<tr>
+<td><code>armor</code></td>
+<td>no</td>
+<td>Material STONE (the armour plates of the game's own colossi)</td>
+</tr>
+<tr>
+<td><code>stone</code></td>
+<td>no</td>
+<td>Material STONE</td>
+</tr>
+<tr>
+<td><code>rock</code></td>
+<td>no</td>
+<td>Material ROCK</td>
+</tr>
+<tr>
+<td><code>metal</code></td>
+<td>no</td>
+<td>Material METAL</td>
+</tr>
+<tr>
+<td><code>wood</code></td>
+<td>no</td>
+<td>Material WOOD</td>
+</tr>
+<tr>
+<td><code>bone</code></td>
+<td>no</td>
+<td>Material BONE</td>
+</tr>
+<tr>
+<td><code>eye</code></td>
+<td>no</td>
+<td>Material SKIN, drawn with the character's eye surface</td>
+</tr>
+<tr>
+<td><code>sigil</code></td>
+<td>no</td>
+<td>Material SKIN, drawn as the colossi's weak-point sigils (below)</td>
+</tr>
+<tr>
+<td><code>push_wall</code></td>
+<td>no</td>
+<td>A wall only for a falling player, passed through on foot (no material; ACTION 25, as the colossi's wall collision)</td>
+</tr>
+<tr>
+<td><code>fly_wall</code></td>
+<td>no</td>
+<td>A wall only for a falling, tripping or blown-off player (ACTION 26)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Climbable</strong> is what the player can grab. The game lets a hand hold a colossus's surface unless that surface is
+marked slippery; every climbable surface of the game's own colossi carries the same two marks the importer writes
+(a colossus surface that can be damaged), and every armour plate the slippery one. The material (SKIN, FUR, STONE ...)
+is the game's own list of what a surface is made of; it is written as the game's colossi have it, but which sounds or
+effects it changes has not been traced yet.</p>
+<p><strong>Advanced.</strong> The material panel's <em>Collision attribute, advanced</em> sets the game's own fields of the collision word
+over the kind: <em>Action</em> (an edge held with both hands, an edge not hung from, a horse slip ...), <em>Etc</em> (the sword
+bounces off, arrows pass through, a danger floor ...), <em>Camera option</em>, <em>DP</em>, each named in the panel, or a <em>Whole
+word</em> written as it is (a weak point still sets its own part). A
+colossus imported from the game carries its whole word on each collision material, so a copy of one keeps it.</p>
+<p><strong>How it is drawn</strong>: each kind can take one of the character's own surfaces for its drawing settings (the map's
+<code>"surfaces": { "fur": 2, "eye": 1 }</code>, by the number of the character's surface; <code>"surface"</code> for every other kind; in
+the add-on, <em>Body</em>).
+A material with a base-colour texture is drawn with that texture; one without keeps that surface's own texture (an
+eye keeps the character's eye).</p>
+<p>Dormin's body surface (record 2) carries the mark of the shadow creatures: what is drawn with it is blurred and
+see-through, and glows in the sun. Every body made over Dormin's form, furred or not, a colossus or a mount, takes the
+mark off with <code>"clear_flags": {"2": "0x01000000"}</code> in the map (in the add-on, <em>Body</em>, <em>Clear flags</em>). The import warns
+when the line is missing.</p>
+<h2 id="textures">Textures<a class="headerlink" href="#textures" title="Permanent link">&para;</a></h2>
+<p>Give each part of the body its own material and its own Base Color image (hair, eyes, body): every image becomes a
+texture of its own in the game, and each part is drawn with its material's. Materials that share an image share one
+texture. Each texture is made square, 256 x 256 or the image's size if smaller unless the map file says otherwise
+(at most 512 x 512; keep the images square and a power of two, 64 to 512, to keep their look), and reduced to 256
+colours. The map file can name each texture and say its size
+(<code>"textures"</code>, <a href="formats.html">Formats</a>); the import otherwise names them after the output folder.</p>
+<p>The character keeps its own texture slots and each texture takes one; when the model has more textures than the
+character has slots, the import adds slots for the rest. A material with no image keeps the texture of the surface it
+is drawn with, so that slot is not given to another texture.</p>
+<p><strong>How bright the model is.</strong> The import gives every surface the vertex colour 0x43 (67), the middle of the game's own
+colossi (25 to 89). It multiplies the texture: 128 would be the texture's own colour, so in full light a texel comes
+out at about half its value. The light multiplies that again, so the model is as bright as the game's colossi beside
+it when its texture is as bright as theirs.</p>
+<ul>
+<li><strong>To make a part brighter or darker</strong>, change its Base Color image: the import reads the image, not the material's
+  colour factor. Only fur shells have a colour of their own, the map's <code>"fur"</code> <code>"colour"</code>.</li>
+<li><strong>Shade comes from the ground.</strong> The game lights a colossus by the ground it stands on, and about half of the
+  world's squares are shaded throughout (<a href="tutorials/fog-and-light.html">Fog and light</a>). A model that looks dark and flat
+  in one place may only be standing in shade: look at it on sunlit ground before you change its texture.</li>
+<li><strong>The size does not matter.</strong> A model spawned at scale 3 takes the sun as strongly as at scale 1 (the game picks the
+  light at the middle of its body, so near a place with a light of its own a tall one can still get another).</li>
+</ul>
+<p>The colour is written into the model. If its <code>group.json</code> has no <code>"imported"</code>, an older importer made it: it has half
+this brightness, and its sun grows with its scale. Import it again.</p>
+<h2 id="the-games-own-textures">The game's own textures<a class="headerlink" href="#the-games-own-textures" title="Permanent link">&para;</a></h2>
+<p>A material can be drawn with one of the game's textures: the colossi's fur, fur shells, stone, moss and eyes. Your mod
+then holds only a reference to it, by name, and the game draws it from the player's own copy of the game. Nothing of
+the game's goes into your mod.</p>
+<p><strong>1. Export them for the preview.</strong> In the add-on, <em>Game textures</em>, <strong>Export game textures</strong> (a model's name, such as
+<code>minotaur_A</code>, or empty for all of them). It runs <code>tools/export_game_textures.py</code>, which writes the game's textures as
+PNG images from your own copy of the game, with an index of their names:</p>
+<div class="language-text highlight"><pre><span></span><code>python tools/export_game_textures.py --model minotaur_A --out ~/aom_game_textures
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Keeps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--model</code></td>
+<td>the textures a game model draws (<code>minotaur_A</code> or <code>Valus</code>, <code>dormin_A</code>, <code>knight_A</code>, ...: part of the name)</td>
+</tr>
+<tr>
+<td><code>--name</code></td>
+<td>names matching a pattern (<code>"sz_fur_*"</code>)</td>
+</tr>
+<tr>
+<td><code>--kind</code></td>
+<td><code>fur_shell</code>, <code>fur</code>, <code>stone</code>, <code>overlay</code> (moss, dirt, cracks), <code>eye</code>, <code>glow</code>, <code>skin</code>, <code>other</code>: a guess from the names of the textures and of the parts that draw them</td>
+</tr>
+<tr>
+<td><code>--stage</code>, <code>--group</code></td>
+<td>the textures a stage or a group holds</td>
+</tr>
+<tr>
+<td><code>--index-only</code></td>
+<td>the index without the images</td>
+</tr>
+</tbody>
+</table>
+<p>Without <code>--out</code> they go to <code>aom_game_textures</code> in your home folder. <code>index.tsv</code> (and <code>index.json</code>) lists each texture's
+name, size, kind, the stages that load it and the game models that draw it. The images are the game's: keep them on
+your own machine; the tool will not write them into a mod's folder.</p>
+<p><strong>2. Use one in a material.</strong> In the add-on, <em>Game textures</em> lists the index (name, kind, size and the stages that
+hold it, with a preview; filter by name, model or kind). Select a texture and press <strong>Base colour of the active
+material</strong> (or <strong>Overlay</strong>): the material gets <code>aom_game_texture</code> (or <code>aom_game_overlay</code>) and, for the base colour,
+the exported image as its Base Color, linked from the textures folder and never packed into the <code>.blend</code>. By hand: use
+the exported image as the material's Base Color, so you see it while you work, and set <code>aom_game_texture</code> to its name
+(the file name without <code>.png</code>). The import does not take the image: it writes the name. The image's UVs are the
+material's; the game's textures repeat, so UVs past 0..1 tile it. For a second texture (moss, dirt), lay a second UV
+map out and set <code>aom_game_overlay</code> instead of <code>aom_overlay</code>; an Occlusion image for the preview is optional and is
+not taken either. For fur shells, the map's <code>"fur"</code> block takes <code>"texture": {"game": "sz_fur_a1"}</code> in place of a
+texture of its own.</p>
+<p><strong>The preview image stays on your machine.</strong> A <code>.glb</code> embeds every image its materials use, so a glTF exported by
+hand carries the game's image you previewed with, and a mod that ships its <code>.glb</code> would ship it. The add-on's export
+replaces each such image (any image a game-texture material draws, and any image named as a game texture) with a
+flat grey placeholder before the file is written into the mod, then checks that no image left in the file matches
+one in your game textures folder, by its pixels. A material that is not drawn with a game texture but uses a game
+image as its own texture is refused: the import would put the game's pixels into the mod. Exporting by hand, do not
+ship the <code>.glb</code>, or replace the preview images first.</p>
+<p><strong>3. Load the stage that holds it.</strong> The game finds the texture by its name among what it has loaded. The import
+prints, for each one, the stages that hold it:</p>
+<div class="language-text highlight"><pre><span></span><code>game texture sz_hn_bone_01_b: 128x128 PSMT4 in a new slot 3, drawn by bone_plates; the game resolves it by name from a loaded group: one of stages 217 (groups 2191) loaded first: colossus.spawn texture_stages
+</code></pre></div>
+<p>and the mod loads one of them with the colossus:</p>
+<div class="language-lua highlight"><pre><span></span><code><span class="nv">colossus</span><span class="p">.</span><span class="py">spawn</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nv">group</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"mine"</span><span class="p">,</span><span class="w"> </span><span class="nv">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">150</span><span class="p">,</span><span class="w"> </span><span class="nv">z</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mi">234</span><span class="p">,</span><span class="w"> </span><span class="nv">scale</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nv">texture_stages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">217</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>The stage loads before the colossus and stays until it is gone. A stage is a whole colossus's or area's data (3 to 11
+MB); pick the one stage that holds all the textures you use, and prefer textures of one colossus. Without it the
+part is drawn with no texture at all, and nothing says so: if a part looks flat, check <code>texture_stages</code>. The add-on
+proposes it: <em>Game textures</em> lists the game textures the colossus uses and the one <code>texture_stages = { N }</code> that holds
+them all, and the import's report gives the same line.</p>
+<p>Useful textures (all 4-bit, 16 colours):</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Name</th>
+<th>Size</th>
+<th>Stage (one that holds it)</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fur shell</td>
+<td><code>sz_fur_a1</code>, <code>sz_fur_a2</code>, <code>sz_fur_a3</code></td>
+<td>128</td>
+<td>217 (Valus)</td>
+<td>the three fur shell layers, inner to outer: grey strands in the alpha</td>
+</tr>
+<tr>
+<td>fur</td>
+<td><code>sz_fur_a_sita</code></td>
+<td>64</td>
+<td>217</td>
+<td>the dark fur base under the shells</td>
+</tr>
+<tr>
+<td>fur</td>
+<td><code>sz_fur_a_ita3_min</code>, <code>sz_fur_a_sakai</code></td>
+<td>128, 64</td>
+<td>217</td>
+<td>strand cards (fins) and fur edges</td>
+</tr>
+<tr>
+<td>stone</td>
+<td><code>sz_iwa_k5</code></td>
+<td>128</td>
+<td>217</td>
+<td>the colossi's weathered stone armour</td>
+</tr>
+<tr>
+<td>stone</td>
+<td><code>hw_sekkai_mip</code></td>
+<td>256</td>
+<td>219</td>
+<td>pale limestone</td>
+</tr>
+<tr>
+<td>bone</td>
+<td><code>sz_hn_bone_01_b</code></td>
+<td>128</td>
+<td>217</td>
+<td>Valus's bone</td>
+</tr>
+<tr>
+<td>moss, dirt</td>
+<td><code>sz_yogore_a</code>, <code>sz_shadow_c</code>, <code>sz_ware_k_b</code></td>
+<td>64, 64, 128</td>
+<td>217</td>
+<td>dirt, shading and cracks: second textures</td>
+</tr>
+<tr>
+<td>eye</td>
+<td><code>boss_eye_a</code></td>
+<td>64</td>
+<td>217</td>
+<td>the colossi's glowing eye (white, use <code>aom_surface</code> <code>eye</code>)</td>
+</tr>
+<tr>
+<td>eye</td>
+<td><code>sz_eye_b3_bk_min</code></td>
+<td>64</td>
+<td>217</td>
+<td>the dark eye socket</td>
+</tr>
+<tr>
+<td>glow</td>
+<td><code>weak_point_icon_01</code></td>
+<td>128</td>
+<td>217</td>
+<td>a weak-point sigil</td>
+</tr>
+</tbody>
+</table>
+<p>The index has the rest, with every stage that holds each one.</p>
+<h2 id="moss-dirt-and-wear">Moss, dirt and wear<a class="headerlink" href="#moss-dirt-and-wear" title="Permanent link">&para;</a></h2>
+<p>The game's stone and armour carry a second texture (moss, dirt, scratches, cracks) drawn over the base colour in a
+second pass, with UVs of their own.</p>
+<figure class="aom-panels" id="moss" style="--ratio: 800 / 680; --columns: 3">
+<ul>
+<li>
+<p><strong>Base colour</strong></p>
+<p><img loading="lazy" alt="Pelagia's foreleg: bare brown and white bone, scaled skin and stone bands." src="assets/media/docs/learn/moss-base.webp" /></p>
+</li>
+<li>
+<p><strong>Overlay alone</strong></p>
+<p><img loading="lazy" alt="The same leg in plain grey with patches of moss and, on the skin, scales; between them nothing is drawn." src="assets/media/docs/learn/moss-overlay.webp" /></p>
+</li>
+<li>
+<p><strong>Both</strong></p>
+<p><img loading="lazy" alt="The leg as the game draws it, the moss lying in patches on the bone." src="assets/media/docs/learn/moss-both.webp" /></p>
+</li>
+</ul>
+<figcaption>
+<p>Pelagia's foreleg. The overlay's alpha is its shape: grey is where it is clear and the base shows.</p>
+</figcaption>
+</figure>
+<p>To give a material one:</p>
+<ol>
+<li>Add a second UV map to the mesh (Object Data Properties, UV Maps) and lay the overlay out on it.</li>
+<li>In the material, connect the overlay image to the <strong>Occlusion</strong> input of a <strong>glTF Material Output</strong> node group
+   (Add, Group, glTF Material Output), through a <strong>UV Map</strong> node set to the second UV map. The glTF export writes
+   it as the material's occlusion texture on the second UV set.</li>
+<li>Set <code>aom_overlay</code> to <code>true</code> on the material.</li>
+</ol>
+<p>The overlay becomes a texture of its own like any other image (the map's <code>"textures"</code> can name it and set its size),
+and the part is drawn in two passes: the base colour, then the overlay blended over it by the overlay's alpha (where
+the alpha is 0 the base shows). Materials without <code>aom_overlay</code> import exactly as before, whatever their occlusion
+texture.</p>
+<p>The overlay image's <strong>Extension</strong> (in its Image Texture node) is how it wraps, as the game's do: <em>Repeat</em> tiles it,
+<em>Extend</em> stops it at its edge (the game's shadow and dirt layers stop at their edge in one or both directions).
+<em>Mirror</em> is refused: the game cannot draw it.</p>
+<h2 id="fur">Fur<a class="headerlink" href="#fur" title="Permanent link">&para;</a></h2>
+<p>The game's furred colossi draw their fur as three see-through layers ("shells") a little above the skin, each
+showing a scatter of strands that thins outward.</p>
+<figure class="aom-panels" id="fur-layers" style="--ratio: 960 / 590">
+<ul>
+<li>
+<p><strong>Bare skin</strong></p>
+<p><img loading="lazy" alt="Phaedra's lower back close up: smooth dark skin behind a few stone plates." src="assets/media/docs/learn/fur-skin.webp" /></p>
+</li>
+<li>
+<p><strong>One layer</strong></p>
+<p><img loading="lazy" alt="The same place with one layer: the skin has a fine grey grain and its outline is a little higher." src="assets/media/docs/learn/fur-1.webp" /></p>
+</li>
+<li>
+<p><strong>Two layers</strong></p>
+<p><img loading="lazy" alt="With two layers: lighter strands show and the outline begins to break up." src="assets/media/docs/learn/fur-2.webp" /></p>
+</li>
+<li>
+<p><strong>Three layers</strong></p>
+<p><img loading="lazy" alt="With all three layers: thick grey fur, bright at the tips, with loose strands along the outline." src="assets/media/docs/learn/fur-3.webp" /></p>
+</li>
+</ul>
+<figcaption>
+<p>Phaedra's lower back with her fur added a layer at a time: a Blender render from the game's own files, brightened,
+without her loose tufts. The layers sit about 0.04, 0.10 and 0.17 units above the skin, and strands cover 38, 15 and 8%
+of them.</p>
+</figcaption>
+</figure>
+<p>The map file's <code>"fur"</code> block adds them to every <code>fur</code> material:</p>
+<div class="language-json highlight"><pre><span></span><code><span class="nt">"fur"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"shells"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nt">"length"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.16</span><span class="p">,</span><span class="w"> </span><span class="nt">"record"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"texture"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"index"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"file"</span><span class="p">:</span><span class="w"> </span><span class="s2">"nto/ud_fur_a_ita4_min.nto"</span><span class="p">,</span><span class="w"> </span><span class="nt">"size"</span><span class="p">:</span><span class="w"> </span><span class="mi">256</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"my_fur_shell"</span><span class="p">}},</span>
+<span class="nt">"clear_flags"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"2"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0x01000000"</span><span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th><code>fur</code> field</th>
+<th>Default</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shells</code></td>
+<td>3</td>
+<td>How many layers (the game's colossi have 3)</td>
+</tr>
+<tr>
+<td><code>length</code></td>
+<td>0.16</td>
+<td>How far out the last layer sits, in model units (0.15 to 0.25 on the game's big colossi)</td>
+</tr>
+<tr>
+<td><code>record</code></td>
+<td>0</td>
+<td>The character's surface that draws the layers: one drawn see-through and lit (Dormin's beard, 0)</td>
+</tr>
+<tr>
+<td><code>texture</code></td>
+<td></td>
+<td>The character's texture slot the layers use (no model texture takes it), its file (optional: that slot's), size and a name of its own. The layers take the base-colour texture of the textured material they cover with the most triangles, with strands scattered in its alpha, and lie still on it. Or <code>{"game": "sz_fur_a1"}</code>: the game's own shell texture, moving as the game's does (of its fur only Dormin's beard sways), no slot of the character's taken</td>
+</tr>
+<tr>
+<td><code>coverage</code></td>
+<td>0.75, 0.5, 0.25</td>
+<td>The share of texels drawn as strands, first layer to last</td>
+</tr>
+<tr>
+<td><code>tint</code></td>
+<td>0.75, 0.875, 1</td>
+<td>How bright each layer is, inside to outside</td>
+</tr>
+<tr>
+<td><code>materials</code></td>
+<td>every <code>fur</code> material</td>
+<td>Material names to cover instead</td>
+</tr>
+</tbody>
+</table>
+<p>The skin under the layers must draw before them, which the <code>clear_flags</code> line sees to
+(<a href="#surface-kinds">How it is drawn</a>).</p>
+<p>A player can have <strong>Colossus Fur</strong> on Enhanced (see
+<a href="play/enhancements.html#thicker-colossus-fur">Thicker colossus fur</a>), which draws these layers as eight finer ones. It
+takes a mod's fur when the shell texture's name has <code>fur</code> in it and the layers lie 0.008 to 0.25 units apart; other fur
+is drawn as it is. Look at yours with both choices: a coarse shell texture can look lumpy on Enhanced.</p>
+<p>In the add-on, <em>Fur shells</em> holds the block (tick it in the header), and <em>Body</em>, <em>Clear flags</em> the <code>clear_flags</code>.
+<code>colour</code> is the shells' vertex colour: with the game's grey shell texture <code>sz_fur_a1</code> it is the body's 0x43 (67)
+times your fur image's mean colour over 96.8, which <strong>From the fur image</strong> works out from the Base Color image of the
+fur material with the most faces.</p>
+<h2 id="weak-points">Weak points<a class="headerlink" href="#weak-points" title="Permanent link">&para;</a></h2>
+<p><code>aom_weak_point = n</code> marks the material's triangles as weak point <em>n</em>. The mod then opens it by that number:</p>
+<div class="language-lua highlight"><pre><span></span><code><span class="nv">colossus</span><span class="p">.</span><span class="nf">weak_define</span><span class="p">(</span><span class="nv">h</span><span class="p">,</span><span class="w"> </span><span class="nv">n</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nv">part</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">n</span><span class="w"> </span><span class="p">})</span>
+</code></pre></div>
+<p>A weak point can also be named by skeleton node in the mod itself (<code>groups = {...}</code>), with no mark in the model.</p>
+<p><strong>A glowing mark.</strong> Draw the mark as a part of its own over the weak point, a little above the body, with a material
+of kind <code>sigil</code> and its own image named in the map's <code>"textures"</code>. It is drawn as the game's sigils are: glowing,
+unlit, after the body. A sigil can have a second image, a soft glow around the mark as the game's have, the way any
+material gets an overlay (<code>aom_overlay</code>, the image on the second UV map, above); it is added on top as the mark is.
+Tick <strong>Weak-point glow</strong> in the material's <em>Colossus surface</em> panel (<code>aom_weak_texture</code>): the material's textures, its
+image and its overlay (or the game textures it names), become the point's glow textures, and the game shows the mark
+only while the sword's light is near, and flares it and fades it out once the point is cleared, the last one too. The
+import writes them into the group (<code>group.json</code> <code>"weak_textures"</code>, and the report's <code>weak_textures</code>), and every
+colossus of the group gets them when it spawns. A point takes at most four textures, from all its marked materials.
+The mod can name others for a point, which replace the model's from then on, or clear them with <code>{}</code>:</p>
+<div class="language-lua highlight"><pre><span></span><code><span class="nv">colossus</span><span class="p">.</span><span class="nf">weak_texture</span><span class="p">(</span><span class="nv">h</span><span class="p">,</span><span class="w"> </span><span class="nv">n</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s2">"my_sigil"</span><span class="p">,</span><span class="w"> </span><span class="s2">"my_sigil_glow"</span><span class="w"> </span><span class="p">})</span>
+</code></pre></div>
+<h2 id="ledges">Ledges<a class="headerlink" href="#ledges" title="Permanent link">&para;</a></h2>
+<p>The player hangs only from edges marked as ledges, as on the stone armour of the game's colossi. Add <code>"ledges": true</code>
+to the map file and the import marks them: in the rest pose, every outer edge where a top (a face tilted at most
+about 45 degrees from level) meets a side (60 degrees or more), between two faces that cannot be climbed (<code>armor</code>,
+<code>stone</code> and the other hard kinds). A raised plate with a rim round it gets a ledge along every level stretch of its
+rim; fur and skin, which the player grips anywhere, get none. The import prints how many it marked, per material:</p>
+<div class="language-text highlight"><pre><span></span><code>ledges: 34 edges flagged on both halves (armor_plates 56 halves, stone_mask 12 halves)
+</code></pre></div>
+<p>The edges follow the body as it moves, since they are part of its collision. Keep the faces' normals pointing out:
+an edge whose faces point inward reads as an inner corner and gets no ledge.</p>
+<p>A climber finds a ledge only on the surface the hands hold or on one next to it. Under a rim, give the climber
+something to hold that touches the face with the ledge: in <code>fox_colossus</code> the lower triangle of each rim is a
+climbable stone material (<code>aom_surface</code> <code>armor</code>, <code>aom_climb</code> true) drawn with the plate's texture. Give a plate the
+player stands on a level top: the player stands from a hold or a landing only on a top under 22.5 degrees, and
+slippery stone steeper than that throws the player off. <code>tools/check_climb.py</code> (below) lists the ledges no hold
+finds.</p>
+<p>In the add-on, <em>Body</em>, <strong>Ledges</strong> is the map's <code>"ledges"</code>, and <strong>Preview ledges</strong> draws in the 3D view the edges the
+import will mark, in the rest pose, by the import's own rule: yellow, or red where no climbable face touches either
+of the edge's faces (a climber never finds that ledge). In Edit Mode, the <em>Colossus surface</em> panel's <strong>Make the lower
+half grippable</strong> gives the lower triangle of each selected wall a climbable copy of its material
+(<code>&lt;material&gt;_grip</code>). A wall is one four-sided face or, as in every imported <code>.glb</code>, two triangles: select both. The
+status bar says which faces were left alone and why.</p>
+<figure class="aom-panels" id="ledge-pair" style="--ratio: 960 / 640">
+<ul>
+<li>
+<p><strong>Plain rims</strong></p>
+<p><img loading="lazy" alt="The Stone Fox from the side, its stone plates in grey on green fur. Almost every ledge along the plates is red." src="assets/media/docs/learn/ledges-before.webp" /></p>
+<p>38 ledges, 6 of them within reach.</p>
+</li>
+<li>
+<p><strong>Lower halves grippable</strong></p>
+<p><img loading="lazy" alt="The same view. The lower triangle of each rim face is blue, and the ledges along the plates are yellow. A few on the mask stay red." src="assets/media/docs/learn/ledges-after.webp" /></p>
+<p>34 ledges, 30 within reach.</p>
+</li>
+</ul>
+<figcaption>
+<p>The Stone Fox's ledges: yellow within a climber's reach, red where no climbable face touches them; blue marks the rim
+triangles that can be climbed. Drawn from the add-on's own rule, not a screenshot of it. The first picture is the
+finished model with those triangles counted as not climbable.</p>
+</figcaption>
+</figure>
+<h2 id="eyes">Eyes<a class="headerlink" href="#eyes" title="Permanent link">&para;</a></h2>
+<p>A material of kind <code>eye</code> is drawn as the colossi's eyes are: see-through and glowing, after the body. Give it an image
+of its own named in the map's <code>"textures"</code> (white or light, as the colossi's eyes are), and the mod turns its colour
+the way the colossi's change: dark until the colossus first sees the player or the player climbs on, then
+brightening to calm over 3 seconds; angry when struck or attacking, back to calm after a while; off (black) once it
+has lost the player, but calm for as long as the player is on it; and dark for good, over 3 seconds, once the
+colossus's life is gone. A second colossus (a part, a twin) can take its eye colour from the first with <code>follow</code>.</p>
+<div class="language-lua highlight"><pre><span></span><code><span class="nv">colossus</span><span class="p">.</span><span class="nf">eye</span><span class="p">(</span><span class="nv">h</span><span class="p">,</span><span class="w"> </span><span class="s2">"calm"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nv">texture</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"my_eye"</span><span class="w"> </span><span class="p">})</span>
+</code></pre></div>
+<p>The colours and the times are options of <code>colossus.eye</code>.</p>
+<h2 id="the-rig">The rig<a class="headerlink" href="#the-rig" title="Permanent link">&para;</a></h2>
+<p>The model's joints map onto the template's nodes, Dormin's 79 (<code>Bone_KOSI</code>, the root, ... <code>Bone_OP_a1</code> ...): the map's
+<code>"joints"</code>, by name. Your rig can keep its own bone names and map each one, or use the template's.</p>
+<figure class="aom-shot aom-numbered" id="dormin-joints" style="--ratio: 1288 / 1173; --key1: #ffd040">
+<p><img loading="lazy" alt="Dormin seen from the front, a dark horned giant resting on one knee on pale ground, his arms reaching down. Ten numbered dots mark joints: the root, the chest, the head, the left eye, three on the left hind leg and three down the left front leg." src="assets/media/docs/learn/dormin-joints.webp" />
+<svg viewBox="0 0 1288 1173" aria-hidden="true">
+<g>
+<circle cx="619" cy="632"/><text x="619" y="632">0</text>
+<circle cx="787" cy="1082"/><text x="787" y="1082">2</text>
+<circle cx="564" cy="913"/><text x="564" y="913">3</text>
+<circle cx="630" cy="995"/><text x="630" y="995">4</text>
+<circle cx="641" cy="536"/><text x="641" y="536">10</text>
+<circle cx="686" cy="397"/><text x="686" y="397">12</text>
+<circle cx="922" cy="428"/><text x="922" y="428">14</text>
+<circle cx="1158" cy="695"/><text x="1158" y="695">15</text>
+<circle cx="1114" cy="1071"/><text x="1114" y="1071">16</text>
+<circle cx="763" cy="334"/><text x="763" y="334">29</text>
+</g>
+</svg></p>
+<ul>
+<li>0: <code>Bone_KOSI</code>, the root</li>
+<li>2: <code>Bone_SUNE_L</code>, left hind shin</li>
+<li>3: <code>Bone_TOE_L</code>, left hind foot</li>
+<li>4: <code>Bone_TUMASAKI_L</code>, its tip</li>
+<li>10: <code>Bone_MUNE</code>, chest</li>
+<li>12: <code>Bone_KAO</code>, head</li>
+<li>14: <code>Bone_JOWA_L</code>, left front upper leg</li>
+<li>15: <code>Bone_UDE_L</code>, left front lower leg</li>
+<li>16: <code>Bone_HAND_A_L</code>, left front foot</li>
+<li>29: <code>Bone_EYE_L</code>, left eye</li>
+</ul>
+<figcaption>
+<p>Ten of Dormin's 79 nodes, by number. His left is on the right of the picture. The left hind leg is folded under him, so
+3 and 4 lie behind the knee, 2. The picture is brightened.</p>
+</figcaption>
+</figure>
+<p><strong>Add colossus rig</strong> (the add-on's sidebar) builds an armature from the template made from your game: every bone
+named as a template node, at Dormin's rest pose, the lowest point of the body on Blender's ground. Model the body
+round it and skin it. The add-on fills <em>Joints</em> (each bone to the node of its name) and <em>Body</em>, <em>Feet</em> (the four
+tips). <em>Joints</em> lists every row with what the node is used for (the root, the trunk, the legs the leg IK takes, the
+feet, Dormin's tentacles that are free for a tail); <strong>Joints from bone names</strong> adds a row for every bone named as a
+node. Only the joints you weight need rows; the other nodes stay, zero length.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Choice</td>
+<td>The rig is built on first use from <strong>your own copy of the game</strong> (Dormin's real skeleton and rest pose), on your machine; the add-on ships no game data. The other way, a generic four-legged layout with only the node names, was not taken: it needs no game data but fits the template less well</td>
+</tr>
+</tbody>
+</table>
+<p>A node with no parent of its own in the template other than the root (Dormin's <code>Bone_HARA</code>) is put under
+<code>Bone_KOSI</code> in the rig: the import needs every mapped joint to have a mapped joint above it.</p>
+<p>The rig is for fitting, and the export writes only <strong>your own</strong> bone positions, never Dormin's:</p>
+<ul>
+<li>An export whose rest pose is still Dormin's is refused, with a message: the rig as it was added, or moved, turned
+  or scaled as a whole. Fit the bones to your model in Edit Mode first.</li>
+<li>A bone your model uses (it has weights, a motion moves it, it is a foot, an IK leg or the root) that still sits
+  where Dormin's does is refused by name: fit it too.</li>
+<li>A bone nothing uses that you left where Dormin's is goes out of the exported <code>.glb</code> and out of the map's
+  <code>"joints"</code>; its node stays the template's, zero length. The report's <em>Export</em> rows list them.</li>
+</ul>
+<h2 id="motions">Motions<a class="headerlink" href="#motions" title="Permanent link">&para;</a></h2>
+<p>Every action you export (each glTF animation) becomes one motion of the colossus, <strong>named by the action's name</strong>. A
+mod plays it by that name: <code>colossus.motion(h, "slam_windup_long")</code>, a table brain's <code>motions</code>, a cutscene step's
+<code>motion</code>. Name actions with letters, digits and <code>_</code> (no spaces, at most 63 characters); <code>rest</code> is taken.</p>
+<p>The add-on's <em>Motions</em> lists each slot with an action to fill it and, read from the importer's slot table
+(<code>python tools/import_gltf.py --slots</code>), whether it loops, whether it is additive, whether the mod host plays it by
+name (an empty one of those is marked), and who plays it. Below the slots, every action of yours is listed as the
+named motion it becomes, with the slots it fills and its options (loop, leg IK, rate, <code>like</code>, blend in and out),
+which the panel writes as the action's custom properties. The game's own actions (Import from game) are not listed.</p>
+<p>The game and the mod host also play some motions <strong>by the character's own names</strong>, the slots. Give each slot one of
+your actions in the map file; a slot you leave out takes the action of the same name, else the rest pose (an
+additive slot) or the one <code>stand</code> plays:</p>
+<div class="language-json highlight"><pre><span></span><code><span class="nt">"motions"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"stand"</span><span class="p">:</span><span class="w"> </span><span class="s2">"idle"</span><span class="p">,</span><span class="w"> </span><span class="nt">"walk"</span><span class="p">:</span><span class="w"> </span><span class="s2">"prowl"</span><span class="p">,</span><span class="w"> </span><span class="nt">"squat_start"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sit_down"</span><span class="p">,</span><span class="w"> </span><span class="nt">"squat_loop"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sit_loop"</span><span class="p">,</span>
+<span class="w">             </span><span class="nt">"add_common_reaction"</span><span class="p">:</span><span class="w"> </span><span class="s2">"rest"</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Slot</th>
+<th>Who plays it</th>
+<th>Loop</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stand</code></td>
+<td>the game when the colossus appears; the mod host's fallback loop</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>squat_start</code>, <code>squat_loop</code></td>
+<td><code>colossus.collapse</code> (then held)</td>
+<td><code>squat_loop</code></td>
+</tr>
+<tr>
+<td><code>add_common_reaction</code></td>
+<td><code>colossus.shake</code> by default; the game's own control rows (additive)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>add_magic_reaction</code>, <code>add_tentacle</code></td>
+<td>the game, layered (additive)</td>
+<td><code>add_tentacle</code></td>
+</tr>
+<tr>
+<td><code>walk</code>, <code>back</code>, <code>turn_l</code>, <code>turn_r</code>, <code>atk</code>, <code>jump</code>, <code>whistle</code>, <code>squat_whistle</code>, <code>squat_end</code></td>
+<td>the brains of the samples by these names; the game's own control rows</td>
+<td><code>walk</code>, <code>back</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>atk</code>, <code>whistle</code> and <code>squat_whistle</code> also run the character's object animations (Dormin's: its breakable floor
+pieces, its breath with damage), as your own actions do not. An additive slot holds whole poses near the rest pose,
+not differences from it. The old names keep working: a brain that plays <code>stand</code> or <code>atk</code> plays the action you gave
+the slot.</p>
+<p><strong>Options per motion</strong>: custom properties on the action (exported as the animation's <code>extras</code> when <strong>Include, Custom
+Properties</strong> is ticked), or the map's <code>motion_options</code>, which wins:</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Map key</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>aom_loop</code></td>
+<td><code>loop</code></td>
+<td><code>false</code>: played once and back to the loop before it (default <code>true</code>)</td>
+</tr>
+<tr>
+<td><code>aom_rate</code></td>
+<td><code>rate</code></td>
+<td>speed, 1 = the game's 30 poses a second</td>
+</tr>
+<tr>
+<td><code>aom_blend_in</code></td>
+<td><code>blend_in</code></td>
+<td>frames blended in from the pose before</td>
+</tr>
+<tr>
+<td><code>aom_blend_out</code></td>
+<td><code>blend_out</code></td>
+<td>frames a one-shot blends back into the loop</td>
+</tr>
+<tr>
+<td><code>aom_ik</code></td>
+<td><code>ik</code></td>
+<td>the game's leg IK on or off for it (<a href="#legs-that-fit-the-ground">below</a>)</td>
+</tr>
+<tr>
+<td><code>aom_like</code></td>
+<td><code>like</code></td>
+<td>a slot whose game settings it copies (its sounds and play settings), default <code>stand</code>'s</td>
+</tr>
+<tr>
+<td><code>aom_look</code></td>
+<td><code>look</code></td>
+<td><code>false</code>: while it plays, <code>colossus.look_at</code>'s gaze lets go of the head, so the motion's own neck and head show (default: the gaze, when the mod turns it on, aims the face on top of the motion)</td>
+</tr>
+</tbody>
+</table>
+<div class="language-json highlight"><pre><span></span><code><span class="nt">"motion_options"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"slam_windup_long"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"loop"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"blend_in"</span><span class="p">:</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="nt">"blend_out"</span><span class="p">:</span><span class="w"> </span><span class="mi">12</span><span class="w"> </span><span class="p">},</span>
+<span class="w">                    </span><span class="nt">"prowl_fast"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"rate"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.5</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>What a mod passes to <code>colossus.motion</code> wins over these.</p>
+<p><strong>A loop's last frame must repeat its first</strong>: the game plays a loop from the first pose to the last and starts
+again, so a last pose that differs jumps. The import checks every loop:</p>
+<div class="language-text highlight"><pre><span></span><code>seam walk (Walk): last pose off the first by 6.77 degrees at Bone_UDE_L
+SEAMS: back 6.8, walk 6.8, Walk 6.8 (a loop's last pose must repeat its first; loop = false makes it a one-shot)
+</code></pre></div>
+<p>It also prints one <code>slot</code> line per slot (the action it plays and who plays it), <code>MISSING_SLOTS</code> (slots you left out),
+and <code>additive</code> lines for an additive slot far from the rest pose.</p>
+<h2 id="legs-that-fit-the-ground">Legs that fit the ground<a class="headerlink" href="#legs-that-fit-the-ground" title="Permanent link">&para;</a></h2>
+<p>A colossus's motions are made on flat ground. Name its legs in the map file and the game's own leg IK, the one its
+four-legged colossi use, puts each foot on the ground under it in the motions you choose:</p>
+<div class="language-json highlight"><pre><span></span><code><span class="nt">"ik_legs"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="p">[</span><span class="s2">"b_LeftLeg02_016"</span><span class="p">,</span><span class="w"> </span><span class="s2">"b_LeftFoot01_017"</span><span class="p">,</span><span class="w"> </span><span class="s2">"b_LeftFoot02_018"</span><span class="p">],</span>
+<span class="w">  </span><span class="p">[</span><span class="s2">"b_LeftUpperArm_09"</span><span class="p">,</span><span class="w"> </span><span class="s2">"b_LeftForeArm_010"</span><span class="p">,</span><span class="w"> </span><span class="s2">"b_LeftHand_011"</span><span class="p">]</span>
+<span class="p">],</span>
+<span class="nt">"ik"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"spawn_scale"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nt">"motions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"stand"</span><span class="p">,</span><span class="w"> </span><span class="s2">"walk"</span><span class="p">,</span><span class="w"> </span><span class="s2">"back"</span><span class="p">,</span><span class="w"> </span><span class="s2">"turn_l"</span><span class="p">,</span><span class="w"> </span><span class="s2">"turn_r"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>In the add-on, <em>Body</em>, <em>Leg IK</em> takes each leg's bones, and <strong>IK options</strong> the <code>"ik"</code> block.</p>
+<p>Each leg is three joints from the body down, by their Blender (glTF) names or the target's node names: the <strong>upper</strong>
+joint, the <strong>lower</strong> joint (the knee or elbow that bends) and the <strong>foot</strong>. Each must be the parent of the next. Pose
+the rest pose with every named knee a little bent: the import takes the bend's direction from it, and a straight
+leg is refused. The foot lands where its lowest vertices are in the rest pose (the import puts a marker there).</p>
+<p>A leg may name a fourth joint, the <strong>toe</strong>, below the foot, as the game's lion colossus has its claws. The knee and the
+hip still do the bending and the foot rides along; after that the toe turns to lie on the ground's slope, and the
+marker goes under the toe. The Fox's hind legs are named this way:</p>
+<div class="language-json highlight"><pre><span></span><code><span class="p">[</span><span class="s2">"b_LeftLeg01_015"</span><span class="p">,</span><span class="w"> </span><span class="s2">"b_LeftLeg02_016"</span><span class="p">,</span><span class="w"> </span><span class="s2">"b_LeftFoot01_017"</span><span class="p">,</span><span class="w"> </span><span class="s2">"b_LeftFoot02_018"</span><span class="p">]</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th><code>ik</code> field</th>
+<th>Default</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>motions</code></td>
+<td>every motion but the rest pose</td>
+<td>The motions whose feet fit the ground, by motion or slot name; a motion's own <code>ik</code> option wins</td>
+</tr>
+<tr>
+<td><code>spawn_scale</code></td>
+<td>1</td>
+<td>The <code>scale</code> the mod spawns the colossus at: the ground is searched in world units</td>
+</tr>
+<tr>
+<td><code>ray_up</code>, <code>ray_down</code></td>
+<td>the longest leg, twice it (times <code>spawn_scale</code>)</td>
+<td>How far above and below the foot the ground is searched</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>from the output folder</td>
+<td>The name of the two definitions the import adds</td>
+</tr>
+<tr>
+<td><code>ground_list</code></td>
+<td>3</td>
+<td>Which of the game's collision lists the feet search for the ground (3 holds the terrain and not the colossus in the field it was measured in)</td>
+</tr>
+</tbody>
+</table>
+<p>The game's solver bends each knee about one axis only. A motion whose knees also twist keeps only the bend while the
+foot is fitted; the import prints how far each motion's knees turn off that axis. <code>colossus.game_ik(h, false)</code> turns
+the fitting off in the mod and <code>colossus.game_ik(h, true)</code> back on.</p>
+<p><strong>Which leg IK to use.</strong> There are three (<a href="tutorials/leg-ik.html">Feet on the ground</a>):</p>
+<ul>
+<li><code>ik_legs</code> here, the game's own: no code, runs inside the game's pose as for its own colossi, and every foot lands
+  on its own ground. The body stays at the height the mod puts it: on a slope, lower it (by default it stands on its
+  highest foot, and a leg cannot reach further than straight).</li>
+<li><code>colossus.foot_ik</code>, one call in the mod: also lowers the body onto the lowest ground under the feet, and keeps a
+  lifted foot lifted. Pick it for a colossus without <code>ik_legs</code> data, when the body should drop on slopes, or when the
+  feet should stay planted while the body moves (<code>plant</code>): the game's own leg IK puts each foot on the ground under
+  where the motion holds it, so a moving body drags its feet.</li>
+<li>Your own solver in <code>colossus.on_pose</code>: for legs that are not two bones, or rules of your own.</li>
+</ul>
+<p>Use one of them at a time on a colossus.</p>
+<h2 id="chains-hair-tails-and-hanging-things">Chains: hair, tails and hanging things<a class="headerlink" href="#chains-hair-tails-and-hanging-things" title="Permanent link">&para;</a></h2>
+<p>A run of bones can swing on its own, through the game's cloth simulation (the one that moves Wander's mantle and
+Agro's long chains): the first bone stays where the motion puts it, the bones below it lag when the body moves, hang
+under gravity and come back toward the motion's pose. Mark the run on its first bone: select it, and in <em>Bone
+Properties</em> tick the <strong>Colossus chain</strong> panel, pick its <strong>Last bone</strong> and set the values you want (-1 keeps the
+default). The panel keeps them in the bone's custom property <code>aom_chain</code>, and the add-on's export writes it into the
+joint whatever your Blender version's glTF exporter does with bone properties. Colliders go in that property by hand
+(a list <code>colliders</code> in the group) or in the map file, which also takes whole runs:</p>
+<div class="language-json highlight"><pre><span></span><code><span class="nt">"chains"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="nt">"from"</span><span class="p">:</span><span class="w"> </span><span class="s2">"b_Tail01"</span><span class="p">,</span><span class="w"> </span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"b_Tail06"</span><span class="p">,</span><span class="w"> </span><span class="nt">"stiffness"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5</span><span class="p">,</span><span class="w"> </span><span class="nt">"gravity"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">   </span><span class="nt">"colliders"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"from"</span><span class="p">:</span><span class="w"> </span><span class="s2">"b_Hips"</span><span class="p">,</span><span class="w"> </span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"b_Spine02"</span><span class="p">,</span><span class="w"> </span><span class="nt">"radius"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.8</span><span class="p">}]}</span>
+<span class="p">]</span>
+</code></pre></div>
+<p><code>to</code> is the run's last bone; each bone from <code>from</code> down to it must be the parent of the next. The map's entry wins
+over a bone's own property for the same first bone. Every other field is optional:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Default</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nodes</code></td>
+<td>one a bone, one for the tip</td>
+<td>Simulated points along the run, 2 to 64</td>
+</tr>
+<tr>
+<td><code>pull</code></td>
+<td>0.1</td>
+<td>How strongly the run is pulled toward where the motion puts its tip</td>
+</tr>
+<tr>
+<td><code>stiffness</code></td>
+<td>0.2</td>
+<td>How far down the run that pull reaches: higher keeps the motion's line, lower lags and swings longer</td>
+</tr>
+<tr>
+<td><code>damping</code></td>
+<td>0</td>
+<td>0 to 1: the share of its speed a point loses each step</td>
+</tr>
+<tr>
+<td><code>gravity</code></td>
+<td>1</td>
+<td>Gravity's share</td>
+</tr>
+<tr>
+<td><code>wind</code></td>
+<td>0.2</td>
+<td>The game wind's share</td>
+</tr>
+<tr>
+<td><code>colliders</code></td>
+<td>none</td>
+<td>Up to 16 capsules from one joint to another, <code>radius</code> in model units: the run is pushed out of them</td>
+</tr>
+</tbody>
+</table>
+<p>The defaults are Agro's long chains, the game's own. The import writes the runs into the group, and every colossus
+spawned from it gets them; in Lua <code>cloth.chains(h)</code> lists them and <code>cloth.chain_set</code> changes their values
+(<a href="tutorials/cloth-chains.html">Cloth and chains</a>). The simulation keeps each point no further than its share of the
+run's length from the one above, so a run lies along a line between its first joint and its pull point, bent only by
+gravity, the swing and the colliders: a run the motion keeps folded (a bent knee) straightens.</p>
+<h2 id="root-height">Root height<a class="headerlink" href="#root-height" title="Permanent link">&para;</a></h2>
+<p>The motions keep every joint's rotation, not the root joint's movement: the game moves the colossus itself. The mod
+spawns it with the nodes it stands on (<code>colossus.spawn</code> <code>feet</code>), and every moment the game puts the lowest of them on
+the ground, plus the spawn's <code>clearance</code>. So the body's height comes from its feet:</p>
+<ul>
+<li><strong>Crouch, squat, lie down</strong> as you would in Blender: move the root (the hips) down and keep the feet on the ground.
+  The feet hold their place under the root, so the game stands the body as low as you made it.</li>
+<li><strong>Keep the feet on the ground</strong> in every frame where the body stands. A foot under Blender's ground lifts the whole
+  body in the game by that much; a body with every foot in the air (a jump) is put back down on them.</li>
+<li><strong>Lying on the belly</strong>: the feet still decide. Keep the lowest foot level with the belly, or the body sinks into the
+  ground or floats over it.</li>
+<li><strong>Leaps and forward travel</strong> are the mod's: walk on the spot and move the colossus with <code>colossus.move</code>; fly a leap
+  with <code>colossus.place</code> and a <code>y</code> (the game stops standing it on its feet until the next <code>place</code> without one).</li>
+</ul>
+<figure class="aom-panels" id="root-height-pairs" style="--ratio: 900 / 470">
+<ul>
+<li>
+<p><strong>Feet on the ground</strong></p>
+<p><img loading="lazy" alt="Two wolves of boxes stand side by side on a ground line, legs straight, at the same height." src="assets/media/docs/learn/root-level.webp" /></p>
+<p>Root at 6.00 in both.</p>
+</li>
+<li>
+<p><strong>Crouch</strong></p>
+<p><img loading="lazy" alt="Both wolves crouch on bent legs with their feet on the ground, at the same height." src="assets/media/docs/learn/root-crouch.webp" /></p>
+<p>Root at 4.43 in both: the feet hold.</p>
+</li>
+<li>
+<p><strong>One foot below ground</strong></p>
+<p><img loading="lazy" alt="Left, a crouching wolf with one straight front leg that goes into the ground. Right, the same pose lifted until that foot stands on the ground and the other three hang." src="assets/media/docs/learn/root-sunk.webp" /></p>
+<p>4.43 in the file, 6.00 in the game.</p>
+</li>
+<li>
+<p><strong>Jump</strong></p>
+<p><img loading="lazy" alt="Left, a wolf with tucked legs in the air. Right, the same pose standing on the ground." src="assets/media/docs/learn/root-jump.webp" /></p>
+<p>7.43 in the file, 4.43 in the game.</p>
+</li>
+</ul>
+<figcaption>
+<p>Left in each picture, the pose in your file; right, where the import works out that the game will stand it. The right
+halves are drawn from the import's <code>root</code> lines, which give the numbers; they are not frames of the game.</p>
+</figcaption>
+</figure>
+<p>Name the same nodes in the map file (<code>"feet": ["front_tip_L", "front_tip_R", "hind_tip_L", "hind_tip_R"]</code>, by their
+Blender or target names) and the import prints, for every motion, the root's height as your file has it and as the
+game will stand it, and the root's movement it leaves out:</p>
+<div class="language-text highlight"><pre><span></span><code>root: the game stands the root over the lowest of nodes [4, 8, 17, 34] (the joints lowest at rest; spawn with the same `feet`), that node on the ground plus the spawn's clearance; it is 0.00 above the ground at rest (a clearance of 0.00 x the spawn's scale keeps the soles on it). Heights above the ground in model units (before the spawn's scale), the game's with that clearance
+root crouch (squat_start): the file 5.00..8.00, the game 5.00..8.00; largest difference +0.00 at pose 7; travel dropped x 0.00..0.00 z -0.00..-0.00
+root stuck (squat_loop): the file 6.05..6.05, the game 6.05..6.05; largest difference -0.00 at pose 0; travel dropped x 0.00..0.00 z -0.00..-0.00
+root dead (squat_whistle): the file 1.93..1.93, the game 1.93..1.93; largest difference -0.00 at pose 0; travel dropped x 0.00..0.00 z -0.00..-0.00
+</code></pre></div>
+<p>Heights are above the ground under the rest pose (its lowest point), in model units before the spawn's <code>scale</code>. A
+difference is a foot off the ground in your file: negative, the feet hang above it (the game lowers the body that
+much); positive, a foot is below it (the game raises the body). The last line sums it up:
+<code>ROOT_HEIGHT: every motion stands as the file has it</code>, or the motions that do not. A foot joint usually sits a little
+above its sole: the report gives that height, and a spawn <code>clearance</code> of it times the spawn's <code>scale</code> keeps the soles
+on the ground. Without <code>"feet"</code> the report takes the joints lowest in the rest pose, as a spawn without <code>feet</code> does.</p>
+<h2 id="the-games-own-models">The game's own models<a class="headerlink" href="#the-games-own-models" title="Permanent link">&para;</a></h2>
+<p>The sidebar's <strong>Import from game</strong> section (and File, Import, <em>Awakening of Mono: from the game</em>) loads any of the
+game's assets from your own <code>NICO.DAT</code> into the scene, to look at and to fit your model against:</p>
+<table>
+<thead>
+<tr>
+<th>List</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Colossi</td>
+<td>the sixteen colossi by name (Valus to Malus) and Dormin: the model with its textures, the skeleton as an armature, the collision files of the model (the body, the weak points, the walls; not those of parts with a skeleton of their own, such as Phaedra's ladders) and, with <strong>Motions</strong>, its whole motion set as actions: every record of the model's motion tables, whose animations the game keeps in other groups too (Phaedra's 75: her standby in her own group, the rest in three more)</td>
+</tr>
+<tr>
+<td>Characters</td>
+<td>every other skinned model: the player, the horse, the girl, the guards ...</td>
+</tr>
+<tr>
+<td>Props</td>
+<td>a static model and the collision of the same entry</td>
+</tr>
+<tr>
+<td>Areas</td>
+<td>the world's ground collision by region (<code>world_kirins_hill</code>, <code>world_home</code> ...: 46 regions of 16 pieces), and each stage group's models and collision (the colossus arenas, the shrine pieces)</td>
+</tr>
+<tr>
+<td>Map chips</td>
+<td>the open world's visible ground, one 100 × 100 chip at a time (<code>chip_31_28</code>): its near model, its model for further away (imported hidden), its textures and the collision under it, all in world positions</td>
+</tr>
+</tbody>
+</table>
+<figure class="aom-shot" style="--ratio: 1260 / 970; --pin1: 19.1% 79.4% auto auto; --key1: #4dd0e1; --pin2: 43.8% auto auto 70.6%; --key2: #ff9f43; --pin3: 68.6% auto auto 70.6%; --key3: #c3e65a">
+<p><img loading="lazy" alt="Phaedra in the Blender viewport: a tall four-legged colossus of mottled stone plates with grey fur along the back and neck. A long grey bone hangs under the chest." src="assets/media/docs/learn/phaedra-import.webp" />
+<svg viewBox="0 0 1260 970" aria-hidden="true">
+<g><path d="M260 185L570 290"/><circle cx="570" cy="290"/></g>
+<g><path d="M890 425L755 475"/><circle cx="755" cy="475"/></g>
+<g><path d="M890 665L685 550"/><circle cx="685" cy="550"/></g>
+</svg></p>
+<ul>
+<li>Fur</li>
+<li>Textures</li>
+<li>A bone</li>
+</ul>
+<figcaption>
+<p>Phaedra after <strong>Import from game</strong>. The bone, <code>Bone_KE_B</code>, belongs to the skeleton; most of the others are inside the
+body. The black wire shape is the new scene's own camera.</p>
+</figcaption>
+</figure>
+<figure class="aom-shot aom-numbered" id="phaedra-outliner" style="--ratio: 1288 / 431; --key1: #ffd040; --dot: 24px">
+<p><img loading="lazy" alt="The top right of the Blender window: the list of the imported objects, seven rows, each with a number." src="assets/media/docs/learn/phaedra-outliner.webp" />
+<svg viewBox="0 0 1288 431" aria-hidden="true">
+<g>
+<circle cx="31" cy="31"/><text x="31" y="31">1</text>
+<circle cx="31" cy="92"/><text x="31" y="92">2</text>
+<circle cx="31" cy="153"/><text x="31" y="153">3</text>
+<circle cx="31" cy="214"/><text x="31" y="214">4</text>
+<circle cx="31" cy="275"/><text x="31" y="275">5</text>
+<circle cx="31" cy="337"/><text x="31" y="337">6</text>
+<circle cx="31" cy="398"/><text x="31" y="398">7</text>
+</g>
+</svg></p>
+<ul>
+<li>1: <code>Phaedra (game)</code>: all that the import made</li>
+<li>2: <code>Collision phaedra</code>: the collision, hidden here with the eye icon; the import leaves it visible</li>
+<li>3: <code>..._chain_coli</code>: seven triangles on the chest, neck and head</li>
+<li>4: <code>..._coli</code>: the body</li>
+<li>5: <code>..._wall_col</code>: push walls, which only stop a falling player</li>
+<li>6: <code>..._weak_coli</code>: the weak points</li>
+<li>7: <code>game_phaedra_kirin_A</code>: the skeleton, an armature; the model and the collision hang on it</li>
+</ul>
+<figcaption>
+<p>The same import in Blender's outliner, the list at the top right of the window.</p>
+</figcaption>
+</figure>
+<p><strong>Read the game's list</strong> fills the list; type in the search field to narrow it. In the import dialog, the <em>Name</em>
+field searches the chosen kind as you type (colossi by their names, with their model and group); a name not in the
+list is refused with the nearest ones. The list is read once, the first time it is needed, and kept. Everything lands in a collection
+named after it, <code>Phaedra (game)</code>, with the collision in a collection of its own inside, <code>Collision phaedra</code>: one
+material per surface of the game's, carrying the same marks your own materials take (kind, climbable; an area's also slip and ledge), coloured
+by kind. The files are read into the <em>Game assets</em> folder (refused inside a checkout or a <code>mods</code> folder).</p>
+<p>It is the game's, not yours: everything imported is marked as game data, and <strong>Export and import</strong> refuses an
+export that holds any of it (a mesh, a material, an image or an action), as does <code>tools/import_gltf.py</code>. Fit your
+own model against it; never parent it to your rig. The visible ground of the open world is not in the stage groups,
+so a world region comes in as its collision only: import its <strong>Map chips</strong> to see it (see
+<a href="tutorials/terrain-chip.html">A piece of the world's ground</a>).</p>
+<p>By hand: <code>python tools/read_game_assets.py list [--kind area] [--search hill]</code> and <code>python tools/read_game_assets.py
+read --kind colossus --name Phaedra --out DIR [--motions]</code>.</p>
+<h2 id="collision">Collision<a class="headerlink" href="#collision" title="Permanent link">&para;</a></h2>
+<p>A colossus collides where its collision is: the surfaces the player grips, stands on and stabs. By default it is the
+visible model itself. For a proper one, model a separate <strong>low-poly collision mesh</strong>:</p>
+<ul>
+<li>Put it in a collection named <code>Collision</code> (or select it and press <strong>Mark collision</strong> in the <em>Import from game</em>
+  section's <em>Collision of your model</em> box). It must be under the armature: skinned to it with an Armature modifier,
+  or parented to a bone (a rigid part, such as one box a bone).</li>
+<li>Give it materials marked as in <a href="#marking-a-material">Marking a material</a>: its kinds, climbable parts and weak
+  points are the climb data. The visible model's marks then only pick how it draws.</li>
+<li>On export the add-on writes <code>aom_collision</code> on those objects; the importer builds the game's collision from them
+  alone, and its read-back checks that the written collision is that mesh (<code>verify: collision read back: ... PASS</code>).
+  The visible model only draws.</li>
+</ul>
+<p>Without a mesh marked collision, the collision is the visible model's own triangles, as before. Arena pieces take a
+mesh marked collision the same way: it only collides, and the other meshes only draw.</p>
+<p>How the game does it, measured on the retail colossi at rest (<code>tools/read_game_assets.py measure</code>): the body's
+collision is a <strong>simplified mesh</strong>, not the visible one. It has 13 to 33% of the visible triangles, and about two
+thirds of its corners sit on a visible vertex: it follows the surface where the player climbs and leaves out what is
+never gripped.</p>
+<figure class="aom-panels" id="seen-and-climbed" style="--ratio: 960 / 1200; --columns: 3">
+<ul>
+<li>
+<p><strong>What you see</strong></p>
+<p><img loading="lazy" alt="Phaedra's model from the front left: a horse-like colossus with stone plates on the legs and head, a mane of stone slabs, and long grey fur on the back." src="assets/media/docs/learn/phaedra-seen.webp" /></p>
+<p>13,859 triangles, three layers of fur among them.</p>
+</li>
+<li>
+<p><strong>What you climb</strong></p>
+<p><img loading="lazy" alt="Phaedra's collision from the same place: a plain shape of large triangles. The top of the head, the shoulder and the back are bright green; everything else is grey blue." src="assets/media/docs/learn/phaedra-climbed.webp" /></p>
+<p>1,962 triangles. Bright green can be climbed, grey blue cannot.</p>
+</li>
+<li>
+<p><strong>One over the other</strong></p>
+<p><img loading="lazy" alt="Both models in the same place. The grey blue collision spans the hollows between the stone plates; the fur stands out above the green parts." src="assets/media/docs/learn/phaedra-both.webp" /></p>
+<p>The collision spans the hollows in the stone, and the fur stands out over it.</p>
+</li>
+</ul>
+<figcaption>
+<p>Phaedra at rest, drawn in Blender from the game's own files. The triangle edges and the colours of the collision are
+added for this picture, and in the third the visible model is half see-through.</p>
+</figcaption>
+</figure>
+<table>
+<thead>
+<tr>
+<th>Colossus</th>
+<th>Visible triangles</th>
+<th>Collision triangles</th>
+<th>Corners on a visible vertex</th>
+<th>Collision to the visible surface (mean / max)</th>
+<th>Visible to the collision (mean / 95% / max)</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dormin</td>
+<td>5,754</td>
+<td>1,896 (33%)</td>
+<td>651 of 952</td>
+<td>0.014 / 0.29</td>
+<td>0.50 / 2.84 / 3.68</td>
+<td>28.1</td>
+</tr>
+<tr>
+<td>Valus</td>
+<td>13,781</td>
+<td>1,766 (13%)</td>
+<td>524 of 932</td>
+<td>0.038 / 0.59</td>
+<td>0.09 / 0.26 / 1.26</td>
+<td>35.1</td>
+</tr>
+<tr>
+<td>Phaedra</td>
+<td>13,859</td>
+<td>1,962 (14%)</td>
+<td>603 of 1,010</td>
+<td>0.029 / 0.98</td>
+<td>0.12 / 0.44 / 2.13</td>
+<td>15.7</td>
+</tr>
+</tbody>
+</table>
+<p>Distances are model units. The collision's corners stay within 1 of the visible surface, most of them on it or
+close to it, but its faces span the hollows between them: over half of the part of Phaedra that cannot be climbed lies
+outside the visible surface. The visible model reaches past the
+collision where it is not climbed (Dormin's tentacles, 3.7 at most).</p>
+<h2 id="export-and-import">Export and import<a class="headerlink" href="#export-and-import" title="Permanent link">&para;</a></h2>
+<p>The add-on's <em>Export and import</em> section, with the <em>Colossus</em> settings' <strong>Name</strong> (the group's folder, <code>groups/&lt;name&gt;</code>)
+and <strong>Mod folder</strong>:</p>
+<ul>
+<li><strong>Export and import</strong> writes <code>import/&lt;name&gt;.glb</code> (custom properties on, every game preview image a placeholder,
+  the add-on's own settings and the rig's unused bones still at Dormin's pose left out, <a href="#the-rig">The rig</a>, the
+  <code>Collision</code> collection's meshes marked as the collision, <a href="#collision">Collision</a>; refused if it holds anything
+  imported from the game) and <code>import/&lt;name&gt;_map.json</code> in the mod folder, runs <code>tools/import_gltf.py</code>
+  into <code>groups/&lt;name&gt;</code> with the template and your <code>NICO.DAT</code>, and shows its report.</li>
+<li><strong>Check only</strong> does the same with the import's <code>--dry-run</code>: everything is imported and checked, and the group is not
+  written.</li>
+</ul>
+<p>The report: the result and the verdicts, then one row per material (the arrow selects its faces), the ledges, the
+root heights of every motion, the textures and the proposed <code>texture_stages</code>. A failed check is red. The whole log is
+the text block <code>aom_import_log</code>. The mod lists the group in <code>mod.json</code> (<code>"groups": ["&lt;name&gt;"]</code>) and spawns
+<code>&lt;RENAME&gt;_P</code>, the template's object renamed (<em>Rename DORMIN to</em>; the name in capitals by default).</p>
+<p>By hand, the same import is</p>
+<div class="language-text highlight"><pre><span></span><code>python tools/import_gltf.py MODEL.glb --map MAP.json --template TEMPLATE_DIR --out MOD/groups/NAME --nico NICO.DAT [--report REPORT.json] [--dry-run]
+</code></pre></div>
+<p>with the template extracted by <code>python tools/extract_mod_assets.py extract --group 136 --object DORMIN_P TEMPLATE_DIR</code>.
+The tools need Python with numpy and Pillow (and xxhash for <code>export_game_textures.py</code>). The import writes the same
+bytes with Blender's Python as with any other, whatever their numpy, and takes about a minute for dip_fox. <code>--report</code>
+also writes the report as JSON; <code>--dry-run</code> writes nothing.</p>
+<h2 id="checking-what-you-got">Checking what you got<a class="headerlink" href="#checking-what-you-got" title="Permanent link">&para;</a></h2>
+<p>The import prints one line per material and a count of triangles per kind:</p>
+<div class="language-text highlight"><pre><span></span><code>material fox_material: surface fur (map), climb true (map), weak point none (default); NMO surface record 2, texture slot 2
+   576 triangles of fox_material: fur, climbable, weak point none
+collision attributes: 0x3009
+texture image 0: 256x256 PSMT8 in the template's slot 2 as fox_import_fur (nto/hn_dormin_noise_bleu_C.nto)
+</code></pre></div>
+<p>The word in brackets says where each value came from: <code>default</code>, <code>name</code>, <code>extras</code> or <code>map</code>. After the read-back,
+one <code>verify: texture</code> line per texture and one <code>verify: surface</code> line per drawn part say which texture each part
+draws.</p>
+<h2 id="checking-the-climb">Checking the climb<a class="headerlink" href="#checking-the-climb" title="Permanent link">&para;</a></h2>
+<p><code>tools/check_climb.py</code> reads the imported group's collision as the game does, poses it at rest and in the motions,
+at the spawn's scale, and checks it against the player's own limits (the page <a href="game/climbing.html">Climbing</a> lists
+them):</p>
+<div class="language-text highlight"><pre><span></span><code>python tools/check_climb.py my_mod/groups/my_colossus --scale 3 [--motions all|stuck,walk] [--json out.json]
+                             [--places run.log --places-motion stuck]
+</code></pre></div>
+<p>It reports tops too steep to stand on, climbable faces past 135 degrees (the player hangs there by the hands),
+ledges no hold finds, weak points wound into the body, covered by it or smaller than the player, a way from
+the ground to each weak point as the collision groups it passes (climbing and walking), or the nearest place
+reached, and where a walk alone ends short of a point, beside which steep top. A weak point found
+wanting, or reached in no pose, is a finding (exit 1); the rest are warnings.</p>
+<p>The motions are not the whole pose: a mod's <code>colossus.on_pose</code> turns (a lean, a tail's IK) change the shape the
+player walks on. <code>--places</code> checks the poses a run logged as well (lines <code>PLACES ... nodes N: x,y,z;...</code>, every
+node's body-local place, as dip_fox's <code>trace</code> setting writes them), each bone swung from the named motion's first
+frame onto its logged place. The import runs it with
+<code>--climb-check 3</code> (its report's <code>climb</code>). It is an estimate: a run of the test pilot is the proof.</p>
+<h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Textures of at most 512 x 512, 256 colours each; materials without one keep the character's own textures. A game
+  texture is drawn only while a stage holding it is loaded (<code>texture_stages</code>).</li>
+<li>A kind takes one of the character's surfaces as it is. Fur shells are the map's <code>"fur"</code> block, drawn with a texture
+  slot of their own (made from the image of the fur material with the most triangles). An eye's colour is set by
+  the mod (<code>colossus.eye</code>); a weak point's glow textures come from the model (<code>aom_weak_texture</code>) or the mod
+  (<code>colossus.weak_texture</code>).</li>
+<li>One overlay (second texture) a material.</li>
+<li>At most 12 weak points.</li>
+</ul>
+<h2 id="arena-pieces">Arena pieces<a class="headerlink" href="#arena-pieces" title="Permanent link">&para;</a></h2>
+<p>A piece of an arena (see <a href="tutorials/arena.html">An arena</a>) is a static model: no skeleton, every mesh of the scene
+merged into one object with its node transforms applied.</p>
+<div class="language-text highlight"><pre><span></span><code>python tools/import_gltf.py arena.glb --arena --name STONE_STEPS --nico NICO.DAT --out mods/my_arena/groups/steps
+</code></pre></div>
+<p><code>--nico</code> names the <code>NICO.DAT</code> of your own copy of the game, which the group's small records are patterned on.</p>
+<p>The mod lists <code>"groups": ["steps"]</code> in <code>mod.json</code> and places the piece with <code>arena.enter{ groups = {"steps"},
+pieces = {{ object = "STONE_STEPS", ... }} }</code>. Its materials mark the collision in the same three ways as above,
+with these words:</p>
+<table>
+<thead>
+<tr>
+<th>Word</th>
+<th>What the game is told</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stone</code> (the default), <code>rock</code>, <code>grass</code>, <code>soil</code>, <code>sand</code>, <code>gravel</code>, <code>wood</code>, <code>metal</code></td>
+<td>What the ground is made of</td>
+</tr>
+<tr>
+<td><code>climb</code></td>
+<td>A wall the player can grip and climb (the game's GRIP mark, as on the world's climbable walls)</td>
+</tr>
+<tr>
+<td><code>slip</code></td>
+<td>A slope the player slides down</td>
+</tr>
+<tr>
+<td><code>noledge</code></td>
+<td>No hanging from this surface's edges</td>
+</tr>
+<tr>
+<td><code>nocollide</code></td>
+<td>Drawn, not collided with</td>
+</tr>
+<tr>
+<td><code>nodraw</code></td>
+<td>Collided with, not drawn</td>
+</tr>
+<tr>
+<td><code>water</code></td>
+<td>A water surface: drawn in the game's water-surface layer, as its lakes are, and never collided with. The material's alpha (Base Color's alpha) sets how much shows through</td>
+</tr>
+<tr>
+<td><code>reflect</code></td>
+<td>With <code>water</code>: the surface also shows the game's wavy reflection and what lies under it, as its lakes do</td>
+</tr>
+<tr>
+<td><code>lake</code></td>
+<td>The game's own lake water (its water colour and two scrolling ripple layers, drawn from the player's copy of the game; your image is not used). The body that places it needs <code>lake = true</code> (<a href="tutorials/water.html#the-games-own-lake-water">the game's own lake water</a>)</td>
+</tr>
+</tbody>
+</table>
+<p>The custom property <code>aom_water</code> set to <code>"pelagia"</code> or <code>"avion"</code> in place of <code>lake</code> gives that lake's whole set of
+layers (its water colour and three ripple layers, read from the player's copy of the game when importing); the body
+that places it names the same lake, <code>lake = "pelagia"</code> or <code>"avion"</code>
+(<a href="tutorials/water.html#pelagias-and-avions-lakes">Pelagia's and Avion's lakes</a>).</p>
+<p>With the lake surface as the donor, a <code>water</code> material also takes these custom properties: <code>aom_water_scroll</code>
+<code>[u, v]</code>, how fast the water colour drifts (steps of 1/4096 of the texture a frame; default <code>[3, -3]</code>, the game's),
+and <code>aom_water_ripple</code> (true: the image in the material's Occlusion slot drawn as a ripple layer over the water, in
+two passes drifting by <code>aom_water_ripple_scroll</code> <code>[[u, v], [u, v]]</code>, default <code>[[5, 5], [5, -5]]</code>, the game's), and
+with it <code>aom_water_palette_cycle</code> (true, or the frames each step lasts, 1 to 255; the game's is 3): the ripple
+image's brightness becomes 16 bands whose colours cycle, so the ripple shimmers as the game's does.</p>
+<p>A piece casts the game's own shadow with <code>--shadow</code> (and optionally its length in game units: how far the shadow
+reaches from the piece, default twice the piece's height):</p>
+<div class="language-text highlight"><pre><span></span><code>python tools/import_gltf.py lounger.glb --arena --name MY_LOUNGER --shadow --out mods/my_mod/groups/lounger
+</code></pre></div>
+<p>The importer makes a shadow shape from the piece's drawn faces (a simpler copy past 256 triangles), as the game's own
+placed fruit carries one. Its shadow falls away from the sun onto the ground and whatever stands beside it, moves
+with the piece, and goes with the game's shadow switch. A material with the custom property <code>aom_shadow</code> false is
+left out of the shape; water never casts. A shiny material takes <code>aom_gloss</code> true (or, without it, a Roughness of
+0.25 or less): the game's own shine, the one on the sword's blade, a highlight that slides over the surface as the
+camera moves while its colours stay. A piece with a shadow or a shiny material is lit by the game's own light, as the
+game's props are, so no light is baked into its colours.</p>
+<p>A piece that only draws, such as a water surface for a <a href="tutorials/water.html#its-surface">water body</a>, takes the
+game's lake surface as its donor, which has no collision:</p>
+<div class="language-text highlight"><pre><span></span><code>python tools/make_arena_gltf.py pond.glb --water square
+python tools/import_gltf.py pond.glb --arena --name POND_WATER --template-group 213 --template-object LAKESIDE_WATER_SURF --out mods/my_mod/groups/pond
+</code></pre></div>
+<p>Ledges are marked for you. The game hangs the player only from edges marked as ledges, and the importer marks
+every outer edge where a top (a face tilted at most about 45 degrees from level) meets a side (60 degrees or more),
+on both faces; its report counts them. To keep the player from hanging on an edge, give one of its faces a
+<code>noledge</code> material. Faces collide from their front only, as the game's own do, so keep the normals pointing out: an
+edge whose faces point inward reads as an inner corner and gets no ledge. A <code>climb</code> wall is gripped by jumping at it
+with the grip button held; its top edge is a ledge like any other, so the player pulls up onto it.
+<code>tools/make_arena_gltf.py</code> writes a stepped stone platform to start from.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="formats.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Formats">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Formats
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="workbench.html" class="md-footer__link md-footer__link--next" aria-label="Next: The colossus workbench">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                The colossus workbench
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  <div class="aom-legend">
+    <span class="aom-legend__item"><kbd>P</kbd>Previous</span>
+    <span class="aom-legend__item"><kbd>S</kbd>Search</span>
+    <span class="aom-legend__item"><kbd>N</kbd>Next</span>
+  </div>
+  <div class="aom-links">
+    
+    <a class="aom-icon" href="https://awakeningofmono.org/" aria-label="Awakening of Mono website" data-tip="Awakening of Mono website">
+  <svg class="aom-stroke" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9s1.2-6.4 3.7-9z"/></svg>
+</a>
+
+  <a class="aom-icon" href="https://github.com/awakening-of-mono/awakening-of-mono" aria-label="GitHub" data-tip="GitHub">
+    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+  </a>
+
+<a class="aom-icon" href="https://discord.gg/cxHx6m6aqU" aria-label="Discord" data-tip="Discord">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.028C.533 9.046-.32 13.58.099 18.058a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.042-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+</a>
+
+  <a class="aom-icon" href="https://www.reddit.com/r/awakeningofmono" aria-label="Reddit" data-tip="Reddit">
+
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0C5.373 0 0 5.373 0 12c0 3.314 1.343 6.314 3.515 8.485l-2.286 2.286C.775 23.225 1.097 24 1.738 24H12c6.627 0 12-5.373 12-12S18.627 0 12 0Zm4.388 3.199c1.104 0 1.999.895 1.999 1.999 0 1.105-.895 2-1.999 2-.946 0-1.739-.657-1.947-1.539v.002c-1.147.162-2.032 1.15-2.032 2.341v.007c1.776.067 3.4.567 4.686 1.363.473-.363 1.064-.58 1.707-.58 1.547 0 2.802 1.254 2.802 2.802 0 1.117-.655 2.081-1.601 2.531-.088 3.256-3.637 5.876-7.997 5.876-4.361 0-7.905-2.617-7.998-5.87-.954-.447-1.614-1.415-1.614-2.538 0-1.548 1.255-2.802 2.803-2.802.645 0 1.239.218 1.712.585 1.275-.79 2.881-1.291 4.64-1.365v-.01c0-1.663 1.263-3.034 2.88-3.207.188-.911.993-1.595 1.959-1.595Zm-8.085 8.376c-.784 0-1.459.78-1.506 1.797-.047 1.016.64 1.429 1.426 1.429.786 0 1.371-.369 1.418-1.385.047-1.017-.553-1.841-1.338-1.841Zm7.406 0c-.786 0-1.385.824-1.338 1.841.047 1.017.634 1.385 1.418 1.385.785 0 1.473-.413 1.426-1.429-.046-1.017-.721-1.797-1.506-1.797Zm-3.703 4.013c-.974 0-1.907.048-2.77.135-.147.015-.241.168-.183.305.483 1.154 1.622 1.964 2.953 1.964 1.33 0 2.47-.81 2.953-1.964.057-.137-.037-.29-.184-.305-.863-.087-1.795-.135-2.769-.135Z"/></svg>
+</a>
+<a class="aom-icon" href="https://gamebanana.com/games/26776" aria-label="GameBanana" data-tip="GameBanana: mods">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M18.25 0.50C18.36 0.84 18.73 1.91 18.88 2.54C19.02 3.16 19.00 3.89 19.15 4.24C19.29 4.59 19.48 4.33 19.75 4.63C20.01 4.93 20.44 5.37 20.76 6.02C21.08 6.68 21.50 7.54 21.69 8.57C21.88 9.59 22.05 10.88 21.89 12.17C21.73 13.46 21.38 14.99 20.73 16.32C20.07 17.64 19.08 19.05 17.96 20.10C16.84 21.15 15.36 22.06 14.00 22.62C12.64 23.19 11.09 23.43 9.79 23.50C8.49 23.57 7.21 23.29 6.21 23.02C5.20 22.75 4.37 22.25 3.75 21.87C3.12 21.48 2.72 21.01 2.45 20.70C2.18 20.40 2.17 20.16 2.11 20.05L2.79 17.31C2.87 17.24 3.00 17.05 3.27 16.85C3.54 16.64 3.96 16.38 4.39 16.08C4.82 15.78 5.35 15.42 5.82 15.04C6.30 14.66 6.81 14.22 7.26 13.80C7.71 13.38 8.13 12.92 8.54 12.51C8.95 12.10 9.31 11.71 9.72 11.33C10.12 10.95 10.54 10.61 10.97 10.22C11.40 9.84 11.87 9.45 12.31 9.02C12.75 8.59 13.20 8.12 13.59 7.67C13.98 7.22 14.34 6.72 14.64 6.32C14.95 5.92 15.21 5.52 15.42 5.27C15.62 5.03 15.87 5.11 15.88 4.84C15.88 4.56 15.62 4.05 15.43 3.62C15.23 3.19 14.81 2.47 14.69 2.24ZM17.37 6.76C17.44 6.89 17.69 7.15 17.79 7.55C17.88 7.96 18.07 8.52 17.95 9.21C17.84 9.89 17.47 10.88 17.12 11.67C16.77 12.45 16.33 13.21 15.84 13.91C15.35 14.60 14.78 15.26 14.16 15.85C13.55 16.45 12.87 16.99 12.15 17.45C11.43 17.91 10.65 18.32 9.86 18.64C9.06 18.96 8.06 19.28 7.37 19.37C6.68 19.45 6.13 19.25 5.73 19.14C5.32 19.02 5.08 18.77 4.95 18.69L4.95 18.69C5.07 18.61 5.35 18.37 5.70 18.18C6.06 17.98 6.50 17.75 7.09 17.53C7.67 17.32 8.53 17.17 9.21 16.90C9.89 16.62 10.55 16.27 11.16 15.88C11.77 15.48 12.35 15.02 12.88 14.52C13.40 14.01 13.89 13.45 14.31 12.85C14.73 12.26 15.11 11.61 15.41 10.95C15.71 10.28 15.90 9.43 16.13 8.85C16.37 8.28 16.62 7.84 16.83 7.49C17.04 7.14 17.28 6.88 17.37 6.76Z"/></svg>
+</a>
+  </div>
+  <p class="aom-made">Awakening of Mono is a fan project created by <a href="https://www.cylfox.com">Cylfox</a>.</p>
+  <p><b>Reverse Engineering &amp; Port</b><br>Cylfox</p>
+  <p><b>Special Thanks</b><br>Bluepoint Games, Nomad Colossus, Fantaskink, Lenbok, joetsoi, Matheus Garbelini and the Team Ico Wiki contributors</p>
+  <p>Awakening of Mono is not made or endorsed by Sony Interactive Entertainment, and the game's pictures, sounds and models come only from your own disc. Shadow of the Colossus and PlayStation belong to their owners.</p>
+  <p>Code under GPL-3.0. Text in Libertinus Sans, <a href="assets/fonts/OFL.txt">SIL Open Font License 1.1</a>; the logo is set in Caslon Antique.</p>
+  <p>Built with MkDocs and Material for MkDocs.</p>
+  <div class="aom-footer-docs">
+    
+  <div class="aom-versions">
+    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.0.0</b></span>
+    <span class="aom-version" tabindex="0" data-tip="The mod API version the game provides; a mod's api in mod.json may not be higher.">Mod API <b>2</b></span>
+  </div>
+
+  </div>
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["navigation.instant", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "navigation.footer", "search.highlight", "content.code.copy", "toc.follow"], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="assets/javascripts/filter.js"></script>
+      
+        <script src="assets/javascripts/top.js"></script>
+      
+        <script src="assets/javascripts/tips.js"></script>
+      
+        <script src="assets/javascripts/code.js"></script>
+      
+        <script src="assets/javascripts/zoom.js"></script>
+      
+        <script src="assets/javascripts/progress.js"></script>
+      
+    
+  </body>
+</html>
