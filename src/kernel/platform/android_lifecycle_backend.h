@@ -39,6 +39,8 @@ namespace platform {
 inline void androidLifecycleHints() {
     SDL_SetHint(SDL_HINT_ANDROID_BLOCK_ON_PAUSE, "1");
     SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");
+    // Without it SDL allows every orientation for a resizable window, over the manifest's sensorLandscape.
+    SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
 }
 
 // The last back press (SDL_GetTicks, 0 before the first).
