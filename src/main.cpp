@@ -409,7 +409,6 @@ int main(int argc, char* argv[]) {
 
     bgfx::setViewClear(0, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, kernel::getGsVramBackend().bgColorRgba(), 1.0f, 0);
     bgfx::setViewRect(0, 0, 0, bgfx::BackbufferRatio::Equal);
-    kernel::setBgfxDebug(BGFX_DEBUG_TEXT);
 
     // Wire all KERNEL platform backends (mirrors PS2 iosInit boot sequence)
     runtime::iosInit(window, static_cast<uint32_t>(winW), static_cast<uint32_t>(winH));
