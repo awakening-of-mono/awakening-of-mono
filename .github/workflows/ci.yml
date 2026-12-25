@@ -18,6 +18,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # A pull request that changes only documentation skips the three builds. If this job fails, they run.
+  changes:
+    name: What changed
+    if: github.repository == 'awakening-of-mono/awakening-of-mono' && github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.files.outputs.docs_only }}
+    steps:
+      # The merge commit and its parents: the first is main.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      # Not every .md file: the game's build reads licences from third_party.
+      - name: Is it documentation only?
+        id: files
+        run: bash .github/scripts/docs_only.sh HEAD^1 HEAD >>"$GITHUB_OUTPUT"
+
   checks:
     name: Checks without a disc
     if: github.repository == 'awakening-of-mono/awakening-of-mono'
@@ -109,7 +129,10 @@ jobs:
 
   windows:
     name: Windows
-    if: github.repository == 'awakening-of-mono/awakening-of-mono'
+    needs: changes
+    if: >-
+      !cancelled() && github.repository == 'awakening-of-mono/awakening-of-mono'
+      && needs.changes.outputs.docs_only != 'true'
     runs-on: windows-2022
     timeout-minutes: 180
     defaults:
@@ -151,7 +174,10 @@ jobs:
 
   linux:
     name: Linux
-    if: github.repository == 'awakening-of-mono/awakening-of-mono'
+    needs: changes
+    if: >-
+      !cancelled() && github.repository == 'awakening-of-mono/awakening-of-mono'
+      && needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
@@ -187,7 +213,10 @@ jobs:
   # As in release.yml, with a debug key: the libraries' sources come from a Windows configure, the packing step uses Java.
   android:
     name: Android
-    if: github.repository == 'awakening-of-mono/awakening-of-mono'
+    needs: changes
+    if: >-
+      !cancelled() && github.repository == 'awakening-of-mono/awakening-of-mono'
+      && needs.changes.outputs.docs_only != 'true'
     runs-on: windows-2022
     timeout-minutes: 180
     defaults:
@@ -227,12 +256,13 @@ jobs:
   ci:
     name: CI passed
     if: ${{ !cancelled() && github.repository == 'awakening-of-mono/awakening-of-mono' }}
-    needs: [checks, format, windows, linux, android]
+    needs: [changes, checks, format, windows, linux, android]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
     steps:
-      # A skipped job is a failure here, except format, which runs on pull requests only.
+      # A skipped job is a failure here, except format, which runs on pull requests only, and the builds of a pull request
+      # that changes only documentation.
       - name: Every job passed
         env:
           CHECKS: ${{ needs.checks.result }}
@@ -240,8 +270,11 @@ jobs:
           WINDOWS: ${{ needs.windows.result }}
           LINUX: ${{ needs.linux.result }}
           ANDROID: ${{ needs.android.result }}
+          DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}
           EVENT: ${{ github.event_name }}
         run: |
           echo "checks: $CHECKS, format: $FORMAT, windows: $WINDOWS, linux: $LINUX, android: $ANDROID"
           [ "$EVENT" = pull_request ] || FORMAT=success
-          [ "$CHECKS $FORMAT $WINDOWS $LINUX $ANDROID" = "success success success success success" ]
+          builds="success success success"
+          [ "$DOCS_ONLY" != true ] || builds="skipped skipped skipped"
+          [ "$CHECKS $FORMAT $WINDOWS $LINUX $ANDROID" = "success success $builds" ]
