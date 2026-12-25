@@ -51,6 +51,7 @@ extra:
   source_repo: https://github.com/awakening-of-mono/awakening-of-mono
   # Read by overrides/partials/aom-links.html: reddit (unset: a dimmed placeholder) and, optional, landing_url (unset:
   # the parent of the docs root, where the landing page serves them).
+  landing_url: https://awakeningofmono.org/
   reddit: https://www.reddit.com/r/awakeningofmono
   version:
     provider: mike
