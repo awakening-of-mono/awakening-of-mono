@@ -6,6 +6,8 @@ Each release has one section here. Its text becomes the release notes. Versions 
 
 ## [Unreleased]
 
+- Back on the title screen's main list asks whether to exit the game
+
 ## [1.0.0] - 2026-12-25
 
 A native, open-source port of the PlayStation 2 *Shadow of the Colossus* for Windows, Linux and Android. It runs the original game's own logic, with enhancements and extras on top.

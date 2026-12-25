@@ -174,6 +174,7 @@ Options.
 | `photo_album` | Settings file only | The photo album in the Gallery, and Photos in the pause menu |
 | `item_menu` | General: Grouped Item Menu | The pause Item menu, grouped |
 | `menu_fade` | General: Menu Fades | Lists fade out and in |
+| `title_exit` | Settings file only | Back on the title screen's main list asks whether to exit the game |
 | `pause_load` | General: Load from Pause Menu | Load in the pause menu |
 | `options_ui` | Settings file only | The tabbed Options menu in place of the original one |
 | `pc_save_ui` | Settings file only | The save screens speak of saves, not a memory card, with pages |

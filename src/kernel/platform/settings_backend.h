@@ -295,6 +295,9 @@ struct SettingsBackend {
         {"menu_fade", "AOM_MENU_FADE",
          "1: the title menu's lists and the Options screen fade out and in as you enter and leave them.\n"
          "# 0: they change at once, as in the original game. Empty: 1."},
+        {"title_exit", "AOM_TITLE_EXIT",
+         "1: Back on the title's main list asks whether to exit the game. 0: it does nothing, as in the original\n"
+         "# game. Empty: 1."},
         {"menu_mouse_cursor", "AOM_MENU_MOUSE_CURSOR",
          "1: moving the mouse over a menu shows a white pointer in the menus' style, until the controller\n"
          "# or keyboard is used or the mouse rests 5 seconds. 0: the system pointer. Empty: 1."},
@@ -1811,6 +1814,12 @@ inline bool pauseLoadEnabled() {
 // menu_fade: on unless set to 0. Read on every use.
 inline bool menuFade() {
     const char* v = setting("AOM_MENU_FADE");
+    return !(v && std::strcmp(v, "0") == 0);
+}
+
+// title_exit: on unless set to 0. Read on every use.
+inline bool titleExitEnabled() {
+    const char* v = setting("AOM_TITLE_EXIT");
     return !(v && std::strcmp(v, "0") == 0);
 }
 
