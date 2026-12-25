@@ -6,7 +6,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 
 ## [Unreleased]
 
-- Trees no longer flicker between the original and the replaced leaves with a texture pack
+- Back on the title screen's main list asks whether to exit the game
 
 ## [1.0.0] - 2026-12-25
 
