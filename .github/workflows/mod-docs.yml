@@ -91,4 +91,9 @@ jobs:
             fi
           else
             mike deploy --push dev
+            # Until the first final release takes "latest" over, it is "dev": the docs' root and the links to latest/ need it.
+            if ! mike list latest; then
+              mike alias --push dev latest
+              mike set-default --push latest
+            fi
           fi
