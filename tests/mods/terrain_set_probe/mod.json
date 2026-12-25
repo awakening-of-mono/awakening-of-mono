@@ -1,0 +1,10 @@
+{
+  "id": "terrain_set_probe",
+  "name": "Terrain set probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "groups": ["set"],
+  "description": "From a New Game at the shrine: sets a 200 x 200 stone floor over 2 x 2 map chips east of the shrine with terrain.place, sends the player away and back so it streams out and in, walks across its chip borders logging the ground under the player and where it comes from, removes it and comes back to the game's own chips, then sets one past the 60 x 60 grid. A headless test of terrain.place."
+}

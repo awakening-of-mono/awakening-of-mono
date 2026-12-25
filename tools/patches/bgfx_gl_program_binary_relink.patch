@@ -1,0 +1,18 @@
+--- a/bgfx/src/renderer_gl.cpp
++++ b/bgfx/src/renderer_gl.cpp
+@@ -4495,6 +4495,15 @@
+ 						bx::read(&reader, format, &err);
+ 
+ 						GL_CHECK(glProgramBinary(programId, format, reader.getDataPtr(), (GLsizei)reader.remaining() ) );
++
++						// A binary the driver refuses leaves the program unlinked: link it from the shaders instead.
++						GLint linked = 0;
++						GL_CHECK(glGetProgramiv(programId, GL_LINK_STATUS, &linked) );
++						cached = 0 != linked;
++					}
++					else
++					{
++						cached = false;
+ 					}
+ 
+ 					bx::free(g_allocator, data);

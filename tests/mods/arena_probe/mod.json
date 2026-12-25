@@ -1,0 +1,9 @@
+{
+  "id": "arena_probe",
+  "name": "Arena probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test of the arena module: picks its own Custom Colossi entry, enters an arena built from the game's own layout objects, logs its ground, the player's contact, rays and the game's ground query, walks, and returns. data/plan.json may give the arena."
+}

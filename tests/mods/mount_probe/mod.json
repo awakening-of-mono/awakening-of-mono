@@ -1,0 +1,9 @@
+{
+  "id": "mount_probe",
+  "name": "Mount probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test of agro.mount from a New Game at the shrine: makes Celosia the mount in Agro's place, whistles for it, mounts it, rides it with the stick, dismounts, spawns a colossus whose brain tests PlayerRidingHorse, and puts Agro back. Developer mode only; not for play."
+}

@@ -1,0 +1,7 @@
+{
+ "kind": "fixture",
+ "why": "the load check reads its line",
+ "load_lines": [
+  "colossus\\.music is deprecated and goes in mod API 3"
+ ]
+}

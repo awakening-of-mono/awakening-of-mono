@@ -1,0 +1,170 @@
+--- a/bgfx/src/renderer_vk.h
++++ b/bgfx/src/renderer_vk.h
+@@ -862,6 +862,7 @@
+ 			, m_nwh(NULL)
+ 			, m_needPresent(false)
+ 			, m_framebuffer(VK_NULL_HANDLE)
++			, m_aomPlainFramebuffer(VK_NULL_HANDLE)
+ 		{
+ 		}
+ 
+@@ -906,6 +907,12 @@
+ 		MsaaSamplerVK m_sampler;
+ 
+ 		VkFramebuffer m_currentFramebuffer;
++
++		// AOM: for a target whose colour is also an input attachment, the framebuffer of the passes no reader draws in
++		// (its render pass has no input attachment and renders in COLOR_ATTACHMENT_OPTIMAL).
++		VkFramebuffer m_aomPlainFramebuffer;
++		VkRenderPass  m_aomPlainRenderPass;
++		uint32_t      m_aomPlainHashKey;
+ 	};
+ 
+ 	struct CommandQueueVK
+--- a/bgfx/src/renderer_vk.cpp
++++ b/bgfx/src/renderer_vk.cpp
+@@ -37,6 +37,10 @@
+ 	static constexpr uint16_t kAomDepthUntouched = UINT16_C(0x2000);
+ 	static constexpr uint16_t kAomDepthReadOnly  = UINT16_C(0x4000);
+ 
++	// AOM: a render-pass bit (the hash includes it): the pass of an input-attachment target that no reader draws in has
++	// no input attachment; its colour is rendered in COLOR_ATTACHMENT_OPTIMAL, the image staying GENERAL outside it.
++	static constexpr uint16_t kAomPlainPass = UINT16_C(0x8000);
++
+ 	static char s_viewName[BGFX_CONFIG_MAX_VIEWS][BGFX_CONFIG_MAX_VIEW_NAME];
+ 
+ 	inline void setViewType(ViewId _view, const bx::StringView _str)
+@@ -3676,7 +3680,12 @@
+ 			// AOM: the first colour attachment is also input attachment 0 (kAomTextureInputAttachment); a feedback loop
+ 			// needs the GENERAL layout for both uses.
+ 			VkAttachmentReference inputAr;
+-			const bool inputAttachment = _inputAttachment && 0 < numColorAr;
++			const bool inputAttachment = _inputAttachment && 0 < numColorAr && 0 == (_clearFlags & kAomPlainPass);
++			if (_inputAttachment && 0 < numColorAr && !inputAttachment)
++			{
++				ad[colorAr[0].attachment].initialLayout = VK_IMAGE_LAYOUT_GENERAL;
++				ad[colorAr[0].attachment].finalLayout   = VK_IMAGE_LAYOUT_GENERAL;
++			}
+ 			if (inputAttachment)
+ 			{
+ 				ad[colorAr[0].attachment].initialLayout = VK_IMAGE_LAYOUT_GENERAL;
+@@ -4061,7 +4070,7 @@
+ 
+ 			murmur.add(layout.m_attributes, sizeof(layout.m_attributes) );
+ 			murmur.add(_numInstanceData);
+-			murmur.add(frameBuffer.m_renderPassHashKey);
++			murmur.add(m_aomPlainPass ? frameBuffer.m_aomPlainHashKey : frameBuffer.m_renderPassHashKey);
+ 			const uint32_t hash = murmur.end();
+ 
+ 			VkPipeline pipeline = m_pipelineStateCache.find(hash);
+@@ -4189,7 +4198,7 @@
+ 			graphicsPipeline.pColorBlendState    = &colorBlendState;
+ 			graphicsPipeline.pDynamicState       = &dynamicState;
+ 			graphicsPipeline.layout     = program.m_pipelineLayout;
+-			graphicsPipeline.renderPass = frameBuffer.m_renderPass;
++			graphicsPipeline.renderPass = m_aomPlainPass ? frameBuffer.m_aomPlainRenderPass : frameBuffer.m_renderPass;
+ 			graphicsPipeline.subpass    = 0;
+ 			graphicsPipeline.basePipelineHandle = VK_NULL_HANDLE;
+ 			graphicsPipeline.basePipelineIndex  = 0;
+@@ -5322,6 +5331,7 @@
+ 		uint32_t m_aomDsKeyUsed;
+ 		uint32_t m_aomDsCount;
+ 		uint32_t m_aomDsGen;
++		bool m_aomPlainPass = false;  // the render pass recording is a plain one (kAomPlainPass)
+ 		uint32_t m_aomDsReused;
+ 
+ 		// AOM_VK_CPU_LOG (aomCpuLogEnd).
+@@ -9074,6 +9084,11 @@
+ 	{
+ 		BGFX_PROFILER_SCOPE("FrameBufferVK::preReset", kColorFrame);
+ 
++		if (VK_NULL_HANDLE != m_aomPlainFramebuffer)
++		{
++			s_renderVK->release(m_aomPlainFramebuffer);
++		}
++
+ 		if (VK_NULL_HANDLE != m_framebuffer)
+ 		{
+ 			s_renderVK->release(m_framebuffer);
+@@ -9144,6 +9159,15 @@
+ 			VK_CHECK(vkCreateFramebuffer(device, &fci, allocatorCb, &m_framebuffer) );
+ 
+ 			m_currentFramebuffer = m_framebuffer;
++
++			m_aomPlainFramebuffer = VK_NULL_HANDLE;
++			if (0 < m_num
++			&&  0 != (s_renderVK->m_textures[m_texture[0].idx].m_flags & kAomTextureInputAttachment) )
++			{
++				VK_CHECK(s_renderVK->getRenderPass(m_numTh, m_attachment, kAomPlainPass, &m_aomPlainRenderPass, &m_aomPlainHashKey) );
++				fci.renderPass = m_aomPlainRenderPass;
++				VK_CHECK(vkCreateFramebuffer(device, &fci, allocatorCb, &m_aomPlainFramebuffer) );
++			}
+ 		}
+ 	}
+ 
+@@ -9871,6 +9895,10 @@
+ 		uint32_t aomPassUntouched = 0;
+ 		uint32_t aomPassReadOnly  = 0;
+ 
++		// A pass no reader draws in leaves the input attachment out (AOM_VK_PLAIN_PASSES=0: every pass keeps it).
++		static const char* const s_aomPlainEnv = ::getenv("AOM_VK_PLAIN_PASSES");
++		static const bool s_aomPlainPasses = NULL == s_aomPlainEnv || 0 != bx::strCmp(s_aomPlainEnv, "0");
++
+ 		// AOM_VK_DEPTH_OPS=0: every pass loads and stores depth and stencil, as bgfx did.
+ 		static const char* const s_aomDepthOpsEnv = ::getenv("AOM_VK_DEPTH_OPS");
+ 		static const bool s_aomDepthOps = s_extension[Extension::EXT_load_store_op_none].m_supported
+@@ -10011,7 +10039,40 @@
+ 							aomPassReadOnly  += kAomDepthReadOnly  == aomDepthOps;
+ 						}
+ 
+-						VkRenderPass renderPass = fb.getRenderPass(_render->m_view[view].m_clear.m_flags | aomDepthOps);
++						// AOM: a pass no input-attachment program draws in is a plain one. The scan follows the pass as
++						// this loop does: it ends at another framebuffer or rect, a blit, a compute item or the profiler.
++						bool aomPlain = false;
++						if (!beginRenderPass
++						&&  s_aomPlainPasses
++						&&  VK_NULL_HANDLE != fb.m_aomPlainFramebuffer)
++						{
++							aomPlain = true;
++							ViewId aomView = view;
++							for (int32_t ii = item - 1; ii < numItems && aomPlain; ++ii)
++							{
++								SortKey sk;
++								const bool skCompute = sk.decode(_render->m_sortKeys[ii], _render->m_viewRemap);
++								if (sk.m_view != aomView)
++								{
++									if (skCompute
++									||  _render->m_view[sk.m_view].m_fbh.idx != _render->m_view[view].m_fbh.idx
++									|| !_render->m_view[sk.m_view].m_rect.isEqual(_render->m_view[view].m_rect)
++									||  profiler.m_enabled
++									||  bs.hasItem(sk.m_view) )
++									{
++										break;
++									}
++									aomView = sk.m_view;
++								}
++								if (skCompute)
++								{
++									break;
++								}
++								aomPlain = !isValid(sk.m_program) || !m_program[sk.m_program.idx].m_inputAttachment;
++							}
++						}
++
++						VkRenderPass renderPass = fb.getRenderPass(_render->m_view[view].m_clear.m_flags | aomDepthOps | (aomPlain ? kAomPlainPass : 0) );
+ 
+ 						viewState.m_rect = _render->m_view[view].m_rect;
+ 						Rect rect        = _render->m_view[view].m_rect;
+@@ -10162,6 +10223,12 @@
+ 							rpbi.clearValueCount = mrt;
+ 							rpbi.pClearValues = clearValues;
+ 
++							if (aomPlain)
++							{
++								rpbi.framebuffer = fb.m_aomPlainFramebuffer;
++							}
++							m_aomPlainPass = aomPlain;
++							aomPso = VK_NULL_HANDLE;
+ 							vkCmdBeginRenderPass(m_commandBuffer, &rpbi, VK_SUBPASS_CONTENTS_INLINE);
+ 							beginRenderPass = true;
+ 							++aomPasses;

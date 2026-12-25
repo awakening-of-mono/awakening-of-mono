@@ -1,0 +1,9 @@
+{
+  "id": "reward_take_probe",
+  "name": "Reward take probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test in the shrine after a New Game: what starts a time-attack reward's take at the spring with no take request from the mod: the player standing on the reward, then the action button pressed; the reward laid out again, then the grab button held. Developer mode only; not for play."
+}

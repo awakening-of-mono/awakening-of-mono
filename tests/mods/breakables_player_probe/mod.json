@@ -1,0 +1,9 @@
+{
+  "id": "breakables_player_probe",
+  "name": "Breakables player probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "In Cenobia's arena outside her fight: a pole's animated fall with its motion's stage loaded, the tower and its halves broken one by one, and an added ruin hit by the player's sword before and after placed.breaks_by. A headless test."
+}

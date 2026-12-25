@@ -1,0 +1,10 @@
+{
+  "id": "wildlife_followup_probe",
+  "name": "Wildlife follow-up probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "groups": ["wtliz"],
+  "description": "A headless test from a New Game at the shrine: lizards with a game stage's GameObject and this mod's group's GameObject as their body; a persisted white-tail and a session one, a tail picked up and eaten by hand, then a save. Run again on that card, it loads the save and spawns both again. Its groups/ is built by make_group.py from the player's own game files. Developer mode only; not for play."
+}

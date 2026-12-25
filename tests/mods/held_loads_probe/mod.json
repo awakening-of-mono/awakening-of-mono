@@ -1,0 +1,9 @@
+{
+  "id": "held_loads_probe",
+  "name": "Held loads probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless proof of what a mod keeps loaded: the swim motions' stage held by a water body, the player sent to Pelagia's lake and back, and nothing of the lake left standing; then the mod reloaded (main_after.lua over main.lua) and the hold gone."
+}

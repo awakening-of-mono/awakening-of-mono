@@ -1,0 +1,9 @@
+{
+  "id": "placed_retake_shore_probe",
+  "name": "Placed objects: a reward taken again, the shore's waves",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test in the shrine after a New Game: a time-attack reward's take object hidden before it is made, made by the game's take, then made a second time after the reward's flags are reset, still hidden; then the player outside on the north plain, where the area's own event turns the segment variation to the exterior, the shore's ground pieces and their waves laid out, and waves added there with placed.stage_at's stage, their animation stepped each tick. Developer mode only; not for play."
+}

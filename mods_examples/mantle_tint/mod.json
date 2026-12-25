@@ -1,0 +1,12 @@
+{
+  "id": "mantle_tint",
+  "name": "Red cloak, blue tunic",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "Wander's cloak group replaced by a re-coloured copy, and his tunic texture replaced by a plain colour. Built from your own game files by make_mod.py. Asset changes apply when the game starts.",
+  "replace_groups": {
+    "102": "mantle"
+  }
+}

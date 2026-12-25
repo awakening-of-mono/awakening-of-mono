@@ -1,0 +1,9 @@
+{
+  "id": "dormin_fight",
+  "name": "Dormin, giant form",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A new colossus fight built from the game's own data: Dormin's giant shadow form at three times its size on the open field east of the shrine. Six weak points open in three stages, each stage faster and more aggressive. Start it from Custom Colossi on the title screen, or arm it there and load a game to fight with that game's stats. Uses the player's own game files; ships no game data."
+}

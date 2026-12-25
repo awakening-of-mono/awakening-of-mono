@@ -1,0 +1,3 @@
+site/
+# The root .gitignore drops every assets/ folder (game data); the site's own stylesheet, script and font are source.
+!docs/assets/

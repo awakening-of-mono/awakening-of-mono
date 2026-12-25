@@ -1,0 +1,9 @@
+{
+  "id": "text_probe",
+  "name": "Game text test",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test for game text: every English subtitle replaced by its id from text/en.txt, which make_mod.py builds from the game's text pack."
+}

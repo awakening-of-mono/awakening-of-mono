@@ -1,0 +1,24 @@
+{
+ "build": [
+  {
+   "cmd": [
+    "{py}",
+    "{repo}/tests/mods/ball_probe/make_group.py",
+    "--nico",
+    "{nico}"
+   ],
+   "collect": [
+    "groups"
+   ]
+  }
+ ],
+ "build_inputs": [
+  "mods_examples/beach_ball"
+ ],
+ "covers": [
+  "mods_examples/beach_ball"
+ ],
+ "frames": 30000,
+ "timeout": 1500,
+ "quick": true
+}

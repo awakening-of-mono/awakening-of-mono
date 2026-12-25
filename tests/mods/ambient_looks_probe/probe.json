@@ -1,0 +1,9 @@
+{
+ "kind": "measure",
+ "args": [
+  "--cutscene-fast",
+  "--warp",
+  "avion"
+ ],
+ "frames": 12000
+}

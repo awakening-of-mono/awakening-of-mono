@@ -1,0 +1,14 @@
+{
+  "views": [
+    {"name": "props", "at": [-307.0, 29.0], "yaw": 315, "walk": 8, "hold": 300, "debug_at": 100, "off_at": 200},
+    {"name": "props from the pond side", "at": [-313.6, 31.0], "yaw": 70, "walk": 6, "hold": 240, "off_at": 120},
+    {"name": "ball by the east bank", "at": [-320.5, 44.6], "yaw": 180, "aim": 0, "hold": 1020, "off_at": 900,
+     "debug_at": 780,
+     "push": [{"at": 30, "x": 5.0, "z": 0.0}, {"at": 200, "x": 4.0, "z": 0.0}, {"at": 420, "x": 0.0, "z": -3.0},
+              {"at": 620, "x": 0.0, "z": 3.0}]},
+    {"name": "ball close turning", "at": [-311.5, 36.5], "yaw": 270, "aim": 90, "hold": 360,
+     "turns": [{"at": 60, "ticks": 24, "rx": 1.0}, {"at": 140, "ticks": 48, "rx": -1.0},
+               {"at": 250, "ticks": 24, "rx": 1.0}]},
+    {"name": "rope", "at": [-334.0, 33.3], "yaw": 90, "aim": 270, "hold": 240, "debug_at": 80, "off_at": 160}
+  ]
+}

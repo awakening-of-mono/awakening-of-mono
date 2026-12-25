@@ -1,0 +1,8 @@
+{
+  "about": "In and out of the lounger's rest spot hold radius (in at 40, out at 100; the sleep motion stage is held inside 60 and let go past 80) 24 times without a teleport across the map, the module objects and the heaps logged each side: copied over plan.json for a run of its own.",
+  "order": ["cycles"],
+  "heap_log": true,
+  "cycles": [
+    {"name": "the lounger's hold radius", "n": 24, "spot": [-310.62, 32.5], "near": 40, "far": 100, "ticks": 90}
+  ]
+}

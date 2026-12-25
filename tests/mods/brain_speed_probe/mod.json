@@ -1,0 +1,9 @@
+{
+  "id": "brain_speed_probe",
+  "name": "Brain speed probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test of a table brain's motion speed: a colossus walks straight at the player in each of the samples' walking motions and the probe logs the real world units a second against the motion's speed."
+}

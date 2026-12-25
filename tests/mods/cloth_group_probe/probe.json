@@ -1,0 +1,20 @@
+{
+ "build": [
+  {
+   "cmd": [
+    "{py}",
+    "{repo}/tests/mods/cloth_group_probe/make_group.py",
+    "--nico",
+    "{nico}"
+   ],
+   "collect": [
+    "groups"
+   ]
+  }
+ ],
+ "build_inputs": [
+  "mods_examples/dip_fox"
+ ],
+ "frames": 20000,
+ "timeout": 1200
+}

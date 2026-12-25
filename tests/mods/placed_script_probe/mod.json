@@ -1,0 +1,9 @@
+{
+  "id": "placed_script_probe",
+  "name": "Placed script rows probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test in the shrine after a New Game: a time-attack reward's take object (a row the area's script makes) hidden before it is made, made by the game's own take at the spring after the reward's flag is set, and made again; then the ground-piece stage at the shore found by placed.stage_at, the waves added with it in the hall, and added near the shore with no stage. Developer mode only; not for play."
+}

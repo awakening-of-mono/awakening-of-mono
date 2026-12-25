@@ -1,0 +1,8 @@
+{
+  "spot": [150, -294],
+  "base": "",
+  "texture": "",
+  "list": false,
+  "mod_texture": ["tex_terrain_pit_t0", "terrain_pit_t0", "texseg_terrain_pit"],
+  "colossus": {"stage": 221, "object": "DORMIN_P", "scale": 1}
+}

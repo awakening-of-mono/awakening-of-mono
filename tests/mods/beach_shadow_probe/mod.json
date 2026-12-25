@@ -1,0 +1,10 @@
+{
+  "id": "beach_shadow_probe",
+  "name": "Beach Episode shadow probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "dependencies": ["beach_episode"],
+  "description": "Holds views of the Beach Episode example's lounger, umbrella and ball for a frame capture (AOM_HIDDEN_WINDOW with AOM_SHOT_FRAMES): their shadows beside Wander's in the same light, the ball pushed across the pond with its shadow, the game's shadow switch off, and the ball close up while the camera turns round it."
+}

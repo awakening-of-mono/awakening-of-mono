@@ -1,0 +1,7 @@
+#!/bin/sh
+# Copy into .git/hooks/ (core.hooksPath); runs the checks of the worktree being committed.
+t="$(git rev-parse --show-toplevel)/tools/hooks"
+c="$t/check_staged.py"
+[ -f "$c" ] || c="$t/check_mod_tables_staged.py"
+[ -f "$c" ] || exit 0
+exec python "$c"

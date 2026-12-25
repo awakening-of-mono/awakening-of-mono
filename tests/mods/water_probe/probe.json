@@ -1,0 +1,6 @@
+{
+ "full": false,
+ "why": "logs the water fields for its write-up, no check of its own",
+ "frames": 20000,
+ "timeout": 1200
+}

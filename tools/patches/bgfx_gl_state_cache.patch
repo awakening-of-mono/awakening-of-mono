@@ -1,0 +1,1209 @@
+--- a/bgfx/src/glimports.h
++++ b/bgfx/src/glimports.h
+@@ -107,6 +107,7 @@
+ typedef void           (GL_APIENTRYP PFNGLDRAWELEMENTSPROC) (GLenum mode, GLsizei count, GLenum type, const void *indices);
+ typedef void           (GL_APIENTRYP PFNGLDRAWELEMENTSINDIRECTPROC) (GLenum mode, GLenum type, const void *indirect);
+ typedef void           (GL_APIENTRYP PFNGLDRAWELEMENTSINSTANCEDPROC) (GLenum mode, GLsizei count, GLenum type, const void *indices, GLsizei instancecount);
++typedef void           (GL_APIENTRYP PFNGLDRAWELEMENTSINSTANCEDBASEVERTEXPROC) (GLenum mode, GLsizei count, GLenum type, const void *indices, GLsizei instancecount, GLint basevertex);
+ typedef void           (GL_APIENTRYP PFNGLENABLEPROC) (GLenum cap);
+ typedef void           (GL_APIENTRYP PFNGLENABLEIPROC) (GLenum cap, GLuint index);
+ typedef void           (GL_APIENTRYP PFNGLENABLEVERTEXATTRIBARRAYPROC) (GLuint index);
+@@ -307,6 +308,7 @@
+ GL_IMPORT______(false, PFNGLDRAWELEMENTSPROC,                      glDrawElements);
+ GL_IMPORT______(true,  PFNGLDRAWELEMENTSINDIRECTPROC,              glDrawElementsIndirect);
+ GL_IMPORT______(true,  PFNGLDRAWELEMENTSINSTANCEDPROC,             glDrawElementsInstanced);
++GL_IMPORT______(true,  PFNGLDRAWELEMENTSINSTANCEDBASEVERTEXPROC,   glDrawElementsInstancedBaseVertex);
+ GL_IMPORT______(false, PFNGLENABLEPROC,                            glEnable);
+ GL_IMPORT______(true,  PFNGLENABLEIPROC,                           glEnablei);
+ GL_IMPORT______(false, PFNGLENABLEVERTEXATTRIBARRAYPROC,           glEnableVertexAttribArray);
+--- a/bgfx/src/renderer_gl.cpp
++++ b/bgfx/src/renderer_gl.cpp
+@@ -9,6 +9,18 @@
+ #	include "renderer_gl.h"
+ #	include <bx/timer.h>
+ #	include "emscripten.h"
++#	if BX_PLATFORM_ANDROID
++#		include <android/log.h>
++#	endif // BX_PLATFORM_ANDROID
++#	if BX_PLATFORM_ANDROID || BX_PLATFORM_LINUX
++#		include <time.h>
++#	endif // BX_PLATFORM_ANDROID || BX_PLATFORM_LINUX
++#	ifndef GL_MAJOR_VERSION
++#		define GL_MAJOR_VERSION 0x821B
++#	endif // GL_MAJOR_VERSION
++#	ifndef GL_MINOR_VERSION
++#		define GL_MINOR_VERSION 0x821C
++#	endif // GL_MINOR_VERSION
+ 
+ namespace bgfx { namespace gl
+ {
+@@ -1297,16 +1309,131 @@
+ 	static uint64_t s_vertexAttribArraysPendingDisable   = 0;
+ 	static uint64_t s_vertexAttribArraysPendingEnable    = 0;
+ 
++	// AOM (bgfx_gl_state_cache.patch): with AOM_GL_ATTRIB_CACHE on (the default), the vertex attribute state is sent
++	// only where it changes: the arrays are enabled and disabled lazily (as on Emscripten), and each location's
++	// pointer (buffer, format, stride, offset) and divisor last set in the VAO are kept, so the same ones are not set
++	// again. The kept state is cleared at each frame's submit, when the VAO is made anew and when a vertex buffer is
++	// deleted (its id can be given to a new buffer).
++	static bool s_aomAttribCache = false;
++
++	struct AomAttribState
++	{
++		uintptr_t m_offset;
++		GLuint    m_buffer;
++		GLenum    m_type;
++		GLuint    m_divisor;
++		uint16_t  m_stride;
++		uint8_t   m_num;
++		uint8_t   m_mode;
++		bool      m_pointer;
++		bool      m_hasDivisor;
++	};
++
++	static const uint32_t kAomMaxAttribs = 32;
++	static AomAttribState s_aomAttrib[kAomMaxAttribs];
++	static uint32_t s_aomPointerReq  = 0;
++	static uint32_t s_aomPointerSkip = 0;
++
++	static void aomInvalidateAttribs()
++	{
++		for (uint32_t ii = 0; ii < kAomMaxAttribs; ++ii)
++		{
++			s_aomAttrib[ii].m_pointer    = false;
++			s_aomAttrib[ii].m_hasDivisor = false;
++		}
++	}
++
++	static void aomVertexAttribDivisor(GLuint _loc, GLuint _divisor)
++	{
++		if (s_aomAttribCache
++		&&  _loc < kAomMaxAttribs)
++		{
++			AomAttribState& as = s_aomAttrib[_loc];
++			if (as.m_hasDivisor
++			&&  as.m_divisor == _divisor)
++			{
++				return;
++			}
++
++			as.m_hasDivisor = true;
++			as.m_divisor    = _divisor;
++		}
++
++		GL_CHECK(glVertexAttribDivisor(_loc, _divisor) );
++	}
++
++	// glVertexAttribPointer (_mode 0, 1 normalized) or glVertexAttribIPointer (_mode 2) of _buffer, which is bound to
++	// GL_ARRAY_BUFFER here first when _bound is false.
++	static void aomVertexAttribPointer(GLuint _loc, uint8_t _num, GLenum _type, uint8_t _mode, uint16_t _stride, uintptr_t _offset, GLuint _buffer, bool& _bound)
++	{
++		++s_aomPointerReq;
++
++		if (s_aomAttribCache
++		&&  0 != _buffer
++		&&  _loc < kAomMaxAttribs)
++		{
++			AomAttribState& as = s_aomAttrib[_loc];
++			if (as.m_pointer
++			&&  as.m_buffer == _buffer
++			&&  as.m_offset == _offset
++			&&  as.m_stride == _stride
++			&&  as.m_num    == _num
++			&&  as.m_type   == _type
++			&&  as.m_mode   == _mode)
++			{
++				++s_aomPointerSkip;
++				return;
++			}
++
++			if (!_bound)
++			{
++				GL_CHECK(glBindBuffer(GL_ARRAY_BUFFER, _buffer) );
++				_bound = true;
++			}
++
++			as.m_pointer = true;
++			as.m_buffer  = _buffer;
++			as.m_offset  = _offset;
++			as.m_stride  = _stride;
++			as.m_num     = _num;
++			as.m_type    = _type;
++			as.m_mode    = _mode;
++		}
++		else
++		{
++			if (_loc < kAomMaxAttribs)
++			{
++				s_aomAttrib[_loc].m_pointer = false;
++			}
++
++			if (!_bound)
++			{
++				GL_CHECK(glBindBuffer(GL_ARRAY_BUFFER, _buffer) );
++				_bound = true;
++			}
++		}
++
++		if (2 == _mode)
++		{
++			GL_CHECK(glVertexAttribIPointer(_loc, _num, _type, _stride, (void*)_offset) );
++		}
++		else
++		{
++			GL_CHECK(glVertexAttribPointer(_loc, _num, _type, 1 == _mode, _stride, (void*)_offset) );
++		}
++	}
++
+ 	void initLazyEnabledVertexAttributes()
+ 	{
+ 		s_currentlyEnabledVertexAttribArrays = 0;
+ 		s_vertexAttribArraysPendingDisable   = 0;
+ 		s_vertexAttribArraysPendingEnable    = 0;
++		aomInvalidateAttribs();
+ 	}
+ 
+ 	void lazyEnableVertexAttribArray(GLuint index)
+ 	{
+-		if (BX_ENABLED(BX_PLATFORM_EMSCRIPTEN) )
++		if (BX_ENABLED(BX_PLATFORM_EMSCRIPTEN) || s_aomAttribCache)
+ 		{
+ 			if (index >= 64)
+ 			{
+@@ -1328,7 +1455,7 @@
+ 
+ 	void lazyDisableVertexAttribArray(GLuint index)
+ 	{
+-		if (BX_ENABLED(BX_PLATFORM_EMSCRIPTEN) )
++		if (BX_ENABLED(BX_PLATFORM_EMSCRIPTEN) || s_aomAttribCache)
+ 		{
+ 			if (index >= 64)
+ 			{
+@@ -1350,7 +1477,7 @@
+ 
+ 	void applyLazyEnabledVertexAttributes()
+ 	{
+-		if (BX_ENABLED(BX_PLATFORM_EMSCRIPTEN) )
++		if (BX_ENABLED(BX_PLATFORM_EMSCRIPTEN) || s_aomAttribCache)
+ 		{
+ 			while (s_vertexAttribArraysPendingDisable)
+ 			{
+@@ -2276,8 +2403,19 @@
+ 			, m_msaaBlitProgram(0)
+ 			, m_clearQuadColor(BGFX_INVALID_HANDLE)
+ 			, m_clearQuadDepth(BGFX_INVALID_HANDLE)
++			, m_aomUniformCache(false)
++			, m_aomTextureCache(false)
++			, m_aomBaseVertex(false)
++			, m_aomProgram(NULL)
++			, m_aomProgramId(UINT32_MAX)
++			, m_aomDrawElementsBaseVertex(NULL)
++			, m_aomCpuLast(0)
++			, m_aomLogEvery(0)
+ 		{
+ 			bx::memSet(m_msaaBackBufferRbos, 0, sizeof(m_msaaBackBufferRbos) );
++			bx::memSet(m_aomUnit, 0, sizeof(m_aomUnit) );
++			bx::memSet(&m_aomStat, 0, sizeof(m_aomStat) );
++			bx::memSet(&m_aomSum, 0, sizeof(m_aomSum) );
+ 		}
+ 
+ 		~RendererContextGL()
+@@ -2296,6 +2434,7 @@
+ 
+ 			ErrorState::Enum errorState = ErrorState::Default;
+ 
++			aomReadSwitches();
+ 			initLazyEnabledVertexAttributes();
+ 
+ 			if (_init.debug
+@@ -2999,6 +3138,8 @@
+ 					GL_CHECK(glBindVertexArray(m_vao) );
+ 				}
+ 
++				aomFindDrawElementsBaseVertex();
++
+ 				m_samplerObjectSupport = false
+ 					|| m_gles3
+ 					|| s_extension[Extension::ARB_sampler_objects].m_supported
+@@ -3810,7 +3951,7 @@
+ 			GL_CHECK(glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE) );
+ 
+ 			ProgramGL& program = m_program[_blitter.m_program.idx];
+-			setProgram(program.m_id);
++			setProgram(program.m_id, &program);
+ 			setUniform1i(program.m_sampler[0], 0);
+ 
+ 			float proj[16];
+@@ -3847,7 +3988,7 @@
+ 
+ 				ProgramGL& program = m_program[_blitter.m_program.idx];
+ 				program.bindAttributesBegin();
+-				program.bindAttributes(_blitter.m_layout, 0);
++				program.bindAttributes(_blitter.m_layout, 0, vb.m_id);
+ 				program.bindAttributesEnd();
+ 
+ 				GL_CHECK(glDrawElements(GL_TRIANGLES
+@@ -3978,11 +4119,34 @@
+ 				}
+ 			}
+ 
++			// A swap chain's frame buffer has a context of its own: the kept program, texture units and VAO state
++			// are the old context's.
++			const bool aomOtherContext = aomSwapChainTarget(m_fbh) || aomSwapChainTarget(_fbh);
++
+ 			if (0 != m_vao)
+ 			{
+-				GL_CHECK(glDeleteVertexArrays(1, &m_vao) );
+-				GL_CHECK(glGenVertexArrays(1, &m_vao) );
+-				GL_CHECK(glBindVertexArray(m_vao) );
++				if (s_aomAttribCache
++				&&  !aomOtherContext)
++				{
++					// One context throughout: the VAO is kept, and the arrays it has enabled are disabled at the
++					// next bind, as a new VAO's would be.
++					s_vertexAttribArraysPendingDisable |= s_currentlyEnabledVertexAttribArrays;
++					s_vertexAttribArraysPendingEnable   = 0;
++				}
++				else
++				{
++					GL_CHECK(glDeleteVertexArrays(1, &m_vao) );
++					GL_CHECK(glGenVertexArrays(1, &m_vao) );
++					GL_CHECK(glBindVertexArray(m_vao) );
++					initLazyEnabledVertexAttributes();
++					++m_aomStat.m_vaoNew;
++				}
++			}
++
++			if (aomOtherContext)
++			{
++				m_aomProgramId = UINT32_MAX;
++				aomInvalidateUnits();
+ 			}
+ 
+ 			if (m_srgbWriteControlSupport)
+@@ -4255,6 +4419,9 @@
+ 
+ 				if (m_gles3)
+ 				{
++					m_aomProgram   = NULL;
++					m_aomProgramId = UINT32_MAX;
++					aomInvalidateUnits();
+ 					GL_CHECK(glUseProgram(m_msaaBlitProgram) );
+ 					GL_CHECK(glActiveTexture(GL_TEXTURE0) );
+ 					GL_CHECK(glBindTexture(GL_TEXTURE_2D, m_msaaBackBufferTextures[0]) );
+@@ -4309,6 +4476,7 @@
+ 			}
+ 
+ 			m_textureViewStateCache.invalidate();
++			aomInvalidateUnits();
+ 		}
+ 
+ 		void setSamplerState(uint32_t _stage, uint32_t _numMips, uint32_t _flags, const float _rgba[4])
+@@ -4814,9 +4982,9 @@
+ 				GL_CHECK(glBindBuffer(GL_ARRAY_BUFFER, vb.m_id) );
+ 
+ 				ProgramGL& program = m_program[_clearQuad.m_program[numMrt-1].idx];
+-				setProgram(program.m_id);
++				setProgram(program.m_id, &program);
+ 				program.bindAttributesBegin();
+-				program.bindAttributes(layout, 0);
++				program.bindAttributes(layout, 0, vb.m_id);
+ 				program.bindAttributesEnd();
+ 
+ 				if (!isValid(m_clearQuadColor) )
+@@ -4877,16 +5045,232 @@
+ 			}
+ 		}
+ 
+-		void setProgram(GLuint program)
++		void setProgram(GLuint program, ProgramGL* _program = NULL)
+ 		{
+ 			m_uniformStateCache.saveCurrentProgram(program);
++			m_aomProgram = m_aomUniformCache ? _program : NULL;
++
++			if (m_aomUniformCache
++			&&  m_aomProgramId == program)
++			{
++				return;
++			}
++
++			m_aomProgramId = program;
+ 			GL_CHECK(glUseProgram(program) );
+ 		}
+ 
++		// AOM (bgfx_gl_state_cache.patch): the environment switches, read once before the context is made. Each is on
++		// unless it is "0"; AOM_GL_STATE_CACHE=0 turns them all off.
++		void aomReadSwitches()
++		{
++			const char* all = ::getenv("AOM_GL_STATE_CACHE");
++			const bool on = NULL == all || 0 != bx::strCmp(all, "0");
++			struct Switch { const char* name; bool* value; };
++			bool attrib = false;
++			const Switch switches[] =
++			{
++				{ "AOM_GL_UNIFORM_CACHE", &m_aomUniformCache },
++				{ "AOM_GL_ATTRIB_CACHE",  &attrib            },
++				{ "AOM_GL_TEXTURE_CACHE", &m_aomTextureCache },
++				{ "AOM_GL_BASE_VERTEX",   &m_aomBaseVertex   },
++			};
++
++			for (uint32_t ii = 0; ii < BX_COUNTOF(switches); ++ii)
++			{
++				const char* env = ::getenv(switches[ii].name);
++				*switches[ii].value = on && (NULL == env || 0 != bx::strCmp(env, "0") );
++			}
++
++			s_aomAttribCache = attrib;
++
++			const char* log = ::getenv("AOM_GL_CPU_LOG");
++			m_aomLogEvery = NULL == log ? 0 : uint32_t(bx::max(1, ::atoi(log) ) );
++		}
++
++		// glDrawElementsInstancedBaseVertex (OpenGL 3.2, OpenGL ES 3.2), or NULL.
++		void aomFindDrawElementsBaseVertex()
++		{
++			GLint major = 0;
++			GLint minor = 0;
++			glGetIntegerv(GL_MAJOR_VERSION, &major);
++			glGetIntegerv(GL_MINOR_VERSION, &minor);
++			getGlError();
++
++			m_aomDrawElementsBaseVertex = NULL;
++
++			if (major*10 + minor < 32)
++			{
++				return;
++			}
++
++#if BGFX_USE_GL_DYNAMIC_LIB
++			m_aomDrawElementsBaseVertex = (AomDrawElementsBaseVertexFn)glDrawElementsInstancedBaseVertex;
++#elif BGFX_USE_EGL
++			m_aomDrawElementsBaseVertex = (AomDrawElementsBaseVertexFn)eglGetProcAddress("glDrawElementsInstancedBaseVertex");
++#endif // BGFX_USE_*
++		}
++
++		bool aomSwapChainTarget(FrameBufferHandle _fbh) const
++		{
++			return isValid(_fbh)
++				&& UINT16_MAX != m_frameBuffers[_fbh.idx].m_denseIdx
++				;
++		}
++
++		// True when the current program's uniform at _loc already holds the _size bytes of _data, so there is nothing
++		// to send; otherwise the bytes are kept as the value it is about to hold.
++		bool aomUniformHeld(uint32_t _loc, const void* _data, uint32_t _size)
++		{
++			++m_aomStat.m_uniformReq;
++
++			ProgramGL* program = m_aomProgram;
++			if (NULL == program
++			||  _loc >= program->m_aomNumLocs)
++			{
++				return false;
++			}
++
++			ProgramGL::AomUniformSlot& slot = program->m_aomSlot[_loc];
++			if (_size > slot.m_size)
++			{
++				slot.m_valid = 0;
++				return false;
++			}
++
++			uint8_t* held = program->m_aomShadow + slot.m_offset;
++			if (_size <= slot.m_valid
++			&&  0 == bx::memCmp(held, _data, _size) )
++			{
++				++m_aomStat.m_uniformSkip;
++				return true;
++			}
++
++			bx::memCopy(held, _data, _size);
++			slot.m_valid = uint16_t(bx::max<uint32_t>(slot.m_valid, _size) );
++			return false;
++		}
++
++		// The texture unit _stage as last bound by TextureGL::commit, when commits of these sampler flags are kept.
++		struct AomUnit
++		{
++			GLuint   m_id;
++			GLenum   m_target;
++			uint32_t m_flags;
++			uint8_t  m_numMips;
++			bool     m_valid;
++		};
++
++		AomUnit* aomUnitFor(uint32_t _stage, uint32_t _flags)
++		{
++			if (!m_aomTextureCache
++			||  !m_samplerObjectSupport
++			||  _stage >= BX_COUNTOF(m_aomUnit)
++			||  needBorderColor(_flags) )
++			{
++				return NULL;
++			}
++
++			return &m_aomUnit[_stage];
++		}
++
++		void aomInvalidateUnits()
++		{
++			for (uint32_t ii = 0; ii < BX_COUNTOF(m_aomUnit); ++ii)
++			{
++				m_aomUnit[ii].m_valid = false;
++			}
++		}
++
++		static int64_t aomThreadCpuNs()
++		{
++#if BX_PLATFORM_ANDROID || BX_PLATFORM_LINUX
++			timespec ts;
++			clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
++			return int64_t(ts.tv_sec)*1000000000 + ts.tv_nsec;
++#else
++			return 0;
++#endif // BX_PLATFORM_ANDROID || BX_PLATFORM_LINUX
++		}
++
++		// AOM_GL_CPU_LOG=N: every N frames, per frame the render thread's CPU time (all of it, from one submit's start
++		// to the next, and submit's own; Android and Linux), submit's wall time and its draws, and the state calls the
++		// renderer asked for against those sent (uniforms, vertex attribute pointers, texture binds) and the VAOs
++		// made. Logcat tag bgfx.
++		void aomCpuLogEnd(const Frame* _render, int64_t _cpuBegin, int64_t _wallBegin)
++		{
++			AomStat stat = m_aomStat;
++			stat.m_pointerReq  = s_aomPointerReq;
++			stat.m_pointerSkip = s_aomPointerSkip;
++			bx::memSet(&m_aomStat, 0, sizeof(m_aomStat) );
++			s_aomPointerReq  = 0;
++			s_aomPointerSkip = 0;
++
++			if (0 == m_aomLogEvery)
++			{
++				return;
++			}
++
++			const int64_t cpuEnd = aomThreadCpuNs();
++			if (0 != m_aomCpuLast)
++			{
++				m_aomSum.m_cpuAll += _cpuBegin - m_aomCpuLast;
++			}
++
++			m_aomCpuLast         = _cpuBegin;
++			m_aomSum.m_cpuSubmit += cpuEnd - _cpuBegin;
++			m_aomSum.m_wallSubmit += bx::getHPCounter() - _wallBegin;
++			m_aomSum.m_draws       += stat.m_draws;
++			m_aomSum.m_uniformReq  += stat.m_uniformReq;
++			m_aomSum.m_uniformSkip += stat.m_uniformSkip;
++			m_aomSum.m_pointerReq  += stat.m_pointerReq;
++			m_aomSum.m_pointerSkip += stat.m_pointerSkip;
++			m_aomSum.m_texReq      += stat.m_texReq;
++			m_aomSum.m_texSkip     += stat.m_texSkip;
++			m_aomSum.m_vaoNew      += stat.m_vaoNew;
++
++			if (++m_aomSum.m_frames < m_aomLogEvery)
++			{
++				return;
++			}
++
++			const double frames = double(m_aomSum.m_frames);
++			char line[320];
++			bx::snprintf(line, sizeof(line), "[gl-cpu] frame %u frames %u cpu_all %.3f cpu_submit %.3f wall_submit %.3f draws %.1f uniforms %.1f sent %.1f pointers %.1f sent %.1f textures %.1f sent %.1f vaos %.1f"
++				, _render->m_frameNum
++				, m_aomSum.m_frames
++				, double(m_aomSum.m_cpuAll)*1e-6/frames
++				, double(m_aomSum.m_cpuSubmit)*1e-6/frames
++				, double(m_aomSum.m_wallSubmit)*1000.0/double(bx::getHPFrequency() )/frames
++				, double(m_aomSum.m_draws)/frames
++				, double(m_aomSum.m_uniformReq)/frames
++				, double(m_aomSum.m_uniformReq - m_aomSum.m_uniformSkip)/frames
++				, double(m_aomSum.m_pointerReq)/frames
++				, double(m_aomSum.m_pointerReq - m_aomSum.m_pointerSkip)/frames
++				, double(m_aomSum.m_texReq)/frames
++				, double(m_aomSum.m_texReq - m_aomSum.m_texSkip)/frames
++				, double(m_aomSum.m_vaoNew)/frames
++				);
++#if BX_PLATFORM_ANDROID
++			__android_log_print(ANDROID_LOG_INFO, "bgfx", "%s", line);
++#else
++			bx::debugPrintf("%s\n", line);
++#endif // BX_PLATFORM_ANDROID
++
++			const int64_t last = m_aomCpuLast;
++			bx::memSet(&m_aomSum, 0, sizeof(m_aomSum) );
++			m_aomCpuLast = last;
++		}
++
+ 		// Cache uniform uploads to avoid redundant uploading of state that is
+ 		// already set to a shader program
+ 		void setUniform1i(uint32_t loc, int value)
+ 		{
++			if (aomUniformHeld(loc, &value, sizeof(value) ) )
++			{
++				return;
++			}
++
+ 			if (m_uniformStateCache.updateUniformCache(loc, value) )
+ 			{
+ 				GL_CHECK(glUniform1i(loc, value) );
+@@ -4895,6 +5279,11 @@
+ 
+ 		void setUniform1iv(uint32_t loc, int num, const int *data)
+ 		{
++			if (aomUniformHeld(loc, data, uint32_t(num)*sizeof(int) ) )
++			{
++				return;
++			}
++
+ 			bool changed = false;
+ 			for(int i = 0; i < num; ++i)
+ 			{
+@@ -4912,6 +5301,11 @@
+ 		void setUniform4f(uint32_t loc, float x, float y, float z, float w)
+ 		{
+ 			UniformStateCache::f4 f; f.val[0] = x; f.val[1] = y; f.val[2] = z; f.val[3] = w;
++			if (aomUniformHeld(loc, f.val, sizeof(f.val) ) )
++			{
++				return;
++			}
++
+ 			if (m_uniformStateCache.updateUniformCache(loc, f) )
+ 			{
+ 				GL_CHECK(glUniform4f(loc, x, y, z, w) );
+@@ -4920,6 +5314,11 @@
+ 
+ 		void setUniform4fv(uint32_t loc, int num, const float *data)
+ 		{
++			if (aomUniformHeld(loc, data, uint32_t(num)*4*sizeof(float) ) )
++			{
++				return;
++			}
++
+ 			bool changed = false;
+ 			for(int i = 0; i < num; ++i)
+ 			{
+@@ -4936,6 +5335,12 @@
+ 
+ 		void setUniformMatrix3fv(uint32_t loc, int num, GLboolean transpose, const float *data)
+ 		{
++			if (GL_FALSE == transpose
++			&&  aomUniformHeld(loc, data, uint32_t(num)*9*sizeof(float) ) )
++			{
++				return;
++			}
++
+ 			bool changed = false;
+ 			for(int i = 0; i < num; ++i)
+ 			{
+@@ -4952,6 +5357,12 @@
+ 
+ 		void setUniformMatrix4fv(uint32_t loc, int num, GLboolean transpose, const float *data)
+ 		{
++			if (GL_FALSE == transpose
++			&&  aomUniformHeld(loc, data, uint32_t(num)*16*sizeof(float) ) )
++			{
++				return;
++			}
++
+ 			bool changed = false;
+ 			for(int i = 0; i < num; ++i)
+ 			{
+@@ -4988,6 +5399,47 @@
+ 		StateCacheT<TextureViewGL> m_textureViewStateCache;
+ 		UniformStateCache m_uniformStateCache;
+ 
++		bool m_aomUniformCache;
++		bool m_aomTextureCache;
++		bool m_aomBaseVertex;
++		ProgramGL* m_aomProgram;
++		GLuint m_aomProgramId;
++		AomUnit m_aomUnit[BGFX_CONFIG_MAX_TEXTURE_SAMPLERS];
++		typedef void (GL_APIENTRYP AomDrawElementsBaseVertexFn)(GLenum _mode, GLsizei _count, GLenum _type, const void* _indices, GLsizei _instanceCount, GLint _baseVertex);
++		AomDrawElementsBaseVertexFn m_aomDrawElementsBaseVertex;
++
++		struct AomStat
++		{
++			uint32_t m_draws;
++			uint32_t m_uniformReq;
++			uint32_t m_uniformSkip;
++			uint32_t m_pointerReq;
++			uint32_t m_pointerSkip;
++			uint32_t m_texReq;
++			uint32_t m_texSkip;
++			uint32_t m_vaoNew;
++		};
++		AomStat m_aomStat;
++
++		struct AomSum
++		{
++			uint32_t m_frames;
++			int64_t  m_cpuAll;
++			int64_t  m_cpuSubmit;
++			int64_t  m_wallSubmit;
++			uint64_t m_draws;
++			uint64_t m_uniformReq;
++			uint64_t m_uniformSkip;
++			uint64_t m_pointerReq;
++			uint64_t m_pointerSkip;
++			uint64_t m_texReq;
++			uint64_t m_texSkip;
++			uint64_t m_vaoNew;
++		};
++		AomSum m_aomSum;
++		int64_t m_aomCpuLast;
++		uint32_t m_aomLogEvery;
++
+ 		TextVideoMem m_textVideoMem;
+ 		bool m_rtMsaa;
+ 
+@@ -5313,6 +5765,7 @@
+ 			m_constantBuffer = NULL;
+ 		}
+ 		m_numPredefined = 0;
++		aomDestroyShadow();
+ 
+ 		if (0 != m_id)
+ 		{
+@@ -5395,6 +5848,10 @@
+ 		m_numPredefined = 0;
+ 		m_numSamplers = 0;
+ 
++		GLint    aomLoc[128];
++		uint32_t aomSize[128];
++		uint32_t aomNum = 0;
++
+ 		BX_TRACE("Uniforms (%d):", activeUniforms);
+ 		for (int32_t ii = 0; ii < activeUniforms; ++ii)
+ 		{
+@@ -5453,6 +5910,33 @@
+ 				bx::fromString(&offset, bx::StringView(array.getPtr()+1, end.getPtr() ) );
+ 			}
+ 
++			uint32_t aomElem = 0;
++			switch (gltype)
++			{
++			case GL_INT:
++			case GL_UNSIGNED_INT:
++				aomElem = sizeof(int32_t);
++				break;
++
++			case GL_FLOAT:
++			case GL_FLOAT_VEC2:
++			case GL_FLOAT_VEC3:
++			case GL_FLOAT_VEC4:
++				aomElem = 4*sizeof(float);
++				break;
++
++			case GL_FLOAT_MAT3:
++				aomElem = 9*sizeof(float);
++				break;
++
++			case GL_FLOAT_MAT4:
++				aomElem = 16*sizeof(float);
++				break;
++
++			default:
++				break;
++			}
++
+ 			switch (gltype)
+ 			{
+ 			case GL_SAMPLER_2D:
+@@ -5493,6 +5977,7 @@
+ 			case GL_IMAGE_CUBE:
+ 			case GL_INT_IMAGE_CUBE:
+ 			case GL_UNSIGNED_INT_IMAGE_CUBE:
++				aomElem = sizeof(int32_t);
+ 				if (m_numSamplers < BX_COUNTOF(m_sampler) )
+ 				{
+ 					BX_TRACE("Sampler #%d at location %d.", m_numSamplers, loc);
+@@ -5512,6 +5997,13 @@
+ 				break;
+ 			}
+ 
++			if (aomNum < BX_COUNTOF(aomLoc) )
++			{
++				aomLoc[aomNum]  = loc;
++				aomSize[aomNum] = aomElem*uint32_t(num);
++			}
++			++aomNum;
++
+ 			PredefinedUniform::Enum predefined = nameToPredefinedUniformEnum(name);
+ 			if (PredefinedUniform::Count != predefined)
+ 			{
+@@ -5627,6 +6119,81 @@
+ 			, BX_COUNTOF(m_instanceData)
+ 			);
+ 		m_instanceData[used] = -1;
++
++		aomDestroyShadow();
++		if (aomNum <= BX_COUNTOF(aomLoc) )
++		{
++			aomCreateShadow(aomLoc, aomSize, aomNum);
++		}
++	}
++
++	static const uint32_t kAomMaxUniformLocs = 1024;
++
++	void ProgramGL::aomCreateShadow(const GLint* _loc, const uint32_t* _size, uint32_t _num)
++	{
++		if (!s_renderGL->m_aomUniformCache)
++		{
++			return;
++		}
++
++		int32_t  maxLoc = -1;
++		uint32_t total  = 0;
++		for (uint32_t ii = 0; ii < _num; ++ii)
++		{
++			if (0 > _loc[ii]
++			||  0 == _size[ii])
++			{
++				continue;
++			}
++
++			if (uint32_t(_loc[ii]) >= kAomMaxUniformLocs
++			||  _size[ii] > UINT16_MAX)
++			{
++				return;
++			}
++
++			maxLoc = bx::max<int32_t>(maxLoc, _loc[ii]);
++			total += _size[ii];
++		}
++
++		if (0 > maxLoc)
++		{
++			return;
++		}
++
++		m_aomNumLocs = uint32_t(maxLoc) + 1;
++		m_aomSlot    = (AomUniformSlot*)bx::alloc(g_allocator, m_aomNumLocs*sizeof(AomUniformSlot) );
++		m_aomShadow  = (uint8_t*)bx::alloc(g_allocator, total);
++		bx::memSet(m_aomSlot, 0, m_aomNumLocs*sizeof(AomUniformSlot) );
++
++		uint32_t offset = 0;
++		for (uint32_t ii = 0; ii < _num; ++ii)
++		{
++			if (0 > _loc[ii]
++			||  0 == _size[ii])
++			{
++				continue;
++			}
++
++			AomUniformSlot& slot = m_aomSlot[_loc[ii] ];
++			slot.m_offset = offset;
++			slot.m_size   = uint16_t(_size[ii]);
++			slot.m_valid  = 0;
++			offset += _size[ii];
++		}
++	}
++
++	void ProgramGL::aomDestroyShadow()
++	{
++		if (NULL != m_aomSlot)
++		{
++			bx::free(g_allocator, m_aomSlot);
++			bx::free(g_allocator, m_aomShadow);
++		}
++
++		m_aomSlot    = NULL;
++		m_aomShadow  = NULL;
++		m_aomNumLocs = 0;
+ 	}
+ 
+ 	void ProgramGL::bindAttributesBegin()
+@@ -5634,8 +6201,9 @@
+ 		bx::memCopy(m_unboundUsedAttrib, m_used, sizeof(m_unboundUsedAttrib) );
+ 	}
+ 
+-	void ProgramGL::bindAttributes(const VertexLayout& _layout, uint32_t _baseVertex)
++	void ProgramGL::bindAttributes(const VertexLayout& _layout, uint32_t _baseVertex, GLuint _buffer)
+ 	{
++		bool bound = !s_aomAttribCache || 0 == _buffer;
+ 		for (uint32_t ii = 0, iiEnd = m_usedCount; ii < iiEnd; ++ii)
+ 		{
+ 			Attrib::Enum attr = Attrib::Enum(m_used[ii]);
+@@ -5652,30 +6220,16 @@
+ 				if (UINT16_MAX != _layout.m_attributes[attr])
+ 				{
+ 					lazyEnableVertexAttribArray(loc);
+-					GL_CHECK(glVertexAttribDivisor(loc, 0) );
++					aomVertexAttribDivisor(loc, 0);
+ 
+ 					uint32_t baseVertex = _baseVertex*_layout.m_stride + _layout.m_offset[attr];
+-					if ( (BX_ENABLED(BGFX_CONFIG_RENDERER_OPENGL >= 30) || s_renderGL->m_gles3)
+-					&&  !isFloat(type)
+-					&&  !normalized)
+-					{
+-						GL_CHECK(glVertexAttribIPointer(loc
+-							, num
+-							, s_attribType[type]
+-							, _layout.m_stride
+-							, (void*)(uintptr_t)baseVertex)
+-							);
+-					}
+-					else
+-					{
+-						GL_CHECK(glVertexAttribPointer(loc
+-							, num
+-							, s_attribType[type]
+-							, normalized
+-							, _layout.m_stride
+-							, (void*)(uintptr_t)baseVertex)
+-							);
+-					}
++					const uint8_t mode = (BX_ENABLED(BGFX_CONFIG_RENDERER_OPENGL >= 30) || s_renderGL->m_gles3)
++						&& !isFloat(type)
++						&& !normalized
++						? 2
++						: normalized ? 1 : 0
++						;
++					aomVertexAttribPointer(loc, num, s_attribType[type], mode, _layout.m_stride, baseVertex, _buffer, bound);
+ 
+ 					m_unboundUsedAttrib[ii] = Attrib::Count;
+ 				}
+@@ -5683,16 +6237,17 @@
+ 		}
+ 	}
+ 
+-	void ProgramGL::bindInstanceData(uint32_t _stride, uint32_t _baseVertex) const
++	void ProgramGL::bindInstanceData(uint32_t _stride, uint32_t _baseVertex, GLuint _buffer) const
+ 	{
++		bool bound = !s_aomAttribCache || 0 == _buffer;
+ 		for (uint32_t ii = 0; -1 != m_instanceData[ii]; ++ii)
+ 		{
+ 			GLint loc = m_instanceData[ii];
+ 			lazyEnableVertexAttribArray(loc);
+ 
+ 			const uint32_t baseVertex = _baseVertex + m_instanceOffset[ii];
+-			GL_CHECK(glVertexAttribPointer(loc, 4, GL_FLOAT, GL_FALSE, _stride, (void*)(uintptr_t)baseVertex) );
+-			GL_CHECK(glVertexAttribDivisor(loc, 1) );
++			aomVertexAttribPointer(loc, 4, GL_FLOAT, 0, uint16_t(_stride), baseVertex, _buffer, bound);
++			aomVertexAttribDivisor(loc, 1);
+ 		}
+ 	}
+ 
+@@ -5743,6 +6298,7 @@
+ 	{
+ 		GL_CHECK(glBindBuffer(m_target, 0) );
+ 		GL_CHECK(glDeleteBuffers(1, &m_id) );
++		aomInvalidateAttribs();
+ 	}
+ 
+ 	bool TextureGL::init(GLenum _target, uint32_t _width, uint32_t _height, uint32_t _depth, uint8_t _numMips, uint64_t _flags)
+@@ -6481,6 +7037,19 @@
+ 
+ 		const GLuint id = getViewId(_firstMip, _numMips, _firstLayer, _numLayers);
+ 
++		++s_renderGL->m_aomStat.m_texReq;
++		RendererContextGL::AomUnit* unit = s_renderGL->aomUnitFor(_stage, flags);
++		if (NULL != unit
++		&&  unit->m_valid
++		&&  unit->m_id      == id
++		&&  unit->m_target  == m_target
++		&&  unit->m_flags   == flags
++		&&  unit->m_numMips == m_numMips)
++		{
++			++s_renderGL->m_aomStat.m_texSkip;
++			return;
++		}
++
+ 		GL_CHECK(glActiveTexture(GL_TEXTURE0+_stage) );
+ 		GL_CHECK(glBindTexture(m_target, id) );
+ 
+@@ -6492,6 +7061,15 @@
+ 		{
+ 			setSamplerState(flags, _palette[index]);
+ 		}
++
++		if (NULL != unit)
++		{
++			unit->m_id      = id;
++			unit->m_target  = m_target;
++			unit->m_flags   = flags;
++			unit->m_numMips = m_numMips;
++			unit->m_valid   = true;
++		}
+ 	}
+ 
+ 	void TextureGL::resolve(uint8_t _resolve) const
+@@ -6501,6 +7079,7 @@
+ 		&&  1 < m_numMips
+ 		&&  0 != (_resolve & BGFX_RESOLVE_AUTO_GEN_MIPS) )
+ 		{
++			s_renderGL->aomInvalidateUnits();
+ 			GL_CHECK(glBindTexture(m_target, m_id) );
+ 			GL_CHECK(glGenerateMipmap(m_target) );
+ 			GL_CHECK(glBindTexture(m_target, 0) );
+@@ -7738,6 +8317,7 @@
+ 				BX_ASSERT(GL_FRAMEBUFFER_COMPLETE == status, "glCheckFramebufferStatus failed 0x%08x", status);
+ 				BX_UNUSED(status);
+ 
++				aomInvalidateUnits();
+ 				GL_CHECK(glActiveTexture(GL_TEXTURE0) );
+ 				GL_CHECK(glBindTexture(GL_TEXTURE_2D, dst.m_id) );
+ 
+@@ -7769,6 +8349,9 @@
+ 
+ 	void RendererContextGL::submit(Frame* _render, const ClearQuad& _clearQuad, const MipGen& /*_mipGen*/, TextVideoMemBlitter& _textVideoMemBlitter)
+ 	{
++		const int64_t aomCpuBegin  = 0 != m_aomLogEvery ? aomThreadCpuNs()    : 0;
++		const int64_t aomWallBegin = 0 != m_aomLogEvery ? bx::getHPCounter() : 0;
++
+ 		if (_render->m_capture)
+ 		{
+ 			renderDocTriggerCapture();
+@@ -7788,6 +8371,10 @@
+ 
+ 		updateResolution(_render->m_resolution);
+ 
++		aomInvalidateAttribs();
++		aomInvalidateUnits();
++		m_aomProgramId = UINT32_MAX;
++
+ 		int64_t timeBegin = bx::getHPCounter();
+ 		int64_t captureElapsed = 0;
+ 
+@@ -7827,6 +8414,7 @@
+ 
+ 		ProgramHandle currentProgram = BGFX_INVALID_HANDLE;
+ 		ProgramHandle boundProgram   = BGFX_INVALID_HANDLE;
++		uint32_t aomBoundFirst = 0;
+ 		SortKey key;
+ 		uint16_t view = UINT16_MAX;
+ 		FrameBufferHandle fbh = { BGFX_CONFIG_MAX_FRAME_BUFFERS };
+@@ -7974,7 +8562,7 @@
+ 						const RenderCompute& compute = renderItem.compute;
+ 
+ 						ProgramGL& program = m_program[key.m_program.idx];
+-						setProgram(program.m_id);
++						setProgram(program.m_id, &program);
+ 
+ 						GLbitfield barrier = 0;
+ 						for (uint32_t ii = 0; ii < maxComputeBindings; ++ii)
+@@ -8473,7 +9061,7 @@
+ 					// Skip rendering if program index is valid, but program is invalid.
+ 					currentProgram = 0 == id ? ProgramHandle{kInvalidHandle} : currentProgram;
+ 
+-					setProgram(id);
++					setProgram(id, isValid(currentProgram) ? &m_program[currentProgram.idx] : NULL);
+ 					programChanged =
+ 						constantsChanged =
+ 						bindAttribs = true;
+@@ -8606,6 +9194,39 @@
+ 							currentState.m_startIndex = draw.m_startIndex;
+ 						}
+ 
++						// AOM_GL_BASE_VERTEX: the streams' first vertex goes to the draw (DrawArrays' first, or the
++						// base vertex) instead of each attribute's offset, so draws from one buffer at other vertices
++						// keep the attribute pointers. Every stream must start at the same vertex.
++						uint32_t aomFirst = 0;
++						if (m_aomBaseVertex
++						&&  0 != draw.m_streamMask
++						&&  UINT32_MAX != draw.m_streamMask
++						&&  !isValid(draw.m_instanceDataBuffer)
++						&&  !isValid(draw.m_indirectBuffer)
++						&&  (isValid(draw.m_indexBuffer)
++							? NULL != m_aomDrawElementsBaseVertex
++							: UINT32_MAX != draw.m_numVertices) )
++						{
++							aomFirst = UINT32_MAX;
++							for (BitMaskToIndexIteratorT it(draw.m_streamMask); !it.isDone(); it.next() )
++							{
++								const uint32_t start = draw.m_stream[it.idx].m_startVertex;
++								if (UINT32_MAX == aomFirst)
++								{
++									aomFirst = start;
++								}
++								else if (aomFirst != start)
++								{
++									aomFirst = 0;
++									break;
++								}
++							}
++
++							aomFirst = aomFirst > uint32_t(INT32_MAX) ? 0 : aomFirst;
++						}
++
++						bindAttribs |= aomFirst != aomBoundFirst;
++
+ 						if (0 != currentState.m_streamMask)
+ 						{
+ 							if (bindAttribs)
+@@ -8619,6 +9240,7 @@
+ 								boundProgram = currentProgram;
+ 
+ 								program.bindAttributesBegin();
++								aomBoundFirst = aomFirst;
+ 
+ 								if (UINT32_MAX != draw.m_streamMask)
+ 								{
+@@ -8630,15 +9252,22 @@
+ 										const uint16_t decl = isValid(draw.m_stream[idx].m_layoutHandle)
+ 											? draw.m_stream[idx].m_layoutHandle.idx
+ 											: vb.m_layoutHandle.idx;
+-										GL_CHECK(glBindBuffer(GL_ARRAY_BUFFER, vb.m_id) );
+-										program.bindAttributes(m_vertexLayouts[decl], draw.m_stream[idx].m_startVertex);
++										if (!s_aomAttribCache)
++										{
++											GL_CHECK(glBindBuffer(GL_ARRAY_BUFFER, vb.m_id) );
++										}
++										program.bindAttributes(m_vertexLayouts[decl], draw.m_stream[idx].m_startVertex - aomFirst, vb.m_id);
+ 									}
+ 								}
+ 
+ 								if (isValid(draw.m_instanceDataBuffer) )
+ 								{
+-									GL_CHECK(glBindBuffer(GL_ARRAY_BUFFER, m_vertexBuffers[draw.m_instanceDataBuffer.idx].m_id) );
+-									program.bindInstanceData(draw.m_instanceDataStride, draw.m_instanceDataOffset);
++									const GLuint instanceBuffer = m_vertexBuffers[draw.m_instanceDataBuffer.idx].m_id;
++									if (!s_aomAttribCache)
++									{
++										GL_CHECK(glBindBuffer(GL_ARRAY_BUFFER, instanceBuffer) );
++									}
++									program.bindInstanceData(draw.m_instanceDataStride, draw.m_instanceDataOffset, instanceBuffer);
+ 								}
+ 
+ 								program.bindAttributesEnd();
+@@ -8790,12 +9419,25 @@
+ 									numInstances      = draw.m_numInstances;
+ 									numPrimsRendered  = numPrimsSubmitted*draw.m_numInstances;
+ 
+-									GL_CHECK(glDrawElementsInstanced(prim.m_type
+-										, numIndices
+-										, indexFormat
+-										, (void*)0
+-										, draw.m_numInstances
+-										) );
++									if (0 != aomBoundFirst)
++									{
++										GL_CHECK(m_aomDrawElementsBaseVertex(prim.m_type
++											, numIndices
++											, indexFormat
++											, (void*)0
++											, draw.m_numInstances
++											, GLint(aomBoundFirst)
++											) );
++									}
++									else
++									{
++										GL_CHECK(glDrawElementsInstanced(prim.m_type
++											, numIndices
++											, indexFormat
++											, (void*)0
++											, draw.m_numInstances
++											) );
++									}
+ 								}
+ 								else if (prim.m_min <= draw.m_numIndices)
+ 								{
+@@ -8804,12 +9446,25 @@
+ 									numInstances      = draw.m_numInstances;
+ 									numPrimsRendered  = numPrimsSubmitted*draw.m_numInstances;
+ 
+-									GL_CHECK(glDrawElementsInstanced(prim.m_type
+-										, numIndices
+-										, indexFormat
+-										, (void*)(uintptr_t)(draw.m_startIndex*indexSize)
+-										, draw.m_numInstances
+-										) );
++									if (0 != aomBoundFirst)
++									{
++										GL_CHECK(m_aomDrawElementsBaseVertex(prim.m_type
++											, numIndices
++											, indexFormat
++											, (void*)(uintptr_t)(draw.m_startIndex*indexSize)
++											, draw.m_numInstances
++											, GLint(aomBoundFirst)
++											) );
++									}
++									else
++									{
++										GL_CHECK(glDrawElementsInstanced(prim.m_type
++											, numIndices
++											, indexFormat
++											, (void*)(uintptr_t)(draw.m_startIndex*indexSize)
++											, draw.m_numInstances
++											) );
++									}
+ 								}
+ 							}
+ 							else
+@@ -8819,11 +9474,13 @@
+ 								numPrimsRendered  = numPrimsSubmitted*draw.m_numInstances;
+ 
+ 								GL_CHECK(glDrawArraysInstanced(prim.m_type
+-									, 0
++									, GLint(aomBoundFirst)
+ 									, numVertices
+ 									, draw.m_numInstances
+ 									) );
+ 							}
++
++							++m_aomStat.m_draws;
+ 						}
+ 
+ 						if (hasOcclusionQuery)
+@@ -8845,6 +9502,8 @@
+ 				boundProgram = BGFX_INVALID_HANDLE;
+ 			}
+ 
++			applyLazyEnabledVertexAttributes();
++
+ 			if (wasCompute)
+ 			{
+ 				setViewType(view, "C");
+@@ -9117,6 +9776,8 @@
+ 		{
+ 			GL_CHECK(glBindVertexArray(0) );
+ 		}
++
++		aomCpuLogEnd(_render, aomCpuBegin, aomWallBegin);
+ 	}
+ } } // namespace bgfx
+ 
+--- a/bgfx/src/renderer_gl.h
++++ b/bgfx/src/renderer_gl.h
+@@ -1516,6 +1516,9 @@
+ 			: m_id(0)
+ 			, m_constantBuffer(NULL)
+ 			, m_numPredefined(0)
++			, m_aomSlot(NULL)
++			, m_aomShadow(NULL)
++			, m_aomNumLocs(0)
+ 		{
+ 			m_instanceData[0] = -1;
+ 		}
+@@ -1525,8 +1528,8 @@
+ 		void init();
+ 
+ 		void bindAttributesBegin();
+-		void bindAttributes(const VertexLayout& _layout, uint32_t _baseVertex = 0);
+-		void bindInstanceData(uint32_t _stride, uint32_t _baseVertex = 0) const;
++		void bindAttributes(const VertexLayout& _layout, uint32_t _baseVertex = 0, GLuint _buffer = 0);
++		void bindInstanceData(uint32_t _stride, uint32_t _baseVertex = 0, GLuint _buffer = 0) const;
+ 		void bindAttributesEnd();
+ 		void unbindInstanceData() const;
+ 		void unbindAttributes();
+@@ -1547,6 +1550,21 @@
+ 		UniformBuffer* m_constantBuffer;
+ 		PredefinedUniform m_predefined[PredefinedUniform::Count];
+ 		uint8_t m_numPredefined;
++
++		// AOM (bgfx_gl_state_cache.patch): the bytes last sent to each of this program's uniforms, by location, so a
++		// value it already holds is not sent again (AOM_GL_UNIFORM_CACHE=0 off). m_valid is how many of a slot's
++		// bytes are known; a program with a location past kAomMaxUniformLocs has no slots.
++		struct AomUniformSlot
++		{
++			uint32_t m_offset;
++			uint16_t m_size;
++			uint16_t m_valid;
++		};
++		void aomCreateShadow(const GLint* _loc, const uint32_t* _size, uint32_t _num);
++		void aomDestroyShadow();
++		AomUniformSlot* m_aomSlot;
++		uint8_t* m_aomShadow;
++		uint32_t m_aomNumLocs;
+ 	};
+ 
+ 	struct TimerQueryGL

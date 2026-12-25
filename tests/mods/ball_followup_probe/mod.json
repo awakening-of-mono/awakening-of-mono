@@ -1,0 +1,10 @@
+{
+  "id": "ball_followup_probe",
+  "name": "Ball follow-up probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "groups": ["ball"],
+  "description": "A headless proof of the ball follow-ups: the drawn ball's turn read back from the game follows its roll; two balls rolled into each other bounce off; an arrow that meets a ball glances off it there and knocks it; Agro, ridden at a gallop, runs into a ball and is not stopped. Its group is built by make_group.py from the player's own game files."
+}

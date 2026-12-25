@@ -1,0 +1,10 @@
+{
+  "id": "sky_open_probe",
+  "name": "Sky open items probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "groups": ["block"],
+  "description": "A headless proof of the sky and weather open items: at the title it only starts the sky service (AOM_DIAG_SKY traces the opening's rain); after a New Game a mod sky model in place of the world's dome, the dome watched while the player walks far, and the rain round the camera; with --warp malus the thunder counted with his storm on and off. groups/block is built locally (tools/make_arena_gltf.py, then tools/import_gltf.py --arena --name AOM_BLOCK) and never committed. Developer mode only; not for play."
+}

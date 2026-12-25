@@ -1,0 +1,54 @@
+{#- The landing page's header (awakening-of-mono-site, Header.astro) in one row: the mark, the top-level
+    sections (Material's tabs, kept here by navigation.tabs.sticky) or below 76.25em a Menu button that opens the drawer,
+    then the theme, search and the project's links. Under it, on its right edge, the versions. -#}
+<header class="md-header aom-header" data-md-component="header">
+  <div class="aom-header__inner">
+    <a class="aom-mark" href="{{ config.extra.homepage | d(nav.homepage.url, true) | url }}" aria-label="{{ config.site_name }}: home" data-tip="Home" data-md-component="logo">
+      <img class="aom-mark__eye" src="{{ 'assets/images/app_icon.png' | url }}" alt="" width="34" height="34">
+      <img class="aom-mark__word aom-mark__word--on-dark" src="{{ 'assets/images/v6_flat_on-dark.svg' | url }}" alt="" width="167" height="18">
+      <img class="aom-mark__word aom-mark__word--on-light" src="{{ 'assets/images/v6_flat_on-light.svg' | url }}" alt="" width="167" height="18">
+    </a>
+    <div class="aom-nav">
+      <label class="aom-navbtn" for="__drawer" role="button" tabindex="0" data-tip="Menu: the sections and their pages">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>
+        <span>Menu</span>
+      </label>
+      {% if "navigation.tabs" in features %}
+        {% include "partials/tabs.html" %}
+      {% endif %}
+    </div>
+    <div class="aom-ext">
+      {% if config.theme.palette and not config.theme.palette is mapping %}
+        {% include "partials/palette.html" %}
+      {% endif %}
+      {% if not config.theme.palette is mapping %}
+        {% include "partials/javascripts/palette.html" %}
+      {% endif %}
+      {% if "material/search" in config.plugins %}
+        {% set search = config.plugins["material/search"] | attr("config") %}
+        {% if search.enabled %}
+          <label class="md-header__button md-icon" for="__search" role="button" tabindex="0" aria-label="{{ lang.t('search.placeholder') }}" data-tip="{{ lang.t('search.placeholder') }}">
+            {% set icon = config.theme.icon.search or "material/magnify" %}
+            {% include ".icons/" ~ icon ~ ".svg" %}
+          </label>
+          {% include "partials/search.html" %}
+        {% endif %}
+      {% endif %}
+      {% set aom_links = "aom-ext__link" %}
+      {% include "partials/aom-links.html" %}
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll(".aom-header label[role=button]").forEach(function (label) {
+      label.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          label.click();
+        }
+      });
+    });
+  </script>
+</header>
+<div class="aom-under">
+  {% include "partials/aom-versions.html" %}
+</div>

@@ -1,0 +1,40 @@
+#pragma once
+
+#include "boss_status_records.h"
+#include "bosslifebar_script.h"
+#include "ik_work_sizes.h"
+#include "boss_aiwork_conditions.h"
+#include "boss_life_anim_and_blood.h"
+#include "boss_death_motion_conditions.h"
+#include "bosslifebar_draw.h"
+#include "boss_control_thread.h"
+
+#include "boss_state.h"
+#include <cstdint>
+#include "boss_common.h"
+#include "../nico/nico_common.h"
+#include "../script/scr_get.h"
+#include "../script/scr_get_collision.h"
+#include "../script/scr_request_damage_reaction.h"
+#include "../nico/nico_boxtest.h"
+#include "scr_exec_boss_post_process.h"
+#include "../script/scr_chara_cmds.h"
+#include "../player/player_status_sprites.h"
+#include "../boot/boot_choose_lang_script.h"
+#include "../effects/blood_effect.h"
+#include "../ai/small_manager.h"
+#include "../player/sword_light_params.h"
+#include "../effects/special_effect_manager.h"
+#include "death_tentacle_checks.h"
+#include "../locomotion/slow_leg_ctrl_work_setters.h"
+
+#include "boss_common.h"
+#include "../nico/nico_script_funcs.h"
+
+#include "leo.h"
+#include "narga.h"
+#include "poseidon.h"
+#include "worm.h"
+
+#include "../animation/beard_ik.h"
+#include "cerberus.h"

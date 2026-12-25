@@ -1,0 +1,17 @@
+--- a/bgfx/src/renderer_gl.cpp
++++ b/bgfx/src/renderer_gl.cpp
+@@ -3569,6 +3569,14 @@
+ 							, GL_UNSIGNED_BYTE
+ 							, _data
+ 							) );
++						// m_readPixelsFmt is GL_BGRA on a driver listing OES_read_format with a BGRA read extension; the
++						// caller expects the texture's own byte order, as glGetTexImage gives it.
++						const bimg::TextureFormat::Enum format = bimg::TextureFormat::Enum(texture.m_textureFormat);
++						if ( (GL_BGRA == m_readPixelsFmt && bimg::TextureFormat::RGBA8 == format)
++						||   (GL_RGBA == m_readPixelsFmt && bimg::TextureFormat::BGRA8 == format) )
++						{
++							bimg::imageSwizzleBgra8(_data, texture.m_width*4, texture.m_width, texture.m_height, _data, texture.m_width*4);
++						}
+ 					}
+ 
+ 					frameBuffer.destroy();

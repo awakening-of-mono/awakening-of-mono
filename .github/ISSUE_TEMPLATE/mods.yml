@@ -1,0 +1,58 @@
+name: Mod support problem
+description: A problem with the mod loader, the Lua API, hooks, the mod tools or the mod format.
+title: "[Mods] "
+labels: ["mods"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is for the game's mod support only. A bug inside a mod someone else made goes to that mod's author.
+
+  - type: input
+    id: version
+    attributes:
+      label: Game version
+      description: Shown in the Options menu.
+    validations:
+      required: true
+
+  - type: input
+    id: mod_api_version
+    attributes:
+      label: Mod API version
+    validations:
+      required: true
+
+  - type: textarea
+    id: mod_list
+    attributes:
+      label: Mods loaded
+      description: Every mod that was loaded, with its version.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happened?
+      description: What you expected and what the game did instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: minimal_case
+    attributes:
+      label: Smallest case that shows it
+      description: The shortest script or steps that still show the problem.
+      render: lua
+    validations:
+      required: true
+
+  - type: textarea
+    id: mod_files
+    attributes:
+      label: Mod files or script
+      description: Optional. Drag files here or paste a link.
+    validations:
+      required: false

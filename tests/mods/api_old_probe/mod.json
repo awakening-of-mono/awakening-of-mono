@@ -1,0 +1,9 @@
+{
+  "id": "api_old_probe",
+  "name": "Older API test",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 1,
+  "min_game_version": "0.1.0",
+  "description": "A headless test of the Mods page's note for a mod made for an older mod API: it asks for mod API 1, so it runs and the page says which API it was made for."
+}

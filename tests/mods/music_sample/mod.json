@@ -1,0 +1,9 @@
+{
+  "id": "music_sample",
+  "name": "Music sample",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "Its own music: a looping theme from music/theme.wav plays round the shrine's front steps and over the plain to the east, in place of the game's ambient sound there."
+}

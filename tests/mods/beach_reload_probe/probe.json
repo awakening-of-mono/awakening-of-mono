@@ -1,0 +1,134 @@
+{
+ "with": [
+  "mods_examples/beach_episode"
+ ],
+ "env": {
+  "AOM_FRAME_RATE": "60"
+ },
+ "frames": 30000,
+ "timeout": 1500,
+ "runs": [
+  {
+   "name": "reload",
+   "watch": [
+    {
+     "when": "data/touch1.json",
+     "run": [
+      "{py}",
+      "{staged}/touch.py",
+      "{staged}"
+     ]
+    },
+    {
+     "when": "data/touch2.json",
+     "run": [
+      "{py}",
+      "{staged}/touch.py",
+      "{staged}"
+     ]
+    },
+    {
+     "when": "data/touch3.json",
+     "run": [
+      "{py}",
+      "{staged}/touch.py",
+      "{staged}"
+     ]
+    },
+    {
+     "when": "data/touch4.json",
+     "run": [
+      "{py}",
+      "{staged}/touch.py",
+      "{staged}"
+     ]
+    },
+    {
+     "when": "data/touch5.json",
+     "run": [
+      "{py}",
+      "{staged}/touch.py",
+      "{staged}"
+     ]
+    },
+    {
+     "when": "data/touch6.json",
+     "run": [
+      "{py}",
+      "{staged}/touch.py",
+      "{staged}"
+     ]
+    },
+    {
+     "when": "data/touch7.json",
+     "run": [
+      "{py}",
+      "{staged}/touch.py",
+      "{staged}"
+     ]
+    },
+    {
+     "when": "data/touch8.json",
+     "run": [
+      "{py}",
+      "{staged}/touch.py",
+      "{staged}"
+     ]
+    }
+   ],
+   "data": {
+    "plan.json": {
+     "run": "reload"
+    }
+   }
+  },
+  {
+   "name": "menu",
+   "data": {
+    "plan.json": {
+     "run": "menu"
+    }
+   },
+   "pad": "650:cross,700:cross,1920:cross,2250:start,4200:start:12,4400:cross,4520:right,4580:down,4620:down,4660:down,4700:down,4740:down,4840:cross,4960:cross,5160:triangle,5260:triangle,5360:triangle,9500:start:12,9700:cross,10140:cross,10260:cross,10340:cross,10460:triangle,10560:triangle,10660:triangle,15000:start:12,15200:cross,15640:cross,15760:cross,15960:triangle,16060:triangle,16160:triangle,17500:start:12,17700:cross,18140:cross,18260:cross,18460:triangle,18560:triangle,18660:triangle",
+   "env": {
+    "AOM_FRAME_RATE": "60",
+    "AOM_MODS_ADD_FILE": "none"
+   }
+  },
+  {
+   "name": "refused",
+   "data": {
+    "plan.json": {
+     "run": "refused"
+    }
+   }
+  },
+  {
+   "name": "handover",
+   "data": {
+    "plan.json": {
+     "run": "handover"
+    }
+   }
+  },
+  {
+   "name": "retry",
+   "watch": [
+    {
+     "when": "data/break.json",
+     "run": [
+      "{py}",
+      "{staged}/touch.py",
+      "{staged}",
+      "break"
+     ]
+    }
+   ],
+   "data": {
+    "plan.json": {
+     "run": "retry"
+    }
+   }
+  }
+ ]
+}

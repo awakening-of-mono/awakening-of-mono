@@ -1,0 +1,4 @@
+{
+ "kind": "fixture",
+ "why": "tools/measure_hook_cost.py runs it"
+}

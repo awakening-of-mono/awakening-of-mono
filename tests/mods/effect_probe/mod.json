@@ -1,0 +1,9 @@
+{
+  "id": "effect_probe",
+  "name": "Effect probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless measurement of the game's particle rows and their live particles, and a proof of a mod's own effects: a game row with the mod's count, life, size, colour and texture, played at a place and on the player, stopped, and freed."
+}

@@ -1,0 +1,8 @@
+{
+ "kind": "measure",
+ "env": {
+  "AOM_DIAG_TEXT": "1"
+ },
+ "frames": 40000,
+ "timeout": 2400
+}

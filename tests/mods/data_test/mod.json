@@ -1,0 +1,8 @@
+{
+  "id": "data_test",
+  "name": "Data access checks",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "description": "Checks cell, struct, mem and objects for the host tests. It writes game memory, so it is not for play."
+}

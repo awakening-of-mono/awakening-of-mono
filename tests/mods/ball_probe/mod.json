@@ -1,0 +1,10 @@
+{
+  "id": "ball_probe",
+  "name": "Ball probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "groups": ["ball", "ramp"],
+  "description": "A headless proof of the ball table on the shrine cliff's plateau: a ball dropped bounces lower each time and rests; it rolls down a ramp and stops; it bounces off the ramp's back; the player running and walking into it pushes it and is not stopped; a sword swing and an arrow knock it; in a mod water body it sinks a little, bobs, settles at its float depth and drifts with the current. Its groups are built by make_group.py from the player's own game files."
+}

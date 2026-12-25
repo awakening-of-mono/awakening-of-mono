@@ -1,0 +1,28 @@
+{
+  "anchor": [-326.8, 8.7, 33.3],
+  "lip": -326.95,
+  "line_z": 33.3,
+  "chip": [33, 29],
+  "grid": 2.0,
+  "starts": [[3.5, 0.0], [4.5, 0.3], [4.5, -0.3], [5.0, 0.0]],
+  "jumps": [-329.65, -329.25, -328.85, -328.45, -328.05],
+  "let_go": true,
+  "stick_hold": 40,
+  "stick_alternate": true,
+  "swing_from": -329.25,
+  "catch_share": 0.9,
+  "trace_hold": true,
+  "music": true,
+  "pond_music": {"track": "beach_episode:orchestral_beach", "x": -322.0, "z": 33.5, "enter": 20, "leave": 24,
+                 "volume": 0.7, "fade_in": 3, "fade_out": 4, "ambient_level": 0.6, "from": [-280.0, 40.0], "to": [-313.5, 38.0],
+                 "out": [-280.0, 40.0], "stand": 300, "after": 360},
+  "swim_to": [-312.0, 33.0],
+  "lounger": [-311.0, 32.5],
+  "rest_yaw": 270,
+  "beside": [-310.6, 31.4, 0],
+  "rest_starts": [
+    {"name": "as left"},
+    {"name": "turned", "rx": 1.0, "ticks": 45},
+    {"name": "high", "rx": -0.5, "ry": 1.0, "ticks": 40}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "coop_tuning_probe",
+  "name": "Co-op tuning probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless check, run with co-op on, of whether each player reads a tuning record of his own: the players' charge times as the game passes them each frame, before and after one is set. Developer mode only; not for play."
+}

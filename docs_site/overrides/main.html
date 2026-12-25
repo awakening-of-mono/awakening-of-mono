@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+  {{ super() }}
+  {#- The visitor's code colours (assets/javascripts/code.js) before the first paint. -#}
+  <script>
+    (function () {
+      try {
+        var palette = localStorage.getItem("aom-code-palette");
+        var theme = localStorage.getItem("aom-code-theme");
+        if (["lavender", "forbidden", "two", "ember", "quiet"].indexOf(palette) >= 0)
+          document.documentElement.setAttribute("data-aom-code-palette", palette);
+        if (theme === "dark" || theme === "light")
+          document.documentElement.setAttribute("data-aom-code-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+{% endblock %}

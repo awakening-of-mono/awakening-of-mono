@@ -1,0 +1,8 @@
+{
+ "pad": "650:cross,700:cross,1920:cross,2250:start,4200:ly=0:300,4800:ly=0:300",
+ "env": {
+  "AOM_DIAG_PLAYER": "1"
+ },
+ "frames": 20000,
+ "timeout": 1200
+}

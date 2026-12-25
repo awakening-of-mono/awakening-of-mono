@@ -1,0 +1,9 @@
+{
+  "id": "agro_arena_probe",
+  "name": "Agro arena probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test of Agro and the mounted bow in a mod arena: takes Agro into an arena, whistles her across its floor, mounts and rides her there, and shoots arrows from the saddle at a mod colossus; data/plan.json {\"mode\": \"control\"} does the same against the game's colossus of a --boss run. Logs the whistle, the ride, every arrow and every hit. Developer mode only; not for play."
+}

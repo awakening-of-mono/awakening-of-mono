@@ -1,0 +1,22 @@
+{
+ "kind": "measure",
+ "build": [
+  {
+   "cmd": [
+    "{py}",
+    "{repo}/mods_examples/box_mount/make_mod.py",
+    "--nico",
+    "{nico}",
+    "{out}"
+   ]
+  }
+ ],
+ "env": {
+  "AOM_MOUNT_SEAT_TRACE": "1"
+ },
+ "covers": [
+  "mods_examples/box_mount"
+ ],
+ "frames": 30000,
+ "timeout": 1500
+}

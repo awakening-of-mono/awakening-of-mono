@@ -1,0 +1,394 @@
+{
+ "arena_ruins": {
+  "pilot": {
+   "entry": "title",
+   "fights": [
+    "win"
+   ],
+   "wait_calm": true
+  },
+  "full": false,
+  "why": "a pilot fight in an arena: --only runs it",
+  "pad": "650:cross,700:cross",
+  "args": [],
+  "frames": 60000,
+  "timeout": 2400,
+  "end": "STORY hash|PILOT done|PILOT failed",
+  "fail": "PILOT failed",
+  "pass": [
+   "RESULT route \\S+, felled yes",
+   "STORY hash .*\\(same\\)"
+  ]
+ },
+ "arena_steps": {
+  "build": [
+   {
+    "cmd": [
+     "{py}",
+     "{repo}/tools/make_arena_gltf.py",
+     "{out}/.tmp/steps.glb",
+     "--rise",
+     "1.2"
+    ]
+   },
+   {
+    "cmd": [
+     "{py}",
+     "{repo}/tools/import_gltf.py",
+     "{out}/.tmp/steps.glb",
+     "--arena",
+     "--name",
+     "STONE_STEPS",
+     "--nico",
+     "{nico}",
+     "--out",
+     "{out}/groups/steps"
+    ]
+   }
+  ],
+  "pilot": {
+   "entry": "title",
+   "fights": [
+    "win"
+   ],
+   "wait_calm": true
+  },
+  "full": false,
+  "why": "a pilot fight in an arena: --only runs it",
+  "pad": "650:cross,700:cross",
+  "args": [],
+  "frames": 60000,
+  "timeout": 2400,
+  "end": "STORY hash|PILOT done|PILOT failed",
+  "fail": "PILOT failed",
+  "pass": [
+   "RESULT route \\S+, felled yes",
+   "STORY hash .*\\(same\\)"
+  ]
+ },
+ "beach_ball": {
+  "build": [
+   {
+    "cmd": [
+     "{py}",
+     "{repo}/mods_examples/beach_ball/make_mod.py",
+     "--nico",
+     "{nico}",
+     "{out}"
+    ]
+   }
+  ]
+ },
+ "beach_episode": {
+  "build": [
+   {
+    "cmd": [
+     "{py}",
+     "{repo}/mods_examples/beach_episode/make_mod.py",
+     "--nico",
+     "{nico}",
+     "{music_args}",
+     "{out}"
+    ]
+   }
+  ]
+ },
+ "box_mount": {
+  "build": [
+   {
+    "cmd": [
+     "{py}",
+     "{repo}/mods_examples/box_mount/make_mod.py",
+     "--nico",
+     "{nico}",
+     "{out}"
+    ]
+   }
+  ],
+  "load_conflicts": [
+   "cenobia_mount"
+  ]
+ },
+ "cenobia_mount": {
+  "why": "no probe enables it (mount_drive_probe drives Cenobia itself); the load check loads it",
+  "load_conflicts": [
+   "box_mount"
+  ]
+ },
+ "dip_fox": {
+  "build": [
+   {
+    "cmd": [
+     "{py}",
+     "{repo}/mods_examples/dip_fox/make_mod.py",
+     "--nico",
+     "{nico}",
+     "{out}"
+    ]
+   }
+  ],
+  "pilot": {
+   "file": "tests/route.json",
+   "route_only": true,
+   "top_up": false
+  },
+  "full": false,
+  "why": "a pilot fight by the sample's own tests/route.json, with no test aid: --only runs it",
+  "frames": 60000,
+  "timeout": 2400,
+  "pad": "650:cross,700:cross",
+  "args": [],
+  "end": "STORY hash|PILOT done|PILOT failed",
+  "fail": "PILOT failed",
+  "pass": [
+   "RESULT route complete, felled yes, aids: placements 0, drops 0, hp topped up 0\\.0, grip topped up 0\\.0",
+   "STORY hash .*\\(same\\)"
+  ]
+ },
+ "dormin_assets": {
+  "pilot": {
+   "entry": "title",
+   "fights": [
+    "win"
+   ],
+   "freeze": true,
+   "charge": 300
+  },
+  "full": false,
+  "why": "a pilot fight like dormin_fight's: --only runs it",
+  "pad": "650:cross,700:cross",
+  "args": [],
+  "frames": 60000,
+  "timeout": 2400,
+  "end": "STORY hash|PILOT done|PILOT failed",
+  "fail": "PILOT failed",
+  "pass": [
+   "RESULT route \\S+, felled yes",
+   "STORY hash .*\\(same\\)"
+  ]
+ },
+ "dormin_fight": {
+  "pilot": {
+   "entry": "title",
+   "fights": [
+    "win"
+   ],
+   "freeze": true,
+   "charge": 300
+  },
+  "pad": "650:cross,700:cross",
+  "args": [],
+  "frames": 100000,
+  "timeout": 2700,
+  "end": "STORY hash|PILOT done|PILOT failed",
+  "fail": "PILOT failed",
+  "pass": [
+   "RESULT route \\S+, felled yes",
+   "STORY hash .*\\(same\\)"
+  ]
+ },
+ "dormin_table_brain": {
+  "pilot": {
+   "entry": "title",
+   "fights": [
+    "win"
+   ],
+   "freeze": true,
+   "charge": 300
+  },
+  "full": false,
+  "why": "a pilot fight like dormin_fight's: --only runs it",
+  "pad": "650:cross,700:cross",
+  "args": [],
+  "frames": 60000,
+  "timeout": 2400,
+  "end": "STORY hash|PILOT done|PILOT failed",
+  "fail": "PILOT failed",
+  "pass": [
+   "RESULT route \\S+, felled yes",
+   "STORY hash .*\\(same\\)"
+  ]
+ },
+ "fox_colossus": {
+  "pilot": {
+   "file": "tests/route.json",
+   "route_only": true,
+   "top_up": false
+  },
+  "full": false,
+  "why": "a pilot fight by the sample's tests/route.json: --only runs it. Test aids: drops from above onto the two sigils (the pilot cannot climb to them); life, grip and death as a person has them",
+  "pad": "650:cross,700:cross",
+  "args": [],
+  "frames": 60000,
+  "timeout": 2400,
+  "end": "STORY hash|PILOT done|PILOT failed",
+  "fail": "PILOT failed",
+  "pass": [
+   "RESULT route complete, felled yes, aids: placements 0, drops \\d+, hp topped up 0\\.0, grip topped up 0\\.0",
+   "STORY hash .*\\(same\\)"
+  ]
+ },
+ "fox_import": {
+  "pilot": {
+   "entry": "title",
+   "fights": [
+    "win"
+   ],
+   "freeze": true,
+   "charge": 300
+  },
+  "full": false,
+  "why": "a pilot fight like dormin_fight's: --only runs it. Heavy test aids: the player placed beside the weak points (52 times in one win), life and grip topped up every tick, death off, the body frozen for each stab",
+  "pad": "650:cross,700:cross",
+  "args": [],
+  "frames": 60000,
+  "timeout": 2400,
+  "end": "STORY hash|PILOT done|PILOT failed",
+  "fail": "PILOT failed",
+  "pass": [
+   "RESULT route \\S+, felled yes",
+   "STORY hash .*\\(same\\)"
+  ]
+ },
+ "grip_move": {
+  "build": [
+   {
+    "cmd": [
+     "{py}",
+     "-I",
+     "{repo}/tools/make_grip_move_mod.py",
+     "--out",
+     "{out}/groups/grip_move"
+    ]
+   }
+  ],
+  "load_conflicts": [
+   "mounted_sword_poc"
+  ]
+ },
+ "hud_demo": {
+  "why": "no probe: the load check loads it; its screen is a hand check"
+ },
+ "leg_ik": {
+  "build": [
+   {
+    "cmd": [
+     "{py}",
+     "{repo}/mods_examples/leg_ik/make_mod.py",
+     "--nico",
+     "{nico}",
+     "{out}"
+    ]
+   }
+  ],
+  "why": "no probe: a measurement sample, its group built by its make_mod.py; the load check loads it"
+ },
+ "mantle_tint": {
+  "build": [
+   {
+    "copy": [
+     "{mod}/mod.json",
+     "mod.json"
+    ]
+   },
+   {
+    "cmd": [
+     "{py}",
+     "{repo}/mods_examples/mantle_tint/make_mod.py",
+     "--nico",
+     "{nico}",
+     "{out}"
+    ]
+   }
+  ],
+  "load_allow": "conflict|replaces"
+ },
+ "mounted_sword_poc": {
+  "build": [
+   {
+    "cmd": [
+     "{py}",
+     "-I",
+     "{repo}/tools/extract_preview_mounted_sword.py",
+     "--out",
+     "{out}/groups/mounted_sword"
+    ]
+   }
+  ],
+  "load_conflicts": [
+   "grip_move"
+  ]
+ },
+ "photo_looks": {
+  "why": "no probe: the load check loads it; its filter is a hand check"
+ },
+ "shrine_rope": {
+  "build": [
+   {
+    "cmd": [
+     "{py}",
+     "{repo}/mods_examples/shrine_rope/make_mod.py",
+     "--nico",
+     "{nico}",
+     "{out}"
+    ]
+   }
+  ]
+ },
+ "terrain_pit": {
+  "build": [
+   {
+    "cmd": [
+     "{py}",
+     "{repo}/tools/make_arena_gltf.py",
+     "{out}/.tmp/pit.glb",
+     "--chip",
+     "31,28",
+     "--floor",
+     "0",
+     "--pit",
+     "6"
+    ]
+   },
+   {
+    "cmd": [
+     "{py}",
+     "{repo}/tools/import_gltf.py",
+     "{out}/.tmp/pit.glb",
+     "--arena",
+     "--name",
+     "TERRAIN_PIT",
+     "--nico",
+     "{nico}",
+     "--out",
+     "{out}/groups/pit"
+    ]
+   }
+  ]
+ },
+ "twin_colossi": {
+  "pilot": {
+   "entry": "title",
+   "fights": [
+    "win"
+   ],
+   "multi": true,
+   "attach_top": true,
+   "no_climb": true,
+   "freeze": true,
+   "charge": 300
+  },
+  "full": false,
+  "why": "a pilot fight like dormin_fight's: --only runs it",
+  "pad": "650:cross,700:cross",
+  "args": [],
+  "frames": 60000,
+  "timeout": 2400,
+  "end": "STORY hash|PILOT done|PILOT failed",
+  "fail": "PILOT failed",
+  "pass": [
+   "RESULT route \\S+, felled yes",
+   "STORY hash .*\\(same\\)"
+  ]
+ }
+}

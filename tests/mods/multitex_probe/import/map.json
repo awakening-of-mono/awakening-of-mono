@@ -1,0 +1,77 @@
+{
+ "about": "tests/mods/multitex_probe: the Fox split into four materials (tools/split_gltf_materials.py with import/split.json), each with its own texture, onto Dormin's giant form. tools/import_gltf.py reads this.",
+ "files": {
+  "skb": "skel/dormin_A.skb",
+  "nmo": "nmo/dormin_A.nmo",
+  "clb": "col/dormin_A_coli.clb",
+  "anim": "anim/dormin_A_{name}.anb"
+ },
+ "rename": {"DORMIN": "MTFOX"},
+ "scale": 0.26,
+ "fps": 30,
+ "surface": 2,
+ "surfaces": {"skin": 2, "fur": 2, "eye": 1},
+ "default_surface": "fur",
+ "nodes": {
+  "Bone_MUNE": {"weak_point": 1},
+  "Bone_KAO": {"weak_point": 2}, "Bone_KUBI": {"weak_point": 2},
+  "Bone_JOWA_L": {"weak_point": 3}, "Bone_UDE_L": {"weak_point": 3},
+  "Bone_JOWA_R": {"weak_point": 4}, "Bone_UDE_R": {"weak_point": 4},
+  "Bone_MOMO_L": {"weak_point": 5},
+  "Bone_MOMO_R": {"weak_point": 6}
+ },
+ "textures": [
+  {"image": 0, "index": 2, "size": 512, "name": "mt_fox_body"},
+  {"image": "mt_head", "size": 128, "name": "mt_fox_head"},
+  {"image": "mt_tail", "size": 64, "name": "mt_fox_tail"},
+  {"image": "mt_paws", "size": 32, "name": "mt_fox_paws"}
+ ],
+ "joints": {
+  "b_Hip_01": "Bone_KOSI",
+  "b_Spine01_02": "Bone_HARA",
+  "b_Spine02_03": "Bone_MUNE",
+  "b_Neck_04": "Bone_KUBI",
+  "b_Head_05": "Bone_KAO",
+  "b_LeftUpperArm_09": "Bone_JOWA_L",
+  "b_LeftForeArm_010": "Bone_UDE_L",
+  "b_LeftHand_011": "Bone_HAND_A_L",
+  "b_RightUpperArm_06": "Bone_JOWA_R",
+  "b_RightForeArm_07": "Bone_UDE_R",
+  "b_RightHand_08": "Bone_HAND_A_R",
+  "b_LeftLeg01_015": "Bone_MOMO_L",
+  "b_LeftLeg02_016": "Bone_SUNE_L",
+  "b_LeftFoot01_017": "Bone_TOE_L",
+  "b_LeftFoot02_018": "Bone_TUMASAKI_L",
+  "b_RightLeg01_019": "Bone_MOMO_R",
+  "b_RightLeg02_020": "Bone_SUNE_R",
+  "b_RightFoot01_021": "Bone_TOE_R",
+  "b_RightFoot02_022": "Bone_TUMASAKI_R",
+  "b_Tail01_012": "Bone_OP_a",
+  "b_Tail02_013": "Bone_OP_a1",
+  "b_Tail03_014": "Bone_OP_a2"
+ },
+ "ik_legs": [
+  ["b_LeftLeg02_016", "b_LeftFoot01_017", "b_LeftFoot02_018"],
+  ["b_RightLeg02_020", "b_RightFoot01_021", "b_RightFoot02_022"],
+  ["b_LeftUpperArm_09", "b_LeftForeArm_010", "b_LeftHand_011"],
+  ["b_RightUpperArm_06", "b_RightForeArm_07", "b_RightHand_08"]
+ ],
+ "ik": {"spawn_scale": 3, "motions": ["stand", "walk", "back", "turn_l", "turn_r"]},
+ "motions": {
+  "stand": "Survey",
+  "walk": "Walk",
+  "back": "Walk",
+  "turn_l": "Walk",
+  "turn_r": "Walk",
+  "atk": "Run",
+  "jump": "Run",
+  "whistle": "Survey",
+  "squat_whistle": "Survey",
+  "squat_start": "Survey",
+  "squat_loop": "Survey",
+  "squat_end": "Survey",
+  "add_common_reaction": "rest",
+  "add_magic_reaction": "rest",
+  "add_tentacle": "rest"
+ }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "player_probe",
+  "name": "Player probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless measurement of the player's ability numbers and items and a proof of the player table against the game's own values: grip drain and recovery, grip size, falls, jumps, runs, arrows, damage weights, and items given, worn, kept out of the checkpoint save and reset."
+}

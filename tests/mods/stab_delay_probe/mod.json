@@ -1,0 +1,9 @@
+{
+  "id": "stab_delay_probe",
+  "name": "Stab delay probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "Begins a fight with Dormin at 3x east of the shrine, stands on the ground for data/plan.json's delay, then grips and stabs, logging the life, the points and the player's modes per stab. A headless test that a stab later in a mod fight still does damage."
+}

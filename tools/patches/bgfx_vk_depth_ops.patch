@@ -1,0 +1,122 @@
+diff --git a/bgfx/src/renderer_vk.cpp b/bgfx/src/renderer_vk.cpp
+--- a/bgfx/src/renderer_vk.cpp
++++ b/bgfx/src/renderer_vk.cpp
+@@ -31,6 +31,12 @@
+ 	// reads its own pixel of the bound target, after a framebuffer-local barrier before each such draw.
+ 	static constexpr uint64_t kAomTextureInputAttachment = UINT64_C(0x0002000000000000);
+ 
++	// AOM: render pass clear-flag bits bgfx leaves unused (they are part of the render pass hash). A pass none of
++	// whose draws tests or writes depth or uses stencil leaves its depth / stencil attachment untouched (load and
++	// store none); a pass whose draws only test depth stores neither (store none). VK_EXT_load_store_op_none.
++	static constexpr uint16_t kAomDepthUntouched = UINT16_C(0x2000);
++	static constexpr uint16_t kAomDepthReadOnly  = UINT16_C(0x4000);
++
+ 	static char s_viewName[BGFX_CONFIG_MAX_VIEWS][BGFX_CONFIG_MAX_VIEW_NAME];
+ 
+ 	inline void setViewType(ViewId _view, const bx::StringView _str)
+@@ -404,6 +410,7 @@
+ 			KHR_video_decode_h264,
+ 			KHR_video_decode_h265,
+ 			KHR_video_decode_av1,
++			EXT_load_store_op_none,
+ 
+ #	if BX_PLATFORM_ANDROID
+ 			KHR_android_surface,
+@@ -452,6 +459,7 @@
+ 		{ "VK_KHR_video_decode_h264",               1, false, false, true,                                                          Layer::Count },
+ 		{ "VK_KHR_video_decode_h265",               1, false, false, true,                                                          Layer::Count },
+ 		{ "VK_KHR_video_decode_av1",                1, false, false, true,                                                          Layer::Count },
++		{ "VK_EXT_load_store_op_none",              1, false, false, true,                                                          Layer::Count },
+ #	if BX_PLATFORM_ANDROID
+ 		{ VK_KHR_ANDROID_SURFACE_EXTENSION_NAME,    1, false, false, true,                                                          Layer::Count },
+ #	elif BX_PLATFORM_LINUX
+@@ -3635,6 +3643,16 @@
+ 					ad[ii].stencilLoadOp  = 0 != (_clearFlags & BGFX_CLEAR_STENCIL)         ? VK_ATTACHMENT_LOAD_OP_CLEAR      : VK_ATTACHMENT_LOAD_OP_LOAD;
+ 					ad[ii].stencilStoreOp = 0 != (_clearFlags & BGFX_CLEAR_DISCARD_STENCIL) ? VK_ATTACHMENT_STORE_OP_DONT_CARE : VK_ATTACHMENT_STORE_OP_STORE;
+ 					ad[ii].stencilStoreOp = VK_ATTACHMENT_STORE_OP_STORE;
++					if (0 != (_clearFlags & kAomDepthUntouched) )
++					{
++						ad[ii].loadOp        = VK_ATTACHMENT_LOAD_OP_NONE_EXT;
++						ad[ii].stencilLoadOp = VK_ATTACHMENT_LOAD_OP_NONE_EXT;
++					}
++					if (0 != (_clearFlags & (kAomDepthUntouched | kAomDepthReadOnly) ) )
++					{
++						ad[ii].storeOp        = VK_ATTACHMENT_STORE_OP_NONE_EXT;
++						ad[ii].stencilStoreOp = VK_ATTACHMENT_STORE_OP_NONE_EXT;
++					}
+ 					ad[ii].initialLayout  = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+ 					ad[ii].finalLayout    = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+ 
+@@ -9850,6 +9868,14 @@
+ 		uint16_t aomFbPasses[BGFX_CONFIG_MAX_FRAME_BUFFERS + 1] = {};
+ 		uint32_t aomPasses = 0;
+ 		uint32_t aomInputBarriers = 0;
++		uint32_t aomPassUntouched = 0;
++		uint32_t aomPassReadOnly  = 0;
++
++		// AOM_VK_DEPTH_OPS=0: every pass loads and stores depth and stencil, as bgfx did.
++		static const char* const s_aomDepthOpsEnv = ::getenv("AOM_VK_DEPTH_OPS");
++		static const bool s_aomDepthOps = s_extension[Extension::EXT_load_store_op_none].m_supported
++			&& (NULL == s_aomDepthOpsEnv || 0 != bx::strCmp(s_aomDepthOpsEnv, "0") )
++			;
+ 
+ 		Profiler<TimerQueryVK> profiler(
+ 			  _render
+@@ -9949,7 +9975,43 @@
+ 
+ 					if (isFrameBufferValid)
+ 					{
+-						VkRenderPass renderPass = fb.getRenderPass(_render->m_view[view].m_clear.m_flags);
++						// AOM: what the render pass about to begin does with depth and stencil, from its draws. A view
++						// whose framebuffer the next view keeps may share its pass with it, so it keeps load and store.
++						uint16_t aomDepthOps = 0;
++						if (!beginRenderPass
++						&&  s_aomDepthOps
++						&&  0 == (_render->m_view[view].m_clear.m_flags & (BGFX_CLEAR_DEPTH | BGFX_CLEAR_STENCIL) ) )
++						{
++							bool known = true;
++							bool used  = false;
++							for (int32_t ii = item - 1; ii < numItems; ++ii)
++							{
++								SortKey sk;
++								const bool skCompute = sk.decode(_render->m_sortKeys[ii], _render->m_viewRemap);
++								if (sk.m_view != view)
++								{
++									known = _render->m_view[sk.m_view].m_fbh.idx != _render->m_view[view].m_fbh.idx;
++									break;
++								}
++
++								const RenderDraw& rd = _render->m_renderItem[_render->m_sortValues[ii] ].draw;
++								if (skCompute
++								||  0 != rd.m_stencil
++								||  0 != (rd.m_stateFlags & BGFX_STATE_WRITE_Z) )
++								{
++									known = false;
++									break;
++								}
++
++								used = used || 0 != (rd.m_stateFlags & BGFX_STATE_DEPTH_TEST_MASK);
++							}
++
++							aomDepthOps = !known ? 0 : used ? kAomDepthReadOnly : kAomDepthUntouched;
++							aomPassUntouched += kAomDepthUntouched == aomDepthOps;
++							aomPassReadOnly  += kAomDepthReadOnly  == aomDepthOps;
++						}
++
++						VkRenderPass renderPass = fb.getRenderPass(_render->m_view[view].m_clear.m_flags | aomDepthOps);
+ 
+ 						viewState.m_rect = _render->m_view[view].m_rect;
+ 						Rect rect        = _render->m_view[view].m_rect;
+@@ -10802,9 +10864,11 @@
+ 			{
+ 				// "WxH:n" per framebuffer size, most passes first (the backbuffer as 0x0).
+ 				char line[512];
+-				int32_t len = bx::snprintf(line, sizeof(line), "[vk-passes] frame %u passes %u input-barriers %u:"
++				int32_t len = bx::snprintf(line, sizeof(line), "[vk-passes] frame %u passes %u (depth untouched %u, read-only %u) input-barriers %u:"
+ 					, s_aomPassFrame - 1
+ 					, aomPasses
++					, aomPassUntouched
++					, aomPassReadOnly
+ 					, aomInputBarriers
+ 					);
+ 				uint32_t sizes[BGFX_CONFIG_MAX_FRAME_BUFFERS + 1];

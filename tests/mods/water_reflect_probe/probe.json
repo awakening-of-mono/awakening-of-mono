@@ -1,0 +1,3 @@
+{
+ "skip": "renders reflections: needs AOM_HIDDEN_WINDOW and a display, and hand-built groups"
+}

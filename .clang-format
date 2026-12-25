@@ -1,0 +1,33 @@
+---
+Language: Cpp
+BasedOnStyle: LLVM
+Standard: c++17
+IndentWidth: 4
+ColumnLimit: 120
+PointerAlignment: Left
+NamespaceIndentation: None
+AccessModifierOffset: -4
+SpacesBeforeTrailingComments: 2
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+MaxEmptyLinesToKeep: 1
+KeepEmptyLines:
+  AtStartOfBlock: false
+  AtStartOfFile: false
+# Include order is load-bearing here (TU position decides liveness); never reorder.
+SortIncludes: Never
+SortUsingDeclarations: Never
+IncludeBlocks: Preserve
+# Whitespace-only: never rewrite comments, strings or namespace closers.
+ReflowComments: Never
+BreakStringLiterals: false
+FixNamespaceComments: false
+InsertBraces: false
+RemoveParentheses: Leave
+RemoveSemicolon: false
+QualifierAlignment: Leave
+IntegerLiteralSeparator:
+  Binary: 0
+  Decimal: 0
+  Hex: 0
+...

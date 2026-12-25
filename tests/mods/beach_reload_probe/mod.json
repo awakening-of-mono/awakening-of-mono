@@ -1,0 +1,9 @@
+{
+ "id": "beach_reload_probe",
+ "name": "Beach reload probe",
+ "version": "0.1.0",
+ "author": "Awakening of Mono",
+ "api": 2,
+ "min_game_version": "0.1.0",
+ "description": "Checks that the ground stays under the player when Beach Episode reloads or is turned off and on by the pond."
+}

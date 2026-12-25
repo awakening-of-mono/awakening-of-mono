@@ -1,0 +1,9 @@
+{"version": 1, "images": [
+  {"name": "en", "file": "XAB", "offset": 268435456, "size": 65536, "plain_blake2b": "75552801130f8ad0d9cf408fcc6b826e16a2a43e90bea2ebc1fe49cb65a43b7c", "bytes": 292275, "nonce": "8a4a71d6305d79925dc9174d49314575446420360c6bfd98"},
+  {"name": "fr", "file": "XAB", "offset": 268435456, "size": 65536, "plain_blake2b": "632ea15ce30f08e1b2e0fd5f301d47ccfac7da12c26f2947b15ef52be8e9a004", "bytes": 304384, "nonce": "d15fcfa27d488f4e815bc3fd43bf8d5d229ebde5b3c66882"},
+  {"name": "de", "file": "XAB", "offset": 268435456, "size": 65536, "plain_blake2b": "ebdee47ec62163a5ccec972c22b0e0d3d28c9b59008004b9b06645c02f0a5d9f", "bytes": 305471, "nonce": "1313c812e9c64a29d9e9893ce9450c8dc0daa0d9e0c6e0c1"},
+  {"name": "es", "file": "XAB", "offset": 268435456, "size": 65536, "plain_blake2b": "a3bb2a030d44be641bc565fae1c5ef4f53d35710324a0e9f347f2cc48727d076", "bytes": 297852, "nonce": "1d6036e0fd64e137010d1a33d891ae98c8a6bd7c5f95be5b"},
+  {"name": "it", "file": "XAB", "offset": 268435456, "size": 65536, "plain_blake2b": "88cbdaaf04f64e020a23e8a7935ca58531eb8f789e15ad2af9d249751d38c8aa", "bytes": 303362, "nonce": "1d66875587358c059a9076c15eec01562401ab389680466b"},
+  {"name": "ja", "file": "XAB", "offset": 268435456, "size": 65536, "plain_blake2b": "61498efccb2cd512bac8e2fe611a171373151c8d5ef34ec45b13376b88ff06ce", "bytes": 305240, "nonce": "7100a0caf6bed49fbcf03153d57f10a1f8868f0d7819c3b9"},
+  {"name": "mul", "file": "XAB", "offset": 268435456, "size": 65536, "plain_blake2b": "bcdc33b121924efea4af715cb5444cd8620e679ea3a31fb69387dee1908de4c9", "bytes": 1909, "nonce": "a422ff13c29831968375989bb1b50ad6839645a05ce7c4c0"}
+]}

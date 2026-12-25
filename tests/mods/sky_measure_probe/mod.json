@@ -1,0 +1,9 @@
+{
+  "id": "sky_measure_probe",
+  "name": "Sky measure probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless measurement of the sky and weather: the sky and weather objects placed at the shrine and at a --warp spot, and the light, fog, clear colour and glare over time."
+}

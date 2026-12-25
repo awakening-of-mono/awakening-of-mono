@@ -1,0 +1,247 @@
+# Every pull request: the checks that need no disc, the format of the changed lines, and the three builds. "CI passed"
+# is the one check the ruleset of main requires. A pull request from a fork runs with a read-only token and no secrets;
+# keep it so: never pull_request_target here. The one secret in this file reads the pictures' repository, and is empty
+# for a fork.
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Checks without a disc
+    if: github.repository == 'awakening-of-mono/awakening-of-mono'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The snapshot check follows the links into the pictures' submodule. While its repository is private it needs the
+      # key; once it is public, an empty key works too, and "submodules: true" above can replace these two steps.
+      - name: Find the pictures' commit
+        id: media
+        run: echo "sha=$(git rev-parse HEAD:docs_site/docs/assets/media)" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch the pictures
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: awakening-of-mono/media
+          ref: ${{ steps.media.outputs.sha }}
+          path: docs_site/docs/assets/media
+          ssh-key: ${{ secrets.MEDIA_DEPLOY_KEY }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      # private-terms is a list only the maintainers have; it runs when the snapshot is cut.
+      - name: Snapshot check (tools/check_oss_snapshot.py)
+        if: ${{ !cancelled() }}
+        run: |
+          python tools/check_oss_snapshot.py --fetch-gitleaks "$RUNNER_TEMP/gitleaks"
+          python tools/check_oss_snapshot.py --gitleaks "$RUNNER_TEMP/gitleaks/gitleaks" --skip private-terms
+
+      - name: Generated mod files are up to date
+        if: ${{ !cancelled() }}
+        run: |
+          python tools/gen_mod_data_tables.py --check
+          python tools/gen_mod_lua_annotations.py --check
+          python tools/gen_mod_docs.py --check
+
+      - name: Scripts of the issue reports and of the release
+        if: ${{ !cancelled() }}
+        run: |
+          node --test .github/scripts/issue_reports.test.js
+          python .github/scripts/release_test.py
+
+      - name: Lint the workflows
+        if: ${{ !cancelled() }}
+        env:
+          VERSION: 1.7.12
+          SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          mkdir "$RUNNER_TEMP/actionlint"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/actionlint.tar.gz" \
+            "https://github.com/rhysd/actionlint/releases/download/v${VERSION}/actionlint_${VERSION}_linux_amd64.tar.gz"
+          echo "$SHA256  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP/actionlint"
+          "$RUNNER_TEMP/actionlint/actionlint" -color
+
+  format:
+    name: Format of the changed lines
+    if: github.repository == 'awakening-of-mono/awakening-of-mono' && github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # The merge commit and its parents: the first is main, so the difference is what the pull request changes.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - run: pip install --require-hashes -r .github/requirements/format.txt
+
+      # Lines, not whole files: about half of the files predate the format. Generated and third-party files are left out.
+      - name: clang-format
+        run: bash .github/scripts/check_format.sh HEAD^1 HEAD
+
+  windows:
+    name: Windows
+    if: github.repository == 'awakening-of-mono/awakening-of-mono'
+    runs-on: windows-2022
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # Full history and tags: the version comes from git describe.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Configure
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DAOM_LTO=OFF
+
+      - name: Build the game and the tests
+        run: >-
+          cmake --build build --config RelWithDebInfo --target awakening_of_mono
+          test_crash_report test_gif_interp test_issue_url test_vu0_simd
+
+      # Needs bgfx's source, which the configure step downloaded.
+      - name: Compiled shaders match their source
+        if: ${{ !cancelled() }}
+        run: python tools/check_shader_provenance.py
+
+      - name: Tests without a disc
+        run: |
+          bin=build/RelWithDebInfo
+          mkdir -p "$HOME/crash_report_test"
+          "$bin/test_crash_report.exe" "$HOME/crash_report_test"
+          "$bin/test_gif_interp.exe"
+          "$bin/test_vu0_simd.exe" --random 10000000
+          "$bin/test_issue_url.exe"
+          AOM_TEST_ISSUE_URL="$bin/test_issue_url.exe" node --test tests/issue_url_roundtrip.test.js
+
+  linux:
+    name: Linux
+    if: github.repository == 'awakening-of-mono/awakening-of-mono'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Ubuntu 24.04 keeps bubblewrap from making its own user namespace unless this is off.
+      - name: Prepare bubblewrap
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Make the Ubuntu 22.04 build folder
+        run: bash tools/package_linux.sh rootfs "$HOME/aom_rootfs"
+
+      - name: Build the game and the tests
+        run: >-
+          bash tools/package_linux.sh build "$HOME/aom_rootfs" "$GITHUB_WORKSPACE" "$HOME/aom_build" 4
+          awakening_of_mono test_crash_report test_gif_interp test_issue_url test_vu0_simd
+
+      - name: Tests without a disc
+        run: |
+          cd "$HOME/aom_build"
+          mkdir -p crash_report_test
+          for test in "test_crash_report crash_report_test" test_gif_interp "test_vu0_simd --random 10000000" test_issue_url; do
+            read -ra command <<<"$test"
+            bash "$GITHUB_WORKSPACE/tools/package_linux.sh" run "$HOME/aom_rootfs" "$HOME/aom_build" -- "./${command[0]}" "${command[@]:1}"
+          done
+
+  # As in release.yml, with a debug key: the libraries' sources come from a Windows configure, the packing step uses Java.
+  android:
+    name: Android
+    if: github.repository == 'awakening-of-mono/awakening-of-mono'
+    runs-on: windows-2022
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: bash
+    env:
+      AOM_VS_CMAKE: /c/Program Files/Microsoft Visual Studio/2022/Enterprise/Common7/IDE/CommonExtensions/Microsoft/CMake
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - run: pip install --require-hashes -r .github/requirements/android.txt
+
+      - name: Prepare the Android tools and the libraries
+        run: |
+          printf '%s\\bin\n' "$JAVA_HOME_17_X64" >>"$GITHUB_PATH"
+          {
+            echo "JAVA_HOME=$JAVA_HOME_17_X64"
+            echo "AOM_ANDROID_SDK=$HOME/android_sdk"
+            echo "AOM_DEPS=$(cygpath -u "$GITHUB_WORKSPACE")/build/_deps"
+          } >>"$GITHUB_ENV"
+          AOM_ANDROID_SDK="$HOME/android_sdk" bash tools/android/memprobe/build.sh fetch
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DAOM_LTO=OFF
+
+      - name: Build the game
+        run: bash tools/android/apk/build.sh lib "$HOME/aom_lib"
+
+      - name: Package
+        run: bash tools/android/apk/build.sh apk "$HOME/aom_lib" "$HOME/aom_apk"
+
+  ci:
+    name: CI passed
+    if: ${{ !cancelled() && github.repository == 'awakening-of-mono/awakening-of-mono' }}
+    needs: [checks, format, windows, linux, android]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      # A skipped job is a failure here, except format, which runs on pull requests only.
+      - name: Every job passed
+        env:
+          CHECKS: ${{ needs.checks.result }}
+          FORMAT: ${{ needs.format.result }}
+          WINDOWS: ${{ needs.windows.result }}
+          LINUX: ${{ needs.linux.result }}
+          ANDROID: ${{ needs.android.result }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          echo "checks: $CHECKS, format: $FORMAT, windows: $WINDOWS, linux: $LINUX, android: $ANDROID"
+          [ "$EVENT" = pull_request ] || FORMAT=success
+          [ "$CHECKS $FORMAT $WINDOWS $LINUX $ANDROID" = "success success success success success" ]

@@ -1,0 +1,27 @@
+# One entry for every new issue: closes issues not opened from a
+# report form, then merges crash reports by signature, or lists similar open issues on a hand-filed report.
+name: Issue reports
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+        with:
+          script: |
+            const reports = require(`${process.env.GITHUB_WORKSPACE}/.github/scripts/issue_reports.js`);
+            const outcome = await reports.handleIssueOpened({ github, context, core });
+            core.info(`Outcome: ${outcome}`);

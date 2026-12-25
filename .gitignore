@@ -1,0 +1,53 @@
+# Builds
+/build*/
+!/build*.*
+/out/
+/dist/
+/android_sdk/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+*.obj
+*.o
+*.exe
+*.pdb
+*.ilk
+*.dll
+*.so
+*.dylib
+*.log
+
+# The game's files: never commit them, whatever the folder
+*.iso
+*.XFF
+NICO.DAT
+/iso/
+/isos/
+/extracted/
+/aom_game_textures/
+module_data.bin
+
+# What the game writes beside itself
+/saves/
+/characters/
+/texture_packs/
+/game_data/
+/crash_reports/
+aom_settings.ini
+imgui.ini
+
+# A separate repository of your own notes and tools
+/private/
+
+# Editors and tools
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.local.json
+CLAUDE.local.md
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

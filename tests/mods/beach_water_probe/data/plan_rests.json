@@ -1,0 +1,10 @@
+{
+  "about": "Rests away from the game's save points, across the map: 20 hops from the mod pond to dry ground by Pelagia's lake, a rest spot of the probe's own there and a rest on it, each loading the sleep motion's stage, with the stage references, the module objects and the heaps logged: copied over plan.json for a run of its own.",
+  "order": ["rests"],
+  "heap_log": true,
+  "stage_log": true,
+  "rests": [
+    {"name": "by Pelagia's lake", "n": 20, "player": [-333.5, 33.0], "lake": {"center": [-900.0, -1500.0], "surface": 11.08},
+     "from": [-925.1, -1485.5], "dry": 0.5, "beyond": 4, "hold": 60}
+  ]
+}

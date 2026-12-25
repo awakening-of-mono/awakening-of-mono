@@ -1,0 +1,11 @@
+{
+ "kind": "measure",
+ "env": {
+  "AOM_MOUNT_SEAT_TRACE": "1"
+ },
+ "covers": [
+  "mods_examples/cenobia_mount"
+ ],
+ "frames": 40000,
+ "timeout": 2400
+}

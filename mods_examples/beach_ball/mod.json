@@ -1,0 +1,10 @@
+{
+  "id": "beach_ball",
+  "name": "Beach Ball",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "groups": ["beach_ball"],
+  "description": "A striped beach ball on the plateau of the cliff by the shrine, near the tree of the shrine rope, with a small pool beside it. Run into it to push it, swing your sword or shoot it to knock it: it rolls, bounces and floats. Its asset group is built from your own game files by make_mod.py. Asset changes apply when the game starts."
+}

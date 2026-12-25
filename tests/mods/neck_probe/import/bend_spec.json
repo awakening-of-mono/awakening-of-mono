@@ -1,0 +1,21 @@
+{
+ "about": "tools/add_gltf_test_motions.py: copies of Survey with the neck (b_Neck_04) bent by 20 and 40 degrees",
+ "node": "b_Neck_04",
+ "axis": [
+  0,
+  0,
+  1
+ ],
+ "motions": [
+  {
+   "name": "bend_20",
+   "base": "Survey",
+   "degrees": 20
+  },
+  {
+   "name": "bend_40",
+   "base": "Survey",
+   "degrees": 40
+  }
+ ]
+}

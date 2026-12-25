@@ -1,0 +1,3 @@
+# hud_demo's text in English: an id, a TAB, the text.
+hud_demo.title	HUD demo
+C:02664d2a:0	Hold {R1} to grab a ledge, a vine or a colossus's fur.

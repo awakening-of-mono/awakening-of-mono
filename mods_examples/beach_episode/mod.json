@@ -1,0 +1,10 @@
+{
+  "id": "beach_episode",
+  "name": "Beach Episode",
+  "version": "0.1.0",
+  "author": "cylfox",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "groups": ["rope", "pond", "water", "ball", "lounger", "umbrella"],
+  "description": "A day at the beach, a short walk from the shrine. Swing from a rope and drop into the pond, push the beach ball around, then lie down on the lounger under the umbrella."
+}

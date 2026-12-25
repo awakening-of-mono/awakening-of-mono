@@ -1,0 +1,10 @@
+{
+  "id": "game_texture_probe",
+  "name": "Game texture probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "groups": ["probe"],
+  "description": "Spawns an imported model whose materials draw the game's own textures by name, with the stage that holds them loaded first, then despawns it. A headless test of aom_game_texture; groups/probe is built locally (see probe_map.json) and never committed."
+}

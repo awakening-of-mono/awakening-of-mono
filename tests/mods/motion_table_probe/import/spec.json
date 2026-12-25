@@ -1,0 +1,30 @@
+{
+ "about": "tools/add_gltf_test_motions.py: the Khronos glTF sample Fox (Fox.glb) with 23 more animations, each a copy of Survey, Walk or Run with the chest (b_Spine02_03) turned 3 degrees more than the last, so each plays a pose of its own in game",
+ "node": "b_Spine02_03",
+ "axis": [1, 0, 0],
+ "motions": [
+  {"name": "slam_windup_long", "base": "Survey", "degrees": 3, "extras": {"aom_loop": false, "aom_ik": true}},
+  {"name": "slam_release", "base": "Run", "degrees": 6},
+  {"name": "roar_short", "base": "Survey", "degrees": 9},
+  {"name": "roar_long", "base": "Survey", "degrees": 12},
+  {"name": "look_left", "base": "Survey", "degrees": 15},
+  {"name": "look_right", "base": "Survey", "degrees": 18},
+  {"name": "sniff_ground", "base": "Survey", "degrees": 21},
+  {"name": "shake_head", "base": "Survey", "degrees": 24},
+  {"name": "tail_flick", "base": "Survey", "degrees": 27},
+  {"name": "pounce_ready", "base": "Survey", "degrees": 30},
+  {"name": "pounce_leap", "base": "Run", "degrees": 33},
+  {"name": "land_heavy", "base": "Run", "degrees": 36},
+  {"name": "step_in_place", "base": "Walk", "degrees": 39},
+  {"name": "prowl_slow", "base": "Walk", "degrees": 42},
+  {"name": "prowl_fast", "base": "Walk", "degrees": 45},
+  {"name": "sit_down", "base": "Survey", "degrees": 48},
+  {"name": "sit_loop", "base": "Survey", "degrees": 51},
+  {"name": "stand_up", "base": "Survey", "degrees": 54},
+  {"name": "stretch", "base": "Survey", "degrees": 57},
+  {"name": "yawn", "base": "Survey", "degrees": 60},
+  {"name": "scratch", "base": "Walk", "degrees": 63},
+  {"name": "hurt_left", "base": "Run", "degrees": 66},
+  {"name": "hurt_right", "base": "Run", "degrees": 69}
+ ]
+}

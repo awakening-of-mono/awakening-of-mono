@@ -1,0 +1,9 @@
+{
+  "id": "ambient_probe",
+  "name": "Ambient probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test of the ambient table from a New Game: lists the world's area sets, sets a fog and light look and blends it in and back out, reuses Avion's set, walks into and out of an ambient zone, plays a cutscene with an ambient step, then stands in Avion's square to log the game's own look there. Developer mode only; not for play."
+}

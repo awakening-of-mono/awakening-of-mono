@@ -1,0 +1,11 @@
+{
+  "spot": [150, -294],
+  "colossus": [150, -244],
+  "scale": 3,
+  "chain_from": -1,
+  "chain_to": -1,
+  "chain_min_bones": 3,
+  "move": 0.3,
+  "settle_window": 1500,
+  "list_every": false
+}

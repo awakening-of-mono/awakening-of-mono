@@ -1,0 +1,20 @@
+{
+  "reference": [-290.0, 34.5],
+  "spots": [
+    {"name": "galloped in from the north-east", "from": [-240.0, 110.0], "at": [-313.0, 42.0]},
+    {"name": "east shore, facing the pond", "at": [-312.5, 34.5], "yaw": 270},
+    {"name": "east shore, by the water line", "at": [-313.7, 34.5], "yaw": 270},
+    {"name": "north bank, facing the pond", "at": [-320.5, 49.5], "yaw": 180},
+    {"name": "south bank, facing the pond", "at": [-320.5, 25.0], "yaw": 0},
+    {"name": "north-east bank", "at": [-313.5, 42.5], "yaw": 225},
+    {"name": "south-east bank, along it", "at": [-314.5, 27.5], "yaw": 45},
+    {"name": "the mound west of the lip", "at": [-329.5, 36.0], "yaw": 90},
+    {"name": "off the pond, in the chip's square", "at": [-305.0, 20.0], "yaw": 90},
+    {"name": "east shore, ridden north along it", "at": [-312.5, 26.0], "yaw": 0, "ride": 300},
+    {"name": "south bank, ridden west round it", "at": [-317.0, 25.0], "yaw": 270, "ride": 300, "steer": 0.3},
+    {"name": "north bank, ridden toward the pond", "at": [-320.5, 53.0], "yaw": 180, "ride": 150},
+    {"name": "north of the arm, facing it", "at": [-327.5, 51.0], "yaw": 180},
+    {"name": "the mound over the wall", "at": [-330.0, 38.0], "yaw": 0},
+    {"name": "north of the arm, ridden west past its tip", "at": [-322.0, 51.0], "yaw": 280, "ride": 240}
+  ]
+}

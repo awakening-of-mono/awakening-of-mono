@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "name": "orbit",
+  "length": 10,
+  "ease": "linear",
+  "letterbox": true,
+  "end_blend": 0,
+  "keys": [
+    {"t": 0, "at": {"player": true, "offset": [0, 6, -18]}, "look": "player", "fov": 50},
+    {"t": 5, "at": {"player": true, "offset": [18, 8, 0]}, "look": "player"},
+    {"t": 10, "at": {"player": true, "offset": [0, 10, 18]}, "look": "player", "fov": 40}
+  ]
+}

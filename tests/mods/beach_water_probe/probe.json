@@ -1,0 +1,23 @@
+{
+ "with": [
+  "mods_examples/beach_episode"
+ ],
+ "env": {
+  "AOM_FRAME_RATE": "60"
+ },
+ "runs": [
+  {
+   "name": "plan",
+   "frames": 60000,
+   "timeout": 3600
+  },
+  {
+   "name": "rests",
+   "data": {
+    "plan.json": "@data/plan_rests.json"
+   },
+   "frames": 60000,
+   "timeout": 3000
+  }
+ ]
+}

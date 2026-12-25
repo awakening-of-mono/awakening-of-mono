@@ -1,0 +1,22 @@
+{
+  "about": "The frames' plan: copied over plan.json for a hidden-window run with AOM_SHOT_FRAMES. The free camera on the ball 5 away and 2.5 over the surface: its drop, its rings while it floats, its wake kicked across; the swimmer from the same place; then the two ponds' colour from 7 away and 3 over each surface, the same bearing. start_at fixes the first phase's probe tick, so a capture window can be set before the run.",
+  "small_pond": {"x0": -344.4, "x1": -338.0, "z0": 15.1, "z1": 21.6, "y": -4.55},
+  "order": ["balls", "views", "looks"],
+  "balls": [
+    {"name": "cam: dropped in", "watch": [-311.0, 22.0, 315], "start_at": 4000, "at": [-321.0, 34.0], "drop": 3.0,
+     "ticks": 240, "cam": {"back": 5.0, "up": 2.5, "yaw": 150}},
+    {"name": "cam: floating still", "same": true, "ticks": 300, "cam": {"back": 5.0, "up": 2.5, "yaw": 150}},
+    {"name": "cam: kicked across", "float": true, "at": [-325.0, 33.0], "v": [6.0, 0.0, 0.0], "ticks": 240,
+     "cam": {"back": 5.0, "up": 2.5, "yaw": 180}}
+  ],
+  "views": [
+    {"name": "cam: the swimmer", "from": [-313.5, 34.5], "at": [-322.5, 34.5], "yaw": 90, "swim": true,
+     "to": [-316.5, 34.5], "hold": 300, "cam": {"back": 5.0, "up": 2.5, "yaw": 180}}
+  ],
+  "looks": [
+    {"name": "colour: the mod pond", "player": [-311.0, 22.0, 0], "ball": [-325.5, 39.0], "at": [-320.5, -5.9, 34.5],
+     "cam": {"back": 7.0, "up": 3.0, "yaw": 180, "base": -5.9}, "hold": 120},
+    {"name": "colour: the game's pond", "at": [-341.2, -4.55, 18.4],
+     "cam": {"back": 7.0, "up": 3.0, "yaw": 180, "base": -4.55}, "hold": 120}
+  ]
+}

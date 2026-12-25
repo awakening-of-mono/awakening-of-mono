@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mono Voice Dub</title>
+<style>
+:root {
+  --bg: #f4f2ee; --panel: #ffffff; --ink: #1d1c1a; --mute: #6b6760; --line: #dedad3;
+  --accent: #b5462f; --accent-ink: #ffffff; --ok: #3d7a4a; --warn: #a8621a; --wave: #8a857c; --take: #b5462f;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #161513; --panel: #201f1c; --ink: #ecE8e1; --mute: #9b968d; --line: #34322e;
+    --accent: #e0694f; --accent-ink: #1a1210; --ok: #6fb37f; --warn: #e0a050; --wave: #6e6a63; --take: #e0694f; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); padding: 14px 16px; }
+.bar { max-width: 980px; margin: 0 auto; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+h1 { font-size: 18px; margin: 0; font-weight: 650; }
+#progress { color: var(--mute); }
+.grow { flex: 1; }
+button { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px;
+  padding: 6px 12px; cursor: pointer; }
+button:hover { border-color: var(--mute); }
+button:disabled { opacity: .4; cursor: default; }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+button.rec { min-width: 92px; }
+button.rec.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+main { max-width: 980px; margin: 0 auto; padding: 12px 16px 60px; }
+.help { color: var(--mute); margin: 4px 0 14px; }
+.help kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font: 12px ui-monospace, monospace; }
+.clip { display: grid; grid-template-columns: 54px 1fr auto; gap: 6px 14px; align-items: center; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.clip.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.num { font-weight: 650; font-variant-numeric: tabular-nums; }
+.meta { color: var(--mute); font-size: 13px; }
+.state { font-size: 13px; }
+.state.ok { color: var(--ok); } .state.warn { color: var(--warn); }
+.btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+canvas { grid-column: 1 / -1; width: 100%; height: 46px; display: block; }
+@media (max-width: 640px) { .clip { grid-template-columns: 40px 1fr; } .btns { grid-column: 1 / -1; justify-content: flex-start; } }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <h1>Mono voice dub</h1><span id="progress"></span><span class="grow"></span>
+  <button id="clear">Clear all takes</button>
+  <button id="export" class="primary">Export takes (.zip)</button>
+</div></header>
+<main>
+  <p class="help">Listen to Wander's clip, record yours, compare. The game cuts a take at the clip's length (the line on the
+  waveform), and silence before your first sound is trimmed. Takes are kept in this browser until you clear them.
+  Keys on the selected row: <kbd>O</kbd> original, <kbd>R</kbd> record / stop, <kbd>P</kbd> play take,
+  <kbd>C</kbd> compare, <kbd>&uarr;</kbd> <kbd>&darr;</kbd> move.</p>
+  <div id="list"></div>
+</main>
+<script>
+const CLIPS = /*CLIPS*/[];
+const RATE = 44100;
+let ctx = null, stream = null, recorder = null, recIdx = -1, playing = null, sel = 0;
+const takes = {};
+
+function audio() {
+  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: RATE });
+  if (ctx.state === "suspended") ctx.resume();
+  return ctx;
+}
+function b64pcm(b64) {
+  const s = atob(b64), n = s.length >> 1, out = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let v = s.charCodeAt(2 * i) | (s.charCodeAt(2 * i + 1) << 8); if (v > 32767) v -= 65536; out[i] = v / 32768; }
+  return out;
+}
+CLIPS.forEach(c => { c.pcm = b64pcm(c.b64); delete c.b64; });
+
+function stop() { if (playing) { try { playing.stop(); } catch (e) {} playing = null; } }
+function play(pcm, then) {
+  stop();
+  const a = audio(), buf = a.createBuffer(1, pcm.length, RATE);
+  buf.copyToChannel(pcm, 0);
+  const src = a.createBufferSource(); src.buffer = buf; src.connect(a.destination);
+  src.onended = () => { if (playing === src) { playing = null; if (then) then(); } };
+  playing = src; src.start();
+}
+
+// ---- storage (per browser; the page works without it)
+let db = null;
+function dbOpen() {
+  return new Promise(res => {
+    try {
+      const r = indexedDB.open("mono-dub", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("takes");
+      r.onsuccess = () => { db = r.result; res(); };
+      r.onerror = () => res();
+    } catch (e) { res(); }
+  });
+}
+function dbPut(k, v) { try { const t = db.transaction("takes", "readwrite").objectStore("takes"); v ? t.put(v, k) : t.delete(k); } catch (e) {} }
+function dbAll() {
+  return new Promise(res => {
+    try {
+      const out = {}, cur = db.transaction("takes").objectStore("takes").openCursor();
+      cur.onsuccess = () => { const c = cur.result; if (c) { out[c.key] = c.value; c.continue(); } else res(out); };
+      cur.onerror = () => res({});
+    } catch (e) { res({}); }
+  });
+}
+
+// ---- recording
+async function mic() {
+  if (stream) return stream;
+  stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+  return stream;
+}
+function trimStart(x) {
+  let peak = 0; for (let i = 0; i < x.length; i++) peak = Math.max(peak, Math.abs(x[i]));
+  const th = Math.max(0.01, peak * 0.08);
+  let i = 0; while (i < x.length && Math.abs(x[i]) < th) i++;
+  return x.slice(Math.max(0, i - Math.round(0.02 * RATE)));
+}
+async function toggleRec(i) {
+  if (recorder) { const was = recIdx; recorder.stop(); if (was === i) return; }
+  stop();
+  let s;
+  try { s = await mic(); } catch (e) { alertRow(i, "No microphone access: " + e.message); return; }
+  const chunks = [], r = new MediaRecorder(s);
+  recorder = r; recIdx = i; render(i);
+  r.ondataavailable = e => chunks.push(e.data);
+  r.onstop = async () => {
+    recorder = null; recIdx = -1;
+    try {
+      const ab = await new Blob(chunks).arrayBuffer();
+      const buf = await audio().decodeAudioData(ab);
+      const take = trimStart(buf.getChannelData(0).slice());
+      takes[CLIPS[i].ssa] = take; dbPut(CLIPS[i].ssa, take);
+    } catch (e) { alertRow(i, "Could not read the recording: " + e.message); }
+    render(i);
+  };
+  r.start();
+}
+function alertRow(i, msg) { const el = document.querySelector(`#c${i} .state`); el.textContent = msg; el.className = "state warn"; }
+
+// ---- list
+function row(c, i) {
+  const d = document.createElement("div");
+  d.className = "clip"; d.id = "c" + i;
+  d.innerHTML = `<div class="num">${i + 1}</div>
+    <div><div>${c.kind} <span class="meta">&middot; ${c.dur.toFixed(2)} s</span></div><div class="state"></div></div>
+    <div class="btns"><button data-a="o">Original</button><button class="rec" data-a="r">Record</button>
+    <button data-a="p">Play take</button><button data-a="c">Compare</button><button data-a="x">Delete</button></div>
+    <canvas></canvas>`;
+  d.addEventListener("click", e => {
+    select(i);
+    const a = e.target.dataset && e.target.dataset.a;
+    if (a) act(i, a);
+  });
+  return d;
+}
+function act(i, a) {
+  const c = CLIPS[i], t = takes[c.ssa];
+  if (a === "o") play(c.pcm);
+  else if (a === "r") toggleRec(i);
+  else if (a === "p" && t) play(t.subarray(0, c.n));
+  else if (a === "c" && t) play(c.pcm, () => setTimeout(() => play(t.subarray(0, c.n)), 250));
+  else if (a === "x" && t) { delete takes[c.ssa]; dbPut(c.ssa, null); stop(); render(i); }
+}
+function select(i) {
+  const old = document.getElementById("c" + sel); if (old) old.classList.remove("sel");
+  sel = Math.max(0, Math.min(CLIPS.length - 1, i));
+  const el = document.getElementById("c" + sel); el.classList.add("sel");
+  return el;
+}
+function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+function draw(cv, c, t) {
+  const w = cv.width = cv.clientWidth * devicePixelRatio, h = cv.height = cv.clientHeight * devicePixelRatio;
+  const g = cv.getContext("2d"), span = Math.max(c.n, t ? t.length : 0) * 1.05, mid = h / 2;
+  g.clearRect(0, 0, w, h);
+  const wave = (x, col, sign) => {
+    g.fillStyle = col;
+    const step = span / w;
+    for (let px = 0; px < w; px++) {
+      const a = Math.floor(px * step), b = Math.min(x.length, Math.floor((px + 1) * step));
+      if (a >= x.length) break;
+      let m = 0; for (let k = a; k < b; k++) m = Math.max(m, Math.abs(x[k]));
+      const hh = Math.max(1, m * mid * 0.95); g.fillRect(px, sign > 0 ? mid - hh : mid, 1, hh);
+    }
+  };
+  wave(c.pcm, css("--wave"), 1);
+  if (t) wave(t, css("--take"), -1);
+  g.fillStyle = css("--ink"); g.fillRect(Math.round(c.n / span * w), 0, Math.max(1, devicePixelRatio), h);
+}
+function render(i) {
+  const c = CLIPS[i], t = takes[c.ssa], el = document.getElementById("c" + i);
+  const st = el.querySelector(".state"), rec = el.querySelector(".rec");
+  rec.textContent = recIdx === i ? "Stop" : (t ? "Re-record" : "Record");
+  rec.classList.toggle("on", recIdx === i);
+  el.querySelector('[data-a="p"]').disabled = el.querySelector('[data-a="c"]').disabled = el.querySelector('[data-a="x"]').disabled = !t;
+  if (recIdx === i) { st.textContent = "Recording..."; st.className = "state warn"; }
+  else if (!t) { st.textContent = "No take: Wander's stays"; st.className = "state"; }
+  else if (t.length > c.n * 1.02) { st.textContent = `Take ${(t.length / RATE).toFixed(2)} s: the last ${((t.length - c.n) / RATE).toFixed(2)} s is cut`; st.className = "state warn"; }
+  else { st.textContent = `Take ${(t.length / RATE).toFixed(2)} s`; st.className = "state ok"; }
+  draw(el.querySelector("canvas"), c, t);
+  const done = CLIPS.filter(x => takes[x.ssa]).length;
+  document.getElementById("progress").textContent = `${done} of ${CLIPS.length} recorded`;
+}
+function renderAll() { CLIPS.forEach((_, i) => render(i)); }
+
+// ---- export: a stored zip of 16-bit mono WAVs, <ssa>.wav, plus takes.json
+const CRC = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[i] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function wav(x) {
+  const b = new DataView(new ArrayBuffer(44 + x.length * 2)), s = (o, t) => { for (let i = 0; i < t.length; i++) b.setUint8(o + i, t.charCodeAt(i)); };
+  s(0, "RIFF"); b.setUint32(4, 36 + x.length * 2, true); s(8, "WAVEfmt "); b.setUint32(16, 16, true); b.setUint16(20, 1, true);
+  b.setUint16(22, 1, true); b.setUint32(24, RATE, true); b.setUint32(28, RATE * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true);
+  s(36, "data"); b.setUint32(40, x.length * 2, true);
+  for (let i = 0; i < x.length; i++) b.setInt16(44 + 2 * i, Math.max(-32768, Math.min(32767, Math.round(x[i] * 32767))), true);
+  return new Uint8Array(b.buffer);
+}
+function zip(files) {
+  const parts = [], central = []; let off = 0;
+  for (const [name, data] of files) {
+    const nm = new TextEncoder().encode(name), crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint32(14, crc, true);
+    h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true);
+    parts.push(new Uint8Array(h.buffer), nm, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint32(16, crc, true);
+    c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), nm);
+    off += 30 + nm.length + data.length;
+  }
+  const size = central.reduce((a, p) => a + p.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, size, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: "application/zip" });
+}
+function exportAll() {
+  const files = [], list = [];
+  CLIPS.forEach((c, i) => { const t = takes[c.ssa]; if (!t) return; const name = String(c.ssa).padStart(6, "0") + ".wav"; files.push([name, wav(t)]); list.push({ number: i + 1, ssa: c.ssa, file: name }); });
+  if (!files.length) { alert("Nothing recorded yet."); return; }
+  files.push(["takes.json", new TextEncoder().encode(JSON.stringify({ rate: RATE, takes: list }, null, 1))]);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(zip(files)); a.download = "mono_voice_takes.zip"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+document.getElementById("export").onclick = exportAll;
+document.getElementById("clear").onclick = () => {
+  if (!confirm("Delete every take?")) return;
+  for (const k in takes) { delete takes[k]; dbPut(Number(k), null); }
+  renderAll();
+};
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === "arrowdown" || k === "arrowup") { e.preventDefault(); select(sel + (k === "arrowdown" ? 1 : -1)).scrollIntoView({ block: "nearest" }); }
+  else if ("orpc".includes(k) && k.length === 1) { e.preventDefault(); act(sel, k); }
+});
+window.addEventListener("resize", renderAll);
+
+(async () => {
+  const list = document.getElementById("list");
+  CLIPS.forEach((c, i) => list.appendChild(row(c, i)));
+  await dbOpen();
+  if (db) { const all = await dbAll(); for (const k in all) takes[k] = all[k]; }
+  select(0); renderAll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+[submodule "docs_site/docs/assets/media"]
+	path = docs_site/docs/assets/media
+	url = https://github.com/awakening-of-mono/media.git

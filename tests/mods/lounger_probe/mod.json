@@ -1,0 +1,10 @@
+{
+  "id": "lounger_probe",
+  "name": "Lounger probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "dependencies": ["beach_episode"],
+  "description": "A headless proof of Beach Episode's beach lounger, enabled with the example beach_episode alone: the lounger stands on the pond's east shore; the action button away from it does nothing; walking into it does not go through it; beside it the button lays the player on it in the game's own sleep, held a while; a stick push gets him up and he walks away; a button gets him up too; and the button while swimming within a rest spot's reach does nothing."
+}

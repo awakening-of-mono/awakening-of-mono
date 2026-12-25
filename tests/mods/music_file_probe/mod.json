@@ -1,0 +1,9 @@
+{
+  "id": "music_file_probe",
+  "name": "Music file probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless proof of a mod's own audio file as music and ambient sound: music.define, music.play and music.stop, a look's music and sound and, at Valus's fight with --warp valus, fight_music, against the game's own BGM state."
+}

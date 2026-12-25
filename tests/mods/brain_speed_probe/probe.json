@@ -1,0 +1,8 @@
+{
+ "kind": "measure",
+ "with": [
+  "mods_examples/dormin_table_brain"
+ ],
+ "frames": 30000,
+ "timeout": 1500
+}

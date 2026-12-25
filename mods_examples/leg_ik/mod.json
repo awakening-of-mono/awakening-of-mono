@@ -1,0 +1,10 @@
+{
+  "id": "leg_ik",
+  "name": "Leg IK sample",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "groups": ["leg_fox"],
+  "description": "The imported Fox walks on the spot on a slope east of the shrine: first as its motion places the feet, then with the host's foot IK (colossus.foot_ik), then with a two-bone solver written in Lua (colossus.on_pose); then it walks across the field with the motion's feet, with planted feet that step (colossus.foot_ik plant) and with the game's own leg IK. Each phase logs the feet against the ground."
+}

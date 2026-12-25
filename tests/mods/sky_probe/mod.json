@@ -1,0 +1,9 @@
+{
+  "id": "sky_probe",
+  "name": "Sky probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless proof of a look's sky and lightning and of weather.lightning against the game's own state: at the shrine, and at Malus's square with --warp malus."
+}

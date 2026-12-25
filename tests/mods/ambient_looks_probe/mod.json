@@ -1,0 +1,9 @@
+{
+  "id": "ambient_looks_probe",
+  "name": "Ambient looks probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless measurement of the fog and light the game draws at a colossus's spot: run with --warp <colossus>, it waits for the warp, captures the look and logs it; with data/target.json it then checks ambient.use(<colossus>) against it."
+}

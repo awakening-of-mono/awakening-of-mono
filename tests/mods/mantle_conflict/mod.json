@@ -1,0 +1,15 @@
+{
+  "id": "mantle_conflict",
+  "name": "Mantle conflict test",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "dependencies": [
+    "mantle_tint"
+  ],
+  "description": "A headless test for asset conflicts: replaces the same group and texture as mantle_tint, in other colours, and loads after it. Built by mods_examples/mantle_tint/make_mod.py --tint 0.2,0.4,1.0 --wear 1.0,0.8,0.1 tests/mods/mantle_conflict.",
+  "replace_groups": {
+    "102": "mantle"
+  }
+}

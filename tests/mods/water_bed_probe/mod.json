@@ -1,0 +1,9 @@
+{
+  "id": "water_bed_probe",
+  "name": "Water bed probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test of a water body's bed = \"lake\" from a New Game: the sound effect and particle rows that play at Pelagia's lake, then at a mod water body on flat open ground without and with the lake bed, falling in, held on the bed and wading. Developer mode only; not for play."
+}

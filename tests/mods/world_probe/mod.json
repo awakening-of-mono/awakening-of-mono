@@ -1,0 +1,9 @@
+{
+  "id": "world_probe",
+  "name": "World and map probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "From a New Game at the shrine: points the raised sword's light at the sight's own aim point, then behind the player, then back to the story's, reading the light's answer each time; puts three markers on the map and opens it. A headless test of the world and map tables."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "mount_followup_probe",
+  "name": "Mount follow-up probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "groups": ["box_mount"],
+  "description": "A headless test of the mount follow-ups, from a New Game at the shrine: Agro ridden as the control, the box mount (box_mount's group, its groups/ built by mods_examples/box_mount/make_mod.py with this folder as OUT_DIR) at a walk, a turn at a walk and a stop, Agro ridden again after agro.unmount, the box with its bridle option on, and Celosia's gallop. Developer mode only; not for play."
+}

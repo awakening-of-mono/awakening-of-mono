@@ -1,0 +1,10 @@
+{
+ "with": [
+  "mods_examples/beach_episode"
+ ],
+ "env": {
+  "AOM_FRAME_RATE": "60"
+ },
+ "frames": 20000,
+ "timeout": 1200
+}

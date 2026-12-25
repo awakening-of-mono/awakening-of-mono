@@ -1,0 +1,108 @@
+# What a hookable function does, shown when a modder hovers its name in the docs site's Hookable functions
+# tables (tools/gen_mod_docs.py). One line each: `name: text`. Plain sentences for someone writing a mod, read
+# from the function's body; no addresses, no port history. A name that is not hookable stops the generator.
+addPlayerGrip: Adds amount to the player's grip, clamped between 0 and the max grip, and updates the grip gauge.
+addPlayerHp: Adds delta to the player's health, clamped between 0 and the max. A negative delta (damage) is first scaled by the worn accessories' damage ratio. Updates the life bar.
+addPlayerMaxGrip: Adds amount to the max grip, clamped between 100 and 700. A positive amount plays the gauge growth effect.
+addPlayerMaxHp: Adds delta to the max health, capped at 570. Plays the life bar effect when the max rises.
+allArrowRelease: Removes every active arrow.
+bossStatChkDeadBoss: Returns 1 when the colossus of status record statusRec is dead (its game flag is clear), else 0.
+bossStatGetActiveBoss: Returns the status record of the colossus the game is on now (game work 8), or 0 when there is none.
+bossStatGetDeadBoss: Returns the status record bossStatSetDeadBoss last stored.
+bossStatGetDeadBossNum: Returns how many colossi are dead.
+bossStatSetDeadBoss: Marks the colossus of status record boss as dead: stores it as the last dead one and clears its game flag.
+bossStatStartDemo: Runs when a colossus fight starts: per the active colossus's status flags it may move the horse and start the colossus's cloud, then makes a checkpoint save.
+bossWeakPointHitDetection: Tests one colossus collision surface against the sword light's ray and records the hit when the surface is a weak point or trigger in reach. Hard-mode-only points are skipped in normal mode.
+bosslifebar_resethp: Sets the colossus life bar at once to currentHp out of maxHp, with no draining animation.
+bosslifebar_sethp: Sets the colossus life bar target to hp (a 0-1 ratio); a drop animates the bar down.
+CancelSwordEffect: Stops the sword light effect and its sounds.
+ChangeGameTimeScaleRatio: Sets how fast game time runs (1 is normal speed) and rebases the game clocks so time stays continuous.
+CheckDamageLetter: Handles a damage letter arriving at obj: a hit is recorded in obj's damage block through setDamageSheetFromObj. Always returns 0.
+fadeIn: Fades the screen in from black over speed; 0 shows it at once. A nonzero releaseGame clears pause bit 1; a nonzero wait runs the game until the fade ends.
+fadeOut: Fades the screen to black over duration; 0 blacks it out at once. A nonzero wait runs the game until the fade ends.
+gameflowGameOver: Switches the game flow to the game over state.
+gameflowSelectGameoverMenu: Stores the game over menu choice selection for the game flow to act on.
+gameflowSetPauseEnable: Allows (enable nonzero) or blocks (enable 0) the pause menu. Calls nest: each block needs its own allow.
+gameflowSetPos: Places obj at a position with a rotation given as Y, X, Z angles in degrees. The X and Z position and the X angle are negated on the way in.
+GAMEUTIL_get_horse_obj: Returns the horse's object, or 0 when there is no horse.
+GAMEUTIL_get_player_obj: Returns the player character's object, or 0 when there is none.
+GAMEUTIL_get_riding_horse_object: Returns the object obj is riding or controlling, or 0 when it rides nothing.
+GAMEUTIL_is_horse_obj: Returns true when obj is the horse character.
+GAMEUTIL_is_player_obj: Returns 1 when obj is the player character, else 0.
+GAMEUTIL_is_player_obj_standing_on_horse: Returns 1 when obj is the player standing up on the horse's back (bare-handed or with the bow), else 0.
+GetDamageClass: Returns obj's damage block, the record of hits it has taken, or nil for an object that cannot be damaged.
+GetDamagerClassDamageSheetType: Returns the damage sheet type of damagerClass for the current damage table (normal or hard).
+getBossIndexTimeAttackBestTime: Returns the best Time Attack time stored for colossus bossIndex.
+getBossPartsCurDamage: Returns the damage taken by the colossus part of obj whose collision attribute is colAttr, or 0 when no part matches.
+getBossPartsLifeRatio: Returns the life left on the colossus part matching colAttr, as a 0-1 ratio of its max life.
+getBossWeakCurDamage: Returns the damage taken by the weak point param_2 of the colossus param_1, or 0 when it has none.
+getBossWeakLifeRatio: Returns the life left on the weak point param_2 of the colossus param_1, as a 0-1 ratio of its max life.
+get_camera_direction: Returns the address of cameraObj's look direction vector.
+get_camera_parameter_cameraman: Copies the cameraman's camera position, look direction and up direction into posOut, lookAtOut and upOut, and its view angle into viewAngleOut.
+get_camera_position: Returns the address of cameraObj's position vector.
+get_cameraman: Returns cameraman number index from the cameraman table.
+get_cameraman_camera_obj: Returns the camera object of cameraman number index.
+get_game_camera: Returns the game camera block inside cameraman.
+get_main_cameraman: Returns the cameraman the game is viewing through now.
+getGameClearCntAdrs: Returns the address of the game's clear count.
+getGameHardMode: Returns 1 in hard mode, else 0.
+getPlayerGrip: Returns the player's current grip.
+getPlayerHp: Returns the player's current health.
+getPlayerHpRatio: Returns the player's health as a percentage of the max (0-100).
+getPlayerMaxGrip: Returns the player's max grip.
+getPlayerMaxGripRatio: Returns the player's max grip divided by 100.
+getPlayerMaxHp: Returns the player's max health.
+getSelectWeapon: Returns the number of the weapon the player has selected.
+gStatCheckPointLoad: Restores the game from the checkpoint image: game flags and work, collected items, stage state and the hard mode damage table. Returns the saved context.
+gStatCheckPointSave: Makes a checkpoint save of the current state into the checkpoint image (in memory, not to a memory card).
+gStatGetPlayerAccessoriesDamgeRaitoToBoss: Returns the factor the worn accessories apply to damage the player deals to a colossus: the product of both items' ratios, 1 with none worn.
+gStatGetPlayerAccessoriesDamgeRaitoToPlayer: Returns the factor the worn accessories apply to damage the player takes: the product of both items' ratios, 1 with none worn. addPlayerHp applies it.
+gStatMcLoad: Reads the checkpoint image from the memory card through mcWork and restores the saved play time. Returns 0 on success.
+gStatMcSave: Stamps the checkpoint image with the save place, play time and clock, then writes it to the memory card through mcWork. Returns 0 on success.
+gStatPlaceIdToSavePoint: Returns the save point record whose place id is placeId, or 0 when none matches.
+gStatStartTimeAttack: Starts a Time Attack run: sets the Time Attack mode to running and starts its timer.
+gStatStopTimeAttack: Ends a Time Attack run: sets the Time Attack mode to stopped and stops its timer.
+IsHorseAutoControlled: Returns the auto-control flag in obj's player work, or 0 when obj has no work.
+PauseGame: Sets bits in the game's pause flags; game time stands still while any bit is set. ReleaseGame clears them.
+player_SetGripDamage: Sets a grip drain on the player obj. A negative damage is taken off grip, scaled, in the player's next damage step, then cleared.
+playerlifebar_sethp: Sets the player life bar target to hp (a 0-1 ratio); a drop animates the bar down.
+processCharacterActionDamage: The player's damage step each frame: takes recorded hits off health, applies grip drain, handles death and game over, and regenerates health.
+ReleaseGame: Clears bits in the game's pause flags; game time runs again once none is set.
+SCRConditionLessHorseSpeed: Returns 1 when the horse moves no faster than param_1, else 0 (also 0 with no horse).
+SCRConditionLessPlayerGrip: Returns true when the player's grip is at or below threshold.
+SCRConditionOverHorseLife: Returns true when the horse of scriptObj has at least threshold life.
+SCRConditionOverPlayerGrip: Returns true when the player's grip is at or above threshold.
+SCRConditionPlayerRidingHorse: Returns true when the player is riding the horse.
+SCRFuncSetGripDamage: Sets a grip drain of param_1 per second on the player, through player_SetGripDamage.
+SCRGetBossTypeDef: Returns the first word of the colossus definition of obj, or 0 when obj has none.
+SCRGetBossWork: Returns the colossus work of obj, the block holding its life and parts.
+SCRPlayerCallHorse: The player whistles for the horse: sets the call flag in obj's work and turns the camera toward the horse when there is one.
+SCRPlayerCallHorseEnd: Ends a horse call: clears the call flag in param_1's work and turns the camera's interest off.
+SCRPlayerGetWeapon: Gives the player weapon weaponId and sets it up in hand. Waits for the player's work to exist first.
+SCRPlayerLostWeapon: Takes weapon weaponId away from the player and sets up whatever weapon remains.
+setBossAbsoluteDeath: Sets the absoluteDeath flag in the colossus work of bossId.
+setBossClearCnt: Sets the colossus clear count to count.
+setBossIndexTimeAttackBestTime: Stores time as the best Time Attack time for colossus bossIndex.
+setDamageSheetFromObj: Records the hit in obj's damage block, unless it already holds a stronger hit, and adds the hit's damage to the block's total.
+setGameHardMode: Sets hard mode on (nonzero) or off, and switches the damage table the game uses to match.
+setgrip: Sets the grip gauge target to ratio (0-1); a drop starts the gauge's decrease animation.
+setPlayerGrip: Sets the player's grip to val, clamped between 0 and the max grip, and updates the grip gauge.
+setPlayerHp: Sets the player's health to hp, clamped between 0 and the max, and updates the life bar.
+setPlayerMaxGrip: Sets the max grip to val, clamped between 100 and 700. The current grip is not changed.
+setPlayerMaxHp: Sets the max health to maxHp, capped at 570. The current health is not changed.
+setSelectWeapon: Switches the selected weapon to weapon: stops the sword light, keeps the old weapon as the previous one and updates the weapon icon.
+SendDamageLetter: Sends a damage message to targetObj: an attack of type attackType with damageFlags at the position posData.
+st_gameflow: The game's top-level flow: boot, play, game over and the ending. It never returns.
+stagemanager_changeSegmentVariation: Switches the world to segment variation variation, starting the swap in the background when it differs from the current one.
+stagemanager_checkstageAlreadyLoaded: Returns 1 when stage stageIndex is marked loaded, else 0.
+stagemanager_getSegmentVariation: Returns the world segment variation last requested.
+stagemanager_loadstage: Starts loading stage stageNumber for area areaId in the background and returns at once.
+stagemanager_unloadstage: Starts releasing a stage in the background and returns at once.
+testDamageLetterSphere: Tests whether a damage letter's sphere touches the judge sphere of obj's damage block. Returns 1 on a hit; a letter may also need a clear line to obj.
+_gameFlagCls: Clears game flag id.
+_gameFlagSet: Sets game flag bit_index.
+_gameFlagXor: Flips game flag id and returns its new value.
+_gameFWorkChk: Returns float game work value index. Index 11 is the max health, 12 the max grip.
+_gameFWorkSet: Sets float game work value index to value. Index 11 is the max health, 12 the max grip.
+_gameWorkChk: Returns integer game work value index.
+_gameWorkSet: Sets integer game work value index to value.

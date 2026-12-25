@@ -1,0 +1,9 @@
+{
+  "id": "breakables_probe",
+  "name": "Breakables probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "Adds one of Cenobia's breakable ruins in the shrine hall, breaks it and keeps it broken in the mod's saved state; then breaks the game's own ruins in Cenobia's arena. Checks the collision by rays and by walking the player into it. A headless test of placed.destruct."
+}

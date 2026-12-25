@@ -1,0 +1,25 @@
+--- a/bgfx/src/glcontext_egl.cpp
++++ b/bgfx/src/glcontext_egl.cpp
+@@ -830,6 +830,22 @@
+ 
+ #	include "glimports.h"
+ 
++#	if BX_PLATFORM_ANDROID
++		// OpenGL ES 3.0 has no timestamp query in core: take GL_EXT_disjoint_timer_query's entry points.
++		if (NULL == glQueryCounter)
++		{
++			glQueryCounter = reinterpret_cast<PFNGLQUERYCOUNTERPROC>(eglGetProcAddress("glQueryCounterEXT") );
++		}
++		if (NULL == glGetQueryObjectiv)
++		{
++			glGetQueryObjectiv = reinterpret_cast<PFNGLGETQUERYOBJECTIVPROC>(eglGetProcAddress("glGetQueryObjectivEXT") );
++		}
++		if (NULL == glGetQueryObjectui64v)
++		{
++			glGetQueryObjectui64v = reinterpret_cast<PFNGLGETQUERYOBJECTUI64VPROC>(eglGetProcAddress("glGetQueryObjectui64vEXT") );
++		}
++#	endif // BX_PLATFORM_ANDROID
++
+ #	undef GL_EXTENSION
+ 	}
+ 

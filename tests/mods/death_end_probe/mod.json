@@ -1,0 +1,9 @@
+{
+  "id": "death_end_probe",
+  "name": "Death end probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "Kills Dormin at 3x east of the shrine by stabs and plays the death scene with the black blood and the reward, then either the return to the shrine or the mod's own way back. A headless test of the death step's game endings."
+}

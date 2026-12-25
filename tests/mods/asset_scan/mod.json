@@ -1,0 +1,9 @@
+{
+  "id": "asset_scan",
+  "name": "Asset scan",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test for replaced groups: at the ticks data/probe.json names, finds its byte patterns in game memory and logs where they lie."
+}

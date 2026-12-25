@@ -1,0 +1,9 @@
+{
+  "id": "breakables_weapons_probe",
+  "name": "Breakables weapons probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "In Cenobia's arena outside her fight: the game's own pole swung at by the sword without and with placed.breaks_by, and an added ruin shot with the bow without and with the arrow opt-in. A headless test."
+}

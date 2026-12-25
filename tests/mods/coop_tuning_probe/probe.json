@@ -1,0 +1,7 @@
+{
+ "kind": "measure",
+ "env": {
+  "AOM_COOP": "1"
+ },
+ "frames": 12000
+}

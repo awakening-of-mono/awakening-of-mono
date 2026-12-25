@@ -1,0 +1,63 @@
+--- a/bgfx/src/renderer_vk.cpp
++++ b/bgfx/src/renderer_vk.cpp
+@@ -2367,6 +2367,10 @@
+ 
+ 		void shutdown()
+ 		{
++			// AOM: a held quiet frame's commands are still open and use objects freed below without waiting (the
++			// timer query pool): submit them first.
++			kick(true);
++
+ 			VK_CHECK(vkDeviceWaitIdle(m_device) );
+ 
+ 			if (m_timerQuerySupport)
+@@ -10301,6 +10305,13 @@
+ 		perfStats.gpuMemoryMax  = gpuMemoryAvailable;
+ 		perfStats.gpuMemoryUsed = gpuMemoryUsed;
+ 
++		// AOM: a BGFX_DEBUG_IFH frame (a quiet pass) records only its uploads: no view, no debug text (which would
++		// acquire and present a swapchain image), and it is not submitted. Its command buffer stays open and the
++		// next frame appends to it, so the frame waits for no swapchain image or fence. AOM_VK_QUIET_KICK=1
++		// (measurement) draws the text and submits it as before.
++		static const bool s_quietKick = NULL != ::getenv("AOM_VK_QUIET_KICK");
++		const bool quietFrame = !s_quietKick && 0 != (_render->m_debug & BGFX_DEBUG_IFH);
++
+ 		if (_render->m_debug & BGFX_DEBUG_STATS)
+ 		{
+ 			BGFX_VK_PROFILER_BEGIN_LITERAL("debugstats", kColorFrame);
+@@ -10450,7 +10461,7 @@
+ 
+ 			BGFX_VK_PROFILER_END();
+ 		}
+-		else if (_render->m_debug & BGFX_DEBUG_TEXT)
++		else if (!quietFrame && 0 != (_render->m_debug & BGFX_DEBUG_TEXT) )
+ 		{
+ 			BGFX_VK_PROFILER_BEGIN_LITERAL("debugtext", kColorFrame);
+ 
+@@ -10463,9 +10474,25 @@
+ 
+ 		uniformScratchBuffer.end();
+ 
++		bool holdFrame = quietFrame && !_render->m_flush;
++
++		for (uint16_t ii = 0; ii < m_numWindows && holdFrame; ++ii)
++		{
++			const FrameBufferVK& fb = isValid(m_windows[ii])
++				? m_frameBuffers[m_windows[ii].idx]
++				: m_backBuffer
++				;
++			holdFrame = !fb.m_needPresent;
++		}
++
+ 		{
+ 			BGFX_PROFILER_SCOPE("stagingScratchBuffer::flush", kColorResource);
+-			stagingScratchBuffer.flush();
++			stagingScratchBuffer.flush(!holdFrame);
++		}
++
++		if (holdFrame)
++		{
++			return;
+ 		}
+ 
+ 		if (!_render->m_flush)

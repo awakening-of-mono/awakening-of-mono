@@ -1,0 +1,10 @@
+{
+  "id": "beach_episode_probe",
+  "name": "Beach Episode probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "dependencies": ["beach_episode"],
+  "description": "A headless proof of the Beach Episode example, enabled with beach_episode alone: the dug chip's ground against the game's, running jumps at the rope from several starts with the catch rate and the drops into the pond, the swim and the walk out up the shore, the ball floating, and the camera while the player rests on the lounger from three camera starts."
+}

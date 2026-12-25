@@ -1,0 +1,7 @@
+{
+ "with": [
+  "mods_examples/terrain_pit"
+ ],
+ "frames": 20000,
+ "timeout": 1200
+}

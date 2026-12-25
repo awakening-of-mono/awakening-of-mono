@@ -1,0 +1,82 @@
+name: Performance problem
+description: Low frame rate, stutter, slow loading or pop-in.
+title: "[Performance] "
+labels: ["performance"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Game version
+      description: Shown in the Options menu.
+    validations:
+      required: true
+
+  - type: textarea
+    id: hardware
+    attributes:
+      label: System
+      description: Operating system, processor, memory, graphics card and driver version, and the renderer selected in the options.
+      render: text
+    validations:
+      required: true
+
+  - type: dropdown
+    id: problem
+    attributes:
+      label: Problem
+      description: For pop-in, try the Terrain detail slider in the options first.
+      options:
+        - Low frame rate
+        - Stutter
+        - Loading
+        - Pop-in
+    validations:
+      required: true
+
+  - type: input
+    id: fps_seen
+    attributes:
+      label: Frame rate you see
+      placeholder: "e.g. 40, drops to 20 near the colossus"
+    validations:
+      required: true
+
+  - type: input
+    id: fps_expected
+    attributes:
+      label: Frame rate you expected
+      placeholder: "e.g. 60"
+    validations:
+      required: true
+
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings
+      description: Resolution, VSync, Frame Rate Limit, Terrain detail and any other option you changed.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: where
+    attributes:
+      label: Where it happens
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Anything else
+      description: Optional.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: no_mods
+    attributes:
+      label: Mods and debug options
+      options:
+        - label: No mods were loaded and no debug options were used.
+          required: true

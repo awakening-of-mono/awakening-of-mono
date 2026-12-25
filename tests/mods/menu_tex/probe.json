@@ -1,0 +1,29 @@
+{
+ "kind": "fixture",
+ "why": "a language texture group; the load check loads it",
+ "build": [
+  {
+   "copy": [
+    "{mod}/mod.json",
+    "mod.json"
+   ]
+  },
+  {
+   "cmd": [
+    "{py}",
+    "-I",
+    "{repo}/tools/extract_mod_assets.py",
+    "replace",
+    "--tex",
+    "114",
+    "--lang",
+    "1",
+    "{out}",
+    "--name",
+    "menu_en",
+    "--nico",
+    "{nico}"
+   ]
+  }
+ ]
+}

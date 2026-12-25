@@ -1,0 +1,75 @@
+{
+ "about": "beach_rope: a rope on Dormin's giant form (DORMIN_P, group 136 of the player's own game files), renamed BEACHROPE, hung by its root and swung by the game's cloth simulation on its bones (made by tools/make_rope_gltf.py).",
+ "files": {
+  "skb": "skel/dormin_A.skb",
+  "nmo": "nmo/dormin_A.nmo",
+  "clb": "col/dormin_A_coli.clb",
+  "anim": "anim/dormin_A_{name}.anb"
+ },
+ "rename": {
+  "DORMIN": "BEACHROPE"
+ },
+ "scale": 1.0,
+ "fps": 30,
+ "surface": 2,
+ "surfaces": {
+  "fur": 2
+ },
+ "default_surface": "fur",
+ "clear_flags": {
+  "2": "0x01000000"
+ },
+ "textures": [
+  {
+   "image": "rope",
+   "index": 2,
+   "size": 64,
+   "name": "beach_rope_rope"
+  }
+ ],
+ "feet": [
+  "rope_tip"
+ ],
+ "joints": {
+  "anchor": "Bone_KOSI",
+  "rope_01": "Bone_MOMO_L",
+  "rope_02": "Bone_SUNE_L",
+  "rope_03": "Bone_TOE_L",
+  "rope_04": "Bone_TUMASAKI_L",
+  "rope_05": "Bone_MOMO_R",
+  "rope_06": "Bone_SUNE_R",
+  "rope_07": "Bone_TOE_R",
+  "rope_08": "Bone_TUMASAKI_R",
+  "rope_09": "Bone_HARA",
+  "rope_10": "Bone_MUNE",
+  "rope_11": "Bone_KUBI",
+  "rope_12": "Bone_KAO",
+  "rope_13": "Bone_KATA_L",
+  "rope_14": "Bone_JOWA_L",
+  "rope_tip": "Bone_UDE_L"
+ },
+ "motions": {
+  "stand": "idle",
+  "walk": "idle",
+  "back": "idle",
+  "turn_l": "idle",
+  "turn_r": "idle"
+ },
+ "motion_options": {
+  "idle": {
+   "loop": true
+  }
+ },
+ "chains": [
+  {
+   "from": "rope_01",
+   "to": "rope_14",
+   "nodes": 15,
+   "pull": 0.0,
+   "gravity": 1.0,
+   "damping": 0.005,
+   "stiffness": 0.0,
+   "wind": 0.0
+  }
+ ]
+}

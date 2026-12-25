@@ -1,0 +1,9 @@
+{
+  "id": "hot_observe",
+  "name": "Hot observe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "Observers on four hot functions, to measure the cost of a hooked call (tools/measure_hook_cost.py)."
+}

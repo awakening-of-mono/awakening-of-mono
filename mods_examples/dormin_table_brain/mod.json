@@ -1,0 +1,9 @@
+{
+  "id": "dormin_table_brain",
+  "name": "Dormin, table brain",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "The dormin_fight fight with Dormin's behaviour written as data: brain_table.lua lists its modes, the motion each plays and the conditions that move it between them, and the game's own script system runs that table as it runs the colossi's. It walks up, swings, shakes off a climber and, below 60% life, roars and turns fiercer. Uses the player's own game files; ships no game data."
+}

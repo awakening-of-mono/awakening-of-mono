@@ -1,0 +1,13 @@
+{
+  "about": "The game's own lake as the control for the pool census (the particle records): copied over plan.json for a run of its own. Pelagia's lake's wading place found from its middle: walked in, stood, walked out; put in with the teleport held 40 ticks and 1 tick (put in, he swims there: the shelf is 0.59 deep, so no bound on it). The teleport across the map from the mod pond twice crashed in Agro's path work (execPointListSort, a null point read) after the mod pond's phases, so it runs alone, first.",
+  "order": ["lake_shores"],
+  "pool_bounded": ["Pelagia's lake, walked in"],
+  "lake_shores": [
+    {"name": "Pelagia's lake, walked in", "mode": "walk_in", "lake": {"center": [-900.0, -1500.0], "surface": 11.08},
+     "stand_in": 450, "walk": 150, "stand": 600},
+    {"name": "Pelagia's lake, put in (held 40)", "lake": {"center": [-900.0, -1500.0], "surface": 11.08}, "hold": 40,
+     "walk": 150, "stand": 600},
+    {"name": "Pelagia's lake, put in (held 1)", "lake": {"center": [-900.0, -1500.0], "surface": 11.08}, "hold": 1,
+     "walk": 150, "stand": 600}
+  ]
+}

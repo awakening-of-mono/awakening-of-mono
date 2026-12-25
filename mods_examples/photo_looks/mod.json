@@ -1,0 +1,9 @@
+{
+  "id": "photo_looks",
+  "name": "Photo looks",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "Adds a \"Dusk\" filter to photo mode's Filter list and a \"Forbidden Land\" preset to its Preset list, and logs photo.is_open() when it loads."
+}

@@ -1,0 +1,9 @@
+{
+  "id": "cloth_fight_probe",
+  "name": "Cloth fight probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless survey of the cloth chains the game steps in a colossus's fight: run with the boss jump (--boss N), it lists every chain cloth.list reports once the player is in the arena."
+}

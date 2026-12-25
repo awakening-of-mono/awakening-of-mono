@@ -1,0 +1,9 @@
+{
+  "id": "shrine_measure_probe",
+  "name": "Shrine measure probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "Kills Dormin east of the shrine and returns to the shrine, logging the shrine scene's caption tables, lines, music and event demos. A headless measurement."
+}

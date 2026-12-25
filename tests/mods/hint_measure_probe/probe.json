@@ -1,0 +1,10 @@
+{
+ "kind": "measure",
+ "args": [
+  "--boss",
+  "1"
+ ],
+ "pad": null,
+ "frames": 34000,
+ "timeout": 1800
+}

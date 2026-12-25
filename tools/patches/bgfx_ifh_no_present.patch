@@ -1,0 +1,44 @@
+--- a/bgfx/src/renderer_d3d11.cpp
++++ b/bgfx/src/renderer_d3d11.cpp
+@@ -6686,7 +6686,7 @@
+ 		bx::memCopy(perfStats.numPrims, statsNumPrimsRendered, sizeof(perfStats.numPrims) );
+ 		m_nvapi.getMemoryInfo(perfStats.gpuMemoryUsed, perfStats.gpuMemoryMax);
+ 
+-		if (_render->m_debug & (BGFX_DEBUG_IFH|BGFX_DEBUG_STATS) )
++		if (_render->m_debug & BGFX_DEBUG_STATS)
+ 		{
+ 			BGFX_D3D11_PROFILER_BEGIN_LITERAL("debugstats", kColorFrame);
+ 
+--- a/bgfx/src/renderer_d3d12.cpp
++++ b/bgfx/src/renderer_d3d12.cpp
+@@ -8046,7 +8046,7 @@
+ 		perfStats.gpuMemoryUsed = int64_t(vmi[0].CurrentUsage);
+ #endif // BX_PLATFORM_WINDOWS
+ 
+-		if (_render->m_debug & (BGFX_DEBUG_IFH|BGFX_DEBUG_STATS) )
++		if (_render->m_debug & BGFX_DEBUG_STATS)
+ 		{
+ 			BGFX_D3D12_PROFILER_BEGIN_LITERAL("debugstats", kColorFrame);
+ 
+--- a/bgfx/src/renderer_gl.cpp
++++ b/bgfx/src/renderer_gl.cpp
+@@ -8831,7 +8831,7 @@
+ 		perfStats.gpuMemoryMax  = -INT64_MAX;
+ 		perfStats.gpuMemoryUsed = -INT64_MAX;
+ 
+-		if (_render->m_debug & (BGFX_DEBUG_IFH|BGFX_DEBUG_STATS) )
++		if (_render->m_debug & BGFX_DEBUG_STATS)
+ 		{
+ 			BGFX_GL_PROFILER_BEGIN_LITERAL("debugstats", kColorFrame);
+ 
+--- a/bgfx/src/renderer_vk.cpp
++++ b/bgfx/src/renderer_vk.cpp
+@@ -10225,7 +10225,7 @@
+ 		perfStats.gpuMemoryMax  = gpuMemoryAvailable;
+ 		perfStats.gpuMemoryUsed = gpuMemoryUsed;
+ 
+-		if (_render->m_debug & (BGFX_DEBUG_IFH|BGFX_DEBUG_STATS) )
++		if (_render->m_debug & BGFX_DEBUG_STATS)
+ 		{
+ 			BGFX_VK_PROFILER_BEGIN_LITERAL("debugstats", kColorFrame);
+ 

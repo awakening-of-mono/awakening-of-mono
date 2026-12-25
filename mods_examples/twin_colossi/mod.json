@@ -1,0 +1,9 @@
+{
+  "id": "twin_colossi",
+  "name": "Twin Dormins",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "Two of Dormin's giant forms fought at once in the open field, each with its own brain (dormin_table_brain's table), weak points and life. A twin that falls collapses while the other fights on; the fight ends once both have fallen. Uses the player's own game files; ships no game data."
+}

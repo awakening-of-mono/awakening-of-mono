@@ -1,0 +1,21 @@
+{
+ "kind": "measure",
+ "end": "on_state_loaded at tick",
+ "runs": [
+  {
+   "name": "save",
+   "env": {
+    "AOM_MC_SAVE_CHECK_AT": "3250"
+   },
+   "pad": "650:cross,700:cross,1920:cross,2250:start,3350:cross,3500:cross,3650:cross,3800:cross",
+   "frames": 4450,
+   "end": "^\\[mod-state\\] write slot=0"
+  },
+  {
+   "name": "load",
+   "reuse": true,
+   "pad": "640:cross,790:cross,940:cross",
+   "frames": 4160
+  }
+ ]
+}

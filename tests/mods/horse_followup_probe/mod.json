@@ -1,0 +1,10 @@
+{
+  "id": "horse_followup_probe",
+  "name": "Horse follow-up probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "groups": ["box_mount"],
+  "description": "A headless test of the horse follow-ups, from a New Game at the shrine: Agro galloped and turned on the field east of the shrine, then in a mod arena, with every control mode change and the walking mode's rows logged; data/plan.json {\"box\": true} also turns the box mount (its groups/ built by mods_examples/box_mount/make_mod.py with this folder as OUT_DIR). Developer mode only; not for play."
+}

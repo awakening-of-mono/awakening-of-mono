@@ -1,0 +1,10 @@
+{
+  "id": "water_look_probe",
+  "name": "Water look probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "groups": ["pond"],
+  "description": "A headless test of a water body's drawn surface and underwater look from a New Game: the game's look with the camera under Pelagia's lake, then a pond on the field east of the shrine with its surface model and a look under it, checked with a cutscene camera under and over the surface. groups/pond is built locally (tools/make_arena_gltf.py --water square, then tools/import_gltf.py --arena on LAKESIDE_WATER_SURF) and never committed. Developer mode only; not for play."
+}

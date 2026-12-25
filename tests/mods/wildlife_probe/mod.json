@@ -1,0 +1,9 @@
+{
+  "id": "wildlife_probe",
+  "name": "Wildlife probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test of the creatures and agro tables from a New Game at the shrine: logs the creature table, the creatures out and Agro; spawns a lizard and a bird near the player and watches them, takes a game creature away and gives it back; calls Agro from afar, places her, mounts her and logs the riding state. Developer mode only; not for play."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "cloth_group_probe",
+  "name": "Cloth group probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "groups": ["fox"],
+  "description": "A headless proof of an imported colossus's cloth chains: dip_fox imported with a tail chain in its map, spawned, its group chain stepped with no cloth.chain call; a chain pushed out of a collider capsule; the wind a chain reads and a mod's own. Its group is built by make_group.py from the player's own game files."
+}

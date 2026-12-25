@@ -1,0 +1,9 @@
+{
+  "id": "sample_mod",
+  "name": "Sample mod",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "Uses every step 2 callback, log, json and require, reads step 3 cells and a struct view, and fails one callback on purpose."
+}

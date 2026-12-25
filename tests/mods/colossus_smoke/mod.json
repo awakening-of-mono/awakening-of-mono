@@ -1,0 +1,9 @@
+{
+  "id": "colossus_smoke",
+  "name": "Colossus smoke test",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "Spawns Dormin at 3x on the open field east of the shrine, opens two weak points, kills it with stabs through the pad, ends the fight and returns the player. A headless test of the colossus module."
+}

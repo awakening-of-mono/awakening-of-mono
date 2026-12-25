@@ -1,0 +1,35 @@
+{
+ "build": [
+  {
+   "cmd": [
+    "{py}",
+    "-I",
+    "{repo}/tools/make_arena_gltf.py",
+    "{out}/.tmp/pond.glb",
+    "--water",
+    "square"
+   ]
+  },
+  {
+   "cmd": [
+    "{py}",
+    "-I",
+    "{repo}/tools/import_gltf.py",
+    "{out}/.tmp/pond.glb",
+    "--arena",
+    "--name",
+    "POND_WATER",
+    "--template-group",
+    "213",
+    "--template-object",
+    "LAKESIDE_WATER_SURF",
+    "--out",
+    "{out}/groups/pond",
+    "--nico",
+    "{nico}"
+   ]
+  }
+ ],
+ "frames": 20000,
+ "timeout": 1200
+}

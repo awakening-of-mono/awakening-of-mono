@@ -1,0 +1,9 @@
+{
+  "id": "shrine_scene_probe",
+  "name": "Shrine scene probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "Gives Dormin at 3x a sequence of hints with game enable, show and clear conditions, then returns to the shrine with another row's scene, a saved camera path and lines with voices of their own. A headless test of the shrine module."
+}

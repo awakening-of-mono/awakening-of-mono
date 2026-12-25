@@ -1,0 +1,23 @@
+{
+ "build": [
+  {
+   "cmd": [
+    "{py}",
+    "{repo}/tests/mods/rope_probe/make_group.py",
+    "--nico",
+    "{nico}"
+   ],
+   "collect": [
+    "groups"
+   ]
+  }
+ ],
+ "build_inputs": [
+  "mods_examples/shrine_rope"
+ ],
+ "covers": [
+  "mods_examples/shrine_rope"
+ ],
+ "frames": 20000,
+ "timeout": 1200
+}

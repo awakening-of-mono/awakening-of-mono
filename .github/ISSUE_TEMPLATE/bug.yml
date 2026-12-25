@@ -1,0 +1,80 @@
+name: Bug report
+description: Something in the game does not work as it should.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a crash, use the crash report the game offers instead. For a difference from the PS2 game, use the PS2 difference form.
+        Please do not attach save files.
+
+  - type: input
+    id: version
+    attributes:
+      label: Game version
+      description: Shown in the Options menu.
+    validations:
+      required: true
+
+  - type: textarea
+    id: hardware
+    attributes:
+      label: System
+      description: Operating system, processor, memory, graphics card and driver version, and the renderer selected in the options.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should have happened?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can it be repeated?
+      description: The steps from loading the game to the problem.
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: How bad is it?
+      options:
+        - It stops me from playing on
+        - Something breaks, but I can continue
+        - It only looks wrong
+    validations:
+      required: true
+
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots or video
+      description: Optional. Drag files here or paste a link.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: no_mods
+    attributes:
+      label: Mods and debug options
+      options:
+        - label: No mods were loaded and no debug options were used.
+          required: true

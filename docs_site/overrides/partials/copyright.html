@@ -1,0 +1,24 @@
+{#- The landing page's footer (awakening-of-mono-site, Footer.astro): the project's links, the creator
+    line, the credits and the small print, worded as the site's content/en/credits.yml (a copy: change both together),
+    its Libertinus line linking the docs' copy of the licence. The docs' own: the keys above the links, what built
+    them and the versions below. -#}
+<div class="md-copyright">
+  <div class="aom-legend">
+    <span class="aom-legend__item"><kbd>P</kbd>Previous</span>
+    <span class="aom-legend__item"><kbd>S</kbd>Search</span>
+    <span class="aom-legend__item"><kbd>N</kbd>Next</span>
+  </div>
+  <div class="aom-links">
+    {% set aom_links = "aom-icon" %}
+    {% include "partials/aom-links.html" %}
+  </div>
+  <p class="aom-made">Awakening of Mono is a fan project created by <a href="https://www.cylfox.com">Cylfox</a>.</p>
+  <p><b>Reverse Engineering &amp; Port</b><br>Cylfox</p>
+  <p><b>Special Thanks</b><br>Bluepoint Games, Nomad Colossus, Fantaskink, Lenbok, joetsoi, Matheus Garbelini and the Team Ico Wiki contributors</p>
+  <p>Awakening of Mono is not made or endorsed by Sony Interactive Entertainment, and the game's pictures, sounds and models come only from your own disc. Shadow of the Colossus and PlayStation belong to their owners.</p>
+  <p>Code under GPL-3.0. Text in Libertinus Sans, <a href="{{ 'assets/fonts/OFL.txt' | url }}">SIL Open Font License 1.1</a>; the logo is set in Caslon Antique.</p>
+  <p>Built with MkDocs and Material for MkDocs.</p>
+  <div class="aom-footer-docs">
+    {% include "partials/aom-versions.html" %}
+  </div>
+</div>

@@ -1,0 +1,9 @@
+{
+  "id": "hint_measure_probe",
+  "name": "Hint measure probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "Logs a story colossus's hint table, the hint index and every hint caption while the player stands idle in the fight. A headless measurement, run with --boss."
+}

@@ -1,0 +1,9 @@
+{
+  "id": "dirge_arrow_probe",
+  "name": "Dirge arrow probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "The control for the mod colossus's weak-point arrow: in the game's Dirge fight (--boss dirge) the player mounts Agro where she stands and shoots from the saddle, aiming by the game's own sight (the left stick while the bow is drawn) at Dirge's weak-point surfaces, or its nodes. Logs every hit's surface and the weak points' and the colossus's life. A headless test."
+}

@@ -1,0 +1,22 @@
+{
+ "kind": "fixture",
+ "why": "the step 9 asset checks; the load check reads its refusal",
+ "build": [
+  {
+   "copy": [
+    "{mod}/mod.json",
+    "mod.json"
+   ]
+  },
+  {
+   "cmd": [
+    "{py}",
+    "{repo}/tests/mods/mantle_oversize/make_mod.py",
+    "--nico",
+    "{nico}",
+    "{out}"
+   ]
+  }
+ ],
+ "load_allow": "does not fit|problem|replaces|conflict"
+}

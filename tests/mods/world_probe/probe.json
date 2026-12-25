@@ -1,0 +1,5 @@
+{
+ "full": false,
+ "why": "logs the world and map tables, no check of its own",
+ "frames": 8000
+}

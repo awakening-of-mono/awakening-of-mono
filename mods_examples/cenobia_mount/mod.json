@@ -1,0 +1,9 @@
+{
+  "id": "cenobia_mount",
+  "name": "Cenobia mount",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "Cenobia, the fourteenth colossus, takes Agro's place as the mount: whistle for her, climb on with triangle and ride her as she moves in her own fight, on her own walk, run and turns. The stick moves her, the kick steps her up to a run, pulling back slows her, and the action button is her charge, which breaks her ruins. Her model and motions come from your own game; the mod holds only the names."
+}

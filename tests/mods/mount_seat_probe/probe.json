@@ -1,0 +1,8 @@
+{
+ "kind": "measure",
+ "env": {
+  "AOM_MOUNT_SEAT_TRACE": "1"
+ },
+ "frames": 20000,
+ "timeout": 1200
+}

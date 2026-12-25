@@ -1,0 +1,9 @@
+{
+  "id": "mount_drive_probe",
+  "name": "Mount drive probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test of a colossus ridden as the mount, on its own motions: rides Agro on the open field with a set of pad inputs, then Cenobia with control = \"colossus\" with the same inputs, her charge into an added pillar, the dismount; or, with --boss, logs Cenobia's own fight for the paces. AOM_MOUNT_SEAT_TRACE=1 logs the drive, the feet and the rider per frame. Developer mode only; not for play."
+}

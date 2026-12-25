@@ -1,0 +1,9 @@
+{
+  "id": "look_probe",
+  "name": "Look-at probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test of colossus.look_at: picks the first Custom Colossi fight, sets the player round the colossus with the head's look off and on, and logs how far the head's front is off the player. Enable it beside one fight mod."
+}

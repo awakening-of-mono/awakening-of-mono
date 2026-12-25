@@ -1,0 +1,19 @@
+*.sh text eol=lf
+tools/hooks/pre-commit text eol=lf
+tools/hooks/pre-merge-commit text eol=lf
+tools/patches/bgfx_blit_view_order.patch text eol=lf
+tools/patches/bgfx_ifh_no_present.patch text eol=lf
+tools/data/gameover/*.bin binary
+tools/data/gameover/index.json text eol=lf
+tools/data/text/*.bin binary
+tools/data/text/index.json text eol=lf
+*.desktop text eol=lf
+tools/patches/bgfx_gles_timer_query.patch text eol=lf
+tools/patches/bgfx_vk_quiet_frame_hold.patch text eol=lf
+tools/patches/bgfx_vk_input_attachment.patch text eol=lf
+tools/patches/bgfx_vk_submit_cpu.patch text eol=lf
+tools/patches/bgfx_vk_depth_ops.patch text eol=lf
+tools/patches/bgfx_vk_plain_pass.patch text eol=lf
+tools/patches/bgfx_gl_read_back_order.patch text eol=lf
+tools/patches/bgfx_gl_mrt_clear.patch text eol=lf
+tools/patches/bgfx_gl_state_cache.patch text eol=lf

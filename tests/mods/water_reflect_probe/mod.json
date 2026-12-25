@@ -1,0 +1,10 @@
+{
+  "id": "water_reflect_probe",
+  "name": "Water reflection probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "groups": ["lakepelagia", "lakeavion", "ripplecycle"],
+  "description": "A headless test of mod water bodies from a New Game: the game's own reflection models and lake records at Pelagia's and Avion's lakes, then far from both a reflecting body (the reflection layer's draw records), Pelagia's and Avion's full lake layers by name, and a ripple whose palette cycles, removed at the end. groups/lakepelagia, groups/lakeavion and groups/ripplecycle are built locally (tools/make_arena_gltf.py --water square --style pelagia | avion | cycle, then tools/import_gltf.py --arena on LAKESIDE_WATER_SURF) and never committed. Developer mode only; not for play."
+}

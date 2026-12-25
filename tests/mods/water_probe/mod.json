@@ -1,0 +1,9 @@
+{
+  "id": "water_probe",
+  "name": "Water probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test of water from a New Game: drops the player into Pelagia's lake and logs how the game finds the water and switches to swimming, then declares a mod water body on dry ground with a current and logs the swim, the drift and the way out. Developer mode only; not for play."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "grip_move_probe",
+  "name": "Grip move probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "groups": ["grip_move"],
+  "description": "A headless test of the grip-move example (mods_examples/grip_move) on a colossus's body from a New Game: the game's grip rows with the move off, on and off again, the move asked for by its button, climb speed and the two charge times measured while gripping. Its groups/grip_move is written by tools/make_grip_move_mod.py at run time. Developer mode only; not for play."
+}

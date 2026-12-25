@@ -1,0 +1,10 @@
+{
+  "id": "placed_add_probe",
+  "name": "Placed add probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "groups": ["block"],
+  "description": "A headless test of placed objects in the shrine hall after a New Game: a row the area's script made hidden and restored (and refused a move), then a script animation (the shore's waves), a script character (the girl), a save altar and this mod's own imported model added, the model's collision read by rays, and all restored. groups/block is built locally (tools/make_arena_gltf.py, then tools/import_gltf.py --arena --name AOM_BLOCK) and never committed. Developer mode only; not for play."
+}

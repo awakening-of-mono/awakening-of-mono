@@ -1,0 +1,6 @@
+{
+ "env": {
+  "AOM_DIAG_AMBIENT": "1"
+ },
+ "frames": 12000
+}

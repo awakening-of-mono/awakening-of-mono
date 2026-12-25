@@ -1,0 +1,2 @@
+# hud_demo's text in French.
+hud_demo.title	Démo d'affichage

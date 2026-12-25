@@ -1,0 +1,9 @@
+{
+  "id": "arena_ruins",
+  "name": "Dormin among the stones",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A new arena built from the game's own stage pieces: a floor of carved blocks with four standing stones, set up away from the world, and Dormin's giant form fought inside it with the table brain. Start it from Custom Colossi on the title screen, or arm it there and load a game to fight with that game's stats. Uses the player's own game files; ships no game data."
+}

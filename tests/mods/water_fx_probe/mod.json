@@ -1,0 +1,9 @@
+{
+  "id": "water_fx_probe",
+  "name": "Water effects probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test of what plays at water from a New Game: the sound effects, the underwater flag, sound and reverb, the particle kicks and the effects' water queries while the player falls into, floats, swims and is held under Pelagia's lake, then the same at a mod water body on flat open ground. Developer mode only; not for play."
+}

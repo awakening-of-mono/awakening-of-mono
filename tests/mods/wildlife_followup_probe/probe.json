@@ -1,0 +1,33 @@
+{
+ "build": [
+  {
+   "cmd": [
+    "{py}",
+    "{repo}/tests/mods/wildlife_followup_probe/make_group.py",
+    "--nico",
+    "{nico}"
+   ],
+   "collect": [
+    "groups"
+   ]
+  }
+ ],
+ "runs": [
+  {
+   "name": "save",
+   "env": {
+    "AOM_MC_SAVE_CHECK_AT": "9000"
+   },
+   "pad": "650:cross,700:cross,1920:cross,2250:start,9100:cross,9250:cross,9400:cross,9550:cross",
+   "frames": 16000,
+   "timeout": 1200
+  },
+  {
+   "name": "load",
+   "reuse": true,
+   "pad": "640:cross,790:cross,940:cross",
+   "frames": 12000,
+   "timeout": 900
+  }
+ ]
+}

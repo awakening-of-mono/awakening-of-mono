@@ -1,0 +1,9 @@
+{
+  "id": "arena_story_watch",
+  "name": "Arena story watch",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test companion for any arena mod: takes the story state the save keeps when an arena starts entering and compares it when the arena is off again, logging each changed byte by cell. Changes nothing."
+}

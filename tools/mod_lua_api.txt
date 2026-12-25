@@ -1,0 +1,3505 @@
+# The hand-written half of the mod Lua API's LuaLS definitions: tools/gen_mod_lua_annotations.py reads this file
+# and writes mods_sdk/annotations/. The NAMES come from the C++ bindings, not from here: the generator refuses when a
+# name bound in C++ has no block below, a block names nothing bound, a block's kind disagrees with the binding
+# (function or value), or a @param list disagrees with the C function's own argument checks (arity, optional).
+# What is bound dynamically (struct.<View>, cell.<name>, game.call.<name>) is generated from the tables.
+#
+# A line starting with "# " or "#" alone is a comment. A block starts with a header line:
+#   == file <name>          the blocks after it go to annotations/<name>.lua
+#   == function <path>      description lines, then ---@param / ---@return / ---@overload lines
+#   == field <path>         description lines, then one ---@type line
+#   == table <path>         description lines: a global table
+#   == builtin <name>       description only: LuaLS's own definition stays (same signature)
+#   == removed <name>       description only: the game sets this global to nil
+#   == raw <label>          lines copied as they are (---@class, ---@field, ---@alias)
+# Descriptions are plain text, one sentence where one will do. The generator adds "Only from on_tick, an observer
+# or a hook." and "Only inside on_draw_ui." itself, from the C function's checks. A description line starting
+# "Warning: " is a warning box on the reference page.
+#
+# Every function, field and builtin block starts with its stability tag, the line after its header:
+#   @core           promised: it keeps its name, arguments and results; to change, it is deprecated for a release first
+#   @experimental   may change in any release
+# then, for a call on its way out, a second tag:
+#   @deprecated: <use instead>, removed in API <n>
+# The docs and annotations show both. A deprecated call's C function calls modDeprecated(L, "<name>",
+# "<use instead>", <n>) (src/kernel/platform/mod_deprecated_backend.h), so a mod's first call of it logs one line;
+# at API <n> the block and its binding go. The generators refuse a block without its tag, or a deprecation the C
+# function does not log the same way.
+# A value on its way out of a raw block's field (one member of its type) takes, on the line under that ---@field,
+#   @deprecated <value>: <use instead>, removed in API <n>
+# and one binding file calls modDeprecated(L, "<class>.<field> = <value>", "<use instead>", <n>) when a mod gives it.
+#
+# The mod API number (kModApiVersion in src/kernel/platform/mod_lua_backend.h, mod.json "api") counts breaks. A break
+# is a call removed or renamed, or an argument, field or result removed, retyped, made required, or given another
+# meaning or default; a new call, optional argument, field or result is not one. Every break, core or experimental,
+# bumps the number and adds its line, and what a mod must change, under that number in
+# docs_site/docs/reference/api_changes.md (tools/gen_mod_docs.py --check fails without a section for the number).
+# Names that come from the game's code (cell, struct views and their fields, hook and game.call names) are outside
+# the promise: they follow the code's names.
+
+== file core
+
+== table os
+Three functions of the standard os library; the rest is absent in a mod.
+
+== function os.clock
+@core
+CPU time used by the program, in seconds (the standard os.clock).
+---@return number
+
+== function os.time
+@core
+The current time, or the time a date table describes (the standard os.time).
+---@param date? table
+---@return integer
+
+== function os.date
+@core
+A date string, or a table for a format starting "*t" (the standard os.date).
+---@param format? string
+---@param time? integer
+---@return string|table
+
+== function require
+@core
+Loads `a/b.lua` from this mod's own folder for require("a.b"), once, as text; parts are letters, digits and _.
+---@param modname string
+---@return any
+
+== builtin print
+@core
+Writes its arguments, joined by spaces, to the mod's log at level info.
+
+== builtin load
+@core
+The standard load, with the mode forced to "t": a binary chunk is refused.
+
+== removed dofile
+Absent in a mod: use require for the mod's own files.
+
+== removed loadfile
+Absent in a mod: use require for the mod's own files.
+
+== table mod
+This mod: its id and the callbacks the game runs.
+
+== field mod.id
+@core
+The mod's id, the name of its folder.
+---@type string
+
+== function mod.on_tick
+@core
+Adds a function the game calls once a game tick, after the game's own tick; several may be added. An error turns that one off.
+---@param fn fun()
+
+== function mod.on_draw_ui
+@core
+Adds a function the game calls each frame the Mods window is open, inside a window of its own titled with the mod's name; imgui works only there.
+---@param fn fun()
+
+== function mod.on_save_config
+@core
+Adds a function the game calls when the game's settings are saved, and before the mod is unloaded.
+---@param fn fun()
+
+== function mod.on_unload
+@core
+Adds a function the game calls before this mod's state is dropped: reload, disable and exit.
+---@param fn fun()
+
+== function mod.on_state_loaded
+@core
+Adds a function the game calls on the tick after a save is loaded or a New Game starts, when mod.load_state gives the state that game holds (nil for none); several may be added.
+---@param fn fun()
+
+== function mod.save_state
+@core
+Sets this mod's saved state in the game being played: a number, string, boolean or table that json.save could write, at most 64 KB as JSON; nil drops it. It is written beside the save each time the player saves, bound to that save file, and comes back when that save is loaded; the game's own save data and story are not touched.
+---@param value any
+
+== function mod.load_state
+@core
+This mod's saved state in the game being played, as a fresh copy: what the loaded save held, or the last mod.save_state; nil after a New Game or when there is none.
+---@return any
+
+== function mod.enabled
+@experimental
+True when the mod `id` is enabled and its script is loaded; false when it is off, missing, blocked by a dependency or failed to load. A mod cannot call another mod's script; this is how it can tell whether that mod runs (ask from on_tick: the mods load in turn).
+---@param id string
+---@return boolean
+
+== table log
+The mod's log: the Mods window keeps the last 500 lines, and each line also goes to stderr.
+
+== function log.info
+@core
+Writes the arguments, joined by spaces like print, at level info.
+---@param ... any
+
+== function log.warn
+@core
+Writes the arguments, joined by spaces like print, at level warn.
+---@param ... any
+
+== function log.error
+@core
+Writes the arguments, joined by spaces like print, at level error.
+---@param ... any
+
+== table json
+JSON files in the mod's own data/ folder.
+
+== function json.load
+@core
+Reads data/<path>; nil and a message when the file does not exist, an error for anything else.
+---@param path string A relative path of [A-Za-z0-9_.-] parts inside data/.
+---@return any value
+---@return string? err
+
+== function json.save
+@core
+Writes value as JSON to data/<path> through a temporary file; raises on failure.
+---@param path string A relative path of [A-Za-z0-9_.-] parts inside data/.
+---@param value any
+
+== table settings
+The player's choices for this mod's mod.json "settings", made on the Mods page and kept from one start to the next.
+
+== function settings.get
+@core
+The setting's value now: a boolean for a toggle, a number for a slider, the chosen string for a choice; an error for an id mod.json does not list.
+---@param id string A setting's "id" in mod.json.
+---@return boolean|number|string
+
+== table imgui
+A few Dear ImGui widgets for this mod's section of the Mods window.
+
+== function imgui.text
+@experimental
+A line of text.
+---@param text string
+
+== function imgui.button
+@experimental
+A button; true on the frame it is clicked.
+---@param label string
+---@return boolean clicked
+
+== function imgui.checkbox
+@experimental
+A checkbox showing value; returns whether it changed this frame and the new value.
+---@param label string
+---@param value boolean
+---@return boolean changed
+---@return boolean value
+
+== function imgui.slider_float
+@experimental
+A slider over [min, max] showing value; returns whether it changed and the new value.
+---@param label string
+---@param value number
+---@param min number
+---@param max number
+---@return boolean changed
+---@return number value
+
+== function imgui.slider_int
+@experimental
+An integer slider over [min, max] showing value; returns whether it changed and the new value.
+---@param label string
+---@param value integer
+---@param min integer
+---@param max integer
+---@return boolean changed
+---@return integer value
+
+== function imgui.separator
+@experimental
+A horizontal line.
+
+== function imgui.same_line
+@experimental
+Puts the next widget on the same line as the last one.
+
+== table dev
+Tools for making mods.
+
+== function dev.show_surfaces
+@experimental
+Shows or hides the colossus surface overlay: the live colossi's collision coloured by what each surface does; returns whether it draws, which needs developer mode.
+---@param on boolean
+---@return boolean drawing
+
+== file data
+
+== raw refs
+---A PS2 address: an integer in 0..0xFFFFFFFF.
+---@alias aom.Address integer
+
+---A view of game memory at a PS2 address: a struct view (fields by name) or an array view (index 0 to #ref - 1). Reading a field or element reads memory now; assigning writes it. tostring gives the type and address.
+---@class aom.Ref
+---@operator len: integer
+
+---An array view: index 0 to #array - 1, as in the C++; anything else raises. A multi-dimensional field is one flat array.
+---@class aom.Array<T>: aom.Ref
+---@field [integer] T
+
+---@class aom.CellInfo
+---@field name string
+---@field module "KERNEL"|"GAMECORE"|"MANAGER"
+---@field address integer
+---@field size? integer Bytes, when a source gives it.
+---@field type string "u8" to "i64", "f32", "f64", "ptr", a struct view's name, "bytes" or "unknown".
+---@field count? integer Elements, when known.
+---@field array boolean
+
+---@class aom.FieldInfo
+---@field name string
+---@field offset integer
+---@field size integer The whole field, in bytes.
+---@field count integer Elements; 1 unless an array.
+---@field type string "u8" to "i64", "f32", "f64", "ptr", a struct view's name or "bytes".
+
+---@class aom.ObjectGroup
+---@field key integer The group's key, an address.
+---@field count integer Live members.
+
+== field cell
+@experimental
+The game's named globals: a scalar cell reads as its value, an array or struct cell as a view; assigning writes a scalar. An unknown or untyped name raises.
+---@type aom.Cells
+
+== table mem
+Raw reads and writes by PS2 address. A range that is not mapped raises.
+
+== function mem.read_u8
+@experimental
+The unsigned byte at address.
+---@param address aom.Address|aom.Ref
+---@return integer
+
+== function mem.read_u16
+@experimental
+The unsigned 16-bit value at address.
+---@param address aom.Address|aom.Ref
+---@return integer
+
+== function mem.read_u32
+@experimental
+The unsigned 32-bit value at address.
+---@param address aom.Address|aom.Ref
+---@return integer
+
+== function mem.read_f32
+@experimental
+The float at address.
+---@param address aom.Address|aom.Ref
+---@return number
+
+== function mem.write_u8
+@experimental
+Writes a byte; the signed and unsigned ranges are both taken, so -1 stores 0xFF.
+---@param address aom.Address|aom.Ref
+---@param value integer
+
+== function mem.write_u16
+@experimental
+Writes a 16-bit value; the signed and unsigned ranges are both taken.
+---@param address aom.Address|aom.Ref
+---@param value integer
+
+== function mem.write_u32
+@experimental
+Writes a 32-bit value; the signed and unsigned ranges are both taken, so -1 stores 0xFFFFFFFF.
+---@param address aom.Address|aom.Ref
+---@param value integer
+
+== function mem.write_f32
+@experimental
+Writes a float.
+---@param address aom.Address|aom.Ref
+---@param value number
+
+== function mem.cell_info
+@experimental
+A cell's name, module, address, size, type and count, or nil for an unknown name. Works for untyped cells too.
+---@param name aom.CellName
+---@return aom.CellInfo?
+
+== table struct
+Struct views: struct.<Name>(address) opens one; the helpers below take any view or array.
+
+== function struct.address
+@experimental
+Where a view or array is; with a field name or an index, where that field or element is.
+---@param ref aom.Ref
+---@param key? string|integer
+---@return integer
+
+== function struct.size
+@experimental
+The size in bytes of a view, or of a whole array.
+---@param ref aom.Ref
+---@return integer
+
+== function struct.name
+@experimental
+The struct name of a view, or the element type of an array.
+---@param ref aom.Ref
+---@return string
+
+== function struct.deref
+@experimental
+The view a Ptr32 field points to, or nil when it is 0; raises for a field that is not a pointer to a struct with a view.
+---@param view aom.Ref
+---@param field string
+---@return aom.Ref?
+
+== function struct.fields
+@experimental
+Every field of the named struct view, or nil for an unknown name.
+---@param name aom.ViewName
+---@return aom.FieldInfo[]?
+
+== table objects
+The game's object groups (isys groups with live members).
+
+== function objects.groups
+@experimental
+Every group with members.
+---@return aom.ObjectGroup[]
+
+== function objects.group
+@experimental
+The object addresses of one group, by its key; empty when no group has that key.
+---@param key aom.Address|aom.Ref
+---@return integer[]
+
+== file hook
+
+== raw hook-types
+---A hooked call's arguments by parameter name. Pointers arrive as addresses, or as views when the pointee has one. A pointer into the host's own memory (above 4 GB: a stack local, a host table) arrives as the address of a copy of 64 bytes from it (the pointee's size when larger): a hook's copy is written back where it was changed, an observer's is taken as the call returns and lasts while the observer runs.
+---@alias aom.HookArgs table<string, any>
+
+---A tick's calls of an observed function: each the call's arguments by name plus ret, its result.
+---@class aom.ObservedCalls
+---@field [integer] aom.HookArgs
+---@field dropped integer Calls past the maximum, not recorded.
+
+---A native rule: exactly one of arg and result, and exactly one of scale, set, add, min, max. Numbers and booleans only; a boolean takes set.
+---@class aom.HookRule
+---@field arg? string|integer The argument, by name or 1-based index.
+---@field result? boolean true: the result.
+---@field scale? number Multiply.
+---@field set? number|boolean Replace.
+---@field add? number Add.
+---@field min? number Raise to at least this.
+---@field max? number Lower to at most this.
+
+---@class aom.HookArgInfo
+---@field name string
+---@field type "boolean"|"integer"|"number"|"address"|"reference"|"function pointer"
+
+---@class aom.HookInfo
+---@field name string
+---@field args aom.HookArgInfo[]
+---@field result "boolean"|"integer"|"number"|"address"|"reference"|"function pointer"|"nothing"
+---@field hot boolean hook.add refuses it.
+---@field yields boolean game.call refuses it.
+
+== table hook
+Hooks on the game's functions. They fire from the moment the mod loads.
+
+== function hook.add
+@experimental
+pre(args) runs before the body and post(args, result) after; either may be nil. A pre hook's changes to args reach the body; returning hook.skip [, result] leaves the body out. A post hook returning non-nil replaces the result. Refused on a hot function. Returns a handle.
+---@param name aom.FunctionName
+---@param pre? fun(args: aom.HookArgs): any?, any?
+---@param post? fun(args: aom.HookArgs, result: any): any?
+---@return integer handle
+
+== function hook.rule
+@experimental
+A native rule that changes one argument or the result of every call, with no Lua per call. Works on hot functions. Returns a handle.
+---@param name aom.FunctionName
+---@param spec aom.HookRule
+---@return integer handle
+
+== function hook.observe
+@experimental
+fn(calls) once a tick, before on_tick, with that tick's calls: at most max of them (default 256, up to 4096). Works on hot functions. Returns a handle.
+---@param name aom.FunctionName
+---@param fn fun(calls: aom.ObservedCalls)
+---@param max? integer
+---@return integer handle
+
+== function hook.remove
+@experimental
+Removes one of this mod's hooks, rules or observers by its handle; true if it did.
+---@param handle integer
+---@return boolean
+
+== function hook.list
+@experimental
+Every hookable function this exe holds, with its argument names and kinds.
+---@return aom.HookInfo[]
+
+== field hook.skip
+@experimental
+A pre hook returns hook.skip, optionally followed by a result, to leave the body out (the result is 0 when none is given).
+---@type lightuserdata
+
+== table game
+The game's own functions.
+
+== field game.call
+@experimental
+game.call.<name>(...) calls a hookable game function and returns its result. Raises outside on_tick, an observer or a hook, and for a function that may yield or takes a function pointer.
+---@type aom.GameCall
+
+== file colossus
+
+== raw colossus-types
+---@alias aom.ColossusState "loading"|"ready"|"defeated"|"unloading"|"gone"|"failed"
+
+---@class aom.ColossusSpawn
+---@field stage? integer The stage whose sheet holds the object; or give group.
+---@field group? string An asset group from mod.json "groups": "name" in this mod or "mod/name"; loaded at startup as a new stage.
+---@field object? string The object's name, such as "DORMIN_P"; with a group that holds one GameObject it may be left out. Two colossi of different objects keep their own collision and weak points, so an imported one needs a name of its own (tools/import_gltf.py's map "rename") to fight beside the one it was made from.
+---@field x number
+---@field z number
+---@field y? number The root height; by default terrain + sole x scale + clearance.
+---@field scale? number Default 1.
+---@field yaw? number Degrees; default 0.
+---@field sole? number Root height above the soles at scale 1; default 5.3.
+---@field clearance? number Default 0.4.
+---@field life? number Default 100.
+---@field points? integer Weak-point rows; default 6.
+---@field grid? number Half-width of the terrain grid sampled before the object exists; default 60. Only the spot itself must answer (or y be given); ground beyond the answered points is read live.
+---@field follow? boolean Keep the body on the ground each tick; default true. false for a spot with no ground the game answers, with y.
+---@field feet? integer[] Up to 8 skeleton node numbers that stand on the ground and set the height; by default the lowest nodes once posed.
+---@field texture_stages? integer[] Up to 8 stages whose sheets load before the colossus's own and stay until it is gone, so the game textures its model draws by name (tools/import_gltf.py's aom_game_texture) are there; the import's report names the stages that hold each one.
+
+---@class aom.ColossusPlace
+---@field x number
+---@field z number
+---@field y? number The root height; the body then stays there (follow_ground off). Without it, height-fitted to the ground at (x, z) and followed.
+---@field yaw? number Degrees.
+
+---@class aom.MotionOptions
+---@field rate? number Frames a tick for a loop; default the motion's import `rate` x 0.225, else 0.225.
+---@field loop? boolean Default the motion's import `loop`, else true; false plays once from frame 0, then returns to the last loop.
+---@field blend? number Interpolation frames into it; default the motion's import `blend_in`, else 0. A one-shot blends back into the loop over its `blend_out`, else this.
+
+---@class aom.MeasureOptions
+---@field loop? boolean true (default): the host steps one frame a tick; false: the game plays it.
+
+---@class aom.MotionInfo
+---@field done boolean
+---@field frames number
+---@field root_forward number Per motion frame, body-local at scale 1.
+---@field root_side number
+---@field root_turn number Degrees per motion frame.
+---@field foot_forward number
+---@field foot_side number
+---@field stance_ticks number
+
+---Weak-point triangles by collision group, or all whose centre is within radius of a body-local point.
+---@class aom.WeakRegion
+---@field groups? integer[]
+---@field part? integer The triangles tools/import_gltf.py tagged as this weak point (a material's aom_weak_point).
+---@field near? number[] {x, y, z}, body-local.
+---@field radius? number Default 1.
+
+---@class aom.ColossusGroup
+---@field group integer
+---@field triangles integer
+---@field x number Body-local centre.
+---@field y number
+---@field z number
+
+---A brain written as data (colossus.brain): named modes, the motion each plays, and the transitions between them.
+---@class aom.BrainTable
+---@field start string The first mode.
+---@field modes table<string, aom.BrainMode>
+---@field motions? table<string, aom.BrainMotion> How each named motion plays; a mode may also name an animation directly.
+---@field every_tick? aom.BrainCall[] Game functions run every tick, in any mode.
+---@field on_start? aom.BrainCall[] Game functions run once, when the brain starts.
+---@field arena? {x: number, z: number, r: number} Walking stays inside this circle.
+---@field paths? table<string, aom.ColossusPath> Named paths a mode can walk.
+
+---@class aom.BrainMode
+---@field motion? string A key of motions, or an animation name.
+---@field look? "player"|number[]|integer|false Where the head turns while the mode runs, through the game's gaze status: the player, a point {x, y, z}, one of the colossus's skeleton nodes, or false for the head at rest. Without it the mode keeps the look of the mode before. The head's rig and limits are colossus.look_at's (built with its defaults if look_at was not called); look_at(h, nil) still rests the head.
+---@field path? string|aom.ColossusPath A path the body walks while the mode runs, in place of the motion's turn toward the player: a name in the brain's paths, else a path saved in the mod's data/placement.json, or a path table. The motion's speed and face are its speed and turn rate unless the path sets its own. Modes naming one path share its progress: a mode that comes back to it heads for the point it was heading for (resume = "nearest": the nearest point).
+---@field on_enter? aom.BrainCall[]
+---@field every_tick? aom.BrainCall[]
+---@field on_exit? aom.BrainCall[]
+---@field go? aom.BrainTransition[] Tried in order each tick once the mode's motion plays; the first that holds wins.
+
+---@class aom.BrainTransition
+---@field to string The next mode.
+---@field after? number Seconds in the mode before this transition can be taken.
+---@field when? aom.BrainCall[] Game conditions that must all hold.
+---@field any? aom.BrainCall[] Game conditions of which one must hold (instead of when).
+
+---A game condition or function by name, then its values: { "LessDistanceToPlayerWorldXZ", 55 }; a condition takes expect = false to require that it does not hold.
+---@alias aom.BrainCall table
+
+---@class aom.BrainMotion
+---@field anim? string The animation; default the key.
+---@field loop? boolean Default true; a one-shot plays once, then `then`.
+---@field then? string The animation after a one-shot.
+---@field rate? number Frames a tick, default 0.225.
+---@field blend? number Frames to blend from the pose before, default 8.
+---@field speed? number World units a second the body walks ahead: the whole walk, the animation's own stride is not added to it.
+---@field face? number Degrees a second the body turns toward the player.
+---@field add? string An additive motion requested every add_every ticks.
+---@field add_every? number
+---@field blows? {at: number[], nodes: integer[], damage?: number, radius?: number, breaks?: boolean} A blow at each fraction of a one-shot, at the listed node nearest the player; with breaks, each blow also breaks the breakables within radius of every listed node.
+
+---A path the colossus walks (colossus.follow_path, a brain mode's path): points in order, and how it walks them.
+---@class aom.ColossusPath
+---@field points number[][] {x, z} or {x, y, z} each (y is not used: the body keeps to the ground); at least 2.
+---@field loop? boolean|"pingpong" true (default) goes round, "pingpong" back and forth, false stops at the last point.
+---@field speed? number World units a second; default the brain motion's speed, else 5.
+---@field turn? number Degrees a second the body turns toward the next point; default the brain motion's face, else 30.
+---@field arrive? number How near a point counts as reached, in world units; default three quarters of the turning radius (speed over turn rate), at least 5, so corners are cut rather than circled.
+---@field resume? "next"|"nearest" Where a brain mode that comes back to the path heads: the point it was heading for (default) or the nearest.
+---@field start? integer The first point (from 1); default the nearest.
+
+---A blow through the game's damage path: a sphere at a skeleton node or a body-local point.
+---@class aom.Blow
+---@field node? integer
+---@field at? number[] {x, y, z}
+---@field radius? number Default 4.
+---@field damage? number Default 10.
+---@field type? number Default 1.
+---@field power? number Default 1.
+---@field frames? number Default 30.
+---@field reaction? number Default 33.
+
+---Where colossus.effect kicks a particle row: one of at, world or node.
+---@class aom.EffectPlace
+---@field at? number[] {x, y, z} body-local, model units (the host scales them), as aom.Blow's.
+---@field world? number[] {x, y, z} in the world.
+---@field node? integer A skeleton node's place.
+
+---Pad 0's sticks, -1..1 (y down positive), held for ticks.
+---@class aom.Sticks
+---@field lx? number
+---@field ly? number
+---@field rx? number
+---@field ry? number
+---@field ticks? number Default 1.
+
+---@class aom.SwordLight
+---@field entries number Calls of the light's walk.
+---@field prox_entries number Calls of its proximity walk.
+---@field hits number Light hits.
+---@field hoisting number
+
+---@class aom.Results
+---@field title string
+---@field lines? string[]
+---@field timeout? number Seconds; default 20.
+
+---@class aom.FightRegistration
+---@field id string
+---@field name string
+---@field entry? "title"|"save" Default "title".
+---@field hp? number Default 100.
+---@field grip? number Default 100.
+---@field info? string
+
+---@class aom.LookOptions
+---@field node? integer The skeleton node that turns (the face); by default the node named Bone_KAO or Bone_HEAD. Set by the first call.
+---@field depth? integer The gaze measures from the posed rotation of the node this many parents above the measured node (aim_node, else the head) and the rest rotations below it; default 0 with aim_node (the head as posed), else 2. Set by the first call.
+---@field up? number Degrees the head turns up at most; default 25.
+---@field down? number Degrees down at most; default 47.
+---@field turn? number Degrees left or right at most; default 60.
+---@field speed? number Degrees a frame the head turns at most; default 60.
+---@field smooth? number 0..1, how much of the way the head eases each frame; default 0.5.
+---@field range? number Degrees round from the body's front within which a target is followed; default 90.
+---@field hold? number Seconds the head stays on a target that left the range; default 1.
+---@field back? number The least time the head takes to turn back to rest, in the gaze IK's time steps; it follows a target again only once back. Default 4.5 (Gaius's).
+---@field height? number Added to the target's height; default 0 (the player's root, as the colossi aim).
+---@field aim_node? integer A child of the head that the game holds, for the gaze's measurement only, facing the body's front as the head is posed at the first call: for a head bone that does not point down its own -Z the way the colossi's faces do (Dormin's and an imported head's). Its drawn pose is unchanged. Set by the first call.
+---@field face? "pose"|"rest" Where the face points, for aim_node: the body's front as the head is posed at the first call ("pose", default), or as it is in the skeleton's rest pose ("rest": an imported skeleton whose idle motion turns the head). Set by the first call.
+
+---@class aom.EyeOptions
+---@field texture? string|string[] The texture the eye surfaces draw, by its name (the import map's "textures" name), or up to 5; required on the first call. Its colours are scaled as the game scales a colossus's eye texture, so a texture that others draw changes for them too.
+---@field calm? number[] {r, g, b[, a]}: the scale of the texture's colours when calm; default Valus's cyan, the floats his eye records hold (about {0.678, 0.992, 0.914, 1}: 173, 253, 233 of 255).
+---@field angry? number[] When hit or attacking; default Valus's orange, as his records hold it (about {1, 0.682, 0.506, 1}: 255, 174, 129 of 255).
+---@field off? number[] Default {0, 0, 0, 0}: black, as a colossus's eyes are until it sees the player.
+---@field sight? boolean|aom.SightOptions Default true: the game's own sight check runs on the colossus (a perception record as the colossi's, Valus's by default), the eye starts off, wakes once the colossus first sees the player or the player stands on it, and goes off again once it has lost the player, as Valus's lost mode does; while the player stands on the colossus (the game's SCRConditionPlayerParentColAttr, a BOSS surface) it stays calm, as Valus's parent mode does. false: calm from the start, as before. Set by each call with opts.
+---@field wake? number Seconds the eye takes to brighten from off to calm the first time it wakes; default 3 (Valus's start-up). Later returns from off take fade. 0: the first wake takes fade too. With sight only.
+---@field follow? integer Another colossus's handle: this colossus gets no eye modes of its own, and each frame its eye textures take the colour the other's eye has (its texture k's, or the last one's), as the parts of a colossus that draw its eye texture glow with its eye. colossus.eye_state then reads the other's eye. The other must not follow a third. Set by each call with opts; 0 stops following.
+---@field fade? number Seconds each change of colour takes; default 0.5 (the colossi's).
+---@field hold? number Seconds the eye stays angry before it goes back to calm; default 5 (Valus's).
+---@field on_hit? boolean Calm turns angry on the frame the colossus is struck (the game's SCRConditionAttacked); default true.
+---@field on_attack? boolean A table brain's mode whose motion has blows turns the eye angry as it starts; default true.
+---@field dead? number[] The colour the eye fades to once the colossus's life is gone; default {0, 0, 0, 0}, as Valus's.
+---@field dead_fade? number Seconds that last fade takes; default 3 (Valus's).
+---@field on_death? boolean The eye turns dead once the life is gone (the game's SCRConditionLessMyselfLife), from any other mode, and stays so; default true.
+
+---@class aom.SightOptions
+---@field distance? number How far the colossus sees, in game units, measured from its root; default 80 (Valus's).
+---@field angle? number Degrees either side of its front it sees; default 80.
+---@field near? number Within this distance across (and 100 up or down) it notices the player without seeing them, after 2 seconds; default 40.
+---@field lose? number Seconds the colossus keeps the player after it can no longer see them; default 15.
+
+---@class aom.LookState
+---@field exec boolean The gaze is asked for.
+---@field executed boolean The head is on its target this frame.
+---@field turn number Degrees, the IK's last turn toward the target.
+---@field pitch number Degrees, the IK's last pitch.
+---@field channel_turn number -1..1, the turn the look motion plays.
+---@field channel_pitch number -1..1.
+---@field ik_passes integer IK passes run through the host's chain (0 for a colossus with its own).
+---@field node integer The head node.
+---@field error number Degrees between the face's front and the direction to the target (the player while the look is off); -1 when there is none.
+---@field yaw_error number The same across the ground only.
+
+---@class aom.FightEntry
+---@field id string
+---@field entry "title"|"save"
+---@field hp number
+---@field grip number
+
+---Foot IK by the host: each leg's foot keeps its height above the lowest foot of the pose, over the ground under it.
+---@class aom.FootIk
+---@field legs integer[][] Up to 8 legs, each {upper, lower, foot} skeleton node numbers, hip to foot; a leg may carry pole = {x, y, z}, the body-local direction its knee turns toward.
+---@field solve? boolean Default true; false only measures (the log shows the feet against the ground).
+---@field lowest? boolean The body sits on its lowest foot's ground and the other legs bend up (default while solving); false keeps every foot clear as follow_ground does.
+---@field lift? number Foot node height above the ground when planted; default the spawn's clearance.
+---@field weight? number 0..1, how far the feet move to their targets; default 1.
+---@field smooth? number 0..1, the share of the change taken each pose; default 0.5.
+---@field max_up? number Most a foot is raised; 0 (default) no limit.
+---@field max_down? number Most a foot is lowered; 0 (default) no limit.
+---@field log? integer Every this many poses, log each leg's mean foot height above its ground before and after, its knee (poses solved about the kept bend axis, poses reversed) and its steps; 0 (default) none.
+---@field plant? boolean Each foot holds its place on the ground while the body moves: it is let go when the motion lifts it and planted again where the motion sets it down (step.stride), and a foot the motion keeps down steps to a new place once the motion's foot is step.reach from it; default false.
+---@field step? {reach?: number, time?: number, height?: number, lead?: number, max_swing?: integer, stride?: boolean, band?: number} With plant: how far the motion's foot gets from the planted one before it steps (default 0.4 of the leg), the step's seconds (0.35), its arc's height (0.15 of the leg), how far past the motion's foot it lands as a share of reach (0.5), how many feet may be off the ground at once (half the legs), whether the motion's own stance and swing step the feet (true), and how close to its lowest, as a share of its swing height, the motion's foot counts as down (0.15).
+
+== table colossus
+Colossi a mod spawns and fights. Handles are integers; angles are degrees of yaw. Up to 4 can be up at once, from any mods; while two or more are, the game's one-boss state (life bar, boss camera, sword light, boss row) follows the focus. Core calls stay as they are; experimental ones may change in any release.
+
+== function colossus.spawn
+@core
+Starts loading a colossus and returns its handle at once, or nil and the reason; the load runs on a host fiber.
+---@param spec aom.ColossusSpawn
+---@return integer? handle
+---@return string? err
+
+== function colossus.despawn
+@core
+Unloads the colossus; its state goes "gone".
+---@param h integer
+---@return boolean
+
+== function colossus.state
+@core
+The colossus's state; "failed" comes with the reason.
+---@param h integer
+---@return aom.ColossusState state
+---@return string? reason
+
+== function colossus.position
+@core
+The root's place and yaw.
+---@param h integer
+---@return number x
+---@return number y
+---@return number z
+---@return number yaw
+
+== function colossus.move
+@core
+Puts the root there now, its height easing onto the ground there (place sets it at once); the brain owns speed.
+---@param h integer
+---@param x number
+---@param z number
+---@param yaw? number
+
+== function colossus.place
+@core
+Puts the colossus anywhere now: at y and held there, or without y on the ground at (x, z).
+---@param h integer
+---@param at aom.ColossusPlace
+
+== function colossus.focus
+@core
+The colossus the game's one-boss state follows: the one the player holds, else the nearest living one in a fight, else the nearest living one.
+---@return integer? h
+
+== function colossus.follow_ground
+@core
+Keeps the lowest skeleton nodes clearance above the ground each tick (on by default).
+---@param h integer
+---@param on boolean
+---@param clearance? number
+
+== function colossus.motion
+@core
+Plays a motion by name: an imported colossus's own motion (its glTF animation's name) or a slot name (stand, walk, atk, ...); a loop held by the host, or once (loop = false) and back to the last loop.
+---@param h integer
+---@param name string
+---@param opts? aom.MotionOptions
+
+== function colossus.motion_state
+@core
+The current motion's name (its motion-table name, else its animation's file name), frame, frame count, and whether the game's leg IK runs on it.
+---@param h integer
+---@return string name
+---@return number frame
+---@return number frames
+---@return boolean ik
+
+== function colossus.add_motion
+@core
+An additive motion request, such as "add_common_reaction".
+---@param h integer
+---@param name string
+
+== function colossus.shake
+@experimental
+While on, the grip damage each tick the player holds the body and the additive motion every `every` ticks (default 40); grip_damage nil stops it.
+---@param h integer
+---@param grip_damage number?
+---@param every? number
+---@param motion? string Default "add_common_reaction".
+
+== function colossus.collapse
+@experimental
+squat_start, then squat_loop held.
+---@param h integer
+
+== function colossus.camera_shake
+@experimental
+Boots SCameraLwsAnimationParam_<name>; false when it is not loaded.
+---@param name string
+---@return boolean
+
+== function colossus.fight_begin
+@core
+Turns the host boss row on and captures the player (position, facing, HP, grip). Several colossi can be in one fight: they share the row, and a later one keeps the first one's capture.
+---@param h integer
+
+== function colossus.fight_end
+@core
+Turns the host boss row off.
+---@param h integer
+
+== function colossus.life
+@core
+The boss work's life and maximum.
+---@param h integer
+---@return number life
+---@return number max
+
+== function colossus.weak_define
+@core
+Retags weak point i's triangles (1-based) by collision group, by an import's weak-point tag or by distance;
+returns the triangle count. Colossi from the same object share their triangles, so this defines the point on all of them.
+---@param h integer
+---@param i integer
+---@param region aom.WeakRegion
+---@return number triangles
+
+== function colossus.weak_open
+@core
+Exactly these points open (at most 3), light classes 1.. in order; the rest close. Colossi from the same object share their weak surfaces, so at most 3 points can be lit across them.
+---@param h integer
+---@param points integer[]
+
+== function colossus.weak_damage
+@core
+Point i's four strike weights, the sword's first.
+---@param h integer
+---@param i integer
+---@param weights number[]
+
+== function colossus.weak_state
+@core
+Point i's remaining life, its life, whether it is open, and the world place of the centre of its triangles under the current pose (none before weak_define gives it triangles).
+---@param h integer
+---@param i integer
+---@return number remaining
+---@return number life
+---@return boolean open
+---@return number? x
+---@return number? y
+---@return number? z
+
+== function colossus.weak_glow
+@core
+A glow hold on each open point with life left.
+---@param h integer
+---@param on boolean
+---@param strength? number Default 1.
+
+== function colossus.weak_texture
+@experimental
+The textures point i's mark is drawn with, by name (up to 4): the game scales their alpha by the point's glow while it is open, as it does a colossus's sigils, and flares and fades them once the point is cleared. A colossus spawns with the ones its model marks (aom_weak_texture, the group's "weak_textures"); a call replaces them for that point. nil or {} clears them.
+---@param h integer
+---@param i integer
+---@param textures? string|string[]
+
+== function colossus.groups
+@experimental
+Each collision group with its triangle count and body-local centre.
+---@param h integer
+---@return aom.ColossusGroup[]
+
+== function colossus.player_on
+@core
+true, the held group and the weak point held while the player holds the body. The point is read from the triangle the grip names, so a hold on the surface beside a point is 0.
+---@param h integer
+---@return boolean on
+---@return integer? group
+---@return integer? point The weak point (1-based) whose triangles the grip is on, 0 for none.
+
+== function colossus.release_player
+@experimental
+Makes the player let go.
+
+== function colossus.capture_player
+@experimental
+Records the player's position, facing, HP and grip for restore_player; refused during a fight.
+---@param h integer
+
+== function colossus.restore_player
+@experimental
+Puts back what capture_player or fight_begin recorded; refused during a fight.
+---@param h integer
+
+== function colossus.player
+@core
+The player's place, yaw, HP, grip and mode name.
+---@return number x
+---@return number y
+---@return number z
+---@return number yaw
+---@return number hp
+---@return number grip
+---@return string mode
+
+== function colossus.place_player
+@experimental
+Teleports the player. A move of more than one map chip (100) across is made as the game's own warp: the camera goes straight behind him and the land streams in round the new place only. While one of the game's own cutscenes drives the player (the openings, the title's attract demo, an ending) such a move raises: the cutscene's place has to stay streamed in.
+---@param x number
+---@param y number
+---@param z number
+---@param yaw? number
+
+== function colossus.press
+@experimental
+Holds buttons on pad 0 through the pad driver for ticks: names joined by +, such as "r1+square" (cross, circle, square, triangle, r1, r2, l1, l2, start, select, l3, r3, up, down, left, right).
+---@param buttons string
+---@param ticks integer
+
+== function colossus.surface
+@experimental
+The body point a level ray at height y hits, with the ray's direction and the group; nil when it misses.
+---@param h integer
+---@param y number
+---@param turn? integer
+---@return number? x
+---@return number y
+---@return number z
+---@return number dx
+---@return number dz
+---@return number group
+
+== function colossus.terrain
+@experimental
+The ground height at x, z without the colossus: the pre-spawn grid of h, else a live ray; nil when nothing is hit.
+---@param h integer?
+---@param x number
+---@param z number
+---@return number?
+
+== function colossus.story_hash
+@experimental
+The FNV hash of the save-backed story bytes, game flags 626..632 left out as a save leaves them; with without_reward, max HP and max grip left out too.
+---@param without_reward? boolean
+---@return integer
+
+== function colossus.memory
+@experimental
+Free and largest blocks of the root and garbage heaps, in MB.
+---@return number root_free
+---@return number root_largest
+---@return number garbage_free
+---@return number garbage_largest
+
+== function colossus.on_defeated
+@core
+fn(h) when a colossus this mod spawned is defeated, before on_tick.
+---@param fn fun(h: integer)
+
+== function colossus.on_player_died
+@core
+fn(h) when the player dies fighting a colossus this mod spawned, before on_tick; once for each colossus in the fight.
+---@param fn fun(h: integer)
+
+== function colossus.trigger
+@experimental
+Watches a zone of the map, a circle {x, z, r [, y_min] [, y_max]} (data/placement.json's trigger is one), under a name; colossus.on_trigger runs when the player walks into it, and again each time they leave and come back. Without a zone, stops watching it. Nothing starts by itself: the mod's callback starts its fight.
+---@param name string
+---@param zone? table
+
+== function colossus.on_trigger
+@experimental
+fn(name) when the player enters a zone this mod watches, before on_tick.
+---@param fn fun(name: string)
+
+== function colossus.measure_motion
+@experimental
+Plays the motion once to measure it; motion_info reads the result.
+---@param h integer
+---@param name string
+---@param opts? aom.MeasureOptions
+
+== function colossus.motion_info
+@experimental
+What measure_motion measured, per motion frame.
+---@param h integer
+---@param name string
+---@return aom.MotionInfo
+
+== function colossus.node
+@experimental
+A skeleton node's world place (a collision group's node shares its number).
+---@param h integer
+---@param i integer
+---@return number x
+---@return number y
+---@return number z
+
+== function colossus.on_pose
+@experimental
+fn(h) between the motion's final pose and the world matrices the model is drawn with, each time the colossus is posed; nil removes it. Inside it pose_node and pose_rotate work. Only once the colossus is ready.
+---@param h integer
+---@param fn? fun(h: integer)
+
+== function colossus.pose_node
+@experimental
+A skeleton node's world place under the pose being built, with every pose_rotate so far applied. Only inside on_pose.
+---@param h integer
+---@param i integer
+---@return number x
+---@return number y
+---@return number z
+
+== function colossus.pose_rotate
+@experimental
+Turns node i about a world axis through the node by degrees (right-handed: counter-clockwise looking down the axis); its children follow. False when the axis is zero. Only inside on_pose.
+---@param h integer
+---@param i integer
+---@param ax number
+---@param ay number
+---@param az number
+---@param degrees number
+---@return boolean ok
+
+== function colossus.foot_ik
+@experimental
+Turns on the host's two-bone foot IK for these legs, or with false turns it off; the feet it names become the ones follow_ground stands on. A knee bends about the motion's own axis while the leg is bent, else about the last axis it bent about, so a leg that straightens does not turn its knee over; a pole turns it toward a direction. With plant the feet stay where they stand and step.
+---@param h integer
+---@param opts aom.FootIk|false
+
+== function colossus.game_ik
+@experimental
+Turns the game's own leg IK on or off for this colossus (on by default) and returns whether it is on. It runs only in the motions whose data names a leg chain: tools/import_gltf.py writes one for the map's "ik_legs".
+---@param h integer
+---@param on? boolean
+---@return boolean on
+
+== function colossus.player_local
+@experimental
+The player's place, body-local.
+---@param h integer
+---@return number x
+---@return number y
+---@return number z
+
+== function colossus.hurt_player
+@experimental
+A blow at the player through the game's damage path; returns the player's distance from the sphere's centre.
+---@param h integer
+---@param blow aom.Blow
+---@return number distance
+
+== function colossus.effect
+@experimental
+Kicks one of the game's particle rows at a place, as a motion's anime table does: a row name ("MINO_FOOT_DUST", the first loaded sheet holding it) or "SHEET/ROW". The emitter hangs on the colossus's root, so it moves with the body; yaw (degrees) turns it about the body's up. Returns true and the place the game reads, or false and why (no loaded sheet has the row, or the game kicked no emitter).
+---@param h integer
+---@param name string
+---@param where aom.EffectPlace
+---@param yaw? number
+---@return boolean ok
+---@return number|string x_or_why
+---@return number? y
+---@return number? z
+
+== function colossus.effects
+@experimental
+Every row of the particle sheets loaded now, as "SHEET/ROW" (a colossus's group brings its own sheet, as DORMIN_PARTICLE).
+---@return string[]
+
+== function colossus.sticks
+@experimental
+Holds pad 0's sticks through the pad driver.
+---@param sticks aom.Sticks
+
+== function colossus.list
+@core
+Every ready colossus, whichever mod spawned it.
+---@return integer[]
+
+== function colossus.music
+@experimental
+@deprecated: music.play and music.stop, removed in API 3
+music.play's track started at once (no fade in), or with nil music.stop over `fade` seconds. Raises when no track has the name or it is not resident (pcall it to try several).
+---@param name string?
+---@param fade? number Seconds; default 1.
+---@return boolean
+
+== function colossus.sword_light
+@experimental
+The sword light's counters while a fight is on.
+---@return aom.SwordLight
+
+== function colossus.fade
+@experimental
+Fades to black (true) or back in (false).
+---@param to_black boolean
+---@param seconds? number Default 1.
+
+== function colossus.results
+@experimental
+Opens the results popup, closed by a confirm after one second or the timeout.
+---@param spec aom.Results
+
+== function colossus.results_open
+@experimental
+Whether the popup is open, how many have been shown since boot, the title frames seen, and whether the title list is open.
+---@return boolean open
+---@return integer shown
+---@return integer title_frames
+---@return boolean list_open
+
+== function colossus.register_fight
+@experimental
+Adds a row to the title's Custom Colossi list. Callable from the main chunk.
+---@param spec aom.FightRegistration
+
+== function colossus.entry
+@experimental
+The fight chosen on the title list, until entry_done(id); nil when none.
+---@return aom.FightEntry?
+
+== function colossus.entry_done
+@experimental
+Marks the chosen fight taken.
+---@param id string
+
+== function colossus.reminiscence_begin
+@experimental
+Enters Reminiscence from a loaded save.
+
+== function colossus.reminiscence_end
+@experimental
+Ends Reminiscence as the game does.
+
+== function colossus.to_title
+@experimental
+Back to the title (ScrIntrDef_GAME_CANCEL).
+
+== function colossus.brain
+@experimental
+Runs a brain written as data: the table becomes the game's own script records, run each tick by the game's script data system; nil stops it and hands the motions back to colossus.motion. Returns the number of modes; raises naming the field at fault. The table's form is in the docs' tutorial "A brain written as data".
+---@param h integer
+---@param brain aom.BrainTable?
+---@return integer modes
+
+== function colossus.brain_state
+@experimental
+The mode the table brain is in, its seconds in that mode, the brain's ticks and its mode changes; nil without a brain.
+---@param h integer
+---@return string? mode
+---@return number seconds
+---@return integer ticks
+---@return integer changes
+
+== function colossus.follow_path
+@experimental
+Walks the colossus along a path every tick, from the host: a turn toward the next point at the path's turn rate and a walk ahead at its speed, slower while the point is off to the side. A name is a path the workbench saved in the mod's data/placement.json; opts set loop, speed, turn, arrive and start over the path's own. The motion stays the mod's (play a walk). For a Lua brain; a table brain names its path in a mode instead. Returns the number of points.
+---@param h integer
+---@param path aom.ColossusPath|string
+---@param opts? aom.ColossusPath
+---@return integer points
+
+== function colossus.stop_path
+@experimental
+Stops follow_path: the colossus stands where it is.
+---@param h integer
+
+== function colossus.path_state
+@experimental
+The path follow_path walks: its name, the point it heads for (from 1), the points reached, the laps and whether a once path has ended; nil when it follows none.
+---@param h integer
+---@return string? name
+---@return integer target
+---@return integer reached
+---@return integer laps
+---@return boolean ended
+
+== function colossus.look_at
+@experimental
+Turns the colossus's head toward the player or a point with the game's own gaze IK, as the colossi look at Wander; nil lets the head go back to rest. A colossus without a gaze of its own (DORMIN_P) gets one on the first call.
+---@param h integer
+---@param target "player"|number[]|nil
+---@param opts? aom.LookOptions
+
+== function colossus.look_state
+@experimental
+What the gaze IK did last frame.
+---@param h integer
+---@return aom.LookState
+
+== function colossus.eye
+@experimental
+Sets the eye's mode ("calm", "angry", "off", "dead", or nil to keep it) and, with opts, its texture and colours. The game's own eye code moves the colour, over its fade, and turns calm to angry on a hit and back after the hold. With sight (the default) the game's sight check also moves it: off until the colossus first sees the player (or the player stands on it), then brightening to calm over wake, off once it has lost them and calm again when it sees them, calm while the player stands on it; a mode set here is followed by those moves ("off" comes back calm on sight). Without sight, "off" stays until the next call. Once the colossus's life is gone the eye fades to its dead colour over dead_fade and stays dead. The first call needs opts.texture.
+---@param h integer
+---@param mode "calm"|"angry"|"off"|"dead"|nil
+---@param opts? aom.EyeOptions
+
+== function colossus.sees_player
+@experimental
+Whether the colossus sees the player, by the game's own sight check (SCRConditionPlayerInSight): seen holds for the sight's lose seconds after the player leaves its view; in view now and near now are this frame's checks. The first call turns the check on when colossus.eye has not; until it has run all three are false.
+---@param h integer
+---@return boolean seen
+---@return boolean in_view_now
+---@return boolean near_now
+
+== function colossus.eye_state
+@experimental
+The eye's mode ("off", "waking" while it first brightens, "calm", "angry" or "dead"), its seconds in it and the scale its texture's colours have now; nil before the first colossus.eye has found its texture. For a colossus whose eye follows another, the other's.
+---@param h integer
+---@return string? mode
+---@return number seconds
+---@return number r
+---@return number g
+---@return number b
+---@return number a
+
+== raw workbench-types
+---@class aom.WorkbenchSpawn: aom.ColossusSpawn
+---@field distance? number How far from the player; by default 14 x scale + 6.
+
+---@class aom.WorkbenchTime
+---@field scale? number The game's speed, above 0 and at most 8 (1 = normal).
+---@field paused? boolean
+---@field step? integer Frames to run while paused.
+
+---@class aom.WorkbenchToggles
+---@field no_damage? boolean The player takes no damage and cannot die.
+---@field infinite_grip? boolean The grip stays full.
+---@field hold_stuck? boolean A brain that reads it keeps its stuck pose.
+
+---@class aom.WorkbenchGrabTarget
+---@field group? integer A collision group.
+---@field tri? integer The triangle's number in that group, from 0 (default 0).
+---@field point? integer Or a weak point (1-based): its first triangle.
+
+---@class aom.WorkbenchGrabResult
+---@field state string "queued", "running", "held the target", "held", "missed" or "failed: <why>".
+---@field held boolean Whether the player holds the body.
+---@field group number The held collision group (-1 when not held).
+---@field tri number The held triangle's number in its group.
+---@field point number The held weak point (1-based), 0 for none.
+---@field mode string The player's mode at the end.
+---@field ticks number Ticks until the hold (120: none).
+---@field target_group number
+---@field target_tri number
+---@field target_class string What the grip test reads in the target's attribute: climbable, slippery, weak point or not climbable.
+---@field held_class string The same for the triangle the grip holds.
+---@field distance number The player's distance from the target triangle's middle at the end.
+
+---The placement editor's items, as data/placement.json holds them; an item not set is absent.
+---@class aom.WorkbenchPlacement
+---@field mod string The mod it saves into.
+---@field colossus? table {x, y, z, yaw, ground}: the spawn spot (y on the ground when ground) and facing in degrees.
+---@field player? table {x, y, z, yaw, ground}: where the player arrives.
+---@field arena? table {x, y, z, r, ground}: the arena's bounds, the brain's home circle.
+---@field trigger? table {x, y, z, r, ground}: the zone that starts the fight (colossus.trigger).
+---@field intro_camera? table {at = {x, y, z}, look = {x, y, z}, fov}
+---@field death_camera? table {at = {x, y, z}, look = {x, y, z}, fov}
+---@field paths? table<string, aom.ColossusPath|false> Named paths a colossus walks (points put on the ground); false removes one.
+---@field objects? aom.PlacedChange[]|false The world objects: the open world's objects hidden, moved or broken, and objects added; a list given replaces the list, false clears it. A mod applies them with placed.apply.
+
+---@class aom.WorkbenchCameraPose
+---@field x? number
+---@field y? number
+---@field z? number
+---@field yaw? number Degrees about +y; 0 looks along +z.
+---@field pitch? number Degrees up.
+---@field on? boolean Read only: whether the free camera is on.
+
+---The cutscene director's cut, as data/cutscenes/<name>.json holds it.
+---@class aom.WorkbenchCut
+---@field name? string Letters, digits, _ and -.
+---@field length? number Seconds; at least the last key's t.
+---@field ease? "linear"|"in"|"out"|"inout" Over the whole path.
+---@field letterbox? boolean
+---@field end_blend? number Seconds of blend back to the game camera.
+---@field colossus? integer The colossus the keys on a body are previewed on (the workbench's colossus).
+---@field keys? table[] {t, at, look, fov?, ease?}; a point is {x, y, z}, {node = n, offset = {x, y, z}}, {["local"] = {x, y, z}} or "player".
+
+== table workbench
+The colossus workbench (developer mode; F12, "Colossus workbench"): hot reload, spawn beside the player, time, free camera, motions, brain, grab test, player toggles, the climb check on the body, the placement editor and the cutscene director. Every call but toggles and brain_pause raises outside developer mode; those two read false there.
+
+== function workbench.spawn
+@experimental
+colossus.spawn beside the player, facing them; x and z come from the player.
+---@param spec aom.WorkbenchSpawn
+---@return integer? handle
+---@return string? err
+
+== function workbench.reload
+@experimental
+Hot reload: despawns the colossus, packs its asset group again from the mod's groups folder (model, collision, motions), puts it in place of the old one and spawns it again where it stood, with the same handle. Returns at once; workbench.reload_state follows it and workbench.on_reloaded runs when it is up. The mod sets up again what it gave the colossus (brain, weak points, foot IK) in on_reloaded.
+---@param h integer
+---@return boolean? started
+---@return string? err
+
+== function workbench.reload_state
+@experimental
+The last reload: its phase ("idle", "queued", "despawning", "packing", "placing", "spawning", "done", "failed"), a message, and its colossus.
+---@return string phase
+---@return string message
+---@return integer handle
+
+== function workbench.on_reloaded
+@experimental
+fn(h) when a reload has spawned a colossus this mod spawned again, before on_tick.
+---@param fn fun(h: integer)
+
+== function workbench.time
+@experimental
+Sets the game's speed, pause and single steps, then returns the speed and whether the game is paused. While paused no game pass runs, on_tick included, so a mod cannot unpause itself from on_tick.
+---@param opts? aom.WorkbenchTime
+---@return number scale
+---@return boolean paused
+
+== function workbench.free_camera
+@experimental
+Switches the free camera (F8) and returns whether it is on.
+---@param on? boolean
+---@return boolean on
+
+== function workbench.brain_pause
+@experimental
+Holds the colossus's table brain where it is (a Lua brain can read it); returns whether it is held.
+---@param h integer
+---@param on? boolean
+---@return boolean paused
+
+== function workbench.toggles
+@experimental
+Sets the player toggles named in opts and returns all three.
+---@param opts? aom.WorkbenchToggles
+---@return aom.WorkbenchToggles toggles
+
+== function workbench.motions
+@experimental
+Every motion of the colossus by name, as colossus.motion takes them.
+---@param h integer
+---@return string[] names
+
+== function workbench.motion_frame
+@experimental
+Holds a motion at a frame.
+---@param h integer
+---@param name string
+---@param frame number
+
+== function workbench.grab
+@experimental
+Puts the player beside a triangle of the body, holds R1 and watches the grab; workbench.grab_result reads the outcome.
+---@param h integer
+---@param target aom.WorkbenchGrabTarget
+---@return boolean? started
+---@return string? err
+
+== function workbench.grab_result
+@experimental
+The last grab test, or nil before the first.
+---@return aom.WorkbenchGrabResult? result
+
+== function workbench.climb_check
+@experimental
+Reads a climb checker report (tools/check_climb.py --json) for the colossus and draws its groups on the body: the file in this mod's folder, by default groups/<group>/climb_check.json of the colossus's own group. Returns the findings, warnings and drawn layers, or nil and the reason.
+---@param h integer
+---@param file? string
+---@return integer? findings
+---@return integer|string warnings
+---@return integer? layers
+
+== function workbench.placement
+@experimental
+The placement editor's spots for this mod (the window's Placement tab): sets the items tbl names first (false clears one), then returns them all.
+---@param tbl? aom.WorkbenchPlacement
+---@return aom.WorkbenchPlacement placement
+
+== function workbench.place
+@experimental
+Sets one placement item ("colossus", "player", "arena", "trigger", "intro_camera" or "death_camera") from spec, or without spec from the view: a spot or circle where the free camera's centre meets the ground (the player's feet with the free camera off), a camera from the free camera. A spot or circle without y is put on the ground.
+---@param item string
+---@param spec? table
+---@return aom.WorkbenchPlacement placement
+
+== function workbench.placement_save
+@experimental
+Writes the placement to this mod's data/placement.json; returns the file's path.
+---@return string path
+
+== function workbench.placement_load
+@experimental
+Reads this mod's data/placement.json into the editor and returns it.
+---@return aom.WorkbenchPlacement placement
+
+== function workbench.placement_preview
+@experimental
+Places the colossus at the placement's spawn spot, facing its way.
+---@param h integer
+---@return aom.WorkbenchPlacement placement
+
+== function workbench.camera
+@experimental
+Sets the free camera's pose from the fields given (degrees), then returns it and whether the free camera is on.
+---@param pose? aom.WorkbenchCameraPose
+---@return aom.WorkbenchCameraPose pose
+
+== function workbench.director
+@experimental
+The cutscene director's cut for this mod (the window's Cutscene camera tab): sets the fields tbl gives first (keys replaces them all), then returns it.
+---@param tbl? aom.WorkbenchCut
+---@return aom.WorkbenchCut cut
+
+== function workbench.director_key
+@experimental
+Adds a key: the one spec gives (t, at, look, fov, ease, as cutscene.load's file holds them), or without at, one from the free camera at spec.t (default the scrub time), looking a point 20 ahead. A key within a frame of another replaces it; spec.index (1-based) replaces that key. Returns the cut.
+---@param spec? table
+---@return aom.WorkbenchCut cut
+
+== function workbench.director_delete
+@experimental
+Deletes key i (1-based) and returns the cut.
+---@param i integer
+---@return aom.WorkbenchCut cut
+
+== function workbench.director_scrub
+@experimental
+Puts the free camera where the cut's camera is at t seconds and returns that pose: {t, at, look, fov}.
+---@param t number
+---@return table pose
+
+== function workbench.director_save
+@experimental
+Writes the cut to this mod's data/cutscenes/<name>.json, which cutscene.load reads; returns the file's path.
+---@return string path
+
+== function workbench.director_load
+@experimental
+Reads data/cutscenes/<name>.json of this mod into the director and returns the cut.
+---@param name string
+---@return aom.WorkbenchCut cut
+
+== file arena
+
+== raw arena-types
+---@alias aom.ArenaState "off"|"entering"|"ready"|"leaving"|"failed"
+
+---One placed object of an arena: a layout object (a stage's static mesh and collision) by name, arena-local.
+---@class aom.ArenaPiece
+---@field object string The layout object's name, such as "END_HOME_PLAYABLE1"; its stage or group must be in the arena's stages or groups.
+---@field part? string|integer Which of the object's parts: its name, such as "sanctuary_poleL", or its number from 1; default 1.
+---@field x? number Arena-local; default 0.
+---@field y? number
+---@field z? number
+---@field yaw? number Degrees, as colossus.place_player's: 90 turns the piece's +Z toward +X; default 0.
+---@field pitch? number Degrees; default 0.
+---@field roll? number Degrees; default 0.
+---@field scale? number Default 1.
+---@field sx? number Scale on one axis; default scale.
+---@field sy? number
+---@field sz? number
+
+---@class aom.ArenaDef
+---@field stages? integer[] Stage segments whose sheets hold the pieces' objects; their sheets load, not their own layouts.
+---@field groups? string[] Asset groups from mod.json "groups": "name" in this mod or "mod/name".
+---@field origin? {x: number, y: number, z: number} Where the arena's (0, 0, 0) is in the world; default 1500 above where the player stands at arena.enter (outside the world's chip grid, |x| or |z| over 3000, the player is not simulated).
+---@field start? {x: number, y?: number, z: number, yaw?: number} Where the player arrives, arena-local; without y, on the ground there.
+---@field fall? number Below this height (arena-local) the player is put back at the start; default -60.
+---@field horse? boolean|{x: number, z: number, yaw?: number} Agro comes into the arena: true puts her 8 behind the start, a table at that arena-local spot (yaw default the start's), on the ground; the whistle, riding (every gait, as in the world) and the bow from her back then work there. She comes anyway when the player rides her in. arena.leave takes her back where she was (riding, with the player). Default false: she stays in the world.
+---@field ambient? aom.AmbientLook|string The arena's fog and light: a look as ambient.set takes it, or a game area's set as ambient.use takes it; arena.leave resets it.
+---@field music? string|false The arena's music, as a look's `music`: a track (or a colossus's name for its fight's music) while the arena stands, false for none.
+---@field sound? string|false The arena's ambient sound, as a look's `sound`: a square's set, one stream, or false for none.
+---@field water? table<string, aom.WaterBody> The arena's water bodies by name, arena-local, as water.add takes them; arena.leave removes them.
+---@field pieces aom.ArenaPiece[] Up to 128.
+
+---@class aom.ArenaInfo
+---@field x number The origin in the world.
+---@field y number
+---@field z number
+---@field pieces integer
+---@field placed integer Pieces the game created.
+---@field falls integer Times the player was put back at the start.
+
+---@class aom.ArenaPlayer
+---@field x number Arena-local.
+---@field y number
+---@field z number
+---@field yaw number
+---@field mode string The player's control mode, as colossus.player's.
+---@field ground integer The piece under the player (a ray down from 1 unit above them), 0 for none.
+---@field gap number Height above that piece's surface; -1 with no piece under them.
+---@field parent integer The piece the player's geometry follows, 0 for none.
+
+== table arena
+An arena: a self-contained stage of placed objects (the game's own layout objects or a mod's), away from the world.
+
+== function arena.enter
+@experimental
+Builds the arena and takes the player there: the sheets of its stages and groups load, then the game's own layout code places the pieces; arena.state turns "ready" when it stands. One arena at a time.
+---@param def aom.ArenaDef
+---@return true|nil ok
+---@return string? err
+
+== function arena.leave
+@experimental
+Takes the arena down and puts the player back where they were before arena.enter, and Agro if she came in.
+---@return true
+
+== function arena.state
+@experimental
+The arena's state, and the reason once it failed.
+---@return aom.ArenaState state
+---@return string? reason
+
+== function arena.info
+@experimental
+The arena's origin and counts.
+---@return aom.ArenaInfo
+
+== function arena.to_world
+@experimental
+An arena-local place in the world, as colossus.spawn and colossus.place_player take it.
+---@param x number
+---@param y number
+---@param z number
+---@return number x
+---@return number y
+---@return number z
+
+== function arena.ground
+@experimental
+The top surface of the arena's pieces at (x, z), arena-local, and the piece it belongs to; nil where there is none.
+---@param x number
+---@param z number
+---@return number? y
+---@return integer? piece
+
+== function arena.ray
+@experimental
+The first hit of a segment against the arena's pieces, arena-local, and its piece; nil for none.
+---@param x0 number
+---@param y0 number
+---@param z0 number
+---@param x1 number
+---@param y1 number
+---@param z1 number
+---@return number? x
+---@return number? y
+---@return number? z
+---@return integer? piece
+
+== function arena.player
+@experimental
+The player, arena-local, with the piece under them and the piece they follow.
+---@return aom.ArenaPlayer
+
+== function arena.place_player
+@experimental
+Teleports the player to an arena-local place; riding Agro, she goes there with him.
+---@param x number
+---@param y number
+---@param z number
+---@param yaw? number
+== file interface
+
+== raw interface-types
+---@alias aom.PadButton "cross"|"circle"|"square"|"triangle"|"l1"|"r1"|"l2"|"r2"|"l3"|"r3"|"start"|"select"|"up"|"down"|"left"|"right"
+---@alias aom.Language "en"|"fr"|"de"|"it"|"es"|"ja"
+
+---An action's default buttons; the player can change them in the Mods window.
+---@class aom.ActionBinding
+---@field pad? aom.PadButton A button of player 1's pad.
+---@field key? string A key by its name, such as "F", "Space" or "Left Shift".
+
+---How screen.text draws.
+---@class aom.TextStyle
+---@field size? number The line height in screen units; default 24.
+---@field color? integer 0xRRGGBB; default 0xFFFFFF.
+---@field alpha? number 0 to 1; default 1.
+---@field align? "left"|"center"|"right" Where x is on the line; default "left".
+
+---How screen.rect and screen.line draw.
+---@class aom.ShapeStyle
+---@field color? integer 0xRRGGBB; default 0xFFFFFF.
+---@field alpha? number 0 to 1; default 1.
+---@field fill? boolean screen.rect: false draws only the outline; default true.
+---@field width? number The stroke in screen units (a line, an outline); default 2.
+
+---@class aom.SoundOptions
+---@field volume? number 0 to 1, times the game's Master and Effects volume; default 1.
+---@field loop? boolean Default false.
+
+---@class aom.TextMatch
+---@field id string
+---@field text string
+
+== table input
+Named actions on player 1's pad and the keyboard: a mod declares each with its default buttons, the player can change them in the Mods window, and the game still sees every press.
+
+== function input.action
+@core
+Declares an action, or changes its defaults; the player's own binding, when they made one, stays in force.
+---@param name string 1 to 64 characters.
+---@param binding aom.ActionBinding
+
+== function input.pressed
+@core
+True on the tick the action went down.
+---@param name string
+---@return boolean
+
+== function input.held
+@core
+True while the action is down.
+---@param name string
+---@return boolean
+
+== function input.released
+@core
+True on the tick the action came up.
+---@param name string
+---@return boolean
+
+== function input.binding
+@core
+The pad button and key the action is bound to now; nil for none.
+---@param name string
+---@return aom.PadButton? pad
+---@return string? key
+
+== table screen
+Text and shapes drawn over the game's picture and HUD, in screen units: 720 tall and screen.size() wide, (0, 0) at the top left, scaled with the display. What on_tick draws shows until the next tick.
+
+== function screen.text
+@core
+Draws a line of text (a "\n" starts another) in the game's own font, with x, y at the top of the line: the left end, centre or right end as align says. Only from on_tick, an observer or a hook.
+---@param x number
+---@param y number
+---@param text string
+---@param style? aom.TextStyle
+
+== function screen.rect
+@core
+Draws a rectangle from its top left corner. Only from on_tick, an observer or a hook.
+---@param x number
+---@param y number
+---@param w number
+---@param h number
+---@param style? aom.ShapeStyle
+
+== function screen.line
+@core
+Draws a line between two points. Only from on_tick, an observer or a hook.
+---@param x1 number
+---@param y1 number
+---@param x2 number
+---@param y2 number
+---@param style? aom.ShapeStyle
+
+== function screen.size
+@core
+The screen's width and height in screen units: the height is always 720.
+---@return number w
+---@return number h
+
+== table sound
+The game's sound effects, and short sounds of the mod's own from its sounds/ folder, at the game's volume settings.
+
+== function sound.play
+@core
+Plays a WAV or OGG file from the mod's sounds/ folder (up to 30 seconds), and returns a handle.
+---@param file string A path inside sounds/, such as "chime.ogg".
+---@param options? aom.SoundOptions
+---@return integer handle
+
+== function sound.stop
+@core
+Stops a sound this mod started.
+---@param handle integer
+
+== function sound.playing
+@core
+True while a sound this mod started still plays.
+---@param handle integer
+---@return boolean
+
+== function sound.play_se
+@core
+Plays one of the game's sound effects by its SeList name, such as "SeList_decide", "SeList_cursor" or "SeList_cancel". Only from on_tick, an observer or a hook.
+---@param name string
+
+== table text
+The game's text in every language (subtitles, hints, item and menu text), by id, and strings a mod adds. A mod's text/<lang>.txt files set strings when it loads.
+
+== function text.get
+@core
+A string by its id, in the language given or the one the game shows; nil when there is none.
+---@param id string A game id such as "C:02664d2a:0", or one the mod set.
+---@param lang? aom.Language
+---@return string?
+
+== function text.set
+@core
+Sets a string by its id, in one language or, without lang, in all six; the game draws it wherever it draws that id. The game's own comes back when the mod unloads.
+---@param id string 1 to 128 bytes.
+---@param text string At most 4096 bytes; "\n" breaks the line.
+---@param lang? aom.Language
+
+== function text.language
+@core
+The language the game's text is drawn in now.
+---@return aom.Language
+
+== function text.find
+@core
+Up to 50 strings whose text holds `needle` (any case), with their ids, in the language given or the one the game shows.
+---@param needle string
+---@param lang? aom.Language
+---@return aom.TextMatch[]
+
+== file cutscene
+
+== raw cutscene-types
+---A place for the camera to stand or look at, resolved every frame so it follows what it names: {x, y, z} in the world; {colossus = h, node = n, offset = {x, y, z}} a skeleton node plus a world offset; {colossus = h, at = {x, y, z}} a body-local point; "player" or {player = true, offset = {x, y, z}} the player's root plus an offset; "camera" the game camera when the step starts (its eye, or a point 10 ahead of it).
+---@alias aom.CutscenePoint number[]|table|"player"|"camera"
+---One key of a camera path.
+---@class aom.CameraKey
+---@field t number Seconds from the step's start; in order.
+---@field at aom.CutscenePoint Where the camera stands.
+---@field look aom.CutscenePoint What it looks at.
+---@field fov? number The field of view in degrees (the game's camera uses 45), set through the game's own projection; eased along the path with the other keys, a key without one taking the game camera's. A path with none leaves the game's, and the blend back to the game camera eases it back.
+---@field ease? "linear"|"in"|"out"|"inout" The move from this key to the next; a path whose keys have one is not eased as a whole unless its ease says so.
+---A camera step's table: a cut (at and look), a path (keys, eased over its whole length), or one of the game's LWS camera animations.
+---@class aom.CutsceneCamera
+---@field at? aom.CutscenePoint
+---@field look? aom.CutscenePoint
+---@field keys? aom.CameraKey[]
+---@field fov? number With at and look: the cut's field of view in degrees.
+---@field ease? "linear"|"in"|"out"|"inout" Over the whole path; default "inout".
+---@field lws? string SCameraLwsAnimationParam_<lws>, played by the game's camera.
+---@field colossus? integer With lws: the animation is placed on this colossus (its geometry pointer), not the world.
+---One step of cutscene.play. Exactly one of wait, camera, colossus, player / player_ctrl, text, sound / sound_se, music, fade, ambient, lightning, death or call names it.
+---@class aom.CutsceneStep
+---@field parallel? boolean The next step starts at once instead of after this one.
+---@field time? number Seconds the step lasts: text (default 3), fade (default 1), a camera path (default its last key), an LWS camera (default until it ends), colossus and player steps (default 0).
+---@field wait? number Seconds of nothing.
+---@field camera? aom.CutsceneCamera|"game" "game" goes back to the game camera, over blend seconds.
+---@field blend? number With camera = "game": seconds of blend from the scripted pose; 0 cuts. With motion: interpolation frames. With ambient as a name or false: seconds of blend (default 1).
+---@field colossus? integer A colossus step: motion, loop, rate, blend, move, place, collapse and look_at as the colossus functions take them.
+---@field motion? string
+---@field loop? boolean
+---@field rate? number
+---@field move? table {x, z [, yaw]}
+---@field place? aom.ColossusPlace
+---@field collapse? boolean With colossus: squat_start, then squat_loop. With death: false leaves Wander's collapse out.
+---@field look_at? any
+---@field player? table {x, y, z [, yaw]}: the player placed there.
+---@field player_ctrl? string Runs ScriptCtrlDef_<player_ctrl> on the player, as the game's scripts do.
+---@field text? string A centred caption near the bottom of the screen, drawn each tick for time seconds.
+---@field y? number The caption's top in screen units; default 620.
+---@field size? number The caption's line height; default 28.
+---@field color? integer
+---@field sound? string A file from the mod's sounds/ folder.
+---@field sound_se? string One of the game's SeList effects.
+---@field music? string|false A track as music.play takes it, started at once, or false for music.stop over time seconds (default 1); the step lasts time. With death: false leaves P_DOWN out.
+---@field fade? "out"|"in" To black or back, over time seconds.
+---@field ambient? aom.AmbientLook|string|false The fog, light and sky: a look as ambient.set takes it, a game area's set as ambient.use takes it, or false for ambient.reset. Applied when the step starts, and by a skip; the look stays after the cutscene.
+---@field lightning? true|aom.WeatherLightning The storm's lightning played once, as weather.lightning takes it (true: here, one pass); the step does not wait for it.
+---@field death? integer The game's colossus death scene for this colossus: its tendrils, P_DOWN and Wander's collapse. Not skippable.
+---@field tendrils? boolean With death: false leaves the tendrils out.
+---@field tendril_timeout? number With death: seconds before the scene stops waiting for the tendrils; default 30.
+---@field collapse_timeout? number With death: seconds for each half of Wander's collapse; default 40.
+---@field blood? boolean With death: the black blood from the wound, as the game's effect_death draws it on the colossus's death-mask surfaces: none on Dormin's model; an imported model has them where its materials set aom_death_mask.
+---@field reward? boolean|table With death: the max HP and grip raise the game gives a kill; true gives what the colossus the story is up to would, { hp = n, grip = n } names it. Kept in the game's work, so a save keeps it; no story flag is set. None in a Time Attack.
+---@field shrine? boolean|integer With death: after Wander's collapse, every colossus is despawned and Wander wakes in the shrine through the game's own return, its save prompt, then the shrine scene of the colossus the story is up to (or of this 0-based row of the colossus sheet); the dead-boss cell and every story byte it changes are put back. The step ends back in control. None in a Time Attack.
+---@field shrine_timeout? number With death and shrine: seconds before the scene stops waiting for the shrine; default 300.
+---@field scene? integer With death and shrine: the shrine scene of this 0-based row of the colossus sheet (its cuts, their cameras and its stream) in place of the shrine row's, while Wander still wakes where the shrine row puts him. The scene lasts as long as its own cuts.
+---@field scene_camera? aom.CutsceneCamera|aom.Cutscene With death and shrine: a camera path over the shrine scene's own cameras, from the moment its stage has loaded and fades in to the scene's end (the path's last key holds after it ends): a camera table with keys, or the table cutscene.load returns for a cut the workbench's cutscene director saved. Its points are world points or the player: the colossi are gone by then.
+---@field lines? aom.ShrineLine[] With death and shrine: Dormin's lines in the shrine scene in place of the scene's own, shown by the game's caption task on the scene's camera; times count from the moment the scene shows its first line.
+---@field voice? string|boolean With lines: the scene's stream (Dormin's voice and the music under it) by its AdpcmSeq name in place of the scene's own, or false for none. Default: the scene's own, or none when a line has a voice of its own (true then is refused).
+---@field call? fun() Runs once when the step starts.
+---cutscene.play's table: the steps in its list part, then these fields.
+---@class aom.Cutscene
+---@field name? string Shown in the log and by cutscene.active.
+---@field letterbox? boolean The game's demo bars; default true.
+---@field hold_player? boolean The game's demo hold on the player (game mode bit 0); default true.
+---@field hud? boolean true keeps the HUD; by default it fades out.
+---@field skippable? boolean Start skips it, as in the game's own cutscenes; default true.
+---@field bar_time? number Seconds the bars take in and out; default 2, the game's.
+---@field end_blend? number Seconds of blend back to the game camera at the end; default 0 (a cut).
+---@field on_skip? fun() Runs during a skip, after the steps' end states are applied and before the fade in.
+---@field on_end? fun(skipped: boolean) Runs once the cutscene has ended or been skipped.
+
+== table cutscene
+Cutscenes in the game's own demo state: letterbox bars, the player held, the HUD and pause off, Start to skip, and a timeline of camera, colossus, player, text, sound, music, fade, ambient and death steps. One cutscene at a time.
+
+== function cutscene.play
+@experimental
+Starts a cutscene: its mode at once, then its steps in order, one tick at a time. Its list part holds the steps (aom.CutsceneStep). Only from on_tick, an observer or a hook.
+---@param spec aom.Cutscene
+
+== function cutscene.active
+@experimental
+True while a cutscene plays (this mod's or another's), with its name.
+---@return boolean
+---@return string? name
+
+== function cutscene.skip
+@experimental
+Skips this mod's cutscene as Start would; false when none plays or it cannot be skipped now (a death step has begun).
+---@return boolean
+
+== function cutscene.load
+@experimental
+Reads a camera cut saved by the workbench's cutscene director (data/cutscenes/<name>.json) as the table cutscene.play takes: one camera path over the cut's length, with its bars and blend back. Keys on the colossus's body need opts.colossus. Add steps to the table before playing it.
+---@param name string
+---@param opts? table {colossus = h}
+---@return aom.Cutscene spec
+
+== file shrine
+
+== raw shrine-types
+---Text in every language the game shows, or a table of some of en, fr, de, it, es and ja (the rest take en).
+---@alias aom.ShrineText string|table<aom.Language, string>
+
+---One of Dormin's lines in a shrine scene. A string is a line with the default times.
+---@class aom.ShrineLine
+---@field text aom.ShrineText
+---@field start? number Seconds after the scene's first line; default half a second after the line before ends (the first: 0).
+---@field time? number Seconds the line shows, its fades included; default 5.
+---@field fade? number Seconds of both fades; default 1, the shrine's own.
+---@field fade_in? number
+---@field fade_out? number
+---@field voice? string A WAV or OGG file in the mod's sounds/ (up to 30 seconds), started when the line starts, at the game's volume settings; stopped if the scene ends first. The scene's stream is then muted unless the step's voice names one.
+
+---Game conditions, as an SCRHintStatus row holds them and the game's hint work runs them each frame on the colossus: a list that must all hold, or { any = {...} } of which one must. Each is a condition a table brain can name, with its values: { "LessDistanceToPlayerWorldXZ", 45 }, and expect = false to require that it does not hold. The distance and time conditions read the work a table brain (colossus.brain) fills each frame: on a colossus without one they read 0.
+---@alias aom.HintConditions aom.BrainCall[]|{any: aom.BrainCall[]}
+
+---A hint for a colossus's fight, shown as the game shows its hints.
+---@class aom.ShrineHint
+---@field text aom.ShrineText
+---@field after? number Seconds of fight before it first shows; default 60. The clock stops while the game is paused or in a cutscene, and starts again with each try.
+---@field every? number Seconds between showings after the first; default 0 (once).
+---@field times? integer Showings in a try; default 1, or 0 (no limit) with every.
+---@field tries? integer The try it starts showing on; default 1.
+---@field time? number Seconds it shows; default 6.
+---@field enable? aom.HintConditions While these do not hold, the hint's clock stops and it is neither shown nor cleared.
+---@field show? aom.HintConditions Once its time has come, it shows on the first frame these hold.
+---@field clear? aom.HintConditions Once these hold, the hint is done for the try (with sequence, the next one starts its clock).
+
+---@class aom.ShrineHintOptions
+---@field name? string Counts the tries under this name, so a colossus spawned again for the next try keeps the count; default "hints".
+---@field sequence? boolean As the game walks a colossus's hint rows: one hint live at a time, in order, the next once its clear conditions hold; the hint reached is kept over tries and starts again from the first when the colossus is defeated. Default false: every hint is live.
+
+---@class aom.ShrineData
+---@field lines? aom.ShrineLine[]
+---@field voice? string|false
+---@field hints? aom.ShrineHint[]
+
+---@class aom.ShrineState
+---@field armed boolean Lines wait for the next shrine scene.
+---@field playing boolean A shrine scene with the mod's lines plays.
+---@field lines_shown integer Lines of the last such scene shown so far.
+---@field hint_showing boolean A mod hint is on the screen.
+---@field camera boolean A death step's scene_camera holds the shrine scene's camera.
+
+== table shrine
+Dormin's words for a mod colossus: the lines of the shrine scene the death step's shrine return plays (the step's lines, voices, scene and scene_camera), and hints during its fight, both through the game's own captions. Drawn in the font text: a line or hint the font cannot draw in the language shown is left out, never drawn as the game's art.
+
+== function shrine.hints
+@experimental
+Gives colossus h's fights these hints, replacing any it had; nil removes them. Each fight_begin is a try, counted under opts.name; defeating the colossus starts the count again. A hint's enable, show and clear conditions are checked here (a name no table brain can name raises).
+---@param h integer
+---@param hints? aom.ShrineHint[]
+---@param opts? aom.ShrineHintOptions
+
+== function shrine.tries
+@experimental
+The tries counted under a name (fights begun since its colossus was last defeated); with n, sets the count first, so a mod can keep it with its saved state.
+---@param name string
+---@param n? integer
+---@return integer
+
+== function shrine.load
+@experimental
+Reads data/shrine/<name>.json: its lines, voice and hints, checked, for the death step's lines and voice and for shrine.hints.
+---@param name string
+---@return aom.ShrineData
+
+== function shrine.state
+@experimental
+Where the shrine lines and hints are.
+---@return aom.ShrineState
+
+== file world
+
+== raw world-types
+---@alias aom.MapMarkerKind "colossus"|"shrine"|"lizard"|"cursor"
+
+---Where the sword's light points: {x, y, z}, {x =, y =, z =} or {colossus = h, up = n}.
+---@class aom.SwordTarget
+---@field x? number
+---@field y? number
+---@field z? number
+---@field colossus? integer A colossus handle: the light follows its root.
+---@field up? number With colossus, the height above its root to aim at; default 0.
+
+---@class aom.SwordState
+---@field target boolean A mod's target is in force and has a place.
+---@field owner? string The mod whose target it is.
+---@field x number The place the light aims at.
+---@field y number
+---@field z number
+---@field calls number Frames the raised sword's light worked out the mod's target.
+---@field pointing_calls number Of those, frames it pointed at it.
+---@field angle number What the light keeps of its own aim term (swordLastAimDist): below 0.01 on target, where the beam closes and the pad shakes, and 1 whenever the sword points elsewhere. It does not count down.
+---@field pointing boolean angle below 0.01.
+---@field hoisting boolean The sword is raised.
+---@field from number[] {x, y, z}: the sword point the light last started from while the mod's target was in force.
+
+---@class aom.MapMarker
+---@field id string 1 to 64 bytes, this mod's own; setting an id again moves or changes that marker.
+---@field kind? aom.MapMarkerKind The game's map picture to draw: a colossus icon (default), a shrine, a lizard or the player's cursor.
+---@field icon? integer With kind "colossus": which of the game's 16 colossus icons, 1 to 16; default 1.
+---@field x? number
+---@field y? number
+---@field z? number
+---@field pos? number[] {x, y, z} in place of x, y, z.
+---@field colossus? integer A colossus handle: the marker follows it.
+---@field label? string Up to 128 bytes, drawn under the icon.
+---@field color? integer 0xRRGGBB tint; default 0xFFFFFF (the picture's own colours).
+---@field scale? number Default 1.
+---@field pulse? boolean Blinks, as the map's marker over a downed player does.
+
+---@class aom.MapMarkerInfo
+---@field id string
+---@field drawn integer Map frames it was drawn on.
+
+== table world
+The open world beyond a colossus: where the sword's light points.
+
+== function world.sword_target
+@experimental
+Points the raised sword's light at a place or a colossus instead of the story's next colossus, until this mod sets nil or unloads. The game's own light works it out as it does a colossus's place, so the beam closes and the pad shakes when the sword points there. Only from on_tick, an observer or a hook.
+---@param target aom.SwordTarget|number[]|integer|nil A place, a colossus handle, or nil for the story's again.
+
+== function world.sword_state
+@experimental
+The sword light's answer to the mod's target. Only from on_tick, an observer or a hook.
+---@return aom.SwordState
+
+== table map
+Markers of the mod's own on the game's map screen, drawn with the game's map pictures over its own markers.
+
+== function map.marker
+@experimental
+Adds a marker, or changes the one with that id. Only from on_tick, an observer or a hook.
+---@param marker aom.MapMarker
+
+== function map.remove
+@experimental
+Removes this mod's marker with that id, or all of them; returns how many went. Only from on_tick, an observer or a hook.
+---@param id? string
+---@return integer removed
+
+== function map.markers
+@experimental
+This mod's markers and how often the map has drawn each. Only from on_tick, an observer or a hook.
+---@return aom.MapMarkerInfo[]
+
+== file ambient
+
+== raw ambient-types
+---@alias aom.AmbientSetName string A look by name: a colossus's name such as "avion" (the look drawn at its fight), "underwater" (the look under Pelagia's lake, the camera under its surface), or an area's record: a square "A0" to "J9", an area number 0 to 99 (as a string or an integer), "shrine", or "here" (the area the camera is in).
+
+---The fog's fields; each left out stays the game's.
+---@class aom.AmbientFog
+---@field color? number[] {r, g, b}, 0 to 255; also the sky's clear colour.
+---@field near? number Where the fog starts, in world units.
+---@field far? number Where it is thickest; beyond near.
+---@field near_rate? number How clear the air is at near, 0 to 255: 255 no fog, lower thicker (the plain by the shrine 200, Avion's square 255).
+---@field far_rate? number How clear it is at far, 0 to 255 (the plain 85; Avion's fight 32, a thick haze).
+---@field offset? integer The game's fog offset byte.
+
+---One of the three distant lights.
+---@class aom.AmbientDistantLight
+---@field color? number[] {r, g, b}; 1 is full, above 1 brighter (the game's own lights reach about 1.5).
+---@field dir? number[] {heading, pitch[, bank]} in degrees: the light's direction, as the game's light angles.
+---@field on? boolean
+
+---The light's fields; each left out stays the game's.
+---@class aom.AmbientLight
+---@field ambient? number[] {r, g, b}: the light on every surface, 1 is full.
+---@field ambient_on? boolean
+---@field sun? number[] {r, g, b}: the first distant light's colour (lights[1].color).
+---@field sun_dir? number[] {heading, pitch[, bank]}: the first distant light's direction (lights[1].dir).
+---@field lights? aom.AmbientDistantLight[] Up to 3: the area's three distant lights.
+
+---A look: a game area's set to start from, then fields of its own.
+---@class aom.AmbientLook
+---@field fog? aom.AmbientFog
+---@field light? aom.AmbientLight
+---@field use? aom.AmbientSetName Start from this area's fog and light.
+---@field blend? number Seconds to blend to the look; default 1, 0 cuts.
+---@field sky? "world"|"malus"|"none"|aom.SkyModel The sky dome: "world" the game's own alone (Malus's dark one switched off there too), "malus" Malus's dark sky over it as at his fight (its animation fades it in), "none" no dome, or a model of a mod's asset group in place of the game's dome, standing where the dome stands. Left out: the game's. Not blended.
+---@field lightning? boolean true: the storm's lightning over Malus's shrine flashes round the player (its fog flashes and bolt, a loop that follows the player); false: Malus's own storm is switched off at his square (no flash, no bolt; his script's restarts kept from it). Left out: the game's.
+---@field rain? boolean true: the opening's rain (its falling drops, splashes and four rain sheets) round the camera; the opening's data is loaded while it falls. false or left out: no rain, as the game has none in play.
+---@field music? string|false A track that plays while the look holds (music.tracks() names them; a colossus's name is its fight's music, such as "valus" for M12B_01; "<mod id>:<track>" a mod's own file, see music.define), faded in and out over blend; false: no music. Either way the game's fight music is held back. Left out: the game's.
+---@field fight_music? string|false The track the game's own fight plays in place of its music, at the game's moments (its death jingles stay); false: the fight plays none. Left out: the game's.
+---@field sound? string|false The ambient sound (wind, water, birds): a game area's set as `use` names it (a square, an area number, a colossus's name, "shrine", "here"), whose streams the game picks by the ground as in that square; or one stream by name (a mod's own as "<mod id>:<track>"), looped; false: none. Left out: the game's.
+---@field music_volume? number 0 to 1; default 1.
+---@field sound_volume? number 0 to 1; default 1.
+
+---An ambient zone: a look in force while the player stands in it.
+---@class aom.AmbientZone: aom.AmbientLook
+---@field x number World x of the centre.
+---@field z number World z of the centre.
+---@field r? number A circle's radius.
+---@field w? number A box's size along x (with d instead of r).
+---@field d? number A box's size along z.
+
+---What ambient.get returns.
+---@class aom.AmbientNow
+---@field area integer The area the camera is in (the chip the game took its set from).
+---@field square string Its square, such as "F4".
+---@field layer "game"|"set"|"zone"|"water" Whose look is in force ("water": a water body's look under its surface, the camera being under it).
+---@field zone? string With layer "zone": the zone's name; with "water", the body's.
+---@field fog aom.AmbientFog Every field: the fog as drawn this frame.
+---@field fog_target aom.AmbientFog Every field: the fog it is blending to.
+---@field fog_frames integer Frames left of the fog's blend.
+---@field fog_volumes integer The game's fog volumes the camera stands in (they shape the fog under a look's fields).
+---@field light aom.AmbientLight Every field, lights included.
+---@field camera number[] {x, y, z}: the eye the frame is drawn from (a cutscene's camera while one is up), the one a water body's underwater look tests.
+---@field under_water boolean The game's own underwater flag, raised by the fog volumes in its lakes (never by a mod body).
+
+---One entry of ambient.sets.
+---@class aom.AmbientSet
+---@field area integer
+---@field square string
+---@field fog aom.AmbientFog
+---@field light aom.AmbientLight
+
+== table ambient
+An area's look: its fog (colour, distances) and its light (ambient, three distant lights). The game takes them from the area the camera is in and eases the fog over two seconds; a mod's look goes in through the same cells and the game's own blend.
+
+== function ambient.set
+@experimental
+Blends to a look, which holds until ambient.reset; fields left out stay the game's. An ambient zone the player stands in goes over it.
+---@param look aom.AmbientLook
+---@return true
+
+== function ambient.use
+@experimental
+Blends to a whole look: ambient.set{use = name, blend = blend}. A colossus's name is the fog and light the game draws at its fight, its fog volumes included; a square, an area number, "shrine" or "here" is that area's record, before any fog volume (Avion's fight is far darker than its square H4's record). ambient.capture takes the look drawn wherever you stand.
+---@param name aom.AmbientSetName
+---@param blend? number Seconds; default 1.
+---@return true
+
+== function ambient.reset
+@experimental
+Blends back to the game's own look.
+---@param blend? number Seconds; default 1.
+---@return true
+
+== function ambient.zone
+@experimental
+Adds or replaces the zone `name`: while the player stands in it its look is in force, blended in on entering and back out on leaving over its blend. Nil removes it. Where zones overlap, the smallest wins. The placement file's ambient_zone is one as it stands.
+---@param name string
+---@param zone aom.AmbientZone|nil
+---@return true
+
+== function ambient.get
+@experimental
+The fog and light in force now, and whose they are.
+---@return aom.AmbientNow
+
+== function ambient.capture
+@experimental
+The look drawn here now, the fog volumes round the camera included, as ambient.set takes it: stand at Avion's lake, capture, and set it anywhere. Save it with json.save to keep it.
+---@return aom.AmbientLook
+
+== function ambient.sets
+@experimental
+Every area's record as the game holds it: the world's 100 areas.
+---@return aom.AmbientSet[]
+
+== file weather
+
+== raw weather-types
+---A mod's model in place of the world's sky dome (a look's `sky`).
+---@class aom.SkyModel
+---@field object string The layout object's name in the asset group.
+---@field group string An asset group of this mod ("name") or another ("mod/name"), from mod.json "groups".
+---@field part? string The part's name; default the part `index` gives.
+---@field index? integer The part's number, from 1; default 1.
+---@field scale? number Default 1.
+
+---What weather.lightning takes.
+---@class aom.WeatherLightning
+---@field x? number World x of the flashes' place (with z); default where the player stands.
+---@field z? number
+---@field seconds? number How long it flashes; default 0: one pass of the game's animation.
+
+---One sky or weather object standing now, as weather.get lists it.
+---@class aom.WeatherObject
+---@field name string "SKY_X" (the world's dome), "EVIS_SKY" (Malus's dark dome), "SANCTUARY_ENV" (the storm's fog flashes), "SANCTUARY_ENV2" (its bolt), a sky model's object name, "OP1_C10_RAIN", "OP1_C10_RAIN_SPLASH" and "OP1_C10_RAIN_SPLASH_UP" (the rain's emitters), or "OP1_RAIN_MODEL" (its sheets).
+---@field by "game"|"mod" Whose it is.
+---@field state "on"|"off"|"hidden"|"once"|"waiting"|"failed" "off": the game's, switched off by a look; "once": weather.lightning's; "waiting": a sky model not placed yet or a rain emitter that has not emitted yet; "failed": a sky model that could not be placed (the log says why).
+---@field x number
+---@field y number
+---@field z number
+
+---What weather.get returns.
+---@class aom.WeatherNow
+---@field sky "world"|"malus"|"none"|"model" The dome in force.
+---@field layer "game"|"mod" Whether a look's sky, lightning or rain is in force.
+---@field lightning boolean The storm's lightning flashes now.
+---@field rain boolean The rain falls now.
+---@field passes integer weather.lightning calls played to their end since the game started.
+---@field thunder integer Kicks of the storm's thunder (Malus's EVIS_THUNDER_se sounds) since the sky service started: about 7 a minute while his storm's animations play.
+---@field dome_moves integer Times the game laid the world's dome out somewhere else since the sky service started (each world load).
+---@field camera number[] {x, y, z}: where the camera is now.
+---@field objects aom.WeatherObject[]
+
+== table weather
+The sky and the storm. The game has no weather system and no time of day: its sky is one dome everywhere, and its only storm is Malus's, animations of his square (the dark sky fading in, the fog flashes and the bolt). A look's sky and lightning (ambient.set, a zone, an arena, a cutscene step) bring them anywhere; this table reads them and plays the lightning on demand.
+
+== function weather.get
+@experimental
+The dome and the lightning in force, and the sky and storm objects standing now. Only from on_tick, an observer or a hook.
+---@return aom.WeatherNow
+
+== function weather.lightning
+@experimental
+Plays the storm's lightning once here (or for `seconds`), then takes it away: its fog flashes and bolt, as over Malus's shrine. Malus's square's data is loaded while it plays.
+---@param opts? aom.WeatherLightning
+---@return true
+
+== file music
+
+== raw music-types
+---One of the game's three stream channels, as music.get lists it.
+---@class aom.MusicChannel
+---@field state integer 0 free, 1 standing by, 2 held, 3 waiting its delay, 4 playing, 5 and 6 stopping.
+---@field priority integer 1 the ambient sound, 3 a fight's music (and a mod's), 4 the colossus's voices, 8 the event scripts.
+---@field track string The record's stream.
+---@field by "mod"|"fight"|"voice"|"ambient"|"event"|"game" Whose record it plays.
+---@field volume number 0 to 1, now.
+---@field target number 0 to 1, where the fade is going.
+---@field step number The fade's step a tick (0 to 1).
+---@field stream_state integer The stream slot's state (0 free .. 5 playing .. 9 closed).
+---@field ambient boolean The game's ambient channel (the one its ambient ticker started).
+---@field level number The share of `volume` the channel plays at: music.ambient's level on the ambient channel, 1 on the others.
+
+---One of the three stream slots (every stream the game plays, with or without a channel).
+---@class aom.MusicStream
+---@field state integer
+---@field track string The stream the slot opened (a fight_music swap shows here).
+---@field volume number 0 to 1.
+---@field target number
+
+---A sound package standing now.
+---@class aom.MusicPackage
+---@field kind "fight"|"fight_voices"|"ambient"|"event"|"kind0" "fight": a colossus stage's music list; "fight_voices": its voices (the colossus waking, Dormin's hints).
+---@field name string A fight's colossus; for an ambient set "game" or "mod".
+---@field square string An ambient set's square.
+---@field tracks string[] Its records' streams in order.
+
+---What music.get returns.
+---@class aom.MusicNow
+---@field channels aom.MusicChannel[]
+---@field streams aom.MusicStream[]
+---@field packages aom.MusicPackage[]
+---@field music_layer "game"|"mod"|"play" Whose music is in force: the game's, a look's, music.play's.
+---@field music string The mod's track in force ("none", or "" for the game's).
+---@field sound_layer "game"|"mod"
+---@field sound string The look's ambient set or stream ("none", or "" for the game's).
+---@field fight_music string "game", "none" or the track swapped in.
+---@field play string music.play's track, or "".
+---@field colossus? {x: number, y: number, z: number} Where the game's colossus stands, while one does.
+
+---One entry of music.tracks.
+---@class aom.MusicTrack
+---@field name string
+---@field resident boolean In memory from the start; otherwise only while its colossus's stage is (the voices and death jingles).
+---@field fights string[] The colossi whose fight list holds it.
+---@field squares string[] The squares whose ambient set holds it.
+
+== table music
+The game's music and ambient sound. It streams them on three channels: a colossus stage's fight list (its battle and pinch music, started and stopped by the fight's own conditions), each square's ambient set (one stream at a time, chosen by the ground under the player) and the event scripts. A look's music, fight_music and sound (ambient.set, a zone, an arena, a cutscene step) change them for a place; this table plays a track on demand and reads them.
+
+== function music.play
+@experimental
+Plays one of the game's tracks by name (or a colossus's name for its fight's music, or a mod's own file as "<mod id>:<track>"), faded in, until music.stop; it holds back the game's fight music meanwhile and goes over a look's music.
+---@param name string
+---@param opts? {volume?: number, fade?: number} volume 0 to 1 (default 1); fade in seconds (default 1, 0 at once).
+---@return true
+
+== function music.stop
+@experimental
+music.play's track fades out over `fade` seconds; the look's music, or the game's, comes back.
+---@param fade? number Seconds; default 1.
+---@return true
+
+== function music.ambient
+@experimental
+Sets the ambient channel (the wind, water and birds of the area) to `level` of the volume the game gives it, reaching it in a straight line over `fade` seconds. The game still picks the streams and its own fades; 1 gives the channel back its full volume. The level holds until changed, under a look and under the water too, and goes back to 1 when the mod is turned off.
+---@param level number 0 to 1.
+---@param fade? number Seconds; default 1.
+---@return true
+
+== function music.define
+@experimental
+Names the mod's music/<track>.ogg, music/<track>.wav or music/<track>.mp3 (the first of them there, in that order) as the track "<mod id>:<track>" and converts it now into the game's own stream (2 channels near 22050 Hz, PS2 ADPCM), so music.play, a look's music, fight_music and sound play it as they play a disc track. The loop comes from these fields, else from the file's tags (a WAV's smpl loop; an OGG's LOOPSTART with LOOPLENGTH or LOOPEND, in samples; an MP3 has none), else the whole file; a loop lasts 1 second or more. A track named in a look or music.play without music.define is converted when first used, with the file's loop. Returns the track's full name. Raises when the file is missing or unreadable.
+---@param track string The file's name in music/ without .ogg, .wav or .mp3.
+---@param opts? {loop?: boolean, loop_start?: number, loop_end?: number} loop false plays it once; loop_start and loop_end in seconds (loop_end default: the file's end).
+---@return string
+
+== function music.get
+@experimental
+The game's stream channels, stream slots and sound packages now, and the mod's layers. Only from on_tick, an observer or a hook.
+---@return aom.MusicNow
+
+== function music.tracks
+@experimental
+Every stream on the disc by name, whether it is resident, and where the game uses it.
+---@return aom.MusicTrack[]
+
+== file terrain
+
+== raw terrain-types
+---What terrain.replace puts in a chip's place.
+---@class aom.TerrainReplace
+---@field x integer The chip's column, 0 to 59 (terrain.chip_at gives the chip under a place).
+---@field z integer The chip's row, 0 to 59.
+---@field group string An asset group of this mod ("name") or another ("mod/name"), from mod.json "groups".
+---@field model? string The model's path in the group, such as "nmo/my_ground.nmo"; default the group's first model.
+---@field collision? string A layout object in the group whose collision stands in for the game's ground under the chip while the chip is near; default none (the game's ground stays).
+---@field layers? integer[] Which detail layers it serves: 0 the near one, 1 the middle ring; default {0, 1}.
+
+---@class aom.TerrainChip
+---@field x integer
+---@field z integer
+---@field layers integer[] The detail layers it serves.
+---@field state "loading"|"ready"|"failed" Ready once its group is loaded; the game takes it the next time the chip streams in.
+---@field loads integer[] {layer 0, layer 1}: times the game streamed the mod's model in.
+---@field unloads integer[] {layer 0, layer 1}: times the game let it go.
+---@field resident boolean[] {layer 0, layer 1}: in memory now.
+---@field collision boolean Its collision piece stands now.
+---@field carved integer The game's ground surfaces taken out under it so far.
+
+---What terrain.place sets in the world.
+---@class aom.TerrainSet
+---@field name string The set's name, to remove it by; placing a name again moves the set.
+---@field group string An asset group of this mod ("name") or another ("mod/name"), from mod.json "groups".
+---@field object string The group's layout object: its model is drawn and its collision stands while the set is near.
+---@field model? string The model's path in the group whose bounds give the chips it covers, such as "nmo/my_arena.nmo"; default the group's first model.
+---@field x number Where the model's origin goes in the world.
+---@field y number
+---@field z number
+---@field yaw? number Degrees about the vertical, 0 faces +z; default 0.
+---@field mode? "replace"|"add" "replace" (the default): the game's chips it covers load empty and the game's ground under them is taken out. "add": the game's chips and ground stay and the set stands on them.
+---@field chips? integer[] {x0, z0, x1, z1}: the chips it covers, in place of those under its model's bounds.
+
+---@class aom.TerrainSetState
+---@field name string
+---@field state "loading"|"ready"|"failed" Ready once its group is loaded.
+---@field error? string Why it failed.
+---@field chips integer[] {x0, z0, x1, z1}: the chips it covers (past the grid: numbers outside 0..59).
+---@field standing boolean Its model and collision are in the world now.
+---@field placements integer Times it was put in the world.
+---@field removals integer Times it was taken away.
+---@field loads integer Chip loads seen under it.
+---@field unloads integer Chip unloads seen under it.
+---@field hidden integer Loads of the game's chips it kept empty ("replace").
+---@field carved integer The game's ground surfaces taken out under it so far.
+---@field resident integer Its chips within the streaming reach now.
+---@field mode "replace"|"add"
+---@field reach number The distance from the camera or the player, the nearer, to its bounds across the ground.
+
+== table terrain
+The open world's streamed ground: the 60 x 60 grid of chips the game loads around the camera, each 100 x 100.
+
+== function terrain.watch
+@experimental
+Logs every chip the game loads and lets go, with its model's triangles, bounds and textures, while on. Only from on_tick, an observer or a hook.
+---@param on boolean
+
+== function terrain.replace
+@experimental
+Serves a model of the mod's in place of a chip's (or in a cell of the grid the game leaves empty), at its detail layers, from the next time the game streams that chip in; with collision, the game's ground under the chip gives way to the mod's while the chip is near. Lasts until restored or the mod unloads. Only from on_tick, an observer or a hook.
+---@param chip aom.TerrainReplace
+
+== function terrain.restore
+@experimental
+Gives a chip (or every chip of this mod) back to the game; its own model returns the next time it streams in. Returns how many chips. Only from on_tick, an observer or a hook.
+---@param x? integer
+---@param z? integer
+---@return integer restored
+
+== function terrain.chips
+@experimental
+This mod's replaced chips and what the game has done with them. Only from on_tick, an observer or a hook.
+---@return aom.TerrainChip[]
+
+== function terrain.place
+@experimental
+Sets a whole arena in the world: one layout object of an asset group (its model and collision, in its own frame) at a place, over every chip its model covers. It stands while any of those chips is within the game's streaming reach (the lighter detail ring's outer edge) and is taken away when none is; "replace" keeps the game's chips there empty and takes out the game's ground under them, and the set stands from the next time one of its chips streams in; "add" stands at once. A set wholly past the 60 x 60 grid stands while the camera is within 400 of it. Sets may not share a chip. Lasts until removed or the mod unloads. Only from on_tick, an observer or a hook.
+---@param set aom.TerrainSet
+---@return integer[] chips {x0, z0, x1, z1}: the chips it covers.
+---@return boolean in_grid False when every chip it covers is past the grid.
+
+== function terrain.remove
+@experimental
+Takes a set (or every set of this mod) out of the world; the game's chips come back as they next stream in. Returns how many sets. Only from on_tick, an observer or a hook.
+---@param name? string
+---@return integer removed
+
+== function terrain.sets
+@experimental
+This mod's sets and what the stream has done with them. Only from on_tick, an observer or a hook.
+---@return aom.TerrainSetState[]
+
+== function terrain.ground
+@experimental
+The height of the first of the world's collision below top (default 4000) at a place, colossi left out, and what it is: "set <name>", "chip <x>,<z>" (a replaced chip's collision) or "game"; nil when nothing answers. Only from on_tick, an observer or a hook.
+---@param x number
+---@param z number
+---@param top? number
+---@return number? y
+---@return string? source
+
+== function terrain.chip_at
+@experimental
+The chip under a place, and its square {x0, x1, z0, z1}. Only from on_tick, an observer or a hook.
+---@param x number
+---@param z number
+---@return integer chip_x
+---@return integer chip_z
+---@return number[] square
+
+== file wildlife
+
+== raw wildlife-types
+---A row of the game's creature table (creatures.kinds).
+---@class aom.CreatureKind
+---@field type integer The row number, what creatures.spawn takes as type.
+---@field kind "lizard"|"bird"|"hawk"|"seagull"|"catfish"|"fish"|"bat"|"turtle"
+---@field name string The row's name, in English, after the game's own: "lizard, wall, model A, normal tail".
+---@field tracked boolean A white-tailed lizard: each one has a flag (gone, tail eaten) the save keeps; a mod's keep theirs for the session only, unless spawned with persist.
+---@field pool integer The manager's pool: 0 (ten creatures at once) or 1 (twenty).
+---@field stage integer The stage that holds its model and brain, loaded while one is out.
+---@field tail_stage? integer A lizard's: the stage of its look once its tail is cut.
+---@field loaded integer How many creatures of the row hold its stage now.
+
+---A creature the game has out now (creatures.list).
+---@class aom.Creature
+---@field obj integer Its object: what creatures.remove takes.
+---@field type integer
+---@field kind string
+---@field name string
+---@field x number
+---@field y number
+---@field z number
+---@field area integer The area whose table holds its spot.
+---@field point integer Its spot in that table.
+---@field spawn? integer The spawn of this or another mod it came from; nil for the game's own.
+---@field tail_cut boolean It was made with its tail already eaten (the cut-tail look).
+---@field white_tail boolean A white-tailed lizard: its tail, eaten, raises the grip gauge.
+---@field flag? integer A white-tail's flag id in its area (what creatures.spawn's flag names).
+---@field tail? integer A lizard's tail, its second object: what creatures.cut_tail and eat_tail also take.
+---@field tail_x? number Where the tail is, with tail_y and tail_z: once landed, the player picks it up standing on it (within 1) with Circle.
+---@field tail_y? number
+---@field tail_z? number
+---@field tail_landed? boolean The cut tail lies on the ground: it can be picked up and eaten.
+---@field model? integer The stage of the model it was made with, when its spawn gave one.
+---@field parked boolean Its spot dropped it: it waits, still loaded, for the manager to unload it or to give it to a spot of the same area and number. Its spawn and point are then the old ones.
+
+---What creatures.spawn takes.
+---@class aom.CreatureSpawn
+---@field kind? "lizard"|"bird"|"hawk"|"seagull"|"catfish"|"fish"|"bat"|"turtle" Default row of the kind; or give type.
+---@field type? integer A row of creatures.kinds.
+---@field white_tail? boolean A white-tailed lizard (row 0, ground, model A, tail A) when no type is given. Its flags are the session's unless persist: its tail grows back and it comes back on a reload, while the grip it gave stays in the save.
+---@field persist? boolean A white-tail's flags kept the game's way: in the game's own tables, which the save keeps (the tail stays eaten, a lost one stays gone, all tails grow back a day after the last was cut, as the game's). Needs flag. The bits stay in the save after the mod is gone; no game lizard reads them.
+---@field flag? integer A white-tail's first flag id in its area, 0 to 63, the same every session (count ids from it); one no game spot and no other mod's white-tail of the area uses. Left out: chosen from 63 down.
+---@field x number
+---@field y number
+---@field z number
+---@field count? integer How many the spot keeps out, 1 to 20 (a white-tail 1 to 8); default 1.
+---@field radius? number How far from the spot they wander or fly; default the kind's.
+---@field height? number The spot's half height (how high birds keep); default the kind's.
+---@field range? number How near the player comes before they are made; default the kind's (80 to 200).
+---@field model? aom.CreatureModel Another look for this spawn's creatures; the brain stays the row's.
+
+---What a spawn's creatures look like (creatures.spawn's model): another row's, or a GameObject's.
+---@class aom.CreatureModel
+---@field type? integer A row of creatures.kinds: its body's skeleton, model and shadow. Its stage stays loaded while the spawn has creatures.
+---@field stage? integer A stage holding the GameObject; or give group.
+---@field group? string An asset group from mod.json "groups": "name" in this mod or "mod/name".
+---@field object? string The GameObject's name, with stage or group. A skeleton other than the row's drops the body's cloth and skeleton blur; the brain still reads the row's node names.
+
+---The small-creatures manager (creatures.state).
+---@class aom.CreatureManager
+---@field active boolean The manager runs (play in the world).
+---@field locked boolean Held off, as in a cutscene: nothing new is made.
+---@field live integer Creatures out now.
+---@field spawns integer This session's mod spawns still out.
+---@field removed integer Game spots a mod has taken creatures from.
+---@field tables integer Area tables a mod has changed.
+---@field areas integer Area tables loaded.
+
+---Agro now (agro.state).
+---@class aom.AgroState
+---@field obj integer
+---@field x number
+---@field y number
+---@field z number
+---@field yaw number Degrees; 0 faces +z.
+---@field speed number Her speed.
+---@field riding boolean The player rides her.
+---@field called boolean The player's whistle is under way (the flag his call motion sets).
+---@field stand_by boolean
+---@field life number
+---@field player_mode string The player's control mode: "RIDING", "RIDING_STAND", "HORSE_CALL", "DEFAULT" and so on.
+
+---Another character as the mount in Agro's place (agro.mount): a game character (object, stage, motion_stage) or a mod's own model (group, object).
+---@class aom.MountSpec
+---@field object string The character's GameObject name, such as "LEO" (Celosia) or an import's object ("BOXMOUNT_P").
+---@field stage? integer The stage that holds the character (Celosia: 278). Not with group.
+---@field motion_stage? integer The stage that holds its motions (Celosia: 260); loaded first. Not with group.
+---@field group? string A mod's asset group holding the model and its motions (mod.json "groups"; "mod/name" for another mod's): an imported model (tools/import_gltf.py) whose motions keep their root travel (the map's "root_motion"), since the game moves the mount by it.
+---@field control? string "colossus": the mount moves as the character moves in its own fight, on its own motions only: the next motion, the pose it is taken at and the blend into it are the rows of its own motion orient table (orient), the pad asking for the keys its fight's AI sends (keys); its travel and its turns are its motions' own. Agro stands under it while ridden; nobody riding, her whistle answer and her walk to the player ask for its walk, run and turns. "motions" (the default): each horse motion plays the character's motion from map or gaits, and the controller runs on those.
+---@field orient? string control = "colossus": the character's motion orient sheets (SH_MotionOrient<name>), comma between, such as "CERBERUS,CERBERUS_ALWAYS" (Cenobia).
+---@field idle? string control = "colossus": the motion it starts in and stands in.
+---@field walk? string control = "colossus": the motion that stands for its walk (its speed and stride).
+---@field run? string control = "colossus": the motion that stands for its run.
+---@field back? string control = "colossus": its backing-up motion, if it has one.
+---@field keys? table<string, string> control = "colossus": the keys of its orient table the pad asks for, by what they do: go (walk on), faster (the walk's step into the run), run (into the run at once), slower (one speed down at the step's end), stop (stop at once), turn_l, turn_r (turning while moving), spot_l, spot_r (turning on the spot), back (backing up), hit (the charge meeting a wall). Each is "#n", row n of the game's orient keys, or an exported key's name; go and stop are needed.
+---@field speeds? table<string, number> control = "colossus": motion = its play speed (the motion speed its fight plays it at); a motion left out plays at 1.
+---@field charge? table control = "colossus": the charge, {button, motion, speed, time, nodes, radius}: the pad button that starts it (default "l3", which nothing of the rider's or Agro's answers while riding; l2, r2, l1, r1, triangle, circle, cross, square, select, l3, r3, start, up, right, down, left), the motion it charges in (its run), its play speed and length in seconds, then the stop key; the nodes (names) the blow that breaks ruins (CERBERUS_BREAKS_STRUCTURE's kind, as in Cenobia's fight) is sent from while it runs, and their reach in model units.
+---@field map? table<string, string> Horse motion = the character's motion, by animation name: "uma_walk" = "walk_1" names horse_A_uma_walk and the character's own <model>_A_walk_1 (or a whole file name, or an imported motion's name). Wins over gaits.
+---@field gaits? table<string, string> Gait = the character's motion, each naming every horse motion of that gait: idle, walk, canter, gallop, stop (left out: idle's), turn_l, turn_r, back (left out: walk's), jump, fall.
+---@field hold? string The character's motion every unmapped horse motion plays. Default "stand".
+---@field hold_additive? string The character's additive motion every unmapped horse additive layer (add_, adds_) plays. Default "add_insight_dummy", else "add_common_reaction" (an import's additive slot, its rest pose).
+---@field seat? string The skeleton node the rider sits on. Default "Bone_KOSI" (the body root, mid-back on the horse rig). An import's node is the target node its seat joint was mapped to.
+---@field seat_offset? number[] {x, y, z} from that node: x to the side, y up, z forward in the mount's root frame, in the character's model units (scaled with the mount).
+---@field scale? number The mount's size. Left out: the horse's root height divided by the character's, so its back sits where Agro's does and her ground and mounting reach hold (Celosia and Cenobia: about 0.72). At their own size they cannot be mounted.
+---@field speed? number The mount's travel: a scale on its motions' own travel where the game moves the horse by it (her root dynamics), 1 = as the motions go. Over 0.05, at most 10. The gaits' play speed, the turns and the jumps' heights stay the motions'. With control = "colossus" it scales its motions' play speed, so the feet stay planted.
+---@field bridle? boolean Agro's bridle and reins on the mount. Left out: on only when the mount's skeleton carries the horse's nodes, by number and name (the bridle is drawn on them); Celosia and an import from Dormin's form do not. On a mount of another skeleton the reins are anchored to its nodes of the same names (Agro's head) and the bit, a rigid piece drawn by node number, is hidden. Agro always has hers back after agro.unmount.
+---@field bridle_fit? number[] {x, y, z}: where the reins meet the mount's head, in its head node's frame and model units (the right rein; the left mirrors x). From there each rein lies on the mount's own model, over its head and neck, to the rider's hands, its pieces as long as their span. Celosia: {0.28, -0.41, -0.65}, the corners of her mouth.
+
+---The mount (agro.mount_state).
+---@class aom.MountState
+---@field state string "off", "loading", "ready" or "failed".
+---@field object? string The character, while loading or ready.
+---@field reason? string Why it failed.
+---@field obj? integer The mount's object.
+---@field mapped? integer Horse animations that play a mapped motion.
+---@field held? integer Horse animations that play the hold.
+---@field horse_motions? integer Horse animations in all.
+---@field motions? integer The character's loaded motions.
+---@field seat_node? integer The seat node's index, -1 when the skeleton has none of that name.
+
+== table creatures
+The small creatures the game makes near the player: lizards (the white-tailed ones too), birds, hawks, seagulls, fish, bats and the turtle. Each comes from a spot in its area's table, made when the player comes near and unloaded when he leaves; a mod's creature is one more spot, made and run by the game's own manager. Not while co-op is on.
+
+== function creatures.kinds
+@experimental
+The game's creature table, row by row. Only from on_tick, an observer or a hook.
+---@return aom.CreatureKind[]
+
+== function creatures.list
+@experimental
+The creatures out now, every one or those within r of (x, z). Only from on_tick, an observer or a hook.
+---@param x? number
+---@param z? number
+---@param r? number
+---@return aom.Creature[]
+
+== function creatures.spawn
+@experimental
+Adds a spot where the game makes creatures of a kind when the player comes near. The spot must be in an area whose table is loaded (near the player). Returns the spawn's id. Only from on_tick, an observer or a hook.
+---@param spawn aom.CreatureSpawn
+---@return integer id
+
+== function creatures.despawn
+@experimental
+Removes a spawn of this mod; its creatures are unloaded the way the game unloads them. Only from on_tick, an observer or a hook.
+---@param id integer
+---@return true
+
+== function creatures.remove
+@experimental
+Takes one creature away: its spot keeps one fewer out until creatures.restore or the mod unloads. Only from on_tick, an observer or a hook.
+---@param obj integer
+---@return true
+
+== function creatures.cut_tail
+@experimental
+Cuts a lizard's tail as an arrow on it does: the lizard falls, the tail drops and lands, and can then be eaten. Takes the lizard or its tail. Only from on_tick, an observer or a hook.
+---@param obj integer
+---@return true
+
+== function creatures.eat_tail
+@experimental
+The player eats a cut tail that has landed, through the game's own reward (a white tail raises the grip gauge and refills it), the pick-up and the eating motion left out (the player picks one up himself standing on it with Circle). Takes the lizard or its tail. Only from on_tick, an observer or a hook.
+---@param obj integer
+---@return true
+
+== function creatures.restore
+@experimental
+Undoes this mod's spawns and removals. Returns how many. Only from on_tick, an observer or a hook.
+---@return integer
+
+== function creatures.state
+@experimental
+The manager's state. Only from on_tick, an observer or a hook.
+---@return aom.CreatureManager
+
+== table agro
+Agro, the horse.
+
+== function agro.state
+@experimental
+Where Agro is and what she does, or nil when she is not in the world. Only from on_tick, an observer or a hook.
+---@return aom.AgroState?
+
+== function agro.node
+@experimental
+Where a node of her skeleton is in the world as drawn this frame, by name ("Bone_HEAD"); the mount's skeleton while another character is the mount. Nil when she is not in the world or has no node of that name. Only from on_tick, an observer or a hook.
+---@param name string
+---@return number? x
+---@return number? y
+---@return number? z
+
+== function agro.call
+@experimental
+The player whistles for her: a press of the whistle button on foot, which runs his call motion; she comes toward him the way she answers a whistle. Refused while he is not on foot on the ground. Only from on_tick, an observer or a hook.
+---@return true
+
+== function agro.place
+@experimental
+Puts her at a place, facing yaw degrees. Not while the player rides her. Only from on_tick, an observer or a hook.
+---@param x number
+---@param y number
+---@param z number
+---@param yaw? number
+---@return true
+
+== function agro.mount
+@experimental
+Makes another character the mount in Agro's place, a game character read from the player's own game or a mod's own imported model: Agro is made again with its skeleton, model and motions, and stays a horse to the game (her riding controls, whistle, tables and collision). Each horse motion plays the character's motion map or gaits name. The rider sits on the seat node. Loads over the next frames (agro.mount_state). One mount at a time; not while the player rides. Undone by agro.unmount or when the mod is turned off. Only from on_tick, an observer or a hook.
+---@param spec aom.MountSpec
+---@return true
+
+== function agro.unmount
+@experimental
+Puts Agro back. Only from on_tick, an observer or a hook.
+---@return true
+
+== function agro.mount_state
+@experimental
+The mount's state. Only from on_tick, an observer or a hook.
+---@return aom.MountState
+
+== file water
+
+== raw water-types
+---A water body: an area on the ground and a surface height. The area is a box (x, z, w, d), a circle (x, z, r) or a polygon (points), in world units (arena-local in arena.enter's water).
+---@class aom.WaterBody
+---@field y number The surface's height in the world.
+---@field x? number The centre of a box or a circle.
+---@field z? number
+---@field w? number A box's size along x (with d).
+---@field d? number A box's size along z.
+---@field r? number A circle's radius.
+---@field points? number[][] A polygon's corners, {{x, z}, ...}, 3 to 256, in order round it.
+---@field current? number[]|{dir: number, speed: number} How the water carries a swimmer: {x, z} in units a second, or a heading in degrees (0 is +z, 90 is +x) and a speed.
+---@field bed? "lake"|false "lake": the ground under the surface inside the area takes the material of the game's lake beds, so the splashes, bubbles and sounds that depend on the ground play as at the game's lakes; footsteps wading there change with it. Left out or false: the covered ground keeps its own.
+---@field surface? aom.WaterSurface The model drawn as the water's surface, scaled to the area.
+---@field underwater? aom.AmbientLook|false The look while the camera is under the surface, as ambient.set takes it (blend default 0.1 s); left out: `{use = "underwater"}`, the game's look under Pelagia's lake; false: none. While a look holds, the game is under water as under its own lakes: its in-water sound, echo and muffled effects.
+
+---The model a water body draws as its surface: a layout object one unit across (x and z), centred on its origin at height 0, as `tools/make_arena_gltf.py --water` writes one and `tools/import_gltf.py --arena` imports it. It is placed as placed.add places one, at the area's centre and the surface's height, scaled to the area (a polygon's bounding box); it goes with the body. `{lake = true}` alone draws the game's own lake surface (its water colour, its two scrolling ripple layers, its reflection and refraction) scaled over the area.
+---@class aom.WaterSurface
+---@field object? string The layout object's name; left out with `lake = true`: the game's own lake surface, fitted to the area's bounding box.
+---@field lake? boolean|"pelagia"|"avion"|"hydrus" The game's lake material: its textures' stages are held while the body exists, so the game's lake textures draw wherever the player is (an object imported with the lake material, aom_water "lake", draws them by name). "pelagia" or "avion": that lake's whole set of layers, its fourth ripple layer's stage held too; it takes an object imported with aom_water "pelagia" or "avion" (the game has no placeable surface with them). With "pelagia" the textures of Pelagia's part of the map are held too, so its water colour draws anywhere.
+@deprecated "hydrus": "pelagia", removed in API 3
+---@field texture_stages? integer[] Up to 8 game stages held while the body exists, so the game textures the object draws by name (tools/import_gltf.py's aom_game_texture) are loaded; the surface is placed once they are.
+---@field group? string An asset group of this mod ("name") or another ("mod/name").
+---@field stage? integer The game's stage that holds the object, for one of the game's.
+---@field part? string The part's name; default the part `index` gives.
+---@field index? integer The part's number, from 1; default 1.
+
+---One entry of water.list.
+---@class aom.WaterInfo
+---@field name string
+---@field mod string The mod that added it.
+---@field kind "box"|"circle"|"polygon"
+---@field y number
+---@field current number[] {x, z} in units a second.
+---@field surface? string Its surface model's placed id, once placed.
+
+---What water.state returns: the player's water as the game holds it.
+---@class aom.WaterState
+---@field in_water boolean The game's waterIn: the player is in water, the game's or a mod's.
+---@field surface number The surface the game took last.
+---@field depth number From the surface to the ground under it.
+---@field intrusion number How far the player's feet are under the surface.
+---@field x number The player's place.
+---@field y number
+---@field z number
+---@field mode string The player's control mode, as colossus.player's ("SWIM", "SWIM_MOVE" while swimming).
+---@field body? string The mod body the player is in, when the surface is one.
+
+== table water
+Water bodies of a mod's own: lakes, pools and rivers. The game finds water with one question (is there a surface over this point?), and a body answers it where the game's own water does not, so falling in and swimming are the game's own code. The first body loads the player's swim motions (a few seconds). A body draws its `surface` model when it names one, in the game's water-surface layer when the model's material is marked water, and gives the view under its surface an `underwater` look. Splashes, ripples and other effects that look for the surface find the body too.
+
+== function water.add
+@experimental
+Adds or replaces the body `name`, with its surface model and its underwater look. Where the game's own water is, the game's answers first; where bodies overlap, the higher surface.
+---@param name string
+---@param body aom.WaterBody
+---@return true
+
+== function water.remove
+@experimental
+Removes this mod's body `name`, its surface model and its underwater look; true if there was one.
+---@param name string
+---@return boolean
+
+== function water.clear
+@experimental
+Removes every body this mod added; the count removed.
+---@return integer
+
+== function water.list
+@experimental
+Every body, whichever mod added it.
+---@return aom.WaterInfo[]
+
+== function water.at
+@experimental
+The surface of the mod body over (x, z) and its name; nil where there is none.
+---@param x number
+---@param z number
+---@return number? y
+---@return string? name
+
+== function water.state
+@experimental
+The player's water as the game holds it.
+---@return aom.WaterState
+
+== file player
+
+== raw player-types
+---The player's numbers as player.get returns them: the game's own value where no mod set one. Every name here except hp, grip and mode is one player.set takes.
+---@class aom.PlayerValues
+---@field grip_max number The grip gauge's size (game work 12; a lizard tail raises it, 100 at a New Game). A save keeps the game's, never a mod's.
+---@field hp_max number The life's size (game work 11). A save keeps the game's, never a mod's.
+---@field grip_drain number The factor on every grip loss: holding on, a colossus's shake (1).
+---@field grip_recover number The factor on the grip coming back (1).
+---@field grip_empty_wait number Seconds the grip stays at nothing once it runs out (3).
+---@field breathless_hp number At or below this life the player gasps (50).
+---@field sword_charge_time number Seconds the sword's charge takes to full power (1.83), at the stab's own motion speed: the stab charged while gripping.
+---@field bow_charge_time number Seconds the bow's draw takes to full power (0.73); an arrow's straight flight is its range times the cube of the draw.
+---@field jump_charge_time number Seconds a charge of the game's jump-up motions takes (1): triangle held while gripping.
+---@field fall_damage_min number A fall no longer than this does no damage.
+---@field fall_damage_max number A fall this long or longer kills; between the two the life lost grows to 100.
+---@field hp_regen number Life back each second once hp_regen_delay has passed.
+---@field hp_regen_delay number Seconds after a hit before the life comes back.
+---@field bow_speed number An arrow's speed in km/h (also the whistling arrow's); units a second are speed / 3.6.
+---@field bow_range number How far an arrow flies straight before it starts to fall, at full draw; also the reach of the bow's sight.
+---@field harpoon_speed number
+---@field harpoon_range number
+---@field explosive_speed number The explosive arrow's.
+---@field explosive_range number
+---@field arrow_gravity number How fast a falling arrow drops, units a second squared (the game's 14.7); every kind of arrow.
+---@field jump_height number The jump's rise, times the game's (1): the take-off's upward speed times its square root.
+---@field motion_speed number Every motion of the player, times (1): run, climb, swing, everything, through the game's own motion play ratio.
+---@field run_speed number The same ratio while the player runs (mode RUN), times motion_speed.
+---@field climb_speed number The same ratio while the player grips or hangs (modes GRIP*, HANG*), times motion_speed. Grip drains by the second, so a faster climb costs less grip a metre.
+---@field sword_damage number The weight a sword hit takes off a weak point, times (1).
+---@field bow_damage number An arrow's, times; an arrow still cannot take a colossus below 80 % of its life.
+---@field harpoon_damage number The harpoon's, times; it still cannot finish a colossus.
+---@field explosive_damage number The explosive arrow's, times; it still cannot finish a colossus.
+---@field hp number The life now (read only).
+---@field grip number The grip now (read only).
+---@field mode string The player's control mode, as colossus.player's (read only).
+---@field motion string The animation the player's motion plays now, by its file's name, such as "player_A_stand"; "" when it has none (read only).
+
+---One arrow of player.arrows.
+---@class aom.PlayerArrow
+---@field kind "bow"|"harpoon"|"whistling"|"explosive"
+---@field state integer The game's arrow state: 0 flying, 1 bounced off, 2 or 5 stuck, 6 sinking in water, 8 falling.
+---@field x number
+---@field y number
+---@field z number
+---@field vx number Its velocity, units a second.
+---@field vy number
+---@field vz number
+---@field age number Seconds since the shot.
+---@field straight number Seconds it flies straight before it starts to fall (its range over its speed, times its draw).
+---@field power number The draw it was shot with.
+---@field dropping boolean It has started to fall.
+---@field in_water boolean
+
+---One item of player.items.
+---@class aom.PlayerItem
+---@field name string The name player.give, take and equip take.
+---@field number integer The game's item number.
+---@field kind "mask"|"cloak"|"weapon"|"other"
+---@field owned boolean The player has it (it shows in the item menu).
+---@field equipped boolean Ticked in the item menu: worn, or in the weapon cycle.
+---@field held boolean The weapon in the player's hand.
+---@field by? string The mod whose give or take holds it.
+
+---What player.motions takes: the names of defs in one of the mod's asset groups.
+---@class aom.PlayerMotions
+---@field group string The asset group (mod.json "groups"), this mod's ("name") or another's ("mod/name").
+---@field orient string Its ph_motion_orient: the transitions into, between and out of the new motions, tried before the game's own when they name the player's current motion and the requested key.
+---@field motions string Its ph_motion_def: the new motions.
+---@field modes? string Its control-mode def: the control modes the new transitions and rows name.
+---@field replace? table<string, integer> A game control mode (its cell name, "ControlMode_PLAYER_RIDING") = the row of modes (from 1) the game's control walk reads in its place: a copy of the game's row on a list with the mod's rows added. A row's key must be a motion-orient-def DEFAULT row that is not a MotOriKind_* cell: the walk does a cell's own work (a turn, a mode change) in place of a motion request.
+
+---What player.rest_spot takes: where the resting player's root goes (on a seat's top: the pose sits on it) and the way his body faces, toward his feet.
+---@class aom.RestSpot
+---@field x number
+---@field y number
+---@field z number
+---@field yaw number Degrees, 0 faces +z and 90 faces +x. He gets up facing it.
+---@field reach? number How near his root must stand to it across the ground, more than 0 and at most 10; default 1.5. His height may differ from it by 1.5 at most.
+
+---What player.motion_state reports.
+---@class aom.PlayerMotionState
+---@field state "off"|"loading"|"ready"|"failed"
+---@field motion? integer The row of the mod's motions the player plays now (from 1).
+---@field frame number The current motion's frame.
+---@field mode? integer The row of the mod's control modes the player is in (from 1).
+---@field entered integer How many times the player has entered one of the mod's motions.
+---@field reason? string Why it failed.
+
+== table player
+The player's abilities: the game's own numbers for grip, life, falls, jumps, charges and arrows, read and set; and the game's items, given, taken and equipped through the game's own item path. A value a mod sets holds until player.reset or until the mod is turned off, then the game's comes back. A save never holds what a mod set or gave: keep it in the mod's saved state (mod.save_state) and set it again in mod.on_state_loaded.
+
+== function player.get
+@experimental
+Every value as the game holds it now.
+---@return aom.PlayerValues
+
+== function player.set
+@experimental
+Sets one value (name and value) or several ({name = value, ...}). It holds where the game reads it, written back each tick; a value the game itself changes meanwhile (a lizard tail's grip) becomes the game value reset puts back.
+---@param name string|table<string, number>
+---@param value? number
+---@return true
+
+== function player.reset
+@experimental
+Puts the game's own back: one value, one item this mod gave, took or equipped, or with no name everything this mod set, gave, took or equipped; the count reset.
+---@param name? string
+---@return integer
+
+== function player.arrows
+@experimental
+The arrows the game is flying or has stuck.
+---@return aom.PlayerArrow[]
+
+== function player.items
+@experimental
+Every item a mod can give, take or equip, with what the player has.
+---@return aom.PlayerItem[]
+
+== function player.give
+@experimental
+The player owns the item, as a Time Attack reward makes it owned: it shows in the item menu, unticked. Masks: shaman_mask, strength_mask, power_mask, titans_mask; cloaks: shaman_cloak, strength_cloak, deception_cloak; weapons: bow, sword, explosive_arrow, whistling_arrow, harpoon, sun_sword, queens_sword; others: cloth, colossus_eye, fruit_map, lizard_stone. The game's item number works too. Not during a Time Attack. It holds until the mod is turned off, a New Game or a load; a save never holds it.
+---@param item string|integer
+---@return true
+
+== function player.take
+@experimental
+The player no longer owns the item, nor wears it; the weapon in the player's hand cannot be taken. It holds as give does.
+---@param item string|integer
+---@return true
+
+== function player.equip
+@experimental
+Ticks an owned item as the item menu does (on defaults to true): a mask or cloak is worn at once and unticks the others of its kind; a weapon joins the weapon cycle. false unticks it; the weapon in the hand cannot be unticked.
+---@param item string|integer
+---@param on? boolean
+---@return true
+
+== function player.motions
+@experimental
+New player motions from the mod's asset group, played through the game's own transition and control tables; nil takes them off. Loads the group over the next frames (player.motion_state). One mod at a time; only while the player is in the world. Off when the mod is turned off.
+---@param spec aom.PlayerMotions|nil
+---@return boolean
+
+== function player.motion_state
+@experimental
+Whether player.motions is up, and which of its motions and control modes the player is in.
+---@return aom.PlayerMotionState
+
+== function player.rest_spot
+@experimental
+Declares a place where the game's action button lays the player down to rest: standing within its reach in the normal standing mode, with no colossus in the world, the press is the spot's (he does not raise his sword): he is put on the spot and rests as he sleeps at the shrine, in the game's own sleep motions and control mode; a stick push or any button gets him up. Nothing happens while he runs, swims, climbs, rides or fights, and the button elsewhere keeps its own meaning. nil removes the spot; a name again moves it. The spots go when the mod is turned off.
+---@param name string 1 to 64 characters.
+---@param spot? aom.RestSpot
+---@return true
+
+== function player.resting
+@experimental
+The spot the player rests on now, its phase ("lying" while the sleep plays, "getting_up" once a push or button wakes him) and the mod that declared it; nothing when he rests on no spot.
+---@return string? name
+---@return "lying"|"getting_up"|nil phase
+---@return string? mod
+
+== file photo
+
+== raw photo-types
+---A filter for photo mode's Filter list: one of the game's filters with the Colour tab's controls on top of the player's own (exposure added, contrast and saturation multiplied, temperature and tint added). A field left out is neutral.
+---@class aom.PhotoFilter
+---@field id string 1 to 32 letters a-z, digits and _; unique within the mod.
+---@field name string|table<string, string> The name in the list: one text, or one per language code (en fr de it es ja), "en" required and shown where a language has none.
+---@field base? "none"|"black_and_white"|"sepia"|"high_contrast"|"warm"|"cold" The game's filter it starts from (none).
+---@field exposure? number EV, -2 to 2 (0).
+---@field contrast? number Percent, 0 to 200 (100).
+---@field saturation? number Percent, 0 to 200 (100).
+---@field temperature? number -100 (cold) to 100 (warm) (0).
+---@field tint? number -100 (green) to 100 (magenta) (0).
+
+---A preset for photo mode's Preset list, in the panel's own units; each number is rounded to the panel's step. A field left out loads at the panel's default (zoom 1, the camera's own view). The hiding toggles are not part of a preset.
+---@class aom.PhotoPreset
+---@field id string 1 to 32 letters a-z, digits and _; unique within the mod.
+---@field name string|table<string, string> As aom.PhotoFilter's name.
+---@field zoom? number The zoom, 0.5 to 4: 1 is the game camera's own view, higher zooms in. The panel's steps are 0.1 up to 1, 0.2 up to 2, 0.5 up to 4.
+---@field roll? number Degrees, -90 to 90.
+---@field speed? number The camera speed: 0.25, 0.5, 1, 2 or 4.
+---@field aspect? "screen"|"16:9"|"4:3"|"3:2"|"1:1"|"4:5"|"9:16"|"1.85:1"|"2.39:1"
+---@field exposure? number EV, -2 to 2.
+---@field contrast? number Percent, 0 to 200.
+---@field saturation? number Percent, 0 to 200.
+---@field temperature? number -100 to 100.
+---@field tint? number -100 to 100.
+---@field filter? string The game's filter (as aom.PhotoFilter's base), a filter this mod added before the preset (its id), or another mod's as "<mod id>/<filter id>" (None while that mod is off).
+---@field bloom? number Percent of the game's glow, 0 to 200.
+---@field fog? number Percent of the game's fog, 0 to 200.
+---@field dof? boolean Depth of field.
+---@field focus? number|"infinity" Metres: 1, 2, 3, 5, 8, 12, 20, 30, 50, 80 or 120, or "infinity".
+---@field vignette? number Percent, 0 to 100.
+---@field grain? number Percent, 0 to 100.
+---@field size? number The photo size: 1 (screen), 2 or 4.
+
+== table photo
+Photo mode's filters and presets added by mods, and whether photo mode is open. A filter follows the game's own in the Filter list, a preset the player's own in the Preset list; the player can load a mod's preset and save it as new, never overwrite or delete it. Both leave the lists when the mod is turned off. A definition with a mistake is refused with a line in the mod's log and nil, why; the mod keeps running.
+
+== function photo.add_filter
+@experimental
+Adds a filter to photo mode's Filter list, after the game's own; true, or nil and why it was refused.
+---@param def aom.PhotoFilter
+---@return true|nil ok
+---@return string? why
+
+== function photo.add_preset
+@experimental
+Adds a preset to photo mode's Preset list, after the player's own; true, or nil and why it was refused.
+---@param def aom.PhotoPreset
+---@return true|nil ok
+---@return string? why
+
+== function photo.is_open
+@experimental
+Whether photo mode is open now. The game is frozen while it is, and so is on_tick: on_tick always reads false.
+---@return boolean
+
+== file placed
+
+== raw placed-types
+---One of the open world's placed objects, as placed.near gives it.
+---@class aom.PlacedObject
+---@field id string "<stage>#<row>" for the game's (the reader's stage and row), "add:<n>" for one a mod added.
+---@field object string Its GameObject's name (the game's), or the layout object's or breakable's (an added one).
+---@field kind string "layout", "lws orient" (the breakable ruins among them), "script animation", "script character", ...; "breakable" for an added breakable; "" for a hidden row.
+---@field def string The def it shows.
+---@field part string The def's part (a model's or a collision's name).
+---@field x number Where it stands now (a hidden row: where it stood).
+---@field y number
+---@field z number
+---@field hidden boolean Hidden by this mod.
+---@field moved boolean Moved by a mod.
+---@field added boolean Added by a mod.
+---@field resident boolean Placed in the world now.
+---@field breakable boolean placed.destruct can break it.
+---@field broken boolean Broken by a mod (placed.destruct, or an added one a blow broke).
+---@field script boolean Made by its area's script, not by the layout (the row's create flag is 0): placed.hide turns its display off, placed.move is refused.
+---@field shown boolean Its access switch is on (drawn and colliding); false while hidden by placed.hide or by the game's own script.
+---@field story_flag boolean The story's own flag for one of the game's objects, read only: set for a ruin the story broke (it is placed broken). A mod cannot set it, and while a mod has broken a ruin the flags of that stage's ruins are kept as they were.
+
+---What placed.move takes.
+---@class aom.PlacedPlace
+---@field x number
+---@field y number
+---@field z number
+---@field rot? number[] {x, y, z} Euler degrees as the game's rows hold them (y turns it); default as it was.
+
+---What placed.add takes.
+---@class aom.PlacedAdd
+---@field object string The def's name: a layout object's, the game's (with `stage`) or one of an asset group's (with `group`); a breakable's or a save altar's lws orient def, such as "RUINS_WALL_C" (with `stage`) or "CHECK_NML"; a script animation's, such as "HOME_EFF" or the waves' "WAVE_LWS"; or a script character's, such as the girl's "GIRL_A".
+---@field part? string The part's name; default the part `index` gives.
+---@field index? integer The part's number, from 1; default 1.
+---@field stage? integer|string The game's stage that holds the def (it is loaded while the object stands): its number, such as 364 for Cenobia's ruins or placed.stage_at's for a ground piece (the waves), or a name the game itself names a stage by (a StageData_<name> symbol, such as "PLAYER_BATTLE_END_MOT"; an area's ground pieces have none). Left out, the def must be resident already (the shrine's girl and altar are, in the shrine).
+---@field group? string An asset group of this mod ("name") or another ("mod/name"), from mod.json "groups".
+---@field x number
+---@field y number
+---@field z number
+---@field rot? number[] {x, y, z} Euler degrees as the game's rows hold them; default {0, 0, 0}.
+---@field scale? number Default 1.
+---@field broken? boolean A breakable placed already broken, as a loaded save shows one; default false.
+---@field companions? boolean true: also the rows the game's layout makes on a row of the same def (the girl's head and hair), from a stage laid out now; default false.
+---@field breaks_by? aom.PlacedAttack[] A breakable the player's attacks break, as placed.breaks_by sets; default none.
+
+---A kind of the player's attack a breakable can take: "sword" (a blow of the sword in hand) or "arrow" (any of the player's arrows: the bow's, the harpoon, the whistling and the explosive arrow, and the explosive arrow's burst).
+---@alias aom.PlacedAttack "sword"|"arrow"
+
+---What placed.destruct takes.
+---@class aom.PlacedDestruct
+---@field instant? boolean Shown broken at once, without the falling pieces; default false.
+---@field radius? number The reach of the breaking blow around the object's foot; default 1.
+
+---One change to the world, as the workbench's World object item saves it in data/placement.json and placed.apply takes it: with `id`, one of the game's objects hidden (hide), moved (x, y, z, rot) or broken (broken); with `object`, an object added (placed.add's fields).
+---@class aom.PlacedChange
+---@field id? string One of the game's objects, "<stage>#<row>" as placed.near gives it.
+---@field hide? boolean The game's object taken out of the world.
+---@field broken? boolean A breakable broken (the game's: shown broken at once; an added one: placed broken).
+---@field object? string An object to add, as placed.add's `object`.
+---@field part? string
+---@field index? integer
+---@field stage? integer|string
+---@field group? string
+---@field x? number Where it stands: an added object's place, or where the game's object is moved to.
+---@field y? number
+---@field z? number
+---@field rot? number[] {x, y, z} Euler degrees.
+---@field scale? number An added object's scale; default 1.
+
+---@class aom.PlacedAdded
+---@field id string
+---@field area string The area layout it streams with, such as "F4_COMMON_LAYOUT".
+---@field kind string "layout", "lws orient", "script animation" or "script character": the def's kind, "" until it is found.
+---@field placed boolean Standing in the world now.
+---@field placements integer Times it was placed.
+---@field removals integer Times it was taken away (its area streamed out, or restored).
+---@field state "loading"|"ready"|"failed"
+---@field error string Why it failed, or "".
+---@field breakable boolean A breakable (ScriptLwsorientObjDef), not a layout object.
+---@field broken boolean Broken: by placed.destruct, by a blow that breaks structures, or added broken. Keep it in mod.save_state to keep it broken.
+---@field companions integer The rows added with it (the girl's head and hair: 2).
+
+== table placed
+The open world's placed objects: the rows of each area's stage layouts (save altars, shrine pieces, statues, breakable ruins, waves, the far slow models), placed as the game streams the areas in.
+
+== function placed.watch
+@core
+Logs every placed object the game creates and lets go, with its stage, row, def and place, while on.
+---@param on boolean
+
+== function placed.near
+@core
+The objects within radius (default 150) of a place on the ground, and true when more are there than one call returns.
+---@param x number
+---@param z number
+---@param radius? number
+---@return aom.PlacedObject[] objects
+---@return boolean more
+
+== function placed.hide
+@core
+Takes one of the game's objects (with its collision) out of the world now and each time its area streams in again, until restored or the mod unloads. One its area's script makes (placed.near's `script`, such as a time-attack reward's take object HOME_ITEM<n>_GET_OBJ, made while the player takes the reward at the shrine's spring) is hidden as the game's own scripts hide one, by its display switch, each time the game makes it; a sprite has none and is refused.
+---@param id string
+
+== function placed.move
+@core
+Puts one of the game's objects somewhere else, now and each time its area streams in again, until restored or the mod unloads. One its area's script makes is refused: the script sets its place.
+---@param id string
+---@param place aom.PlacedPlace
+
+== function placed.add
+@core
+Adds an object to the world as the game places one: a layout object (model and collision, the game's or a mod's own imported model), a breakable or a save altar, a script animation (the waves) or a script character (the girl). It stands while the area it is in is streamed in, until restored or the mod unloads. Returns its id. With `companions = true` it brings the rows the game's layout makes on a row of the same def (the girl's head and hair), when a stage laid out now holds such a row; an altar's save script and cameras are rows of their own that the layout does not tie to it, so they are never added.
+---@param object aom.PlacedAdd
+---@return string id
+
+== function placed.stage_at
+@experimental
+The stage number of the ground piece at a place, as the game's stream finds the pieces around its camera (getSegmentIndexFromCoords on the place's cell, for the world's current segment variation), or nil where that variation has no piece. placed.add's `stage` takes it: the waves (WAVE_LWS) are defined in the ground pieces along the shrine's south edge, the shore under the long bridge, which stand only while the player is outside the shrine (inside the hall the shrine's square holds only its four middle pieces, and stage_at answers nil elsewhere in it).
+---@param x number
+---@param z number
+---@return integer? stage
+
+== function placed.destruct
+@experimental
+Breaks a breakable: one this mod added, or one of the game's standing now. The game's breaking blow plays its fall and swaps its collision; it stays broken each time its area streams in, until restored or the mod unloads. The story's own flags are left as they were, for this ruin and every ruin of its stage, until this mod restores everything. Returns true the first time. When the fall's motion is in a stage not loaded (Cenobia's poles outside her fight), that stage is loaded first and held until this mod restores everything, and a note says so; the fall plays once it is in (a blow that breaks structures waits the same way). A ruin that stands again after a blow (Cenobia's poles: a swing first) gets the blow again. Cenobia's tower is three objects at one place, the whole tower and its two halves (RUINS_TOWER_C2, _L, _R); each breaks by its own id. Where the area's own ground holds a copy of the ruin (Cenobia's wall C2_SUB_COMMON_LAYOUT#24), its place stays blocked after the break, as it does in the colossus's own fight.
+---@param id string
+---@param options? aom.PlacedDestruct
+---@return boolean
+---@return string? note
+
+== function placed.breaks_by
+@experimental
+Lets the player's sword or arrows break a breakable, as placed.destruct does, the moment a blow or an arrow (out of the water) meets it, or an explosive arrow's burst reaches it: one this mod added, or one of the game's by its id (also each time its area streams in again). The game's own ruins never break by the player's attacks (the sword and the arrows glance off them); this is the mod's choice. nil or {} turns it off; placed.restore does too.
+---@param id string
+---@param kinds? aom.PlacedAttack[]
+
+== function placed.apply
+@core
+Makes each change of a list, such as the `objects` the workbench saves in data/placement.json: hide, move or break one of the game's objects, or add one. Returns the id each change made or changed ("add:<n>" for an added object), and the error of each change that failed, by the list's index; the others are made.
+---@param changes aom.PlacedChange[]
+---@return table<integer, string> ids
+---@return table<integer, string> errors
+
+== function placed.restore
+@core
+Undoes one change or added object (by id), or all of this mod's. Returns how many.
+---@param id? string
+---@return integer restored
+
+== function placed.ground
+@core
+The height of the first of the world's collision (placed objects and the ground; colossi left out) straight below a place, from top (default 4000) down; nil when nothing is there. Under a roof, give a top below it.
+---@param x number
+---@param z number
+---@param top? number
+---@return number?
+
+== function placed.ray
+@core
+The first point of the world's collision (placed objects and the ground; colossi left out) on the segment from one place to another, or nil.
+---@param x0 number
+---@param y0 number
+---@param z0 number
+---@param x1 number
+---@param y1 number
+---@param z1 number
+---@return number? x
+---@return number? y
+---@return number? z
+
+== function placed.added
+@core
+This mod's added objects and what the game has done with them.
+---@return aom.PlacedAdded[]
+
+== file effect
+
+== raw effect-types
+---A mod's particle effect: a game particle row (colossus.effects lists the loaded ones) with fields written over it. Every field is optional but base; a top-level field sets every emitter of the row, `emitters[i]` the i-th only. Values are in the game's own units (effect.info shows the row's).
+---@class aom.EffectDef
+---@field base string The game row it starts from: "ROW" (the first loaded sheet holding it) or "SHEET/ROW". It must be loaded when the effect plays.
+---@field texture? string A texture by name: one of the game's particle textures, or any texture loaded now (a game group's, or a mod group's).
+---@field max_live? integer The most particles alive at once (the game's LOD cap), up to 800.
+---@field count? integer Particles to emit before the emitter ends; setting it turns endless off.
+---@field endless? boolean Emits until effect.stop.
+---@field rate? number Particles a second.
+---@field rate_random? number
+---@field life? number Seconds a particle lives.
+---@field life_random? number Added at random, 0 to this.
+---@field fade_in? number
+---@field fade_in_random? number
+---@field fade_out? number
+---@field fade_out_random? number
+---@field speed? number
+---@field speed_random? number
+---@field accel? number
+---@field drag? number
+---@field spread? number The emission cone, 0 to 2 (2 every direction).
+---@field gravity? number
+---@field gravity_random? number
+---@field size? number
+---@field size_random? number
+---@field grow? number Size added a frame.
+---@field grow_random? number
+---@field grow_accel? number
+---@field color? number[] {r, g, b} at birth.
+---@field color_random? number Added to each channel at random.
+---@field color_change? number[] {r, g, b} added a frame.
+---@field alpha? number
+---@field alpha_random? number
+---@field spin? number
+---@field spin_random? number
+---@field blend? integer The game's blend mode number.
+---@field attach? integer 1 or 3: particles follow the emitter; otherwise they stay where they were born.
+---@field orient? integer The game's particle shape mode.
+---@field emitters? aom.EffectDef[] Fields for one emitter of the row each (no base, texture or max_live).
+
+---Where effect.play starts an effect: world, player or colossus.
+---@class aom.EffectWhere
+---@field world? number[] {x, y, z}: a fixed place in the world.
+---@field player? boolean On the player, following the node.
+---@field colossus? integer On a colossus (its handle), following the node.
+---@field node? integer The skeleton node it follows; default -2, the root.
+---@field at? number[] {x, y, z} offset in the node's frame.
+---@field yaw? number Degrees about the up axis.
+
+---@class aom.EffectParticle
+---@field life number
+---@field age number
+---@field size number
+---@field color number[] {r, g, b}
+---@field alpha number
+---@field pos number[] {x, y, z}
+
+---@class aom.EffectState
+---@field alive boolean Its emitter is still in the game's lists.
+---@field emitters number Emitters of its record up now (every play of it).
+---@field live number Its particles alive now.
+---@field spawned number Particles it has emitted.
+---@field finished number 1 once it emits no more.
+---@field record number The record it plays.
+---@field free_particles number The game's free particle records.
+---@field records_seen number The particle records it has held (counted on each effect.state call).
+---@field records_free number Of them, back in the game's free pool now.
+---@field records_reused number Of them, held by another emitter now.
+---@field particles aom.EffectParticle[] Up to 48 of its particles, as the game holds them.
+
+---@class aom.EffectLod
+---@field max_live number
+---@field emitters table[] Each emitter's fields (aom.EffectDef's keys, color as color_r, color_g, color_b, and texture_slot) and its texture's name when known.
+
+---@class aom.EffectInfo
+---@field record number
+---@field game_record number The game row it was copied from (the record itself for a game row).
+---@field main aom.EffectLod
+---@field sub? aom.EffectLod The far version the game blends toward.
+
+---A user of the game's particle records (effect.pool(true)): the emitters of one row that follow one thing.
+---@class aom.EffectPoolUser
+---@field row number The row (a game row or a mod effect's record).
+---@field name string The row's name.
+---@field owner number The object its emitters follow (an object or node attach), 0 for emitters at a place.
+---@field attach number How its emitters follow it: the game's geometry pointer state (0 a place, 1 an object's node, 8 a node's place with its own turn, others the collision's or a pointer's).
+---@field emitters number Its emitters up now.
+---@field records number The particle records they hold now.
+---@field x number The first emitter's place.
+---@field y number
+---@field z number
+
+---@class aom.EffectPool
+---@field free_particles number The game's free particle records (800 in all).
+---@field built number Mod effect records built so far.
+---@field freed number Mod effect records freed so far.
+---@field held number Mod effect records held now.
+---@field plays number Plays still running.
+---@field users? aom.EffectPoolUser[] With effect.pool(true): every user of the records now, the most records first (up to 64).
+
+== table effect
+Particle effects of the mod's own: a game effect with the mod's fields, played through the game's own particle system.
+Warning: The particle pool is 800 records shared with the game's own effects and every other mod's, with no limit for a mod: an effect with many particles, a long life or many plays takes records the game's dust, splashes and sparks then go without. effect.pool(true) lists who holds them now.
+
+== function effect.define
+@core
+Defines (or redefines) an effect of this mod from a game particle row. Returns false and why when the base is not loaded now; the definition is kept and builds when it is.
+---@param name string
+---@param def aom.EffectDef
+---@return boolean ok
+---@return string? why
+
+== function effect.forget
+@core
+Drops an effect of this mod; plays of it run out and its record is freed. Returns how many definitions.
+---@param name string
+---@return integer
+
+== function effect.play
+@core
+Starts a mod effect, or a game row by name, at a place or on the player or a colossus. Returns an id and the place, or nil and why.
+---@param name string
+---@param where aom.EffectWhere
+---@return integer|nil id
+---@return number|string x_or_why
+---@return number? y
+---@return number? z
+
+== function effect.stop
+@core
+Ends a play: it emits no more and its particles run out, or with now its emitter lets go of its node at once. False when it had already ended.
+---@param id integer
+---@param now? boolean
+---@return boolean
+
+== function effect.state
+@core
+A play's emitter and particles as the game holds them.
+---@param id integer
+---@return aom.EffectState
+
+== function effect.info
+@core
+The record a play of the name would start (a mod effect or a game row), as the game holds it; nil and why when there is none.
+---@param name string
+---@return aom.EffectInfo|nil
+---@return string? why
+
+== function effect.pool
+@experimental
+The game's free particle records and the mod effect records held; with `users`, also who holds the records now: every emitter up, grouped by its row and what it follows.
+---@param users? boolean
+---@return aom.EffectPool
+
+== file cloth
+
+== raw cloth-types
+---The five values of a cloth chain, the game's own (its .cls def). Every one is optional.
+---@class aom.ClothValues
+---@field pull? number How far the strand's pull reaches down it (the def's k): the pull toward the pull point, taken by the first node below the pinned one.
+---@field gravity? number Gravity's share: each step adds dt x -14.7 x this to a node's speed.
+---@field damping? number 0 to 1: the share of each node's speed lost each step.
+---@field stiffness? number How strongly the strand keeps to its pull point: each node down it gets the pull times (stiffness x 27 dt) once more.
+---@field wind? number The wind's share: each step adds the body's wind (its wind record: the world's wind where it stands) times this to a node's speed, and a random gust of up to 0.3 times this times the wind's speed against the body's.
+
+---A game cloth chain as cloth.list reports it.
+---@class aom.ClothChainInfo
+---@field object integer The object the game steps it on (pass it to cloth.tune and cloth.nodes).
+---@field chain integer Its number on that object, from 1.
+---@field name string The def's name in its .cls ("" when it has none).
+---@field type integer 0 a cloth grid (drawn as a mesh), 1 a chain (it orients child objects, or none).
+---@field strands integer
+---@field nodes integer Nodes a strand.
+---@field segment number The rest length between two nodes.
+---@field pull number
+---@field gravity number
+---@field damping number
+---@field stiffness number
+---@field wind number
+---@field custom boolean The object runs a custom simulation of the game's (the mantle, Agro, the robes): it still steps every chain with these values, plus its own constraint.
+---@field tuned boolean A mod's cloth.tune holds it.
+
+---A chain on a colossus's own bones.
+---@class aom.ClothChainDef: aom.ClothValues
+---@field colossus integer The colossus handle.
+---@field from integer The chain's first skeleton node: pinned to its joint, it does not turn.
+---@field to integer Its last node; every node between is the next one's parent.
+---@field nodes? integer Simulated nodes along it, 2 to 64; default one a bone and one for the tip.
+---@field colliders? aom.ClothCollider[] Capsules on the body the nodes are pushed out of, at most 16.
+---@field air? number[] {x, y, z}: a wind of the mod's own, in place of the body's (see cloth.chain_set).
+---@field weight? number The player's weight on the chain while they hold its bones, in nodes; 0 (the default) leaves the chain to itself (see cloth.chain_set).
+
+---A capsule from one skeleton node's joint to another's.
+---@class aom.ClothCollider
+---@field from integer
+---@field to integer
+---@field radius number In model units (the spawn's scale applies).
+
+---A collider as a step used it: the capsule from one joint's world place to the other's, lengthened by the radius past both.
+---@class aom.ClothCapsule
+---@field from number[] {x, y, z}
+---@field to number[] {x, y, z}
+---@field radius number In world units (the spawn's scale applied).
+
+---One node against one collider cylinder in a constrained step, as the game's robe constraint (minotaurClothConstraint) runs it: it pushes a node within the cylinder's length out to its radius, then pulls the node back within one rest length of the node above, which can draw it inside again. Listed when the node lies within the cylinder's length before or after the step.
+---@class aom.ClothContact
+---@field strand integer
+---@field node integer The node, 2 to the strand's last (node 1 is pinned).
+---@field collider integer The collider, 1-based (a game chain: the cylinder of its constraint's pair).
+---@field along number Where the node lies along the cylinder before the step: 0 at its start, inside up to length.
+---@field along_after number The same after the step.
+---@field length number
+---@field radius number
+---@field before number The node's distance from the cylinder's axis before the step.
+---@field pushed number The same after the step's push alone, before its rest-length pull.
+---@field after number The same after the step.
+
+---@class aom.ClothChainState: aom.ClothValues
+---@field built boolean Built on the first pose after cloth.chain.
+---@field steps integer Simulation steps so far.
+---@field colossus integer
+---@field target number[] {x, y, z}: the pull point, where the motion puts the chain's tip.
+---@field dt number The colossus's step in seconds, the simulation's dt (0 while the game is paused).
+---@field rate number Its inverse, the scale ClothVelocityIntegrate turns a step's move into a speed with.
+---@field own_wind boolean The last step read the body's own wind record (false: a still one, or the mod's air).
+---@field wind_now number[] {x, y, z}: the wind the last step read, before the chain's wind share.
+---@field gust number That wind's speed against the body's, which scales the random gust.
+---@field air? number[] {x, y, z}: the mod's own wind, when one is set.
+---@field colliders integer Its capsules.
+---@field weight number The player's weight on it while they hold its bones (0: none).
+---@field held boolean The player held one of its bones at the last step: their grip is on the colossus's collision triangles of one of the chain's bones and the game has them in a holding mode, GRIP or HANG (the dangle a swing gives is one; a catch still under way is not a hold).
+---@field held_node? integer While held: the node nearest the grip at the grab, which the weight hangs on for the whole hold (2 to the last; node 1 is pinned).
+---@field grip? number[] While held: {x, y, z}, the player's grip point as their own hold names it (the game's GetGeometryPointerPosition), read before the last step.
+---@field grip_rope? number While held: the grip point's distance from the bones' line as the step before laid it, the pose the collision was posed by.
+---@field grip_motion? number While held: its distance from the line the motion alone gives the same bones.
+---@field grip_along? number While held: the grip point's place along the chain, from its first joint over the bones as the step before laid them, taken on the bone the hold is on. A grip triangle skinned across two bones moves a few hundredths along it as the chain bends there.
+---@field grip_slip? number While held, after the grab: the grip point's distance from where the grab put the hands, both on the same pose of the chain; 0 while they stay where they caught.
+---@field grabs integer The player's grabs of the chain so far.
+---@field push? number[] After a grab: {x, y, z}, the held node's speed once the grab's push was given: at the grab (its own + weight x the player's speed at the catch) / (1 + weight), and once the rest of their run has followed, that speed then; unchanged with weight 0.
+---@field push_from? number[] After a grab: {x, y, z}, the player's speed that grab took: their run's, the fastest of their steps over the second before the catch began (a jump the game slowed at an edge still gives its run).
+---@field capsules aom.ClothCapsule[] Each collider as the last step pushed the nodes out of it.
+---@field contacts aom.ClothContact[] The nodes against the colliders in the last step (at most 40).
+---@field nodes number[][] The simulated nodes, first to last, after the last step.
+---@field joints number[][] The chain's bones' joints and tip after the bones were laid along the nodes.
+
+== table cloth
+Cloth and chains: the game's own cloth simulation, its chains tuned and a mod's chains on a colossus's bones.
+
+== function cloth.list
+@experimental
+Every cloth chain of the objects the game steps now (Wander's mantle, body and head, Agro, the colossi's robes and fur), as the game holds it.
+---@return aom.ClothChainInfo[]
+
+== function cloth.tune
+@experimental
+Writes a game chain's values; the ones left out stay. The originals come back with cloth.reset and when the mod unloads. Every object drawing from the same .cls sees them.
+---@param object integer
+---@param chain integer
+---@param values aom.ClothValues
+---@return boolean
+
+== function cloth.reset
+@experimental
+Gives the chains this mod tuned their values back: one chain, an object's, or every one. Returns how many.
+---@param object? integer
+---@param chain? integer
+---@return integer
+
+== function cloth.nodes
+@experimental
+A game chain's nodes now, for one strand (default 1).
+---@param object integer
+---@param chain integer
+---@param strand? integer
+---@return number[][]
+
+== function cloth.contacts
+@experimental
+A game chain's nodes against the collider cylinders of its last constrained step (the robes' constraint, at most 100), and how many such steps were measured. The measure starts with the first call, so the first reads none.
+---@param object integer
+---@param chain integer
+---@return aom.ClothContact[] contacts
+---@return integer steps
+
+== function cloth.skeleton
+@experimental
+A colossus's skeleton: each node's parent, by node number (node 0 is the first entry); -1 for the root.
+---@param h integer
+---@return integer[]
+
+== function cloth.chain
+@experimental
+Puts a chain on a colossus's own bones, stepped by the game's cloth simulation each pose; the bones turn to lie along it. A value left out is Agro's long chain's (pull 0.1, gravity 1, damping 0, stiffness 0.2, wind 0.2). Returns its id, or nil and why.
+---@param def aom.ClothChainDef
+---@return integer|nil id
+---@return string? why
+
+== function cloth.chains
+@experimental
+The chains on a colossus: its group's and every mod's.
+---@param h integer
+---@return integer[]
+
+== function cloth.chain_set
+@experimental
+Changes a chain's values; the ones left out stay. `air = {x, y, z}` steps it in a wind of the mod's own instead of the body's (its wind record filled as the game fills one: the wind, and its speed against the body's for the gust; the chain's wind share still scales both); `air = false` gives it the body's wind back. `weight = w` (in nodes, 0 off, the default) makes the chain carry the player while they hold its bones, as a rope does: a grab (once the game has them holding on) gives the node nearest the grip their speed at the catch, shared as (its own + w x theirs) / (1 + w), and once the hold has lasted 0.15 s the rest of their run (the fastest of their steps over the second before the catch) over the next 0.3 s, so a catch the game slowed at an edge still swings without the rope being torn from the closing hands. That node stays the held one, and while they hang the chain from its pinned node down to it cannot stretch past its length, so it swings as a weight on a rope and the nodes between are drawn taut toward it. While they catch or hold such a chain the stick is still for them: they neither climb nor slide along it and cannot steer the swing, only hold on and let go. Letting go leaves the chain to swing back by itself. Their hold follows the bones the chain lays.
+---@param id integer
+---@param values aom.ClothValues|{air: number[]|false, weight: number}
+---@return boolean
+
+== function cloth.chain_state
+@experimental
+A chain's nodes, pull point and bones after its last step.
+---@param id integer
+---@return aom.ClothChainState
+
+== function cloth.remove
+@experimental
+Takes a chain of this mod off; its bones follow the motion again.
+---@param id integer
+---@return boolean
+
+== file ball
+
+== raw ball-types
+---A ball: a sphere with a small simulation of its own, stepped every game tick. Its settings shape how it moves; every one but x, y and z can be left out.
+---@class aom.BallDef
+---@field x number Its centre's place in the world.
+---@field y number
+---@field z number
+---@field vx? number Its velocity, units a second (0).
+---@field vy? number
+---@field vz? number
+---@field radius? number Its radius, 0.05 to 20 (0.5); the drawn object is scaled by it, so a model of radius 1 fits any ball.
+---@field mass? number Its mass (1): a push, a kick from the player and a knock from a hit change its speed by their strength over it.
+---@field bounce? number The share of its speed into a surface it keeps back out of it, 0 to 1 (0.6). An impact slower than 1 a second does not bounce.
+---@field friction? number Rolling friction (0.15): on level ground it loses this x 14.7 units a second of speed each second, so it rests on a slope gentler than this as a gradient and rolls down a steeper one.
+---@field drag? number The share of its speed the air takes each second (0.1).
+---@field water_drag? number The share of its speed against the water's own flow the water takes each second when half of it or more is under (3), less as less of it is under.
+---@field buoyancy? number How many times its weight the water pushes up when it is wholly under (8); it floats with the share 1 / buoyancy of its volume under, and sinks below 1.
+---@field push? number The kick the player or Agro adds to their own speed when they run into it, units a second for a mass of 1 (1).
+---@field knock? number The speed a sword or arrow hit gives it, units a second for a mass of 1 (6); a sword's also lifts it by half that.
+---@field water_fx? number Its rings, wake and splash on water, the swimmer's own (1): the size of their cards over the size its own gives them (its waterline's for a ring or wake, its radius's for a splash, against the swimmer's body); 0 plays none.
+---@field object? string The layout object drawn as the ball, placed as placed.add places one and moved and turned each tick; its collision is switched off, so the ball never blocks anything. Left out: the ball is not drawn.
+---@field group? string The object's asset group: this mod's ("name") or another's ("mod/name").
+---@field stage? integer The game's stage that holds the object, for one of the game's.
+---@field part? string The part's name; default the part `index` gives.
+---@field index? integer The part's number, from 1; default 1.
+
+---What ball.set changes: any of a ball's settings, its place and its velocity; the ones left out stay. A new place takes it off the ground and wakes it.
+---@class aom.BallSet
+---@field x? number
+---@field y? number
+---@field z? number
+---@field vx? number
+---@field vy? number
+---@field vz? number
+---@field radius? number A new radius places its drawn object again at the new size.
+---@field mass? number
+---@field bounce? number
+---@field friction? number
+---@field drag? number
+---@field water_drag? number
+---@field buoyancy? number
+---@field push? number
+---@field knock? number
+---@field water_fx? number
+
+---One water effect of a ball's last step: rows of the player's own particle sheet, his swim's and his fall's into water, kicked at the ball's place on the surface; their cards lie on the surface their emitter found.
+---@class aom.BallFx
+---@field kind string "ring" (while it floats, and at each bob), "wake" (along its path while it moves) or "splash" (as it falls in, twice 7 ticks apart).
+---@field x number The place the game reads back from the effect's geometry pointer: its centre over the surface.
+---@field y number
+---@field z number
+---@field surface? number The water's height its emitter found when it booted.
+---@field scale number Its cards' size over the game's.
+
+---What ball.state returns.
+---@class aom.BallState
+---@field x number Its centre.
+---@field y number
+---@field z number
+---@field vx number Its velocity, units a second.
+---@field vy number
+---@field vz number
+---@field speed number
+---@field spin number How fast it turns, radians a second: its speed over its radius while it rolls; in the air it keeps its turn, and a hit there changes it.
+---@field on_ground boolean Touching the ground under it.
+---@field ground? number The ground's height under its centre, when there is ground within 60 under it.
+---@field slope? number That ground's slope, degrees.
+---@field in_water boolean Its lowest point is under a surface: the game's lakes or a mod's water body.
+---@field surface? number The water's surface, in the water.
+---@field depth? number How far its lowest point is under the surface.
+---@field asleep boolean At rest: it is not stepped until something moves it.
+---@field drawn boolean Its object is made (it is not while its area of the map is not laid out; the ball is held still then).
+---@field bounces integer Bounces off the ground so far.
+---@field walls integer Bounces off a wall so far.
+---@field pushes integer Times the player or Agro ran into it.
+---@field knocks integer Sword and arrow hits so far.
+---@field entries integer Times it fell into water.
+---@field radius number
+---@field mass number
+---@field held boolean No ground is streamed in under it (its part of the map is not laid out): it is held still until there is.
+---@field meets integer Times it met another ball.
+---@field turn? number[] Its drawn object's turn as the game holds it, a quaternion {x, y, z, w}, while it is drawn.
+---@field object? string Its drawn object's placed id.
+---@field ripples integer Rings played so far.
+---@field wakes integer Wake cards played so far.
+---@field splashes integer Splashes played so far (each fall in plays two).
+---@field water_fx number
+---@field fx_live integer The cards of its water effects alive now.
+---@field fx_step integer The step its `fx` list is from: a new number each game tick it was stepped.
+---@field fx_skipped integer Effects left out so far: its cards alive at once stay within what the swimmer's own fall into water and one stroke kick.
+---@field fx aom.BallFx[] The water effects of that step.
+
+---One entry of ball.list.
+---@class aom.BallInfo
+---@field name string
+---@field mod string The mod that added it.
+---@field x number
+---@field y number
+---@field z number
+---@field radius number
+---@field drawn boolean
+
+== table ball
+Round props with a simulation of their own: a ball falls, bounces lower each time, rolls with friction and turns as it rolls, bounces off walls and off other balls, floats and bobs in water with the swimmer's rings, wake and splash round it, and is pushed by the player or Agro running into it and knocked by a sword or an arrow (which glances off it). A hit in the air sets it turning. It finds the ground, the walls and the water with the game's own queries, as the player does, and it never blocks the player or Agro.
+
+== function ball.add
+@experimental
+Adds or replaces this mod's ball `name` at its place, with its settings and drawn object.
+---@param name string
+---@param def aom.BallDef
+---@return true
+
+== function ball.set
+@experimental
+Changes a ball's settings, place or velocity.
+---@param name string
+---@param values aom.BallSet
+---@return true
+
+== function ball.push
+@experimental
+Pushes a ball through its centre: its velocity changes by (x, y, z) over its mass, and in the air it turns forward, half as fast as if it rolled at the level speed the push gives. `name` may be another mod's ball, as "mod/name".
+---@param name string
+---@param x number
+---@param y number
+---@param z number
+---@return true
+
+== function ball.state
+@experimental
+A ball's place, motion and contacts; nil when there is no such ball. `name` may be another mod's ball, as "mod/name".
+---@param name string
+---@return aom.BallState?
+
+== function ball.remove
+@experimental
+Removes this mod's ball `name` and its drawn object; true if there was one.
+---@param name string
+---@return boolean
+
+== function ball.clear
+@experimental
+Removes every ball this mod added; the count removed.
+---@return integer
+
+== function ball.list
+@experimental
+Every ball, whichever mod added it.
+---@return aom.BallInfo[]

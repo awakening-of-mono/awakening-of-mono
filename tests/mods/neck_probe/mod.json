@@ -1,0 +1,10 @@
+{
+  "id": "neck_probe",
+  "name": "Neck probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "groups": ["neckfox"],
+  "description": "A headless test of authored neck motion: spawns NECKFOX_P from this mod's group \"neckfox\" (made at test time by tools/add_gltf_test_motions.py and tools/import_gltf.py, import/), holds Survey and copies with the neck bent and twisted, and logs the neck, head and eye against the hip with the look off, on and off again."
+}

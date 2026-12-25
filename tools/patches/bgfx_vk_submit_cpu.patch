@@ -1,0 +1,611 @@
+--- a/bgfx/src/renderer_vk.cpp
++++ b/bgfx/src/renderer_vk.cpp
+@@ -7,6 +7,9 @@
+ #if BX_PLATFORM_ANDROID
+ #	include <android/log.h>
+ #endif // BX_PLATFORM_ANDROID
++#if BX_PLATFORM_ANDROID || BX_PLATFORM_LINUX
++#	include <time.h>
++#endif // BX_PLATFORM_ANDROID || BX_PLATFORM_LINUX
+ 
+ #if BGFX_CONFIG_RENDERER_VULKAN
+ #	include <bx/pixelformat.h>
+@@ -1232,7 +1235,23 @@ VK_IMPORT_DEVICE
+ 			, m_captureMemory()
+ 			, m_captureSize(0)
+ 			, m_variableRateShadingSupported(false)
+-		{
++			, m_aomDsKeyUsed(0)
++			, m_aomDsCount(0)
++			, m_aomDsGen(0)
++			, m_aomDsReused(0)
++			, m_aomCpuFrames(0)
++			, m_aomCpuDrawn(0)
++			, m_aomCpuLast(0)
++			, m_aomCpuAll(0)
++			, m_aomCpuSubmit(0)
++			, m_aomWallSubmit(0)
++			, m_aomCpuDraws(0)
++			, m_aomCpuSets(0)
++			, m_aomCpuReused(0)
++		{
++			bx::memSet(m_aomDsTable, 0, sizeof(m_aomDsTable) );
++			bx::memSet(m_aomDsPoolNum, 0, sizeof(m_aomDsPoolNum) );
++			bx::memSet(m_aomDsPoolCur, 0, sizeof(m_aomDsPoolCur) );
+ 		}
+ 
+ 		~RendererContextVK()
+@@ -2232,33 +2251,18 @@ VK_IMPORT_DEVICE
+ 			errorState = ErrorState::SwapChainCreated;
+ 
+ 			{
+-				VkDescriptorPoolSize dps[] =
+-				{
+-					{ VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,          MAX_DESCRIPTOR_SETS * BGFX_CONFIG_MAX_TEXTURE_SAMPLERS },
+-					{ VK_DESCRIPTOR_TYPE_SAMPLER,                MAX_DESCRIPTOR_SETS * BGFX_CONFIG_MAX_TEXTURE_SAMPLERS },
+-					{ VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, MAX_DESCRIPTOR_SETS * 2                                },
+-					{ VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,         MAX_DESCRIPTOR_SETS * BGFX_CONFIG_MAX_TEXTURE_SAMPLERS },
+-					{ VK_DESCRIPTOR_TYPE_STORAGE_IMAGE,          MAX_DESCRIPTOR_SETS * BGFX_CONFIG_MAX_TEXTURE_SAMPLERS },
+-					{ VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT,       MAX_DESCRIPTOR_SETS                                    },
+-				};
+-
+-				VkDescriptorPoolCreateInfo dpci;
+-				dpci.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+-				dpci.pNext = NULL;
+-				dpci.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
+-				dpci.maxSets       = MAX_DESCRIPTOR_SETS;
+-				dpci.poolSizeCount = BX_COUNTOF(dps);
+-				dpci.pPoolSizes    = dps;
+-
+ 				for (uint32_t ii = 0; ii < m_maxFrameLatency; ++ii)
+ 				{
+-					result = vkCreateDescriptorPool(m_device, &dpci, m_allocatorCb, &m_descriptorPool[ii]);
++					result = aomCreateDescriptorPool(&m_descriptorPool[ii]);
+ 
+ 					if (VK_SUCCESS != result)
+ 					{
+ 						BX_TRACE("Init error: vkCreateDescriptorPool failed %d: %s.", result, getName(result) );
+ 						goto error;
+ 					}
++
++					m_aomDsPoolNum[ii] = 1;
++					m_aomDsPoolCur[ii] = 0;
+ 				}
+ 
+ 				VkPipelineCacheCreateInfo pcci;
+@@ -2353,6 +2357,7 @@ VK_IMPORT_DEVICE
+ 				{
+ 					m_scratchStagingBuffer[ii].destroy();
+ 					vkDestroy(m_descriptorPool[ii]);
++					aomDestroyDescriptorPools(ii);
+ 				}
+ 				vkDestroy(m_pipelineCache);
+ 				[[fallthrough]];
+@@ -2455,6 +2460,7 @@ VK_IMPORT_DEVICE
+ 			for (uint32_t ii = 0; ii < m_maxFrameLatency; ++ii)
+ 			{
+ 				vkDestroy(m_descriptorPool[ii]);
++				aomDestroyDescriptorPools(ii);
+ 			}
+ 
+ 			if (NULL != m_externalDevice)
+@@ -4240,11 +4246,30 @@ VK_IMPORT_DEVICE
+ 			VkDescriptorSetAllocateInfo dsai;
+ 			dsai.sType              = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+ 			dsai.pNext              = NULL;
+-			dsai.descriptorPool     = m_descriptorPool[m_cmd.m_currentFrameInFlight];
++			const uint32_t frame = m_cmd.m_currentFrameInFlight;
++			dsai.descriptorPool     = aomDescriptorPool(frame, m_aomDsPoolCur[frame]);
+ 			dsai.descriptorSetCount = 1;
+ 			dsai.pSetLayouts        = &_program.m_descriptorSetLayout;
+ 
+-			VK_CHECK(vkAllocateDescriptorSets(m_device, &dsai, &descriptorSet) );
++			VkResult result = vkAllocateDescriptorSets(m_device, &dsai, &descriptorSet);
++
++			if (VK_SUCCESS != result
++			&&  aomDescriptorPoolChain()
++			&&  m_aomDsPoolCur[frame] + 1 < kAomDsMaxPools)
++			{
++				const uint32_t next = m_aomDsPoolCur[frame] + 1;
++
++				if (next < m_aomDsPoolNum[frame]
++				||  VK_SUCCESS == aomCreateDescriptorPool(&m_aomDsPools[frame][next]) )
++				{
++					m_aomDsPoolNum[frame] = bx::max(m_aomDsPoolNum[frame], next + 1);
++					m_aomDsPoolCur[frame] = next;
++					dsai.descriptorPool   = m_aomDsPools[frame][next];
++					result = vkAllocateDescriptorSets(m_device, &dsai, &descriptorSet);
++				}
++			}
++
++			BX_ASSERT(VK_SUCCESS == result, "vkAllocateDescriptorSets(...); VK error 0x%x: %s", result, getName(result) );
+ 
+ 			VkDescriptorImageInfo  imageInfo[BGFX_CONFIG_MAX_TEXTURE_SAMPLERS];
+ 			VkDescriptorBufferInfo bufferInfo[BGFX_CONFIG_MAX_TEXTURE_SAMPLERS];
+@@ -4467,6 +4492,245 @@ VK_IMPORT_DEVICE
+ 			return descriptorSet;
+ 		}
+ 
++		// AOM: each frame in flight takes its descriptor sets from a chain of small pools, the next one made when the
++		// last is full, and resets only the pools it used. bgfx's one pool a frame held 3072 sets with 16 of every
++		// descriptor type each, and the Adreno driver clears a pool whole at every reset (about 1 ms a frame on the RP6).
++		// AOM_VK_DS_POOL=0: the one large pool, as before.
++		static bool aomDescriptorPoolChain()
++		{
++			static const char* const s_env = ::getenv("AOM_VK_DS_POOL");
++			static const bool s_chain = NULL == s_env || 0 != ::atoi(s_env);
++			return s_chain;
++		}
++
++		VkResult aomCreateDescriptorPool(::VkDescriptorPool* _pool)
++		{
++			const bool chain = aomDescriptorPoolChain();
++			const uint32_t sets = chain ? kAomDsPoolSets : MAX_DESCRIPTOR_SETS;
++			const uint32_t storage = chain ? 2*BGFX_CONFIG_MAX_TEXTURE_SAMPLERS : sets*BGFX_CONFIG_MAX_TEXTURE_SAMPLERS;
++
++			VkDescriptorPoolSize dps[] =
++			{
++				{ VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,          sets * (chain ? 4 : BGFX_CONFIG_MAX_TEXTURE_SAMPLERS) },
++				{ VK_DESCRIPTOR_TYPE_SAMPLER,                sets * (chain ? 4 : BGFX_CONFIG_MAX_TEXTURE_SAMPLERS) },
++				{ VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, sets * 2                                              },
++				{ VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,         storage                                               },
++				{ VK_DESCRIPTOR_TYPE_STORAGE_IMAGE,          storage                                               },
++				{ VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT,       sets                                                  },
++			};
++
++			VkDescriptorPoolCreateInfo dpci;
++			dpci.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
++			dpci.pNext = NULL;
++			dpci.flags = chain ? 0 : VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
++			dpci.maxSets       = sets;
++			dpci.poolSizeCount = BX_COUNTOF(dps);
++			dpci.pPoolSizes    = dps;
++
++			return vkCreateDescriptorPool(m_device, &dpci, m_allocatorCb, _pool);
++		}
++
++		VkDescriptorPool aomDescriptorPool(uint32_t _frame, uint32_t _index) const
++		{
++			return 0 == _index ? m_descriptorPool[_frame] : m_aomDsPools[_frame][_index];
++		}
++
++		void aomResetDescriptorPools(uint32_t _frame)
++		{
++			for (uint32_t ii = 1; ii <= m_aomDsPoolCur[_frame]; ++ii)
++			{
++				vkResetDescriptorPool(m_device, m_aomDsPools[_frame][ii], 0);
++			}
++
++			m_aomDsPoolCur[_frame] = 0;
++		}
++
++		void aomDestroyDescriptorPools(uint32_t _frame)
++		{
++			for (uint32_t ii = 1; ii < m_aomDsPoolNum[_frame]; ++ii)
++			{
++				vkDestroy(m_aomDsPools[_frame][ii]);
++			}
++
++			m_aomDsPoolNum[_frame] = 0;
++			m_aomDsPoolCur[_frame] = 0;
++		}
++
++		// AOM: getDescriptorSet, but a set this submit already made with the same contents is bound again instead of
++		// allocating and writing a new one. The key is everything getDescriptorSet reads that can differ between two
++		// draws of one submit: the program, each written stage's binding, the uniform buffer, and the bound framebuffer
++		// for an input attachment. The textures still get their sampled layouts, as getDescriptorSet gives them.
++		// AOM_VK_DS_CACHE=0 makes a set at every bind change, as before.
++		VkDescriptorSet aomFindDescriptorSet(const ProgramVK& _program, ProgramHandle _handle, const RenderBind& _renderBind, VkBuffer _uniformBuffer, const float _palette[][4])
++		{
++			static const char* const s_env = ::getenv("AOM_VK_DS_CACHE");
++			static const bool s_cache = NULL == s_env || 0 != ::atoi(s_env);
++
++			if (!s_cache
++			||  m_aomDsCount >= kAomDsTableSize/2)
++			{
++				++m_aomDsCount;
++				return getDescriptorSet(_program, _renderBind, _uniformBuffer, _palette);
++			}
++
++			uint64_t key[kAomDsKeyWords];
++			uint32_t num = 0;
++			::VkBuffer uniformBuffer = _uniformBuffer;
++			key[num++] = uint64_t(_handle.idx) | (_program.m_inputAttachment ? uint64_t(m_fbh.idx) << 16 : 0);
++			key[num++] = uint64_t(_program.m_descriptorSetLayout.vk);
++			key[num++] = uint64_t(uniformBuffer);
++
++			for (uint32_t stage = 0; stage < BGFX_CONFIG_MAX_TEXTURE_SAMPLERS; ++stage)
++			{
++				const Binding& bind = _renderBind.m_bind[stage];
++
++				if (kInvalidHandle != bind.m_idx
++				&&  isValid(_program.m_bindInfo[stage].uniformHandle) )
++				{
++					key[num++] = 0
++						| uint64_t(stage)
++						| uint64_t(bind.m_type)     <<  8
++						| uint64_t(bind.m_idx)      << 16
++						| uint64_t(bind.m_firstMip) << 32
++						| uint64_t(bind.m_numMips)  << 40
++						| uint64_t(bind.m_format)   << 48
++						| uint64_t(bind.m_access)   << 56
++						;
++					key[num++] = 0
++						| uint64_t(bind.m_samplerFlags)
++						| uint64_t(bind.m_firstLayer) << 32
++						| uint64_t(bind.m_numLayers)  << 48
++						;
++				}
++			}
++
++			const uint32_t hash = bx::hash<bx::HashMurmur2A>(key, uint32_t(num*sizeof(uint64_t) ) );
++			VkDescriptorSet found = VK_NULL_HANDLE;
++
++			for (uint32_t ii = hash; ; ++ii)
++			{
++				AomDescriptorSetEntry& entry = m_aomDsTable[ii & (kAomDsTableSize-1)];
++
++				if (entry.gen != m_aomDsGen)
++				{
++					const VkDescriptorSet set = getDescriptorSet(_program, _renderBind, _uniformBuffer, _palette);
++					entry.hash      = hash;
++					entry.gen       = m_aomDsGen;
++					entry.keyOffset = m_aomDsKeyUsed;
++					entry.keyLength = num;
++					entry.set       = set;
++					bx::memCopy(&m_aomDsKeys[m_aomDsKeyUsed], key, num*sizeof(uint64_t) );
++					m_aomDsKeyUsed += num;
++					++m_aomDsCount;
++					return set;
++				}
++
++				if (entry.hash == hash
++				&&  entry.keyLength == num
++				&&  0 == bx::memCmp(&m_aomDsKeys[entry.keyOffset], key, num*sizeof(uint64_t) ) )
++				{
++					found = entry.set;
++					break;
++				}
++			}
++
++			for (uint32_t stage = 0; stage < BGFX_CONFIG_MAX_TEXTURE_SAMPLERS; ++stage)
++			{
++				const Binding& bind = _renderBind.m_bind[stage];
++				const BindInfo& bindInfo = _program.m_bindInfo[stage];
++
++				if (kInvalidHandle != bind.m_idx
++				&&  isValid(bindInfo.uniformHandle)
++				&&  (Binding::Image == bind.m_type || (Binding::Texture == bind.m_type && !bindInfo.inputAttachment) ) )
++				{
++					TextureVK& texture = m_textures[bind.m_idx];
++					texture.setState(m_commandBuffer, texture.m_sampledLayout);
++				}
++			}
++
++			++m_aomDsReused;
++			return found;
++		}
++
++		static int64_t aomThreadCpuNs()
++		{
++#if BX_PLATFORM_ANDROID || BX_PLATFORM_LINUX
++			timespec ts;
++			clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
++			return int64_t(ts.tv_sec)*1000000000 + ts.tv_nsec;
++#else
++			return 0;
++#endif // BX_PLATFORM_ANDROID || BX_PLATFORM_LINUX
++		}
++
++		// AOM_VK_CPU_LOG=N (Android and Linux): every N frames, the render thread's CPU time per frame (all of it, from
++		// one submit's start to the next, and submit's own), submit's wall time per frame, and per drawn frame its draws,
++		// the descriptor sets made and the sets found again (aomFindDescriptorSet). Logcat tag bgfx.
++		void aomCpuLogEnd(const Frame* _render, int64_t _cpuBegin, int64_t _wallBegin, uint32_t _draws, bool _drawn)
++		{
++			static const char* const s_env = ::getenv("AOM_VK_CPU_LOG");
++			static const uint32_t s_every = NULL == s_env ? 0 : uint32_t(bx::max(1, ::atoi(s_env) ) );
++
++			if (0 == s_every)
++			{
++				return;
++			}
++
++			const int64_t cpuEnd = aomThreadCpuNs();
++
++			if (0 != m_aomCpuLast)
++			{
++				m_aomCpuAll += _cpuBegin - m_aomCpuLast;
++			}
++
++			m_aomCpuLast     = _cpuBegin;
++			m_aomCpuSubmit  += cpuEnd - _cpuBegin;
++			m_aomWallSubmit += bx::getHPCounter() - _wallBegin;
++			++m_aomCpuFrames;
++
++			if (_drawn)
++			{
++				++m_aomCpuDrawn;
++				m_aomCpuDraws  += _draws;
++				m_aomCpuSets   += m_aomDsCount;
++				m_aomCpuReused += m_aomDsReused;
++			}
++
++			if (m_aomCpuFrames < s_every)
++			{
++				return;
++			}
++
++			const double frames = double(m_aomCpuFrames);
++			const double drawn  = double(bx::max<uint32_t>(m_aomCpuDrawn, 1) );
++			char line[256];
++			bx::snprintf(line, sizeof(line), "[vk-cpu] frame %u frames %u drawn %u cpu_all %.3f cpu_submit %.3f wall_submit %.3f draws %.1f sets %.1f reused %.1f"
++				, _render->m_frameNum
++				, m_aomCpuFrames
++				, m_aomCpuDrawn
++				, double(m_aomCpuAll)*1e-6/frames
++				, double(m_aomCpuSubmit)*1e-6/frames
++				, double(m_aomWallSubmit)*1000.0/double(bx::getHPFrequency() )/frames
++				, double(m_aomCpuDraws)/drawn
++				, double(m_aomCpuSets)/drawn
++				, double(m_aomCpuReused)/drawn
++				);
++#if BX_PLATFORM_ANDROID
++			__android_log_print(ANDROID_LOG_INFO, "bgfx", "%s", line);
++#else
++			bx::debugPrintf("%s\n", line);
++#endif // BX_PLATFORM_ANDROID
++
++			m_aomCpuFrames  = 0;
++			m_aomCpuDrawn   = 0;
++			m_aomCpuAll     = 0;
++			m_aomCpuSubmit  = 0;
++			m_aomWallSubmit = 0;
++			m_aomCpuDraws   = 0;
++			m_aomCpuSets    = 0;
++			m_aomCpuReused  = 0;
++		}
++
+ 		bool isSwapChainReadable(const SwapChainVK& _swapChain)
+ 		{
+ 			return true
+@@ -5015,6 +5279,43 @@ VK_IMPORT_DEVICE
+ 		uint8_t m_vsScratch[64<<10];
+ 
+ 		FrameBufferHandle m_fbh;
++
++		// AOM: the descriptor pool chains (aomCreateDescriptorPool); pool 0 of a frame is m_descriptorPool.
++		static constexpr uint32_t kAomDsPoolSets = 256;
++		static constexpr uint32_t kAomDsMaxPools = 64;
++		VkDescriptorPool m_aomDsPools[BGFX_CONFIG_MAX_FRAME_LATENCY][kAomDsMaxPools];
++		uint32_t m_aomDsPoolNum[BGFX_CONFIG_MAX_FRAME_LATENCY];
++		uint32_t m_aomDsPoolCur[BGFX_CONFIG_MAX_FRAME_LATENCY];
++
++		// AOM: the descriptor sets made in this submit, found by their contents (aomFindDescriptorSet).
++		struct AomDescriptorSetEntry
++		{
++			uint32_t hash;
++			uint32_t gen;
++			uint32_t keyOffset;
++			uint32_t keyLength;
++			VkDescriptorSet set;
++		};
++
++		static constexpr uint32_t kAomDsTableSize = 4096;
++		static constexpr uint32_t kAomDsKeyWords  = 3 + 2*BGFX_CONFIG_MAX_TEXTURE_SAMPLERS;
++		AomDescriptorSetEntry m_aomDsTable[kAomDsTableSize];
++		uint64_t m_aomDsKeys[kAomDsTableSize/2 * kAomDsKeyWords];
++		uint32_t m_aomDsKeyUsed;
++		uint32_t m_aomDsCount;
++		uint32_t m_aomDsGen;
++		uint32_t m_aomDsReused;
++
++		// AOM_VK_CPU_LOG (aomCpuLogEnd).
++		uint32_t m_aomCpuFrames;
++		uint32_t m_aomCpuDrawn;
++		int64_t  m_aomCpuLast;
++		int64_t  m_aomCpuAll;
++		int64_t  m_aomCpuSubmit;
++		int64_t  m_aomWallSubmit;
++		uint64_t m_aomCpuDraws;
++		uint64_t m_aomCpuSets;
++		uint64_t m_aomCpuReused;
+ 	};
+ 
+ 	static RendererContextVK* s_renderVK;
+@@ -9419,6 +9720,7 @@ VK_DESTROY
+ 
+ 		int64_t timeBegin = bx::getHPCounter();
+ 		int64_t captureElapsed = 0;
++		const int64_t aomCpuBegin = aomThreadCpuNs();
+ 
+ 		uint32_t frameQueryIdx = UINT32_MAX;
+ 
+@@ -9463,6 +9765,25 @@ VK_DESTROY
+ 		uint32_t currentBindHash = 0;
+ 		uint32_t descriptorSetCount = 0;
+ 		VkIndexType currentIndexFormat = VK_INDEX_TYPE_MAX_ENUM;
++
++		static const char* const s_aomStateMemoEnv = ::getenv("AOM_VK_STATE_MEMO");
++		static const bool s_aomStateMemo = NULL == s_aomStateMemoEnv || 0 != ::atoi(s_aomStateMemoEnv);
++		VkPipeline aomPso = VK_NULL_HANDLE;
++		uint64_t aomPsoState   = 0;
++		uint32_t aomPsoRgba    = 0;
++		uint64_t aomPsoStencil = 0;
++		uint16_t aomPsoProgram = kInvalidHandle;
++		uint16_t aomPsoFb      = kInvalidHandle;
++		uint8_t  aomPsoStreams = 0;
++		uint16_t aomPsoInst    = 0;
++		const VertexLayout* aomPsoLayouts[BGFX_CONFIG_MAX_VERTEX_STREAMS] = {};
++		bool aomBindValid = false;
++		Binding aomBind[BGFX_CONFIG_MAX_TEXTURE_SAMPLERS];
++		VkDescriptorSetLayout aomBindLayout = VK_NULL_HANDLE;
++		VkBuffer aomBindBuffer = VK_NULL_HANDLE;
++		uint32_t aomBindVs = 0;
++		uint32_t aomBindFs = 0;
++		uint32_t aomBindFb = 0;
+ 		SortKey key;
+ 		uint16_t view = UINT16_MAX;
+ 		FrameBufferHandle fbh = { BGFX_CONFIG_MAX_FRAME_BUFFERS };
+@@ -9493,6 +9814,11 @@ VK_DESTROY
+ 
+ 		VkDescriptorPool& descriptorPool = m_descriptorPool[m_cmd.m_currentFrameInFlight];
+ 		vkResetDescriptorPool(m_device, descriptorPool, 0);
++		aomResetDescriptorPools(m_cmd.m_currentFrameInFlight);
++		++m_aomDsGen;
++		m_aomDsKeyUsed = 0;
++		m_aomDsCount   = 0;
++		m_aomDsReused  = 0;
+ 
+ 		ChunkedScratchBufferVK& uniformScratchBuffer = m_uniformScratchBuffer;
+ 		uniformScratchBuffer.begin();
+@@ -9581,6 +9907,7 @@ VK_DESTROY
+ 					{
+ 						wasCompute = false;
+ 						currentBindHash = 0;
++						aomBindValid = false;
+ 					}
+ 
+ 					if (beginRenderPass && (false
+@@ -9813,6 +10140,7 @@ VK_DESTROY
+ 					{
+ 						wasCompute = true;
+ 						currentBindHash = 0;
++						aomBindValid = false;
+ 
+ 						BGFX_VK_PROFILER_END();
+ 						setViewType(view, "C");
+@@ -10041,8 +10369,24 @@ VK_DESTROY
+ 						}
+ 					}
+ 
+-					const VkPipeline pipeline =
+-						getPipeline(draw.m_stateFlags
++					// AOM: a draw with the previous draw's state, program, vertex layouts and framebuffer takes its
++					// pipeline without hashing them again (AOM_VK_STATE_MEMO=0: getPipeline at every draw).
++					const bool aomSamePso = true
++						&& s_aomStateMemo
++						&& VK_NULL_HANDLE != aomPso
++						&& aomPsoState   == draw.m_stateFlags
++						&& aomPsoRgba    == draw.m_rgba
++						&& aomPsoStencil == draw.m_stencil
++						&& aomPsoProgram == key.m_program.idx
++						&& aomPsoFb      == m_fbh.idx
++						&& aomPsoStreams == numStreams
++						&& aomPsoInst    == draw.m_instanceDataStride
++						&& 0 == bx::memCmp(aomPsoLayouts, layouts, numStreams*sizeof(layouts[0]) )
++						;
++
++					if (!aomSamePso)
++					{
++						aomPso = getPipeline(draw.m_stateFlags
+ 							, draw.m_rgba
+ 							, draw.m_stencil
+ 							, numStreams
+@@ -10050,6 +10394,17 @@ VK_DESTROY
+ 							, key.m_program
+ 							, uint8_t(draw.m_instanceDataStride/16)
+ 							);
++						aomPsoState   = draw.m_stateFlags;
++						aomPsoRgba    = draw.m_rgba;
++						aomPsoStencil = draw.m_stencil;
++						aomPsoProgram = key.m_program.idx;
++						aomPsoFb      = m_fbh.idx;
++						aomPsoStreams = numStreams;
++						aomPsoInst    = draw.m_instanceDataStride;
++						bx::memCopy(aomPsoLayouts, layouts, numStreams*sizeof(layouts[0]) );
++					}
++
++					const VkPipeline pipeline = aomPso;
+ 
+ 					if (currentPipeline != pipeline)
+ 					{
+@@ -10177,25 +10532,59 @@ VK_DESTROY
+ 							numOffsets = (0 < vsSize) + (0 < fsSize);
+ 						}
+ 
+-						bx::HashMurmur2A hash;
+-						hash.begin();
+-						hash.add(program.m_descriptorSetLayout);
+-						hash.add(renderBind.m_bind, sizeof(renderBind.m_bind) );
+-						hash.add(sbo.buffer);
+-						hash.add(vsSize);
+-						hash.add(fsSize);
+-						if (program.m_inputAttachment)
++						// AOM: the bindings are compared with the previous draw's instead of hashed (AOM_VK_STATE_MEMO=0:
++						// hashed, as before); either way a change makes the draw find or make its set.
++						bool bindChanged = false;
++
++						if (s_aomStateMemo)
+ 						{
+-							hash.add(m_fbh.idx);
+-						}
+-						const uint32_t bindHash = hash.end();
++							const uint32_t fb = program.m_inputAttachment ? 0x10000 | m_fbh.idx : 0;
++							const ::VkDescriptorSetLayout layout = program.m_descriptorSetLayout;
++							const ::VkBuffer buffer = sbo.buffer;
++							bindChanged = false
++								|| !aomBindValid
++								|| layout  != ::VkDescriptorSetLayout(aomBindLayout)
++								|| buffer  != ::VkBuffer(aomBindBuffer)
++								|| vsSize  != aomBindVs
++								|| fsSize  != aomBindFs
++								|| fb      != aomBindFb
++								|| 0 != bx::memCmp(aomBind, renderBind.m_bind, sizeof(aomBind) )
++								;
+ 
+-						if (currentBindHash != bindHash)
++							if (bindChanged)
++							{
++								aomBindValid  = true;
++								aomBindLayout = layout;
++								aomBindBuffer = buffer;
++								aomBindVs     = vsSize;
++								aomBindFs     = fsSize;
++								aomBindFb     = fb;
++								bx::memCopy(aomBind, renderBind.m_bind, sizeof(aomBind) );
++							}
++						}
++						else
+ 						{
++							bx::HashMurmur2A hash;
++							hash.begin();
++							hash.add(program.m_descriptorSetLayout);
++							hash.add(renderBind.m_bind, sizeof(renderBind.m_bind) );
++							hash.add(sbo.buffer);
++							hash.add(vsSize);
++							hash.add(fsSize);
++							if (program.m_inputAttachment)
++							{
++								hash.add(m_fbh.idx);
++							}
++							const uint32_t bindHash = hash.end();
++							bindChanged = currentBindHash != bindHash;
+ 							currentBindHash = bindHash;
++						}
+ 
+-							currentDescriptorSet = getDescriptorSet(
++						if (bindChanged)
++						{
++							currentDescriptorSet = aomFindDescriptorSet(
+ 								  program
++								, currentProgram
+ 								, renderBind
+ 								, sbo.buffer
+ 								, _render->m_colorPalette
+@@ -10737,6 +11126,7 @@ VK_DESTROY
+ 
+ 		if (holdFrame)
+ 		{
++			aomCpuLogEnd(_render, aomCpuBegin, timeBegin, statsKeyType[0], false);
+ 			return;
+ 		}
+ 
+@@ -10761,6 +11151,8 @@ VK_DESTROY
+ 		}
+ 
+ 		kick();
++
++		aomCpuLogEnd(_render, aomCpuBegin, timeBegin, statsKeyType[0], 0 == (_render->m_debug & BGFX_DEBUG_IFH) );
+ 	}
+ 
+ } /* namespace vk */ } // namespace bgfx

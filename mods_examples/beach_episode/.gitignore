@@ -1,0 +1,4 @@
+# Built by make_mod.py from your own game files: never shared.
+groups/
+# Your own music file, copied by make_mod.py --music: never shared.
+music/

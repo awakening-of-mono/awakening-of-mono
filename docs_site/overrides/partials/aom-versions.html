@@ -1,0 +1,7 @@
+{#- The game and mod API versions (docs_site/hooks/versions.py): under the header and in the footer. -#}
+{% if config.extra.aom_game_version %}
+  <div class="aom-versions">
+    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>{{ config.extra.aom_game_version }}</b></span>
+    <span class="aom-version" tabindex="0" data-tip="The mod API version the game provides; a mod's api in mod.json may not be higher.">Mod API <b>{{ config.extra.aom_api_version }}</b></span>
+  </div>
+{% endif %}

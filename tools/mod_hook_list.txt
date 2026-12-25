@@ -1,0 +1,79 @@
+# The colossus survey's functions. Every bindable ported function is
+# hookable without being named here; this list adds names the database may not carry, and the `hot` flag for the
+# fight functions the measured runs never reach: hook.add
+# refuses a hot function and points at hook.rule and hook.observe. The measured hot ones: tools/mod_hot_list.txt.
+# One name per line, unqualified or namespace-qualified, then optional flags. Read by the maintainers' hook tool.
+
+# Player
+setPlayerHp hot
+getPlayerMaxHp hot
+setPlayerGrip hot
+addPlayerGrip hot
+getPlayerMaxGrip hot
+addPlayerMaxHp
+addPlayerMaxGrip
+SCRPlayerGetWeapon
+getCurWeapon hot
+player_updateAttrStatusAndFindHangPosWithFallDown hot
+gStatLoadPlayerChara
+gStatLoadPlayerAccessories
+
+# Colossi
+SCRCharaInitBossWork
+SCRReleaseBossWork
+SCRGetBossWork hot
+SCRExecBossPreProcess hot
+SCRExecBossPostProcess hot
+updateScriptDataSystem hot
+initScriptDataSystem
+bossWeakPointHitDetection hot
+SCRGetBossWeakPointIndexFromColAttr hot
+SCRGetBossWeakPointAngleFromIndex hot
+getBossPartsCurDamage hot
+GetBossPartsDamagePerParts hot
+chkBossTrigTurnOff hot
+setFreezeBossFlag
+bosslifebar_resethp
+bosslifebar_display hot
+BossSprStatusBegin
+bossStatGetActiveBoss hot
+bossStatSetActiveBoss
+bossStatStartDemo
+bossStatSrhSheetAliveBoss
+GAMEUTIL_get_boss_interest_position hot
+bossStatBootChk hot
+
+# World and flow
+st_gameflow
+st_boss_dead
+gameflowGameOver
+stagemanager_loadstagecore
+stagemanager_unloadstagecore
+reloadStage
+gStatInit
+gStatStartTimeAttack
+gStatStopTimeAttack
+gameflowSetPauseEnable
+PauseGame
+ReleaseGame
+fadeIn
+fadeOut
+bootMemoryCardSaveScript
+
+# Camera
+get_main_cameraman hot
+update_camera_obj hot
+gameflowBossEyeCameraDisable
+end_check_and_boot_boss_subjective_camera_lws_animation hot
+set_post_boss_dead_playable_flag_camera_etc_condition
+CAM_set_all_camera_base_data
+
+# Horse
+GAMEUTIL_get_riding_horse_object hot
+horseCtrlIsNearTarget hot
+nico_blankHorseStart
+nico_execHorseBriddle hot
+nico_horseBodyExpression hot
+
+# Collision
+checkGeoCollisionStatus hot

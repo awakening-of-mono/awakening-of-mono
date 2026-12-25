@@ -1,0 +1,7 @@
+{
+ "kind": "measure",
+ "pad": "650:cross,700:cross",
+ "args": [],
+ "frames": 30000,
+ "timeout": 1500
+}

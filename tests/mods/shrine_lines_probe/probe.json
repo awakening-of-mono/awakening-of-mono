@@ -1,0 +1,6 @@
+{
+ "full": false,
+ "why": "a 40000-frame death scene: --only runs it",
+ "frames": 40000,
+ "timeout": 2400
+}

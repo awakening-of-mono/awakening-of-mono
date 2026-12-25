@@ -1,0 +1,272 @@
+site_name: Awakening of Mono
+site_description: Playing Awakening of Mono, how it works, making Lua mods for it, and working on it.
+site_url: https://awakening-of-mono.github.io/awakening-of-mono/
+docs_dir: docs
+use_directory_urls: false
+strict: true
+# The pictures' repository (a submodule) has a README of its own.
+exclude_docs: |
+  /assets/media/*.md
+
+theme:
+  name: material
+  custom_dir: overrides
+  language: en
+  font: false
+  icon:
+    logo: material/book-open-variant
+  palette:
+    - scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Light theme
+    - scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Dark theme
+  features:
+    - navigation.instant
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+
+hooks:
+  - hooks/source_links.py
+  - hooks/versions.py
+  - hooks/instant.py
+  - hooks/lazy_images.py
+
+extra:
+  generator: false
+  # The repository the Hookable functions tables link into (docs_site/hooks/source_links.py).
+  source_repo: https://github.com/awakening-of-mono/awakening-of-mono
+  # Read by overrides/partials/aom-links.html: reddit (unset: a dimmed placeholder) and, optional, landing_url (unset:
+  # the parent of the docs root, where the landing page serves them).
+  reddit: https://www.reddit.com/r/awakeningofmono
+  version:
+    provider: mike
+
+extra_css:
+  - assets/stylesheets/aom.css
+  - assets/stylesheets/code.css
+  - assets/stylesheets/progress.css
+extra_javascript:
+  - assets/javascripts/filter.js
+  - assets/javascripts/top.js
+  - assets/javascripts/tips.js
+  - assets/javascripts/code.js
+  - assets/javascripts/zoom.js
+  - assets/javascripts/progress.js
+
+plugins:
+  - search:
+      separator: '[\s\-\.]+'
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: false
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.keys
+  - pymdownx.snippets:
+      base_path: !relative $config_dir/..
+      check_paths: true
+      dedent_subsections: true
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
+nav:
+  - Home: index.md
+  - Play:
+    - Getting started:
+        - Overview: play/index.md
+        - Your copy of the game: play/first-start.md
+        - Saves and settings: play/saves.md
+        - Mods: play/mods.md
+        - Crash reports: play/crash-reports.md
+    - Settings:
+        - Options: play/options.md
+        - Enhancements: play/enhancements.md
+        - Touch controls: play/touch-controls.md
+    - Extras:
+        - Overview: play/extras.md
+        - Playing as Mono: play/extras/mono.md
+        - Co-op: play/extras/coop.md
+        - Achievements: play/extras/achievements.md
+        - Restored items: play/extras/restored-items.md
+        - Boss Rush: play/extras/boss-rush.md
+        - Records: play/extras/records.md
+        - Photo mode: play/extras/photo-mode.md
+        - Skins: play/extras/skins.md
+  - How the game works:
+    - About the game:
+        - Overview: game/index.md
+        - Original and new: game/original-and-new.md
+        - Glossary: game/glossary.md
+        - The interviews: game/interviews.md
+    - A frame:
+        - One frame: game/tick.md
+        - Drawing a frame: game/rendering.md
+    - The world:
+        - Stages: game/stages.md
+        - Fog and light: game/fog-and-light.md
+        - Sound and music: game/sound.md
+    - Characters:
+        - A colossus: game/colossus.md
+        - Climbing: game/climbing.md
+        - Animation and IK: game/animation.md
+        - Agro and wildlife: game/agro-and-wildlife.md
+    - Data:
+        - Game data: game/data.md
+        - Save data: game/save-data.md
+  - Mods:
+    - Getting started:
+        - Overview: mods/index.md
+        - Example mods: mods/examples.md
+        - What a mod is: getting-started/what-is-a-mod.md
+        - Installing a mod: getting-started/installing.md
+        - mod.json: getting-started/mod-json.md
+        - Folder layout: getting-started/folder-layout.md
+        - Developer mode: getting-started/developer-mode.md
+        - VS Code: getting-started/vscode.md
+    - Tutorials:
+        - A first mod: tutorials/first-mod.md
+        - Callbacks: tutorials/callbacks.md
+        - Hooks: tutorials/hooks.md
+        - Game data: tutorials/game-data.md
+        - A colossus fight: tutorials/colossus-fight.md
+        - A brain written as data: tutorials/table-brain.md
+        - A path to walk: tutorials/colossus-paths.md
+        - A head that follows the player: tutorials/look-at.md
+        - Feet on the ground: tutorials/leg-ik.md
+        - Several colossi at once: tutorials/several-colossi.md
+        - Building a colossus from a model: tutorials/colossus-from-a-model.md
+        - Route tests: tutorials/route-tests.md
+        - An arena: tutorials/arena.md
+        - Replacing the game's files: tutorials/replacing-assets.md
+        - Buttons, the screen, sounds and text: tutorials/input-screen-sound-text.md
+        - Cutscenes: tutorials/cutscenes.md
+        - Dormin's lines and hints: tutorials/shrine-lines-and-hints.md
+        - The sword's light, the map and saved progress: tutorials/world-map-progress.md
+        - Fog and light: tutorials/fog-and-light.md
+        - Sky and weather: tutorials/sky-and-weather.md
+        - Music and ambient sound: tutorials/music-and-sound.md
+        - A piece of the world's ground: tutorials/terrain-chip.md
+        - Creatures and Agro: tutorials/creatures-and-agro.md
+        - Water: tutorials/water.md
+        - Objects placed in the world: tutorials/placed-objects.md
+        - Breaking ruins: tutorials/breakables.md
+        - Another mount: tutorials/another-mount.md
+        - Player abilities and items: tutorials/player-abilities.md
+        - Particle effects of your own: tutorials/particle-effects.md
+        - Cloth and chains: tutorials/cloth-chains.md
+        - A rope to swing on: tutorials/rope.md
+        - A beach ball: tutorials/ball.md
+        - A pool in the map: tutorials/pool.md
+        - A place to lie down: tutorials/lounger.md
+    - API reference:
+        - API changes: reference/api_changes.md
+        - Core: reference/api/core.md
+        - Game data: reference/api/data.md
+        - Hooks: reference/api/hook.md
+        - Colossus: reference/api/colossus.md
+        - Arena: reference/api/arena.md
+        - Input, screen, sound and text: reference/api/interface.md
+        - Cutscenes: reference/api/cutscene.md
+        - Shrine and hints: reference/api/shrine.md
+        - World and map: reference/api/world.md
+        - Fog and light: reference/api/ambient.md
+        - Sky and weather: reference/api/weather.md
+        - Music and sound: reference/api/music.md
+        - Terrain: reference/api/terrain.md
+        - Creatures and Agro: reference/api/wildlife.md
+        - Water: reference/api/water.md
+        - Player: reference/api/player.md
+        - Photo mode: reference/api/photo.md
+        - Placed objects: reference/api/placed.md
+        - Particle effects: reference/api/effect.md
+        - Cloth and chains: reference/api/cloth.md
+        - Balls: reference/api/ball.md
+    - Hookable functions:
+        - Overview: reference/functions/index.md
+        - A: reference/functions/a.md
+        - B: reference/functions/b.md
+        - C: reference/functions/c.md
+        - D: reference/functions/d.md
+        - E: reference/functions/e.md
+        - F: reference/functions/f.md
+        - G: reference/functions/g.md
+        - H: reference/functions/h.md
+        - I: reference/functions/i.md
+        - J: reference/functions/j.md
+        - K: reference/functions/k.md
+        - L: reference/functions/l.md
+        - M: reference/functions/m.md
+        - N: reference/functions/n.md
+        - O: reference/functions/o.md
+        - P: reference/functions/p.md
+        - Q: reference/functions/q.md
+        - R: reference/functions/r.md
+        - S: reference/functions/s.md
+        - T: reference/functions/t.md
+        - U: reference/functions/u.md
+        - V: reference/functions/v.md
+        - W: reference/functions/w.md
+        - X: reference/functions/x.md
+        - Y: reference/functions/y.md
+        - Z: reference/functions/z.md
+        - Other: reference/functions/other.md
+    - Game data:
+        - Cells: reference/data/cells.md
+        - Struct views: reference/data/views.md
+    - Tools:
+        - Formats: formats.md
+        - Authoring a colossus in Blender: authoring-blender.md
+        - The colossus workbench: workbench.md
+  - Contributing:
+    - Working on the port:
+        - Overview: contributing/index.md
+        - Building: contributing/building.md
+        - The rules: contributing/rules.md
+        - Checking a change: contributing/gates.md
+    - Docs and the mod API:
+        - Documentation: contributing/docs.md
+        - Changing the mod API: contributing/mod-api.md
+  - The port:
+    - How it was rebuilt:
+        - Overview: port/index.md
+        - From the disc to names: port/from-the-disc.md
+        - Reading the code: port/reading-the-code.md
+        - Porting function by function: port/function-by-function.md
+        - The retail switch: port/retail-switch.md
+        - Checking every change: port/checking.md
+    - Progress:
+        - The rework timelapse: progress.md

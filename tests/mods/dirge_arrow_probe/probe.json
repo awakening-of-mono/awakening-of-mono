@@ -1,0 +1,9 @@
+{
+ "args": [
+  "--boss",
+  "dirge"
+ ],
+ "pad": null,
+ "frames": 30000,
+ "timeout": 1800
+}

@@ -1,0 +1,10 @@
+{
+  "id": "rope_probe",
+  "name": "Rope probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "groups": ["rope"],
+  "description": "A headless proof of the shrine rope: the rope hung from the tree on the cliff east of the shrine square hangs still; the player jumps from the cliff and grabs it; the grab's push and the player's weight swing it, the grip following the bones the cloth lays; after letting go it settles. Its group is built by make_group.py from the player's own game files."
+}

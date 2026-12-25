@@ -1,0 +1,45 @@
+--- a/bgfx/tools/shaderc/shaderc.cpp
++++ b/bgfx/tools/shaderc/shaderc.cpp
+@@ -2082,6 +2082,19 @@
+ 						const bool hasFragColor   = !strFindUncommented(_options.keepComments, input, "gl_FragColor").isEmpty();
+ 						const bool hasFragCoord   = !strFindUncommented(_options.keepComments, input, "gl_FragCoord").isEmpty() || profile->id >= 400;
+ 						const bool hasFragDepth   = !strFindUncommented(_options.keepComments, input, "gl_FragDepth").isEmpty();
++						// Conservative depth: the GLSL redeclaration of gl_FragDepth selects the
++						// matching HLSL output semantic, and is removed from the HLSL source.
++						const char* fragDepthSemantic = "SV_DEPTH";
++						if (!strFindUncommented(_options.keepComments, input, "layout(depth_greater) out float gl_FragDepth;").isEmpty() )
++						{
++							strReplace(input, "layout(depth_greater) out float gl_FragDepth;", "");
++							fragDepthSemantic = "SV_DepthGreaterEqual";
++						}
++						else if (!strFindUncommented(_options.keepComments, input, "layout(depth_less) out float gl_FragDepth;").isEmpty() )
++						{
++							strReplace(input, "layout(depth_less) out float gl_FragDepth;", "");
++							fragDepthSemantic = "SV_DepthLessEqual";
++						}
+ 						const bool hasFrontFacing = !strFindUncommented(_options.keepComments, input, "gl_FrontFacing").isEmpty();
+ 						const bool hasPrimitiveId = !strFindUncommented(_options.keepComments, input, "gl_PrimitiveID").isEmpty() && BGFX_CAPS_PRIMITIVE_ID;
+ 
+@@ -2126,7 +2139,10 @@
+ 
+ 						if (hasFragCoord)
+ 						{
+-							preprocessor.writef(" \\\n\tvec4 gl_FragCoord : SV_POSITION");
++							// D3D11 requires a centroid SV_POSITION beside oDepthGE / oDepthLE.
++							preprocessor.writef(" \\\n\t%svec4 gl_FragCoord : SV_POSITION"
++								, (profile->lang == ShadingLang::HLSL && 0 != bx::strCmp(fragDepthSemantic, "SV_DEPTH") ) ? "noperspective centroid " : ""
++								);
+ 							++arg;
+ 						}
+ 
+@@ -2166,8 +2182,9 @@
+ 						if (hasFragDepth)
+ 						{
+ 							preprocessor.writef(
+-								" \\\n\t%sout float gl_FragDepth : SV_DEPTH"
++								" \\\n\t%sout float gl_FragDepth : %s"
+ 								, arg++ > 0 ? ", " : "  "
++								, fragDepthSemantic
+ 								);
+ 						}
+ 

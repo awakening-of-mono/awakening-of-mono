@@ -1,0 +1,9 @@
+{
+  "id": "beach_ball_smoke",
+  "name": "Beach ball smoke run",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "Enabled beside mods_examples/beach_ball: takes the player to the shrine cliff's plateau and checks the example's ball and pool come up, the ball rests at its place, a run pushes it, out of range they go and back in range the ball returns where it was left."
+}

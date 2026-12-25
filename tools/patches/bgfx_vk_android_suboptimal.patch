@@ -1,0 +1,153 @@
+diff --git a/bgfx/src/renderer_vk.cpp b/bgfx/src/renderer_vk.cpp
+--- a/bgfx/src/renderer_vk.cpp
++++ b/bgfx/src/renderer_vk.cpp
+@@ -4,6 +4,9 @@
+  */
+ 
+ #include "bgfx_p.h"
++#if BX_PLATFORM_ANDROID
++#	include <android/log.h>
++#endif // BX_PLATFORM_ANDROID
+ 
+ #if BGFX_CONFIG_RENDERER_VULKAN
+ #	include <bx/pixelformat.h>
+@@ -755,6 +758,11 @@
+ 			return VK_FALSE;
+ 		}
+ 
++#if BX_PLATFORM_ANDROID
++		// A release bgfx has no BX_TRACE: the validation layer's messages (AOM_VK_VALIDATION) go to logcat.
++		__android_log_print(ANDROID_LOG_WARN, "bgfx-vk", "%s %d: %s", _layerPrefix, _messageCode, _message);
++#endif // BX_PLATFORM_ANDROID
++
+ 		BX_TRACE("%c%c%c%c%c %19s, %s, %d: %s"
+ 			, 0 != (_flags & VK_DEBUG_REPORT_INFORMATION_BIT_EXT        ) ? 'I' : '-'
+ 			, 0 != (_flags & VK_DEBUG_REPORT_WARNING_BIT_EXT            ) ? 'W' : '-'
+@@ -953,6 +961,19 @@
+ 		return "<VkResult?>";
+ 	}
+ 
++#if BX_PLATFORM_ANDROID
++	// Every non-success acquire/present result, the first few of each call, to logcat.
++	static void logSwapChainResult(const char* _call, VkResult _result)
++	{
++		static uint32_t s_count[2] = {};
++		uint32_t& count = s_count[_call[0] == 'v' && _call[2] == 'Q' ? 1 : 0];
++		if (count++ < 4)
++		{
++			__android_log_print(ANDROID_LOG_INFO, "bgfx", "%s: %s", _call, getName(_result) );
++		}
++	}
++#endif // BX_PLATFORM_ANDROID
++
+ 	template<typename Ty>
+ 	constexpr VkObjectType getType();
+ 
+@@ -7858,6 +7879,14 @@
+ 		}
+ 
+ 		VkCompositeAlphaFlagBitsKHR compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
++#if BX_PLATFORM_ANDROID
++		// Android surfaces support only INHERIT: the window decides (an SDL SurfaceView is opaque).
++		if (0 == (surfaceCapabilities.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR)
++		&&  0 != (surfaceCapabilities.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR) )
++		{
++			compositeAlpha = VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR;
++		}
++#endif // BX_PLATFORM_ANDROID
+ 
+ 		if (m_resolution.reset & BGFX_RESET_TRANSPARENT_BACKBUFFER)
+ 		{
+@@ -8018,6 +8047,16 @@
+ 		}
+ 
+ 		BX_TRACE("Successfully created swapchain (%dx%d) with %d images.", width, height, m_numSwapChainImages);
++#if BX_PLATFORM_ANDROID
++		__android_log_print(ANDROID_LOG_INFO, "bgfx"
++			, "swapchain %ux%u (surface current %ux%u), %u images, format %d, colour space %d, present mode %d"
++			  ", usage 0x%x, preTransform 0x%x, currentTransform 0x%x, supportedTransforms 0x%x, compositeAlpha 0x%x"
++			, width, height, surfaceCapabilities.currentExtent.width, surfaceCapabilities.currentExtent.height
++			, m_numSwapChainImages, m_sci.imageFormat, m_sci.imageColorSpace, m_sci.presentMode, m_sci.imageUsage
++			, m_sci.preTransform, surfaceCapabilities.currentTransform, surfaceCapabilities.supportedTransforms
++			, m_sci.compositeAlpha
++			);
++#endif // BX_PLATFORM_ANDROID
+ 
+ 		VkSemaphoreCreateInfo sci;
+ 		sci.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
+@@ -8332,6 +8371,9 @@
+ 			if (result != VK_SUCCESS)
+ 			{
+ 				BX_TRACE("vkAcquireNextImageKHR(...): result = %s", getName(result) );
++#if BX_PLATFORM_ANDROID
++				logSwapChainResult("vkAcquireNextImageKHR", result);
++#endif // BX_PLATFORM_ANDROID
+ 			}
+ 
+ 			switch (result)
+@@ -8344,8 +8386,18 @@
+ 				m_needToRecreateSwapchain = true;
+ 				return false;
+ 
++#if BX_PLATFORM_ANDROID
++			// Android 10+ reports SUBOPTIMAL for as long as preTransform (IDENTITY) is not the surface's
++			// currentTransform, i.e. always in landscape on a portrait panel; the compositor rotates.
++			// Recreating the swapchain only gets SUBOPTIMAL again, and the backbuffer is never drawn.
++			case VK_SUBOPTIMAL_KHR:
++				break;
++#endif // BX_PLATFORM_ANDROID
++
+ 			case VK_ERROR_OUT_OF_DATE_KHR:
++#if !BX_PLATFORM_ANDROID
+ 			case VK_SUBOPTIMAL_KHR:
++#endif // !BX_PLATFORM_ANDROID
+ 				m_needToRecreateSwapchain = true;
+ 				return false;
+ 
+@@ -8420,6 +8472,9 @@
+ 			if (result != VK_SUCCESS)
+ 			{
+ 				BX_TRACE("vkQueuePresentKHR(...): result = %s", getName(result) );
++#if BX_PLATFORM_ANDROID
++				logSwapChainResult("vkQueuePresentKHR", result);
++#endif // BX_PLATFORM_ANDROID
+ 			}
+ 
+ 			switch (result)
+@@ -8429,8 +8484,15 @@
+ 				m_needToRecreateSwapchain = true;
+ 				break;
+ 
++#if BX_PLATFORM_ANDROID
++			case VK_SUBOPTIMAL_KHR:
++				break;
++#endif // BX_PLATFORM_ANDROID
++
+ 			case VK_ERROR_OUT_OF_DATE_KHR:
++#if !BX_PLATFORM_ANDROID
+ 			case VK_SUBOPTIMAL_KHR:
++#endif // !BX_PLATFORM_ANDROID
+ 				m_needToRecreateSwapchain = true;
+ 				break;
+ 
+@@ -9418,6 +9480,20 @@
+ 
+ 						rpbi.framebuffer = fb.m_currentFramebuffer;
+ 						rpbi.renderPass  = renderPass;
++#if BX_PLATFORM_ANDROID
++						{
++							static uint32_t s_logged = 0;
++							if (NULL != fb.m_nwh && s_logged++ < 6)
++							{
++								__android_log_print(ANDROID_LOG_INFO, "bgfx"
++									, "backbuffer view %u: rect %u,%u %ux%u of %ux%u, framebuffer %p, render pass %p"
++									, unsigned(view), unsigned(rect.m_x), unsigned(rect.m_y), unsigned(rect.m_width)
++									, unsigned(rect.m_height), unsigned(fb.m_width), unsigned(fb.m_height)
++									, (void*)rpbi.framebuffer, (void*)rpbi.renderPass
++									);
++							}
++						}
++#endif // BX_PLATFORM_ANDROID
+ 						rpbi.renderArea.offset.x = rect.m_x;
+ 						rpbi.renderArea.offset.y = rect.m_y;
+ 						rpbi.renderArea.extent.width  = rect.m_width;

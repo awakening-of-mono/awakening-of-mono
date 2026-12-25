@@ -1,0 +1,8 @@
+{
+ "kind": "measure",
+ "with": [
+  "mods_examples/terrain_pit"
+ ],
+ "frames": 30000,
+ "timeout": 1500
+}

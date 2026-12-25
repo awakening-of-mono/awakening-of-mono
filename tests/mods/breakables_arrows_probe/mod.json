@@ -1,0 +1,9 @@
+{
+  "id": "breakables_arrows_probe",
+  "name": "Breakables arrows probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "In Cenobia's arena outside her fight: the game's own pole shot with the bow without and with the arrow opt-in, then an added ruin shot with the harpoon, the whistling arrow and the explosive arrow (and the explosive's blast beside it), every damage letter logged. A headless test."
+}

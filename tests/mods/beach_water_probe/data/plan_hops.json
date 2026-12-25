@@ -1,0 +1,9 @@
+{
+  "about": "The teleport across the map from the mod pond to Pelagia's lake while Agro comes to the whistle, and back: copied over plan.json for a run of its own. Every second hop puts Agro beside the player at the lake too (agro.place); heap_log logs the module objects and the heaps.",
+  "order": ["hops"],
+  "heap_log": true,
+  "hops": [
+    {"name": "pond to Pelagia's lake", "n": 12, "player": [-333.5, 33.0], "agro": [-302.0, 34.5],
+     "lake": {"center": [-900.0, -1500.0], "surface": 11.08}, "call": 90, "away": 300, "agro_too": true}
+  ]
+}

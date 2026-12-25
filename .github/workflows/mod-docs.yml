@@ -1,0 +1,94 @@
+# The mod documentation site (docs_site/README.md). Every run checks the generated reference pages and builds the site
+# with --strict. Publishing to GitHub Pages with mike happens only when the repository variable AOM_DOCS_DEPLOY is
+# "true": main as the version "dev"; a v* tag as its own frozen version, which release.yml asks for once the release is
+# published. A full release is also aliased "latest"; a pre-release (v1.2.3-rc.1) is not.
+name: Mod docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs_site/**"
+      - "mods_examples/**"
+      - "mods_sdk/template/**"
+      - "tests/mods/**"
+      - "mods_sdk/annotations/**"
+      - "tools/check_mod_lua_names.py"
+      - "tools/gen_mod_docs.py"
+      - "tools/gen_mod_lua_annotations.py"
+      - "tools/mod_function_notes.txt"
+      - "src/kernel/platform/mod_lua_backend.h"
+      - ".github/workflows/mod-docs.yml"
+  workflow_dispatch:
+  workflow_call:
+    secrets:
+      MEDIA_DEPLOY_KEY:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # the gh-pages branch
+    # A release waits its turn instead of being dropped by the next push to main.
+    concurrency:
+      group: mod-docs
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # The pictures are the submodule docs_site/docs/assets/media. While its repository is private it needs a read-only
+      # key of its own; once it is public, "submodules: true" on the checkout above replaces these two steps.
+      - name: Find the pictures' commit
+        id: media
+        run: echo "sha=$(git rev-parse HEAD:docs_site/docs/assets/media)" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch the pictures
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: awakening-of-mono/media
+          ref: ${{ steps.media.outputs.sha }}
+          path: docs_site/docs/assets/media
+          ssh-key: ${{ secrets.MEDIA_DEPLOY_KEY }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install the site's tools
+        run: pip install -r docs_site/requirements.txt
+
+      - name: Check the generated reference pages
+        run: python tools/gen_mod_docs.py --check
+
+      - name: Build
+        working-directory: docs_site
+        run: mkdocs build --strict
+
+      - name: Publish with mike
+        if: vars.AOM_DOCS_DEPLOY == 'true'
+        working-directory: docs_site
+        env:
+          NO_MKDOCS_2_WARNING: "1"
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            version="${GITHUB_REF_NAME#v}"
+            if [[ "$version" == *-* ]]; then
+              mike deploy --push "$version"
+            else
+              mike deploy --push --update-aliases "$version" latest
+              mike set-default --push latest
+            fi
+          else
+            mike deploy --push dev
+          fi

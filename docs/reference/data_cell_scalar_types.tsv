@@ -1,0 +1,1665 @@
+module	address	name	type	decided	reason	evidence
+GAMECORE	0x4022C290	forceMemSizeKB	int32	source		nosign=2;v_lw=2
+GAMECORE	0x4022C294	forceMemBuffer	uint32	source		neutral=2;nosign=2;v_lw=2
+GAMECORE	0x4022C298	statusMode	uint32	binary		lw=4;nosign=3;unsigned=1
+GAMECORE	0x4022C29C	dispCollisionPerfFlag			no load or store in the binary	
+GAMECORE	0x4022C2A0	printfPerfWarning			no load or store in the binary	
+GAMECORE	0x4022C2A4	padMoveSpeedRamp	float	binary		lwc1=1;swc1=1;v_lwc1=1
+GAMECORE	0x4022C2A8	dispDebugObjectInfo	int32	default		lw=1;nosign=1
+GAMECORE	0x4022C2AC	collisionDispMode	int32	binary		lw=5;nosign=6;signed=1;v_lw=2
+GAMECORE	0x4022C2B0	mutekiMode	int32	source		lw=1;nosign=1
+GAMECORE	0x4022C2B4	playerPowerDisp			no load or store in the binary	
+GAMECORE	0x4022C2B8	playerPowerMax			no load or store in the binary	
+GAMECORE	0x4022C2BC	gripCalcCancelMode			no load or store in the binary	
+GAMECORE	0x4022C2C0	collisionDispModeChangeTime	float	binary		lwc1=1;swc1=1
+GAMECORE	0x4022C2E8	snapShotSize	int32	source		lw=2;nosign=2
+GAMECORE	0x4022C2EC	snapShotFormat	int32	source		lw=2;nosign=2
+GAMECORE	0x4022C2F4	snapShotSweepAngle	float	binary		lwc1=1
+GAMECORE	0x4022C300	snapShotPressTime	float	binary		lwc1=2;neutral=4;swc1=2
+GAMECORE	0x4022C430	freezeBossFlag	int32	hand	debug menu word (lw, address passed to the menu); lbu reads its low byte	lbu=2;nosign=3;v_lw=1
+GAMECORE	0x4022C434	debugObjectListSelection	int32	binary		neutral=1;nosign=1;signed=1;v_lw=2
+GAMECORE	0x4022C438	dispGpsMarker	int32	source		lw=1;nosign=1
+GAMECORE	0x4022C43C	gpsGridWidth	float	binary		lw=1;lwc1=2;mtc1=1
+GAMECORE	0x4022C440	dbgPursueTargetVelocity			not a plain scalar access: lqc2,sqc2	v_lqc2=3;v_sqc2=1
+GAMECORE	0x4022C450	dbgPursueFollowPoint			not a plain scalar access: lqc2,sq	v_lqc2=1;v_sq=2
+GAMECORE	0x4022C460	dbgPursueSmoothedTarget			not a plain scalar access: lq,lqc2,sqc2	v_lq=1;v_lqc2=1;v_sqc2=1
+GAMECORE	0x4022C470	dbgPursueLastTargetPos			not a plain scalar access: sq	v_sq=1
+GAMECORE	0x4022C480	dbgPursueLastEyePos			not a plain scalar access: sq,sqc2	v_sq=1;v_sqc2=1
+GAMECORE	0x4022C490	dbgPursueEye			not a plain scalar access: lq,lqc2,sq,sqc2	v_lq=1;v_lqc2=1;v_sq=1;v_sqc2=1
+GAMECORE	0x4022C4A0	dbgPursueFollowRatio	float	binary		lwc1=1;swc1=1;v_lwc1=2
+GAMECORE	0x4022C4A4	dbgPursueInterpStep	int32	hand	lwc1 is followed by cvt.s.w, an integer read into the FPU	lwc1=1;nosign=1;v_lw=1
+GAMECORE	0x4022C4A8	dbgPursueTimingSampleCount	int32	source		neutral=1;nosign=1;v_lw=1;v_sw=1
+GAMECORE	0x4022C4AC	dbgPursueTimingAccum	float	binary		neutral=1;v_lwc1=1
+GAMECORE	0x4022C4B0	sightOnReverseCntrlLR	int32	source		lw=2;nosign=2;sw=1
+GAMECORE	0x4022C4B4	sightOnReverseCntrlUD	int32	source		lw=2;nosign=2;sw=1
+GAMECORE	0x4022C4B8	sightOnAngleVelRatio	int32	binary		lw=2;nosign=1;signed=1;sw=1
+GAMECORE	0x4022C4BC	freeCameraReverseCntrlLR	int32	source		lw=2;nosign=2;sw=1
+GAMECORE	0x4022C4C0	freeCameraReverseCntrlUD	int32	source		lw=2;nosign=2;sw=1
+GAMECORE	0x4022C4C4	freeCameraAngleVelRatio	int32	binary		lw=2;nosign=1;signed=1;sw=1
+GAMECORE	0x4022C4C8	bossInterestAutoGetFlag	int32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x4022C4D0	customBossInterestPosition			no load or store in the binary	
+GAMECORE	0x4022C4E8	gpfinishctr			name collision at file scope: src/gamecore/boot/gamecore_data.h:30	nosign=2;signed=1;v_ld=3;v_sd=2
+GAMECORE	0x4022C4F0	gcGlobalVar			array or struct: arith=55	nosign=5;sd=1;v_ld=5;v_sd=1
+GAMECORE	0x4022C870	cullingScreenSize	int32	source		lw=2;nosign=2
+GAMECORE	0x4022C874	scissoringScreenSize	int32	source		lw=2;nosign=2
+GAMECORE	0x4022C878	playerAliveInPauseFlag			no load or store in the binary	
+GAMECORE	0x4022C880	gameAnimeTimeScaleRatioPreview			no load or store in the binary	
+GAMECORE	0x4022C884	defaultGameAnimeTimeScaleRatio	float	binary		lwc1=3;swc1=2
+GAMECORE	0x4022C888	frameRateMode	int32	source		lw=3;nosign=3
+GAMECORE	0x4022C890	dummyCount	int64	binary		ld=3;nosign=3;signed=3;v_ld=3;v_sd=1
+GAMECORE	0x4022C898	dummyCountFieldToggle	uint32	binary		lw=1;nosign=1;unsigned=1;v_lw=1;v_sw=1
+GAMECORE	0x4022C8A0	globalTimestamp	uint64	source		ld=1;nosign=1;sd=1
+GAMECORE	0x4022C8C8	mcFileTable			no load or store in the binary	
+GAMECORE	0x4022C8E0	screenFadeParam			struct-typed site	
+GAMECORE	0x4022C8F0	screenFadeValue	float	binary		lwc1=1;swc1=1;v_lwc1=1
+GAMECORE	0x4022C8F4	layerFadeValue	uint32	source		nosign=1;sw=1;v_lw=1
+GAMECORE	0x4022C8F8	demoBarFadeParam			struct-typed site	
+GAMECORE	0x4022C908	demoBarFadeValue	float	binary		lwc1=1;v_lwc1=1
+GAMECORE	0x4022C960	activedemoInfo			array or struct: arith=12	lw=4;nosign=5;unsigned=3;v_lw=4;v_sw=2
+GAMECORE	0x4022C970	activeBossCachedIdx	int32	source		nosign=4;v_lw=4
+GAMECORE	0x4022C974	activeBossCachedRow	int32	source		lw=4;neutral=4;nosign=4;sw=4
+GAMECORE	0x4022C978	deadBoss	int32	source		lw=1;nosign=1;sw=3
+GAMECORE	0x4022C980	camFinalizerReady	int32	source		lw=1;neutral=1;nosign=1;sw=1
+GAMECORE	0x4022C990	camFinalizerTargetSrc	uint64	source		nosign=1;v_ld=1
+GAMECORE	0x4022C9C0	camFinalizerPause	int32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x4022C9C4	demoEnableFlag			no load or store in the binary	
+GAMECORE	0x4022C9C8	captionSubThreadRunning	int32	source		lw=4;neutral=1;nosign=4;v_sw=1
+GAMECORE	0x4022C9CC	captionPauseFlag	int32	default		lw=1;nosign=1;sw=1
+GAMECORE	0x4022C9D0	captionQuitFlag	uint32	source		lw=1;neutral=1;nosign=1;v_sw=1
+GAMECORE	0x4022C9D4	captionListHead	uint32	binary		lw=1;nosign=4;unsigned=2;v_lw=5;v_sw=4
+GAMECORE	0x4022C9D8	captionCount	uint32	source		nosign=5;v_lw=5;v_sw=2
+GAMECORE	0x4022C9DC	defaultStageLoad	int32	source		sw=1
+GAMECORE	0x4022C9E0	endingFlowShamanStat	uint32	source		lw=5;neutral=1;nosign=5;sw=2
+GAMECORE	0x4022C9E4	endingAdpcmSkipSeq	uint32	source		lw=3;neutral=3;nosign=3;sw=1
+GAMECORE	0x4022C9E8	endingAdpcmSkipHandle	int32	default		lw=4;neutral=3;nosign=6;sw=1;v_lw=2
+GAMECORE	0x4022C9EC	endingHpRate	float	binary		neutral=1;swc1=1;v_lwc1=1;v_swc1=1
+GAMECORE	0x4022C9F0	endingAdpcmCursor	uint32	binary		lw=3;neutral=2;nosign=3;sw=1;unsigned=1;v_lw=1
+GAMECORE	0x4022C9F4	endingReady	uint32	source		lw=4;neutral=2;nosign=8;v_lw=4;v_sw=3
+GAMECORE	0x4022C9F8	endingFlag	uint32	source		lw=5;neutral=3;nosign=6;v_lw=1
+GAMECORE	0x4022C9FC	fadeMaxValue	float	pilot		lwc1=7;swc1=1
+GAMECORE	0x4022CA00	fadeDuration	float	pilot		lwc1=2;swc1=10
+GAMECORE	0x4022CA04	fadeState	uint32	pilot		lw=8;neutral=2;nosign=13;signed=1;sw=5;v_lw=6;v_sw=5
+GAMECORE	0x4022CA08	fadeStatBits	uint32	pilot		lw=1;nosign=3;sw=10;v_lw=2
+GAMECORE	0x4022CA0C	scriptAnimTreeId	uint32	source		nosign=2;sw=2;v_lw=2
+GAMECORE	0x4022CA10	scriptAnimFruitId	int32	binary		lw=1;neutral=2;nosign=3;signed=1;v_lw=3;v_sw=1
+GAMECORE	0x4022CA18	gameFWorkTable	uint32	binary		lw=2;nosign=3;unsigned=1;v_lw=2
+GAMECORE	0x4022CA38	gameflowFilmNoise	int32	source		nosign=2;v_lw=2;v_sw=1
+GAMECORE	0x4022CA3C	gameflowBootCount	int32	source		nosign=1;v_lw=1;v_sw=1
+GAMECORE	0x4022CA40	gameflowAlertDisable	int32	source		lw=1;neutral=1;nosign=1;sw=1
+GAMECORE	0x4022CA44	lowHpSeHandle	uint32	source		nosign=1;sw=1;v_lw=1
+GAMECORE	0x4022CA48	lowHpFlag	int32	source		lw=1;neutral=2;nosign=1;sw=1
+GAMECORE	0x4022CA4C	lowGripSeHandle	uint32	source		nosign=1;sw=1;v_lw=1
+GAMECORE	0x4022CA50	lowGripVoiceHandle	uint32	source		neutral=1;nosign=1;sw=1;v_lw=1
+GAMECORE	0x4022CA54	lowGripFlag	int32	source		lw=1;neutral=2;nosign=1;sw=1
+GAMECORE	0x4022CA58	gameflowBootBossWait	int32	source		lw=2;neutral=1;nosign=2;sw=2
+GAMECORE	0x4022CA5C	bossEyeCameraDisableCount	int32	source		lw=1;nosign=1
+GAMECORE	0x4022CA60	bossSubjectiveCameraLwsActive	uint32	source		lw=1;neutral=2;nosign=1;sw=2
+GAMECORE	0x4022CA64	alertNest	int32	source		lw=1;nosign=3;v_lw=2
+GAMECORE	0x4022CA68	jumpSekiban	int32	source		lw=1;neutral=1;nosign=1;sw=1
+GAMECORE	0x4022CA6C	pauseDisableCount	int32	source		lw=1;nosign=2;v_lw=1
+GAMECORE	0x4022CA70	captionPauseCount	int32	binary		lw=1;signed=2;v_lw=1;v_sw=1
+GAMECORE	0x4022CA74	pauseState	uint32	source		lw=1;neutral=4;nosign=1;sw=2
+GAMECORE	0x4022CA78	gameOverMenuAnimWork			no load or store in the binary	
+GAMECORE	0x4022CA7C	checkPointChangeHorse	int32	source		lw=2;neutral=4;nosign=2;sw=1
+GAMECORE	0x4022CBCC	underwaterSeHandle	uint32	source		nosign=1;v_lw=1
+GAMECORE	0x4022CBD0	gripReleased	int32	source		neutral=1;nosign=1;v_lw=1;v_sw=1
+GAMECORE	0x4022CBD4	gameflowStartMenuKaisou	int32	source		lw=6;nosign=6;sw=1
+GAMECORE	0x4022CBD8	__gameMode	int32	source		lw=8;neutral=1;nosign=10;v_lw=2;v_sw=1
+GAMECORE	0x4022CBE0	gstatTimeAttackMode	int32	source		lw=13;neutral=1;nosign=13;sw=3
+GAMECORE	0x4022CBE4	gstatKaisouMode	int32	source		lw=5;neutral=1;nosign=6;v_lw=1;v_sw=1
+GAMECORE	0x4022CC68	playerCharaStage	int32	source		lw=1;neutral=2;nosign=3;sw=1;v_lw=2
+GAMECORE	0x4022CC74	playerAccessoryCurA	uint32	binary		lw=4;sw=1;unsigned=5;v_lw=1;v_sw=1
+GAMECORE	0x4022CC78	playerAccessoryCurB			array or struct: arith=1	lw=4;neutral=2;sw=1;unsigned=5;v_lw=1
+GAMECORE	0x4022CC7C	currentHorseCharaId	int32	source		lw=4;neutral=1;nosign=5;v_lw=1;v_sw=2
+GAMECORE	0x4022CC80	mcBootState	int32	default		lw=2;nosign=2;sw=2
+GAMECORE	0x4022CC84	mcLastSaveOmakeStat	uint32	source		lw=1;nosign=1;sw=2
+GAMECORE	0x4022CC88	mcExistIcoData	uint32	source		lw=2;nosign=2;sw=1
+GAMECORE	0x4022CC90	hokoraBackLoadingDone	int32	source		neutral=1;sw=1
+GAMECORE	0x4022CC98	jumphokoraFlag	uint32	binary		lw=2;nosign=3;unsigned=1;v_lw=2;v_sw=1
+GAMECORE	0x4022CCA0	playerCollisionProbeOffsets	float	binary		v_lwc1=2
+GAMECORE	0x4022CCA8	reloadTaskBootFlag	int32	source		lw=1;neutral=1;nosign=1
+GAMECORE	0x4022CCAC	stageReloadRequest	int32	source		lw=6;nosign=7;sw=4;v_lw=1;v_sw=1
+GAMECORE	0x4022CCB0	stageReloadParam	int32	binary		lw=2;nosign=1;signed=1;sw=3
+GAMECORE	0x4022CCB8	opflowCancelFadeStart	int32	source		neutral=2;nosign=1;v_lw=1
+GAMECORE	0x4022CCBC	opflowOpCancel	int32	source		lw=1;neutral=1;nosign=1;sw=1
+GAMECORE	0x4022CCC0	opflowOpDeleteReq	int32	source		lw=2;neutral=1;nosign=2;sw=1
+GAMECORE	0x4022CCC4	opflowMcBootLoadedOptionData	int32	source		lw=1;nosign=1;sw=2
+GAMECORE	0x4022CCC8	buttonBgm	int32	source		lw=1;neutral=2;nosign=4;sw=1;v_lw=3
+GAMECORE	0x4022CCCC	buttonBgmPlay	int32	default		lw=1;nosign=1;sw=1
+GAMECORE	0x4022CCE0	opflowAdvertiseDemoStat	int32	source		lw=3;neutral=1;nosign=3;sw=2
+GAMECORE	0x4022CCE8	opFlag	uint32	binary		lw=15;neutral=1;nosign=12;unsigned=8;v_lw=5;v_sw=1
+GAMECORE	0x4022CCEC	titleBgm	uint32	source		lw=4;nosign=5;sw=2;v_lw=1;v_sw=1
+GAMECORE	0x4022CCF0	playerO2	float	binary		lwc1=2;swc1=2
+GAMECORE	0x4022CCF4	playerEnableDeath			name collision at file scope: src/gamecore/boot/gamecore_data.h:36	lw=3;neutral=1;nosign=3;sw=2
+GAMECORE	0x4022CCF8	loadAreaGroupDataHead	uint32	source		lw=1;nosign=6;v_lw=5;v_sw=4
+GAMECORE	0x4022CCFC	seamlessHighModelDispDist	int32	hand	lwc1 is followed by cvt.s.w; sw and lw elsewhere	lw=9;lwc1=8;nosign=10;signed=1;sw=1;v_lw=2;v_sw=2
+GAMECORE	0x4022CD00	seamlessMiddleModelDispDist	int32	binary		lw=15;nosign=16;signed=1;sw=1;v_lw=2;v_sw=2
+GAMECORE	0x4022CD04	zfogLastChipBase	int32	binary		lw=3;nosign=5;signed=1;v_lw=3
+GAMECORE	0x4022CD08	zfogLastChipCount	int32	binary		lw=5;nosign=4;signed=1;sw=2
+GAMECORE	0x4022CD0C	seamlessHighModelDispDistDefault	int32	source		lw=2;nosign=2
+GAMECORE	0x4022CD10	seamlessMiddleModelDispDistDefault	int32	source		lw=2;nosign=2
+GAMECORE	0x4022CD14	seamlessReloadRequest	int32	source		lw=4;neutral=2;nosign=7;sw=2;v_lw=3
+GAMECORE	0x4022CD28	seamlessStageEnv			struct-typed site	lw=1;neutral=1;nosign=1;v_sw=3
+GAMECORE	0x4022CD2C	seamlessStageManagerPaused	int32	source		nosign=2;sw=1;v_lw=2
+GAMECORE	0x4022CD30	stageChipTable	int32	source		lw=11;neutral=1;nosign=77;v_lw=66;v_sw=1
+GAMECORE	0x4022CD34	seamlessSheetMgr	int32	source		lw=3;nosign=3;v_sw=1
+GAMECORE	0x4022CD4C	seamlessStageControlObject	uint32	source		sw=1
+GAMECORE	0x4022CD50	stageOriginCellX	int32	hand	lwc1 is followed by cvt.s.w; word28 of SeamlessStageEnv	nosign=2;v_lw=2;v_lwc1=2;v_sw=1
+GAMECORE	0x4022CD54	stageOriginCellZ	int32	hand	lwc1 is followed by cvt.s.w; word2C of SeamlessStageEnv	nosign=2;v_lw=2;v_lwc1=2;v_sw=1
+GAMECORE	0x4022CD58	stageAreaCountX	int32	source		nosign=1;v_lw=1;v_sw=1
+GAMECORE	0x4022CD5C	stageAreaCountZ	int32	source		nosign=7;v_lw=7;v_sw=1
+GAMECORE	0x4022CD60	stageAreaCellsX	int32	hand	lwc1 is followed by cvt.s.w; word38 of SeamlessStageEnv	nosign=3;signed=3;v_lw=6;v_lwc1=2
+GAMECORE	0x4022CD64	stageAreaCellsZ	int32	hand	lwc1 is followed by cvt.s.w; word3C of SeamlessStageEnv	nosign=1;signed=5;v_lw=6;v_lwc1=1
+GAMECORE	0x4022CD68	stageChipSizeX	float	binary		lwc1=1;v_lwc1=12
+GAMECORE	0x4022CD6C	stageChipSizeZ	float	binary		v_lwc1=12
+GAMECORE	0x4022CD70	stageChipCountX	int32	binary		nosign=2;signed=51;v_lw=53
+GAMECORE	0x4022CD74	stageChipCountZ	int32	hand	lhu reads the low half of the word; word4C of SeamlessStageEnv	nosign=4;signed=41;v_lhu=2;v_lw=43
+GAMECORE	0x4022CD78	stageOriginWorldX	float	binary		v_lwc1=12;v_swc1=1
+GAMECORE	0x4022CD7C	stageOriginWorldZ	float	binary		v_lwc1=13
+GAMECORE	0x4022CD80	stageChipNum	int32	binary		nosign=3;signed=1;v_lw=4
+GAMECORE	0x4022CD94	seamlessStageObjectGroup			no load or store in the binary	
+GAMECORE	0x4022CD98	zfogNearBias	float	binary		lwc1=2;v_lwc1=1;v_swc1=1
+GAMECORE	0x4022CD9C	zfogRampFrames	int32	source		lw=1;neutral=1;nosign=3;sw=2;v_lw=2;v_sw=1
+GAMECORE	0x4022CDB8	seamlessStageFileEntryCount	int32	source		nosign=3;v_lw=3;v_sw=2
+GAMECORE	0x4022CDBC	stageAlignParamListHead	uint32	binary		lw=7;nosign=6;unsigned=6;v_lw=5;v_sw=3
+GAMECORE	0x4022CE08	staffRollCharWidthTable	int32	source		lw=1;nosign=1
+GAMECORE	0x4022D208	staffRollScrollY	int32	source		lw=1;neutral=1;nosign=1;sw=1
+GAMECORE	0x4022D20C	staffRollLineHeight	int32	binary		lw=8;nosign=4;signed=4;sw=1
+GAMECORE	0x4022D210	staffRollScrollAlignShift	int32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x4022D214	staffRollGlyphWidth	int32	binary		lw=1;signed=2;sw=1;v_lw=1;v_sw=1
+GAMECORE	0x4022D218	staffRollGlyphHeight	int32	binary		lw=1;nosign=1;signed=1;sw=1;v_lw=1;v_sw=1
+GAMECORE	0x4022D21C	staffRollFadeTime	float	binary		lwc1=1;swc1=1
+GAMECORE	0x4022D220	staffRollTimer	float	binary		swc1=1;v_lwc1=2;v_swc1=1
+GAMECORE	0x4022D224	staffRollScrollRate	float	binary		lwc1=1;swc1=1
+GAMECORE	0x4022D228	staffRollShadowDx	int32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x4022D22C	staffRollShadowDy	int32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x4022D230	staffRollShadowEnable	int32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x4022D234	staffRollActive	int32	source		lw=2;neutral=3;nosign=2;sw=1
+GAMECORE	0x4022D238	staffRollAlpha	float	binary		lwc1=1;swc1=2
+GAMECORE	0x4022D250	stageManagerState	uint32	binary		lw=22;neutral=2;nosign=12;unsigned=15;v_lw=5
+GAMECORE	0x4022D254	stageLayoutData	uint32	source		lw=52;neutral=2;nosign=53;v_lw=1
+GAMECORE	0x4022D258	segmentStreamReady	int32	source		lw=3;neutral=2;nosign=3;sw=2
+GAMECORE	0x4022D25C	segmentVariation	uint32	source		lw=12;nosign=13;sw=3;v_lw=1;v_sw=1
+GAMECORE	0x4022D260	segmentVariationSwapBusy	int32	source		lw=1;neutral=2;nosign=1;sw=1
+GAMECORE	0x4022D264	segmentVariationRequest	int32	source		lw=1;nosign=3;sw=1;v_lw=2;v_sw=2
+GAMECORE	0x4022D268	stageGridCoveredCount	int32	source		lw=2;neutral=1;nosign=19;v_lw=17;v_sw=17
+GAMECORE	0x4022D270	stageBoundaryPause	int32	source		lw=2;nosign=2;sw=1
+GAMECORE	0x4022D278	stageBoundaryChangeFn	uint32	source		nosign=1;v_lw=1
+GAMECORE	0x4022D280	stageBoundaryPlayerCtx			array or struct: arith=1	nosign=1;v_ld=1;v_sd=2
+GAMECORE	0x4022D2C0	stageBoundaryCameraCtx	uint64	source		nosign=1;v_ld=1;v_sd=2
+GAMECORE	0x4022D300	bossExtControl	int32	source		lw=1;nosign=1
+GAMECORE	0x4022D304	targetAIControlMode	int32	source		lw=1;nosign=1
+GAMECORE	0x4022D308	timeAttackBestTime	float	binary		lwc1=1;swc1=2
+GAMECORE	0x4022D30C	timeAttackBossStatus	int32	default		lw=1;nosign=1;sw=1
+GAMECORE	0x4022D310	bgmScriptStatus	int32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x4022D314	bgmCurrentObj	int32	source		neutral=3;nosign=2;v_lw=2
+GAMECORE	0x4022D318	bgmMinPriority	int32	binary		lw=3;neutral=2;signed=5;v_lw=2;v_sw=2
+GAMECORE	0x4022D340	cachedBossObjValid	int32	source		neutral=1;nosign=4;v_lw=4;v_sw=3
+GAMECORE	0x4022D344	cachedHorseObjValid	int32	source		neutral=1;nosign=2;v_lw=2;v_sw=1
+GAMECORE	0x4022D348	cachedBossObj	int32	source		lw=4;nosign=4;sw=4
+GAMECORE	0x4022D34C	cachedHorseObj	int32	source		lw=2;nosign=2;sw=2
+GAMECORE	0x4022D350	envBgmChannel	uint32	binary		lw=7;neutral=1;nosign=6;sw=1;unsigned=7;v_lw=6
+GAMECORE	0x4022D354	bgmEnvTickMaskFlag	int32	default		lw=1;nosign=1;sw=1
+GAMECORE	0x4022D358	arrowPartition	int32	default		lw=5;nosign=5;sw=1
+GAMECORE	0x4022D35C	mcBootCheckState	uint32	binary		lw=3;neutral=13;nosign=2;sw=1;unsigned=1;v_sw=1
+GAMECORE	0x4022D360	mcBootFullMask	int32	source		lw=3;neutral=4;nosign=3
+GAMECORE	0x4022D364	mcBootAlertReady	int32	source		lw=2;neutral=1;nosign=2;sw=1
+GAMECORE	0x4022D368	mcBootLoadOption	int32	source		neutral=1;nosign=1;v_lw=1
+GAMECORE	0x4022D36C	mcBootCheckResult	int32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x4022D370	mcBootCheckSelf	uint32	source		sw=1
+GAMECORE	0x4022D374	mcBootCheckClass	uint32	binary		lw=1;unsigned=2;v_lw=1;v_sw=1
+GAMECORE	0x4022D378	bootSceLogoState	uint32	binary		lw=2;neutral=2;nosign=1;sw=4;unsigned=1
+GAMECORE	0x4022D37C	bootLanguageChosen	int32	source		lw=1;nosign=1;sw=3
+GAMECORE	0x4022D380	selectLanguage	int32	binary		lw=2;nosign=1;signed=1;sw=2
+GAMECORE	0x4022D384	bootDisplayModeFlag	int32	source		lw=1;neutral=1;nosign=2;v_lw=1;v_sw=1
+GAMECORE	0x4022D388	bossStatusDispMode			no load or store in the binary	
+GAMECORE	0x4022D38C	boneCollisionDebugMode			no load or store in the binary	
+GAMECORE	0x4022D390	controllerAlertDisableCount	int32	source		lw=1;nosign=1
+GAMECORE	0x4022D398	deathTentaclePending	uint32	source		neutral=3;nosign=1;sw=3;v_lw=1
+GAMECORE	0x4022D39C	pendulumGravityRatio	float	binary		v_lwc1=4
+GAMECORE	0x4022D3A0	pendulumAirResistRatio	float	binary		lwc1=1
+GAMECORE	0x4022D3A4	pendulumSideFriction	float	binary		lwc1=1
+GAMECORE	0x4022D3B0	bloodEmitParamF15	float	binary		lwc1=1;swc1=1
+GAMECORE	0x4022D3B4	bloodEmitParamF16	float	binary		swc1=1
+GAMECORE	0x4022D3B8	bloodEmitParamF17	float	binary		lwc1=2;swc1=1
+GAMECORE	0x4022D3BC	bloodParticleCount	int32	binary		signed=2;sw=1;v_lw=2
+GAMECORE	0x4022D3C0	bloodEmitParamF12	float	binary		v_swc1=1
+GAMECORE	0x4022D3C4	bloodEmitParamF13	float	binary		v_swc1=1
+GAMECORE	0x4022D3C8	bloodEmitParamF14	float	binary		v_swc1=1
+GAMECORE	0x4022D3D0	matrixInterpRingIndex	int32	source		nosign=1;v_lw=1
+GAMECORE	0x4022D3D4	bloodEffectEnableFlag			no load or store in the binary	
+GAMECORE	0x4022D550	bossBloodParamMenu			no load or store in the binary	
+GAMECORE	0x4022D584	weakGlowSpeed	float	binary		lwc1=1
+GAMECORE	0x4022D588	weakGlowTime	float	binary		lwc1=1
+GAMECORE	0x4022D590	weakpointEffectEnable	uint32	source		lw=5;neutral=1;nosign=5;sw=1
+GAMECORE	0x4022D598	gameoverState	uint32	binary		lw=2;neutral=2;nosign=1;sw=8;unsigned=1
+GAMECORE	0x4022D59C	guardSwordPickedUp	uint32	source		lw=1;neutral=1;nosign=1;sw=1
+GAMECORE	0x4022D5A0	guardSwordPickupLatch	uint32	source		neutral=2;nosign=1;v_lw=1
+GAMECORE	0x4022D5A4	horseAIStopFlag	int32	source		lw=3;nosign=3;sw=1
+GAMECORE	0x4022D5AC	nowLoadingLayerState	uint32	source		lw=1;neutral=1;nosign=1
+GAMECORE	0x4022D5B0	nowLoadingId	int32	source		lw=3;neutral=1;nosign=4;v_lw=1;v_sw=1
+GAMECORE	0x4022D5B4	nowLoadingBuilt	int32	source		lw=1;neutral=1;nosign=1
+GAMECORE	0x4022D5B8	nowLoadingHokoraBack	int32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x4022D5BC	nowLoadingState	int32	source		lw=3;neutral=2;signed=2;sw=9;unsigned=2;v_lw=1
+GAMECORE	0x4022D620	mcLoadScriptBusy	int32	source		neutral=4;nosign=3;v_lw=3;v_sw=3
+GAMECORE	0x4022D6F0	mcSaveState	int32	source		lw=1;neutral=1;nosign=1;sw=42
+GAMECORE	0x4022D6F4	mcNoContinue	int32	source		lw=4;nosign=4;sw=1;v_sw=1
+GAMECORE	0x4022D6F8	mcState	int32	source		lw=1;neutral=1;nosign=1;sw=31
+GAMECORE	0x4022D6FC	loadMapCurX	float	binary		lwc1=1;swc1=2;v_lwc1=1;v_swc1=1
+GAMECORE	0x4022D700	loadMapCurY	float	binary		lwc1=2;swc1=2;v_lwc1=1;v_swc1=1
+GAMECORE	0x4022D704	loadMapTargetX	float	binary		lwc1=4;swc1=1
+GAMECORE	0x4022D708	loadMapTargetY	float	binary		lwc1=7;swc1=1
+GAMECORE	0x4022D70C	loadMapPlaceId	int32	source		lw=3;nosign=3;sw=4
+GAMECORE	0x4022D710	loadMapBossClearCnt	int32	source		lw=1;neutral=3;nosign=1;sw=1
+GAMECORE	0x4022D714	projectileExcludedPlayer	uint32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x4022D718	projectileExcludedHorse	uint32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x4022D720	dispCompleteAlertNormal	int32	source		lw=1;neutral=2;nosign=1;sw=2
+GAMECORE	0x4022D724	dispCompleteAlertHard	int32	source		lw=1;neutral=2;nosign=1;sw=2
+GAMECORE	0x4022D728	op1DemoSkipped	int32	source		lw=5;nosign=5;sw=1
+GAMECORE	0x4022D7C0	optionWorkCellTable			array or struct: arith=3	lw=3;nosign=2;unsigned=2;v_lw=1
+GAMECORE	0x4022D7F8	optionButtonKeyCodes			array or struct: arith=5	lw=1;nosign=3;v_lw=2
+GAMECORE	0x4022D860	playerLastAttrStatus	uint64	source		ld=1;nosign=1;sd=1
+GAMECORE	0x4022D868	playerLastParentObj	uint32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x4022D86C	playerAutoHorseCtrlOff	int32	source		lw=1;neutral=1;nosign=1;sw=1
+GAMECORE	0x4022D870	hellDangerProbe			not a plain scalar access: lqc2	v_lqc2=1
+GAMECORE	0x4022D880	mantleDemoCollisionPos	uint32	source		lw=1;neutral=2;nosign=1;sw=14
+GAMECORE	0x4022D884	mantleDemoCollisionPosArg	uint32	source		lw=1;neutral=5;nosign=1;sw=9
+GAMECORE	0x4022D888	mantleDemoCollisionNeg	uint32	source		lw=1;neutral=11;nosign=1;sw=5
+GAMECORE	0x4022D88C	mantleDemoCollisionNegArg	uint32	source		lw=1;neutral=14;nosign=1
+GAMECORE	0x4022D8A0	fringeDemoCollision	uint32	source		lw=2;neutral=9;nosign=2;sw=7
+GAMECORE	0x4022D8A4	fringeDemoCollisionArg	uint32	source		lw=1;neutral=16;nosign=1
+GAMECORE	0x4022D934	charaGeometryObj	int32	source		lw=1;neutral=1;nosign=1;v_sw=1
+GAMECORE	0x4022D938	initStageLayoutId	uint32	source		lw=2;nosign=2;sw=1
+GAMECORE	0x4022D93C	initStageDataId	uint32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x4022D940	initStageParam3	uint32	source		lw=2;nosign=2;sw=1
+GAMECORE	0x4022D944	initStageParam4	uint32	source		lw=2;nosign=2;sw=1
+GAMECORE	0x4022D948	initStageParam5	uint32	source		lw=2;nosign=2;sw=1
+GAMECORE	0x4022D94C	initStageParam6	uint32	source		lw=2;nosign=2;sw=1
+GAMECORE	0x4022D950	bossRootScriptGate	int32	source		neutral=1;nosign=1;v_lw=1
+GAMECORE	0x4022D954	bossCloudState	uint32	source		sw=2
+GAMECORE	0x4022D958	bossCloudObj	uint32	source		lw=1;nosign=1
+GAMECORE	0x4022D95C	bossDemoPlayerBreakDownState	int32	source		lw=6;neutral=1;nosign=6;sw=2
+GAMECORE	0x4022D968	kiteAdvertiseStartFlag	int32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x4022D9B4	nowExecEventScriptObj	uint32	source		lw=1;neutral=1;nosign=1;v_sw=1
+GAMECORE	0x4022D9B8	loadingCheckParam	uint32	source		lw=1;neutral=2;nosign=1;sw=1
+GAMECORE	0x4022D9BC	loadingCheckFunc	uint32	source		lw=4;neutral=3;nosign=4;sw=1
+GAMECORE	0x4022D9C0	eventScriptEnable	int32	default		lw=1;nosign=1;sw=1
+GAMECORE	0x4022D9C4	statusTriggerPadCounter	uint32	source		nosign=1;v_lw=1;v_sw=1
+GAMECORE	0x4022D9D0	playerStatusSwitch	int32	source		lw=4;nosign=7;sw=1;v_lw=3
+GAMECORE	0x4022D9D4	playerStatusDisableFadeCompare	int32	source		lw=7;nosign=7;sw=1
+GAMECORE	0x4022D9D8	circleScaleFactor	float	binary		lwc1=9;swc1=1
+GAMECORE	0x4022D9DC	gripDecreasingFlag	int32	source		neutral=2;nosign=1;v_lw=1
+GAMECORE	0x4022D9E0	gripDecreaseStartTime	float	binary		swc1=1
+GAMECORE	0x4022D9E4	circleBlendControl	float	binary		lwc1=8;neutral=1;swc1=2;v_lwc1=4
+GAMECORE	0x4022D9E8	gripGaugeBlend	float	binary		lwc1=2;neutral=1;swc1=2;v_lwc1=1
+GAMECORE	0x4022D9EC	rollUpBlend	float	binary		lwc1=2;neutral=1;swc1=2
+GAMECORE	0x4022D9F0	gripGaugeTarget	float	binary		v_lwc1=1
+GAMECORE	0x4022D9F8	gripGaugeValue	float	binary		lwc1=1;v_lwc1=4
+GAMECORE	0x4022DA00	rollUpTarget	float	binary		v_lwc1=1;v_swc1=1
+GAMECORE	0x4022DA04	rollUpPrev	float	binary		v_swc1=1
+GAMECORE	0x4022DA08	rollUpValue	float	binary		v_lwc1=3;v_swc1=1
+GAMECORE	0x4022DA10	rollUpTrailCount	int32	binary		lw=1;neutral=1;nosign=2;signed=1;v_lw=2;v_sw=2
+GAMECORE	0x4022DA14	rollUpTrailFading	int32	source		neutral=3;nosign=1;sw=1;v_lw=1
+GAMECORE	0x4022DA18	playerLifebarTarget	float	binary		lwc1=1;v_lwc1=5;v_swc1=1
+GAMECORE	0x4022DA28	playerLifebarFlags	uint32	source		lw=1;neutral=1;nosign=4;v_lw=3;v_sw=1
+GAMECORE	0x4022DA2C	weaponSpritePrevSel	int32	source		lw=1;nosign=2;sw=1;v_lw=1;v_sw=1
+GAMECORE	0x4022DA30	weaponSpriteCurSel	int32	source		lw=2;nosign=3;sw=1;v_lw=1;v_sw=1
+GAMECORE	0x4022DA38	bossLifebarRatio	float	binary		lwc1=1;v_lwc1=5;v_swc1=2
+GAMECORE	0x4022DA40	bossLifebarDispRatio	float	binary		lwc1=1;v_lwc1=5;v_swc1=3
+GAMECORE	0x4022DA44	bossLifebarResetWord	float	binary		neutral=2;v_lwc1=1;v_swc1=1
+GAMECORE	0x4022DA48	bossLifeAnimPending	int32	source		lw=1;neutral=1;nosign=1;sw=1
+GAMECORE	0x4022DA4C	bossLifebarHpScale	float	binary		lwc1=1;swc1=1
+GAMECORE	0x4022DA50	bossLifebarSecondRatio	float	binary		lwc1=1
+GAMECORE	0x4022DA54	playerSprStatusActive	int32	source		neutral=1;nosign=1;v_lw=1;v_sw=1
+GAMECORE	0x4022DA58	bossSprStatusActive	int32	source		neutral=1;nosign=1;v_lw=1;v_sw=1
+GAMECORE	0x4022DA60	swordFxCleanupDone	uint32	source		lw=2;neutral=1;nosign=2;sw=1
+GAMECORE	0x4022DA70	swordLightUpAxis			no load or store in the binary	
+GAMECORE	0x4022DA80	swordMinAmbient	float	binary		lwc1=1
+GAMECORE	0x4022DA84	swordMaxAmbient	float	binary		lwc1=1
+GAMECORE	0x4022DA88	swordMinAmbientLine	float	binary		lwc1=1
+GAMECORE	0x4022DA8C	swordMaxAmbientLine	float	binary		lwc1=1
+GAMECORE	0x4022DA90	swordMinAngle	float	binary		lwc1=1
+GAMECORE	0x4022DA94	swordMaxAngle	float	binary		lwc1=1
+GAMECORE	0x4022DA98	swordMaxLineAngle	float	binary		lwc1=1
+GAMECORE	0x4022DA9C	swordMinAmbientWeak	float	binary		lwc1=1
+GAMECORE	0x4022DAA0	swordMaxAmbientWeak	float	binary		lwc1=1
+GAMECORE	0x4022DAA4	swordMinAmbientLineWeak	float	binary		lwc1=2
+GAMECORE	0x4022DAA8	swordMaxAmbientLineWeak	float	binary		lwc1=2
+GAMECORE	0x4022DAAC	swordMinAngleWeak	float	binary		lwc1=1
+GAMECORE	0x4022DAB0	swordMaxAngleWeak	float	binary		lwc1=1
+GAMECORE	0x4022DAB4	swordMaxLineAngleWeak	float	binary		lwc1=1
+GAMECORE	0x4022DAB8	maxFogMulVal	float	binary		lwc1=1
+GAMECORE	0x4022DABC	fogChangeSpeed	float	binary		lwc1=1
+GAMECORE	0x4022DAC0	swordLineWidthMax	float	binary		lwc1=2
+GAMECORE	0x4022DAC4	swordLineChangeSpeed	float	binary		lwc1=1
+GAMECORE	0x4022DAC8	swordLineChangeThreshold	float	binary		lwc1=6
+GAMECORE	0x4022DACC	swordStartTiltScale	float	binary		lwc1=1
+GAMECORE	0x4022DAD0	bossHpRatioBase	float	binary		lwc1=2
+GAMECORE	0x4022DAD4	swordShockLightThreshold	float	binary		lwc1=1
+GAMECORE	0x4022DAD8	fogMulCur	float	binary		swc1=1;v_lwc1=1;v_swc1=1
+GAMECORE	0x4022DAE0	swordLineWidthCur	float	binary		neutral=1;v_lwc1=2;v_swc1=1
+GAMECORE	0x4022DAE4	swordLineWidthTarget	float	binary		lwc1=1;neutral=1;swc1=2
+GAMECORE	0x4022DAE8	swordSeCache	uint32	source		v_sw=1
+GAMECORE	0x4022DAEC	swordSeHandle	uint32	source		neutral=2;nosign=5;v_lw=5;v_sw=1
+GAMECORE	0x4022DAF0	swordBossSeHandle	uint32	source		neutral=3;nosign=5;v_lw=5;v_sw=1
+GAMECORE	0x4022DAF4	swordWeakSeHandle	uint32	source		neutral=4;nosign=8;v_lw=8;v_sw=1
+GAMECORE	0x4022DAF8	avEffectBlend2	float	binary		v_lwc1=1;v_swc1=3
+GAMECORE	0x4022DAFC	avEffectBlend1	float	binary		v_lwc1=1;v_swc1=3
+GAMECORE	0x4022DB08	swordAvRangeMinWeak	float	binary		lwc1=1
+GAMECORE	0x4022DB0C	swordAvRangeMaxWeak	float	binary		lwc1=1
+GAMECORE	0x4022DB10	swordAvRangeMin	float	binary		lwc1=1
+GAMECORE	0x4022DB14	swordAvRangeMax	float	binary		lwc1=1
+GAMECORE	0x4022DB18	swordFlareHitPlaneAttribute	uint64	source		ld=1;nosign=1;sd=2
+GAMECORE	0x4022DB20	swordShockLastTimeWeak	float	binary		v_lwc1=1;v_swc1=1
+GAMECORE	0x4022DB24	swordShockIntervalWeak	float	binary		v_lwc1=1
+GAMECORE	0x4022DB28	swordShockLastTime			no load or store in the binary	
+GAMECORE	0x4022DB2C	swordShockInterval	float	binary		v_lwc1=1
+GAMECORE	0x4022DB30	swordFxBossActive	int32	default		lw=3;neutral=1;nosign=5;v_lw=2;v_sw=1
+GAMECORE	0x4022DB34	swordFxFieldActive	int32	default		lw=3;neutral=1;nosign=5;v_lw=2
+GAMECORE	0x4022DB90	swordFxRefCount	uint32	source		nosign=2;v_lw=2;v_sw=2
+GAMECORE	0x4022DB94	swordGlowDistMin	float	binary		lwc1=2
+GAMECORE	0x4022DB98	swordGlowDistMax	float	binary		lwc1=3
+GAMECORE	0x4022DBA0	swordGlowParticle	uint32	source		lw=1;nosign=5;v_lw=4
+GAMECORE	0x4022DBA4	swordGlowGeometry	uint32	source		nosign=2;v_lw=2
+GAMECORE	0x4022DBA8	collisionGlowSpeed	float	binary		lwc1=1
+GAMECORE	0x4022DBAC	collisionGlowTime	float	binary		lwc1=1
+GAMECORE	0x4022DBB0	collisionPosOffset	float	binary		lwc1=1
+GAMECORE	0x4022DBB4	swordWeakFxTime	uint32	source		neutral=1
+GAMECORE	0x4022DBB8	swordWeakFxScale	float	binary		swc1=1
+GAMECORE	0x4022DBBC	swordWeakFxParamA	uint32	source		neutral=1
+GAMECORE	0x4022DBC0	swordWeakFxParamB	uint32	source		neutral=1
+GAMECORE	0x4022DBC4	swordIndicateAimPoint	int32	default		lw=1;neutral=1;nosign=1
+GAMECORE	0x4022DBC8	swordLastAimDist	float	binary		lwc1=1;swc1=5
+GAMECORE	0x4022DBD0	g_TimeAttack			array or struct: arith=6	
+GAMECORE	0x4022DBF0	g_Replay			base of inside rows	v_sw=1
+GAMECORE	0x4022DC18	timeAttackRetryAnimFlag	int32	source		neutral=1;nosign=1;v_lw=1
+GAMECORE	0x4022DC1C	timeAttackEndAnimFlag	int32	source		neutral=1;nosign=1;v_lw=1
+GAMECORE	0x4022DC24	timeAttackOverAlertAnimFlag	int32	source		neutral=2;nosign=2;v_lw=2
+GAMECORE	0x4022DC3C	replayPauseAnimRequest	int32	source		neutral=1;nosign=1;v_lw=1
+GAMECORE	0x4022DC40	replayRetryAnimFlag	int32	source		neutral=1;nosign=1;v_lw=1
+GAMECORE	0x4022DC44	replayEndAnimFlag	int32	source		neutral=1;nosign=1;v_lw=1
+GAMECORE	0x4022DC48	replayOverBgAnimFlag	int32	source		neutral=1;nosign=1;v_lw=1
+GAMECORE	0x4022DC4C	replayOverAlertAnimFlag	int32	source		neutral=2;nosign=2;v_lw=2
+GAMECORE	0x4022DC50	titleWaitTime	float	binary		swc1=3;v_lwc1=2;v_swc1=1
+GAMECORE	0x4022DC54	titleDemoFinishFlag	int32	source		lw=1;neutral=1;nosign=1;sw=1
+GAMECORE	0x4022DC58	titleMenuOpen	int32	source		neutral=3;sw=1
+GAMECORE	0x4022DC5C	titleLoadBusy	int32	source		lw=1;neutral=2;nosign=1;sw=1
+GAMECORE	0x4022DC60	titleLoadFileDoneFlag	int32	source		lw=5;neutral=1;nosign=5;sw=1
+GAMECORE	0x4022DC64	titleMenuLayer	int32	source		lw=1;nosign=5;v_lw=4
+GAMECORE	0x4022DC68	titlePadOn	int32	source		lw=2;neutral=2;nosign=2;sw=1
+GAMECORE	0x4022DC6C	titleBonusState	int32	source		lw=2;neutral=1;nosign=3;sw=12;v_lw=1
+GAMECORE	0x4022DC70	titleGalleryCursor	uint32	binary		lw=10;neutral=2;nosign=15;unsigned=1;v_lw=6;v_sw=3
+GAMECORE	0x4022DC74	titleGalleryCaptionShown	int32	source		nosign=1;sw=1;v_lw=1;v_sw=1
+GAMECORE	0x4022DC78	titleGalleryPictureShown	int32	source		lw=4;neutral=1;nosign=5;v_lw=1;v_sw=1
+GAMECORE	0x4022DC7C	titleGalleryClassicToggle	int32	source		lw=1;neutral=1;nosign=2;v_lw=1
+GAMECORE	0x4022DC80	titleGalleryTimer	float	binary		neutral=2;v_lwc1=1;v_swc1=1
+GAMECORE	0x4022DC88	titleGalleryRecords			array or struct: arith=1	
+GAMECORE	0x4022DC90	titleGalleryRecordBuffer			no load or store in the binary	
+GAMECORE	0x4022DC94	titleGalleryRecordStatus			no load or store in the binary	
+GAMECORE	0x4022DFD0	selectWeapon	uint32	source		lw=7;nosign=12;sw=1;v_lw=5;v_sw=5
+GAMECORE	0x4022DFD4	selectWeaponPrev	uint32	source		lw=1;nosign=1;sw=5
+GAMECORE	0x4022DFE0	weaponMarkerPos			not a plain scalar access: lq,lqc2,sq	v_lq=1;v_lqc2=1;v_sq=1
+GAMECORE	0x4022DFF0	weaponMarkerDir			not a plain scalar access: lqc2,sq	v_lqc2=1;v_sq=1
+GAMECORE	0x4022E000	weaponMarkerEnable			array or struct: arith=1	lw=2;nosign=2;sw=1
+GAMECORE	0x4022E010	sprLogTail			array or struct: arith=2	lw=2;neutral=2;nosign=4;v_lw=2;v_sw=1
+GAMECORE	0x4022E01C	mapLogDispMode	int32	source		lw=5;nosign=5;sw=1
+GAMECORE	0x4022E020	logLineColorR	float	binary		v_lwc1=1
+GAMECORE	0x4022E024	logLineColorG	float	binary		v_lwc1=1
+GAMECORE	0x4022E028	logLineColorB	float	binary		v_lwc1=1
+GAMECORE	0x4022E02C	logLineColorA	float	binary		v_lwc1=1
+GAMECORE	0x4022E030	sprLogLastTime	float	binary		swc1=2;v_lwc1=2;v_swc1=1
+GAMECORE	0x4022E034	pauseMenuMapHandle	int32	source		nosign=1;v_lw=1;v_sw=1
+GAMECORE	0x4022E038	loadMapOffsetX	float	binary		lwc1=4;swc1=1
+GAMECORE	0x4022E03C	loadMapOffsetY	float	binary		lwc1=4;swc1=1
+GAMECORE	0x4022E040	loadMapOffsetPlaceId	int32	source		lw=2;nosign=2;sw=1
+GAMECORE	0x4022E044	loadMapOffsetBossClearCnt	int32	binary		lw=4;signed=4;sw=1
+GAMECORE	0x4022E048	loadMapScale	float	binary		swc1=1;v_lwc1=11;v_swc1=1
+GAMECORE	0x4022E050	layerStrArray	uint32	source		nosign=2;v_lw=2
+GAMECORE	0x4022E090	mapSmokeRendAnimWork			no load or store in the binary	
+GAMECORE	0x4022E094	loadWaitIdle	int32	source		neutral=1;v_sw=1
+GAMECORE	0x4022E098	loadWaitDone	uint32	source		lw=2;neutral=1;nosign=3;v_lw=1
+GAMECORE	0x4022E09C	loadWaitCancel	int32	source		sw=1
+GAMECORE	0x4022E0A0	smallAnimalUndergroundSectors			no load or store in the binary	
+GAMECORE	0x4022E100	smallAnimalSectorRemap	int32	source		nosign=1;v_lw=1
+GAMECORE	0x4022E320	bossInterestAxisXFlip	int32	source		lw=1;neutral=1;nosign=1;sw=1
+GAMECORE	0x4022E330	debugCameraYaw			no load or store in the binary	
+GAMECORE	0x4022E334	debugCameraPitch			no load or store in the binary	
+GAMECORE	0x4022E338	debugManualCameraBiasX	float	binary		lwc1=1;swc1=1
+GAMECORE	0x4022E33C	debugManualCameraBiasY	float	binary		lwc1=1;swc1=1
+GAMECORE	0x4022E340	debugCamTargetFlag	int32	source		lw=1;neutral=2;nosign=1;sw=1
+GAMECORE	0x4022E350	debugCamEyeScratch			not a plain scalar access: lqc2,sqc2	v_lqc2=1;v_sqc2=2
+GAMECORE	0x4022E360	debugCamTargetScratch			not a plain scalar access: lqc2,sqc2	v_lqc2=1;v_sqc2=2
+GAMECORE	0x4022E370	debugCamGeomScratch			no load or store in the binary	
+GAMECORE	0x4022E3B0	debugCameraViewAngle	float	binary		lwc1=1
+GAMECORE	0x4022E3B4	dispGameCameraModelOk	int32	source		lw=1;nosign=1
+GAMECORE	0x4022E3B8	debugCameraDistToLookAt	float	binary		lwc1=1
+GAMECORE	0x4022E3BC	debugManualCameraAccum	float	binary		lwc1=1;swc1=1;v_lwc1=1
+GAMECORE	0x4022E3C0	cameraFrameDelta	float	binary		lwc1=25;swc1=1;v_lwc1=42
+GAMECORE	0x4022E3C4	lookLwsAnimeCameraFlag			no load or store in the binary	
+GAMECORE	0x4022E3CC	bossInterestKey	uint32	source		lw=4;nosign=4;sw=1
+GAMECORE	0x4022E3D0	bossInterestButtonLatch	uint32	source		lw=2;neutral=2;nosign=2
+GAMECORE	0x4022E3D4	interestKey	uint32	source		lw=2;nosign=2;sw=1
+GAMECORE	0x4022E3D8	zoomKey	uint32	source		lw=2;nosign=2;sw=1
+GAMECORE	0x4022E510	gazeToolEnabled	uint32	source		lw=2;nosign=2
+GAMECORE	0x4022E550	scrDemoManagerFinishFunc	uint32	source		neutral=2;nosign=2;sw=1;v_lw=2
+GAMECORE	0x4022E554	scrDemoManagerFinishParam	uint32	source		lw=2;nosign=2;sw=1
+GAMECORE	0x4022E558	eventDemoManagerCount	int32	binary		lw=1;nosign=1;signed=1;v_lw=1
+GAMECORE	0x4022E55C	beardNodeCounter	uint32	source		lw=2;neutral=1;nosign=4;v_lw=2;v_sw=2
+GAMECORE	0x4022E560	beardHitFlag	uint32	source		neutral=2;nosign=1;sw=1;v_lw=1
+GAMECORE	0x4022E564	tailGenealogicalNodeCount	uint32	source		lw=4;neutral=1;nosign=16;v_lw=12;v_sw=1
+GAMECORE	0x4022E568	wormGenealogicalNodeIndex			name collision at file scope: src/gamecore/boss/worm/worm_decls.h:13	lw=11;neutral=3;nosign=35;v_lw=24;v_sw=2
+GAMECORE	0x4022E56C	wormDownHeadClearedWord			name collision at file scope: src/gamecore/boss/worm/worm_decls.h:15	neutral=1
+GAMECORE	0x4022E570	eventScriptObjDef			no load or store in the binary	
+GAMECORE	0x4022E580	eventScriptObjDefMain	uint32	source		v_sw=2
+GAMECORE	0x4022E660	strCollisionDisplayFmt			no load or store in the binary	
+GAMECORE	0x4022E680	strFmtS			no load or store in the binary	
+GAMECORE	0x4022E688	strFmtSNewline			no load or store in the binary	
+GAMECORE	0x4022E6E0	strRotLimitInfinite			no load or store in the binary	
+GAMECORE	0x4022E6F8	strRotLimitFmt			no load or store in the binary	
+GAMECORE	0x4022E7D8	strNewline			no load or store in the binary	
+GAMECORE	0x4022EB38	strSnapShotTimeFmt			no load or store in the binary	
+GAMECORE	0x4022EB48	strSnapShotNameFmt			no load or store in the binary	
+GAMECORE	0x4022EB88	strSnapShotDemoNameFmt			no load or store in the binary	
+GAMECORE	0x4022EB98	strEmpty			no load or store in the binary	
+GAMECORE	0x4022EBA0	strCol			no load or store in the binary	
+GAMECORE	0x4022EBA8	strStg			no load or store in the binary	
+GAMECORE	0x4022EBB0	strLocal			no load or store in the binary	
+GAMECORE	0x4022EBB8	strL2GoToFmt			no load or store in the binary	
+GAMECORE	0x4022EBC8	strStagePrefix			no load or store in the binary	
+GAMECORE	0x4022EC20	debugHorseTargetOfs			no load or store in the binary	
+GAMECORE	0x4022EC30	strStGeodebug			no load or store in the binary	
+GAMECORE	0x4022EC40	strToolTaskTest			no load or store in the binary	
+GAMECORE	0x4022EC50	strInterpRatioFmt			no load or store in the binary	
+GAMECORE	0x4022EC68	strFollowRatioFmt			no load or store in the binary	
+GAMECORE	0x4022EC78	strOutOfFrame			no load or store in the binary	
+GAMECORE	0x4022EC88	strTargetMovingFmt			no load or store in the binary	
+GAMECORE	0x4022EC98	strColPlanePresent			no load or store in the binary	
+GAMECORE	0x4022ECA8	strNormalFmt			no load or store in the binary	
+GAMECORE	0x4022ECC0	strPositionFmt			no load or store in the binary	
+GAMECORE	0x4022ECD8	strGeometryPPresent			no load or store in the binary	
+GAMECORE	0x4022ECE8	strGeometryPAbsent			no load or store in the binary	
+GAMECORE	0x4022ECF8	strColPlaneAbsent			no load or store in the binary	
+GAMECORE	0x4022ED08	strAbsentEraseTimeFmt			no load or store in the binary	
+GAMECORE	0x4022ED28	strCurrentUpdateDistFmt			no load or store in the binary	
+GAMECORE	0x4022ED78	strCameramanManagerTask			no load or store in the binary	
+GAMECORE	0x4022ED90	scriptAnimGlobalBaseInfo			not a plain scalar access: ldr	v_ldr=1
+GAMECORE	0x4022EE80	strStInitgcchartest			no load or store in the binary	
+GAMECORE	0x4022EEB8	strStMainloop			no load or store in the binary	
+GAMECORE	0x4022EEC8	strStGpframeinit			no load or store in the binary	
+GAMECORE	0x4022EED8	strStWindowdraw			no load or store in the binary	
+GAMECORE	0x4022EEE8	strStGpframefinish			no load or store in the binary	
+GAMECORE	0x4022EF00	strStLightcolman			no load or store in the binary	
+GAMECORE	0x4022EF50	vuColiDispConstVec	int64	default		nosign=1;v_ld=1
+GAMECORE	0x4022EFA8	strStDispcaption			no load or store in the binary	
+GAMECORE	0x4022EFB8	strStDispcaptiontable			no load or store in the binary	
+GAMECORE	0x4022EFD0	strStDispcaptiontableWithParent			no load or store in the binary	
+GAMECORE	0x4022EFF8	strStDispcaptiontableDirect			no load or store in the binary	
+GAMECORE	0x4022F020	strEndingAdpcmTaskName			no load or store in the binary	
+GAMECORE	0x4022F060	endingFountainPos			no load or store in the binary	
+GAMECORE	0x4022F180	newgameAreaPreloadOfs			ld/sd copy of a wider record: a site is narrower	nosign=1;v_ld=1
+GAMECORE	0x4022F228	strStSeamlessStageLoad			no load or store in the binary	
+GAMECORE	0x4022F378	strStaffrollFont256			no load or store in the binary	
+GAMECORE	0x4022F3A0	strStagemanager			no load or store in the binary	
+GAMECORE	0x4022F3B0	stageBoundaryInitRecord	uint64	source		nosign=1;v_ld=1
+GAMECORE	0x4022F3F0	strStStageboundary			no load or store in the binary	
+GAMECORE	0x4022F4D0	arrowProjectileDownVec	int64	default		nosign=1;v_ld=1
+GAMECORE	0x4022F5A0	strBootMemocaNotEnough			no load or store in the binary	
+GAMECORE	0x4022F5B8	strBootSaveMemocaslotNumber			no load or store in the binary	
+GAMECORE	0x4022F5D0	strBootMemocaNothing			no load or store in the binary	
+GAMECORE	0x4022F5E0	strBootFilesize			no load or store in the binary	
+GAMECORE	0x4022F5F0	strBootMemocaNotEnough1And2			no load or store in the binary	
+GAMECORE	0x4022F608	strBootMemocaLoadAlert			no load or store in the binary	
+GAMECORE	0x4022F620	strBootMemocaError			no load or store in the binary	
+GAMECORE	0x4022F650	strSceiLogo			no load or store in the binary	
+GAMECORE	0x4022F6B0	strEu			no load or store in the binary	
+GAMECORE	0x4022F798	strBootTexAlphaAnim			no load or store in the binary	
+GAMECORE	0x4022F800	aiLocalOffsetVec			ld/sd copy of a wider record: a site is narrower	nosign=3;v_ld=3
+GAMECORE	0x4022F860	strBossWorm			no load or store in the binary	
+GAMECORE	0x4022F870	meshPlaneDefaultColor			ld/sd copy of a wider record: a site is narrower	nosign=1;v_ld=1
+GAMECORE	0x4022F890	vifUnpackBitsTable	int32	binary		lw=1;signed=1
+GAMECORE	0x4022FA20	dischargeColorConst			array or struct: arith=1	nosign=1;v_ld=1
+GAMECORE	0x4022FA30	dischargeColorConstB	int64	default		nosign=1;v_ld=1
+GAMECORE	0x4022FA50	strGoBgSizeaffect			no load or store in the binary	
+GAMECORE	0x4022FA68	strGameOverBgDefault			no load or store in the binary	
+GAMECORE	0x4022FAD0	guardHandFocusOfs	int64	default		nosign=1;v_ld=1
+GAMECORE	0x4022FAEC	horseNoHeadingInit	float	binary		lwc1=1
+GAMECORE	0x4022FAF0	horseTimerUnsetInit	float	binary		lwc1=1
+GAMECORE	0x4022FAF4	horseEscapeBestDistInit	float	binary		lwc1=2
+GAMECORE	0x4022FAF8	charaAITimerUnset	float	binary		lwc1=2
+GAMECORE	0x4022FAFC	charaAINoHeading	float	binary		lwc1=3
+GAMECORE	0x4022FB38	steeringRotationNoHeading	float	binary		lwc1=1
+GAMECORE	0x4022FB3C	damageAngleNoHeading	float	binary		lwc1=1
+GAMECORE	0x4022FB40	bridleTypeNodeOffset			no load or store in the binary	
+GAMECORE	0x4022FB4C	bridleFixNodeOffset			no load or store in the binary	
+GAMECORE	0x4022FB50	bridleChainDisp			no load or store in the binary	
+GAMECORE	0x4022FB60	bridleTerminalPoint			not a plain scalar access: lq,lwc1	v_lq=1;v_lwc1=2
+GAMECORE	0x4022FB90	kirinCaveRockCandidatesXZ			not a plain scalar access: ldr	v_ldr=1
+GAMECORE	0x4022FBD0	kirinCaveRockHeights			not a plain scalar access: ldr	v_ldr=1
+GAMECORE	0x4022FBD8	kirinCaveRockSpawnX			not a plain scalar access: ldr	v_ldr=1
+GAMECORE	0x4022FBF8	kirinCaveRockSpawnYZ			not a plain scalar access: ldr	v_ldr=1
+GAMECORE	0x4022FC08	kirinSlopeRockPointsA			not a plain scalar access: ldr	v_ldr=1
+GAMECORE	0x4022FC90	kirinSlopeRockValuesA			not a plain scalar access: ldr	v_ldr=1
+GAMECORE	0x4022FCC0	kirinSlopeRockPointsB			not a plain scalar access: ldr	v_ldr=1
+GAMECORE	0x4022FD00	kirinSlopeRockValuesB			not a plain scalar access: ldr	v_ldr=1
+GAMECORE	0x4022FD58	strLoadBossWorm			no load or store in the binary	
+GAMECORE	0x4022FD98	strStDrawNowLoadingEffect			no load or store in the binary	
+GAMECORE	0x402301C0	strMemocaNothing			no load or store in the binary	
+GAMECORE	0x402301E0	strMemocaCheck			no load or store in the binary	
+GAMECORE	0x402301F0	strMemocaVolNothing			no load or store in the binary	
+GAMECORE	0x40230208	strMemocaAccessFail			no load or store in the binary	
+GAMECORE	0x40230220	strMemocaFormatAlert			no load or store in the binary	
+GAMECORE	0x40230238	strMemocaFormating			no load or store in the binary	
+GAMECORE	0x40230250	strMemocaFormated			no load or store in the binary	
+GAMECORE	0x40230260	strMemocaFormatFail			no load or store in the binary	
+GAMECORE	0x40230278	strSavefileSelect			no load or store in the binary	
+GAMECORE	0x40230288	strSavefileOverwriteAlert			no load or store in the binary	
+GAMECORE	0x402302A8	strFileSavingAlert			no load or store in the binary	
+GAMECORE	0x402302C0	strFileSaveFail			no load or store in the binary	
+GAMECORE	0x402302D0	strFileSaveFinish			no load or store in the binary	
+GAMECORE	0x402302E8	strBackhomeNoMemoca			no load or store in the binary	
+GAMECORE	0x40230300	strSaveStartAlert			no load or store in the binary	
+GAMECORE	0x40230318	strButtonManual			no load or store in the binary	
+GAMECORE	0x40230328	strSaveMemocaslotNumber			no load or store in the binary	
+GAMECORE	0x40230350	strSlotSelect			no load or store in the binary	
+GAMECORE	0x40230360	strSaveBootFilesize			no load or store in the binary	
+GAMECORE	0x402303E0	strLoadfileSelect			no load or store in the binary	
+GAMECORE	0x402303F0	strSavedataNothing			no load or store in the binary	
+GAMECORE	0x40230408	strDataloadAlert			no load or store in the binary	
+GAMECORE	0x40230418	strMamocaEjectAlert			no load or store in the binary	
+GAMECORE	0x40230430	strDataloadFail			no load or store in the binary	
+GAMECORE	0x40230440	strLoadMemocaslotNumber			no load or store in the binary	
+GAMECORE	0x402304B8	strLoadWaitScript			no load or store in the binary	
+GAMECORE	0x40230708	strOptionTop			no load or store in the binary	
+GAMECORE	0x40230738	strButtonConfig			no load or store in the binary	
+GAMECORE	0x402307D0	strOptionsSliderBrightness			no load or store in the binary	
+GAMECORE	0x402307F0	strOptionsSliderCamContSpeed			no load or store in the binary	
+GAMECORE	0x40230810	strMenuSandstorm			no load or store in the binary	
+GAMECORE	0x40230850	strPauseGameEndAlert			no load or store in the binary	
+GAMECORE	0x40230860	strItemCheckbox			no load or store in the binary	
+GAMECORE	0x402308D0	rayTriangleGcVec			not a plain scalar access: lqc2	v_lqc2=2
+GAMECORE	0x40231CF8	poseidonGp2AttainPosTable	uint32	source		nosign=1;v_lw=1
+GAMECORE	0x40231DF4	playerMoveDirSentinel	float	binary		lwc1=1
+GAMECORE	0x40231E58	progressiveCheckBlock			not a plain scalar access: ldr	v_ldr=1
+GAMECORE	0x40231ED0	strExecObjectUnsupportedErr			no load or store in the binary	
+GAMECORE	0x40231F48	strStDefaultAI			no load or store in the binary	
+GAMECORE	0x40231F70	sheathNegZDir			array or struct: arith=1	nosign=1;v_ld=1
+GAMECORE	0x40232704	animalWorkFltMax	float	binary		lwc1=1
+GAMECORE	0x40232728	tailsResetSecondsLimit	uint64	source		ld=1;nosign=1
+GAMECORE	0x40232734	proximitySearchInitDist	float	binary		lwc1=1
+GAMECORE	0x402328C0	gaugeHighlightTexSt	uint64	source		nosign=1;v_ld=1
+GAMECORE	0x402328D0	strGaugeGradation			no load or store in the binary	
+GAMECORE	0x402328E0	playerLifeGaugePartChain			not a plain scalar access: ldr	v_ldr=1
+GAMECORE	0x40232A18	playerLifeGaugeLoopParts			not a plain scalar access: ldr	v_ldr=1
+GAMECORE	0x40232A28	playerLifeGaugeWeightedParts			not a plain scalar access: ldr	v_ldr=1
+GAMECORE	0x40232A44	omakeSelectionFadeFloor	float	binary		lwc1=2
+GAMECORE	0x40232A48	bossLifeGaugePartChain			not a plain scalar access: ldr	v_ldr=1
+GAMECORE	0x40232B80	bossLifeGaugeLoopParts			not a plain scalar access: ldr	v_ldr=1
+GAMECORE	0x40232B90	bossLifeGaugeWeightedParts			not a plain scalar access: ldr	v_ldr=1
+GAMECORE	0x40232C90	collisionLerpFrameInit	int64	default		nosign=1;v_ld=1
+GAMECORE	0x40232D60	strBossSearchCollisionEffect			no load or store in the binary	
+GAMECORE	0x40232D80	swordStartNegXAxis	int64	default		nosign=1;v_ld=1
+GAMECORE	0x40232D90	swordStartTipOfs	int64	default		nosign=1;v_ld=1
+GAMECORE	0x40232DA0	debugVisTexData			array or struct: arith=1	nosign=1;v_ld=1
+GAMECORE	0x40232DB0	strTimeAttackInMenu			no load or store in the binary	
+GAMECORE	0x40232DC0	strTimeAttackYesItem			no load or store in the binary	
+GAMECORE	0x40232DD0	strTimeAttackNoItem			no load or store in the binary	
+GAMECORE	0x40232DE0	strTimeAttackPauseMenu			no load or store in the binary	
+GAMECORE	0x40232E10	strTimeAttackRetryItem			no load or store in the binary	
+GAMECORE	0x40232E28	strTimeAttackEndItem			no load or store in the binary	
+GAMECORE	0x40232E58	strTimeAttackRetryMenu			no load or store in the binary	
+GAMECORE	0x40232E70	strTimeAttackEndMenu			no load or store in the binary	
+GAMECORE	0x40232E80	strTimeAttackOverMenu			no load or store in the binary	
+GAMECORE	0x40232FA0	strZero			no load or store in the binary	
+GAMECORE	0x40232FA8	strOmakeItemCheckbox			no load or store in the binary	
+GAMECORE	0x40233000	strReplayModeNo			no load or store in the binary	
+GAMECORE	0x40233020	strReplayStLoadOmake			no load or store in the binary	
+GAMECORE	0x40233030	strReplayModeContinue			no load or store in the binary	
+GAMECORE	0x40233078	strReplayRetry			no load or store in the binary	
+GAMECORE	0x40233088	strReplayEnd			no load or store in the binary	
+GAMECORE	0x40233098	strReplayOver			no load or store in the binary	
+GAMECORE	0x40233100	strTitleLogo			no load or store in the binary	
+GAMECORE	0x40233110	titleGalleryUvRect			ld/sd copy of a wider record: a site is narrower	nosign=1;v_ld=1
+GAMECORE	0x40233120	titleBonusMoviePairs			not a plain scalar access: ldr	v_ldr=1
+GAMECORE	0x40233148	strTitleLayout3			no load or store in the binary	
+GAMECORE	0x40233158	strTitleGallery			no load or store in the binary	
+GAMECORE	0x40233168	strTitleBonusAlert			no load or store in the binary	
+GAMECORE	0x402331C8	strTitleGalleryBack			no load or store in the binary	
+GAMECORE	0x402331E0	strTitleGalleryNext			no load or store in the binary	
+GAMECORE	0x402331F8	strTitleGalleryMenu			no load or store in the binary	
+GAMECORE	0x40233270	kameRockRefPoint	int64	default		nosign=1;v_ld=1
+GAMECORE	0x40233280	kameTemporaryTargetFrom			ld/sd copy of a wider record: a site is narrower	nosign=1;v_ld=1
+GAMECORE	0x40233360	strDotLine16			no load or store in the binary	
+GAMECORE	0x40233370	splinePathMarkerColor	int64	default		nosign=1;v_ld=1
+GAMECORE	0x40233380	strStMaplog			no load or store in the binary	
+GAMECORE	0x40233390	strMapAll			no load or store in the binary	
+GAMECORE	0x40233398	strMapBg			no load or store in the binary	
+GAMECORE	0x402333A0	strStLoadOmake			no load or store in the binary	
+GAMECORE	0x402333D0	strSaveTowerIcon			no load or store in the binary	
+GAMECORE	0x40233408	strBossIconSet			no load or store in the binary	
+GAMECORE	0x40233540	bossAttackTimerReset	float	binary		lwc1=1
+GAMECORE	0x40233544	yamori2Work41A4Init	float	binary		lwc1=1
+GAMECORE	0x40233550	yamoriStandUpProbePoint	int64	default		nosign=1;v_ld=1
+GAMECORE	0x40233560	yamoriBillboardCenter			ld/sd copy of a wider record: a site is narrower	nosign=1;v_ld=1
+GAMECORE	0x40233570	yamoriBillboardSentinel	float	binary		lwc1=3
+GAMECORE	0x40233580	yamoriAttackPosBase	int64	default		nosign=1;v_ld=1
+GAMECORE	0x40233590	yamoriAttainPosBase	int64	default		nosign=1;v_ld=1
+GAMECORE	0x402335A0	yamoriGroundAttackPosBase			ld/sd copy of a wider record: a site is narrower	nosign=1;v_ld=1
+GAMECORE	0x402335B0	yamoriAimInitPos			ld/sd copy of a wider record: a site is narrower	nosign=1;v_ld=1
+GAMECORE	0x402335C0	yamoriAdjustmentGoal			ld/sd copy of a wider record: a site is narrower	nosign=1;v_ld=1
+GAMECORE	0x40233644	yamoriBellyDamageInit	float	binary		lwc1=1
+GAMECORE	0x40233718	pauseRiseMoveCurveUp			no load or store in the binary	
+GAMECORE	0x40233740	pauseRiseBeginInterpTime	float	binary		lwc1=1
+GAMECORE	0x40233748	pauseRiseRollCurveUp			no load or store in the binary	
+GAMECORE	0x40233780	pauseRiseMoveCurveDown			no load or store in the binary	
+GAMECORE	0x402337B8	pauseRiseEndInterpTime	float	binary		lwc1=2
+GAMECORE	0x402337C0	pauseRiseRollCurveDown			no load or store in the binary	
+GAMECORE	0x40233834	camWarpResetFltMax	float	binary		lwc1=1
+GAMECORE	0x40233978	strCameraTargetFmt			no load or store in the binary	
+GAMECORE	0x40233990	cameraShakeHeightScale	float	binary		lwc1=1
+GAMECORE	0x40233A78	strLionBoss			no load or store in the binary	
+GAMECORE	0x40233A88	strCerberusBoss			no load or store in the binary	
+GAMECORE	0x40233AB4	nearestTargetInitDist	float	binary		v_lwc1=1
+GAMECORE	0x40233ABC	deadPosBestDistInit	float	binary		lwc1=1
+GAMECORE	0x40233B64	closestWaypointInitDist	float	binary		lwc1=1
+GAMECORE	0x40233B80	fltMaxVector			not a plain scalar access: lq	v_lq=8
+GAMECORE	0x40233B98	attainSweepAngleTable	float	binary		v_lwc1=1
+GAMECORE	0x40233BB8	moveTurnAngleNoLimit	float	binary		lwc1=1
+GAMECORE	0x40233BBC	hitPosWayMinDistInit	float	binary		lwc1=2
+GAMECORE	0x40233BF0	cameraAvoidSweepDeg	float	binary		v_lwc1=1
+GAMECORE	0x40233C10	birdCtrlUnsetBits	float	binary		lwc1=1
+GAMECORE	0x40233C14	birdCtrlResetValue	float	binary		lwc1=1
+GAMECORE	0x40233C50	fastLegTargetUnset	float	binary		lwc1=1
+GAMECORE	0x40233C54	fastLegFootUnset	float	binary		lwc1=1
+GAMECORE	0x40233C58	movementDirUnsetSentinel	float	binary		lwc1=1
+GAMECORE	0x40233C5C	movementDirNoHeading	float	binary		lwc1=1
+GAMECORE	0x40233C60	turnAngleUnsetSentinel	float	binary		lwc1=5
+GAMECORE	0x40233D3C	horseCtrlTargetUnset	float	binary		lwc1=1
+GAMECORE	0x40233D40	horseCtrlFootUnset	float	binary		lwc1=1
+GAMECORE	0x40233D44	movementSteeringNoHeading	float	binary		lwc1=1
+GAMECORE	0x40233D88	chkTime2Int			name collision at file scope: src/gamecore/boot/gamecore_data.h:13	lwc1=9
+GAMECORE	0x40233EB0	strStCaptionStream			no load or store in the binary	
+GAMECORE	0x40233EE4	interestRadiusSeed	float	binary		lwc1=1
+GAMECORE	0x40233EE8	strAttackIkWaistRootErr			no load or store in the binary	
+GAMECORE	0x40233F20	beardDownVec	int64	default		nosign=1;v_ld=1
+GAMECORE	0x40233F30	strBuriesIkNoOptionBoneErr			no load or store in the binary	
+GAMECORE	0x40233F60	wormTailOffset			ld/sd copy of a wider record: a site is narrower	nosign=1;v_ld=1
+GAMECORE	0x40233F70	wormTailNegZPoint	uint64	source		nosign=1;v_ld=1
+GAMECORE	0x40233F80	gamecoreBssBase			array or struct: arith=2	
+GAMECORE	0x40233F90	vuColiDispWork			struct-typed site	v_sw=1
+GAMECORE	0x40233F98	vuColiDispCollisionDb			no load or store in the binary	
+GAMECORE	0x40233FAC	vuColiDispEnabled	uint32	source		lw=1;neutral=1;nosign=2;v_lw=1
+GAMECORE	0x40233FB0	activeDemoBgm	uint32	source		lw=2;nosign=2;sw=1
+GAMECORE	0x40233FB8	checkpointSaveData			struct-typed site	lw=1;nosign=2;v_ldr=1;v_lw=1;v_sdr=1;v_sw=1
+GAMECORE	0x40233FDC	backStageGobjRecordAlt	int32	default		nosign=2;v_lw=2;v_sw=1
+GAMECORE	0x40234000	backStageBossSaveArea			array or struct: arith=1	nosign=2;v_lw=2;v_sw=2
+GAMECORE	0x4023426C	bossStatusRowIndex	int32	binary		lw=5;nosign=1;signed=4;sw=1
+GAMECORE	0x40234270	endingAdpcmSlots			struct-typed site	neutral=1;nosign=1;v_lw=1
+GAMECORE	0x402342C4	endingAdpcmTick	int32	binary		lw=3;neutral=1;nosign=2;signed=1;sw=3
+GAMECORE	0x402342C8	optionFlags			array or struct: arith=1,index=3	lw=1;neutral=1;nosign=1;sw=1;v_ldr=1
+GAMECORE	0x40234350	gameFlags			array or struct: index=1	lbu=1;nosign=1;v_ldr=2;v_sdr=2
+GAMECORE	0x402343A0	gameWork			array or struct: index=5	lw=1;neutral=1;nosign=1;sw=1;v_ldr=1;v_sdr=1
+GAMECORE	0x40234408	fruitsFlags			not a plain scalar access: ldr,sdr	v_ldr=1;v_sdr=1
+GAMECORE	0x40234598	tailsFlags			not a plain scalar access: ldr,sdr	v_ldr=1;v_sdr=1
+GAMECORE	0x402348B8	gexsFlags			not a plain scalar access: ldr,sdr	v_ldr=1;v_sdr=1
+GAMECORE	0x40234BD8	omakeStat			record of 4 dwords read byte-wise (lb +0, lbu +2) and copied by ld/sd; stays raw	lb=1;ld=1;nosign=4;sb=1;v_ld=2;v_sd=2
+GAMECORE	0x40234BE2	omakeSelectFlags			array or struct: arith=2	lbu=1;nosign=1
+GAMECORE	0x40234BEC	savedGameTime			array or struct: arith=1	lw=1;nosign=1;sw=1
+GAMECORE	0x40234BF0	bossClearCnt	int32	hand	sw at setBossClearCnt; the ld and sd are block copies of the record at omakeStat	nosign=1;sw=1;v_ld=1;v_sd=2
+GAMECORE	0x40234BF4	gameClearCnt	int32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x40234BF8	gameDataExistIcoData	int32	source		lw=1;nosign=3;v_lw=2;v_sw=1
+GAMECORE	0x40234BFC	gameHardMode	int32	source		lw=1;nosign=1;sw=1;v_sw=1
+GAMECORE	0x40234C00	savedClock	uint64	source		ld=1;nosign=1;sd=1
+GAMECORE	0x40234C08	timeAttackBestTimes			array or struct: arith=1,index=2	lwc1=1;swc1=1
+GAMECORE	0x40234CD0	gameflowState	int32	source		lw=8;neutral=1;nosign=8;sw=11
+GAMECORE	0x40234CD4	gameOverSelection	int32	binary		lw=2;neutral=1;nosign=1;signed=1;sw=3
+GAMECORE	0x40234CD8	gameflowStageFlags	int32	source		lw=2;neutral=1;nosign=2
+GAMECORE	0x40234D10	checkpointSaveImage			struct-typed site	lbu=1;nosign=1
+GAMECORE	0x402389B0	gStatInitData	int64	default		v_sd=2
+GAMECORE	0x40238A20	jumpHokoraDemoInfo	uint32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x40238A24	jumpHokoraDemoArg	uint32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x40238A30	commonDataOrigin			not a plain scalar access: lqc2,sq	v_lqc2=1;v_sq=3
+GAMECORE	0x40238A40	commonDataOriginW			not a plain scalar access: sq	v_sq=3
+GAMECORE	0x40238A50	opflowSelector	int32	source		lw=6;neutral=1;nosign=7;sw=2;v_lw=1;v_sw=1
+GAMECORE	0x40238A54	opflowHorseSelect	int32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x40238A58	opflowDemoTime	float	binary		lwc1=2;neutral=1;swc1=1
+GAMECORE	0x40238A5C	sceneOptBackup	uint32	source		lw=2;nosign=2;v_sw=1
+GAMECORE	0x40238A6C	seamlessZFogDist	float	binary		lwc1=1;swc1=2
+GAMECORE	0x40238A80	staffRollLine	int32	source		lw=1;neutral=1;nosign=2;v_lw=1
+GAMECORE	0x40238A90	staffRollClip	int32	binary		neutral=1;nosign=1;signed=1;v_lw=2
+GAMECORE	0x40238AA0	staffRollRgba	int32	source		nosign=1;v_lw=1;v_sw=1
+GAMECORE	0x40238AB0	stageFarAreaStore	int32	binary		signed=3;v_lw=3;v_sw=2
+GAMECORE	0x40238AC8	stageNearAreaStore	int32	binary		signed=4;v_lw=4;v_sw=2
+GAMECORE	0x40238B98	stageCoveredChipList	int32	binary		nosign=1;signed=1;v_lw=2;v_sw=2
+GAMECORE	0x40238C18	timeAttackSekibanBossIdx	int32	source		lw=2;nosign=2
+GAMECORE	0x40238C1C	timeAttackKaisouSelect	int32	source		lw=2;nosign=2
+GAMECORE	0x40238C20	timeAttackBestTimeBossIdx	int32	source		lw=1;nosign=2;v_lw=1;v_sw=1
+GAMECORE	0x40238D10	adpcmPackageSingle	uint32	source		nosign=3;v_lw=3;v_sw=1
+GAMECORE	0x40238D30	bgmPackageCurrent	int32	source		neutral=2;nosign=1;v_lw=1
+GAMECORE	0x40238D38	soundScriptCurrent	int32	source		neutral=1;nosign=2;v_lw=2
+GAMECORE	0x40238D40	soundSignalMask	int32	source		neutral=1;nosign=2;v_lw=2;v_sw=1
+GAMECORE	0x40238D48	bgmSlots			array or struct: arith=1	
+GAMECORE	0x4023A250	arrowActiveList			struct-typed site	neutral=1;nosign=4;v_lw=4;v_sw=2
+GAMECORE	0x4023A254	arrowActiveHead	uint32	binary		lw=5;neutral=1;nosign=5;unsigned=7;v_lw=7;v_sw=4
+GAMECORE	0x4023A25C	arrowFreeList			struct-typed site	nosign=2;v_lw=2;v_sw=2
+GAMECORE	0x4023A268	arrowExpHitLws	uint32	source		nosign=6;sw=1;v_lw=6
+GAMECORE	0x4023A270	mcBootInfoBuf	int32	default		nosign=2;v_lw=2
+GAMECORE	0x4023A938	mcBootChkActive	int32	source		lw=4;neutral=2;nosign=4;sw=1
+GAMECORE	0x4023A93C	mcBootLoadSlot	int32	source		lw=2;nosign=2;sw=1
+GAMECORE	0x4023A960	nicoIkLegBlendAngle	float	binary		lwc1=1;swc1=1
+GAMECORE	0x4023A990	nicoIkLegAngleSum	float	binary		lwc1=1;swc1=1;v_swc1=1
+GAMECORE	0x4023A9C0	nicoIkLegId			name collision at file scope: src/gamecore/nico/nico_common_decls.h:25	nosign=1;sw=1;v_lw=1
+GAMECORE	0x4023A9D0	bossWorkTemplate			ld/sd copy of a wider record: a site is narrower	nosign=1;v_ld=1
+GAMECORE	0x4023AAC0	bossMotSpdCtrl			no load or store in the binary	
+GAMECORE	0x4023ADC8	effectDamageWork	int32	hand	lw throughout, signed consumers; the mtc1 is an integer moved for conversion	mtc1=1;neutral=1;nosign=2;signed=3;v_lw=6
+GAMECORE	0x4023ADD0	bloodGeometryPointer			no load or store in the binary	
+GAMECORE	0x4023AE10	glowSlots			array or struct: arith=3	nosign=2;v_lw=2
+GAMECORE	0x4023B1D0	arrowWaterSlots	int32	default		neutral=1;nosign=4;v_lw=4;v_sw=1
+GAMECORE	0x4023B3C4	demoBattleStarter	int32	source		lw=5;nosign=7;sw=1;v_lw=2
+GAMECORE	0x4023B3C8	demoBattleRecordsBase	int32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x4023B3CC	demoBattleRecordsLast	int32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x4023B3D0	demoBattleRecordsCursor	int32	source		lw=2;nosign=2;sw=1
+GAMECORE	0x4023B3D4	demoBattleObjBound	int32	binary		lw=4;signed=4;sw=1
+GAMECORE	0x4023B3D8	demoBattleFinishResult	int32	source		lw=2;neutral=1;nosign=2;sw=1
+GAMECORE	0x4023B3DC	demoBattleSpeed	float	binary		lwc1=1;swc1=1
+GAMECORE	0x4023B3E8	nowLoadingLws	uint32	source		lw=1;nosign=2;v_lw=1;v_sw=1
+GAMECORE	0x4023B3F8	mcWork			struct-typed site	neutral=2
+GAMECORE	0x4023BB00	mcLoadCheck	uint32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x4023BB04	demoOp2Skipped	int32	source		lw=1;neutral=1;nosign=3;sw=1;v_lw=2
+GAMECORE	0x4023BB08	optionMenuWork	uint32	source		nosign=1;v_lw=1;v_sw=1
+GAMECORE	0x4023BB18	subMenuIdMirrorSlot3	uint32	source		neutral=6;nosign=1;sw=1;v_lw=1;v_sw=1
+GAMECORE	0x4023BB24	optionMenuButtons			not a plain scalar access: sdr	v_sdr=2
+GAMECORE	0x4023BCB0	cameraRelationResult	uint32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x4024BCC8	scriptDispObjGroupHead			no load or store in the binary	
+GAMECORE	0x4024BCD0	smallObjPoolA			struct-typed site	nosign=1;signed=1;v_lw=2
+GAMECORE	0x4024D090	proximityLoadDone	int32	source		nosign=1;v_lw=1;v_sw=1
+GAMECORE	0x4024D094	proximityGeoDone	int32	source		nosign=1;v_lw=1
+GAMECORE	0x4024D098	proximityAccept	int32	source		nosign=2;v_lw=2;v_sw=2
+GAMECORE	0x4024D0A0	smallManagerSystemLock	int32	default		nosign=2;sw=1;v_lw=2;v_sw=1
+GAMECORE	0x4024D0B0	coopHudB	float	binary		lwc1=2;neutral=2;v_swc1=1
+GAMECORE	0x4024D170	attackEffectWork			struct-typed site	neutral=1;nosign=1;v_lw=1;v_sw=2
+GAMECORE	0x4024D188	attackEffectRecordB			struct-typed site	neutral=1;nosign=1;v_lw=1;v_sw=1
+GAMECORE	0x4024D1A0	attackGaugePulsePhase	float	binary		neutral=1;v_lwc1=1;v_swc1=1
+GAMECORE	0x4024D1A4	lifeGaugePulsePhase	float	binary		neutral=1;v_lwc1=1;v_swc1=1
+GAMECORE	0x4024D2D0	swordNodeMatrix			no load or store in the binary	
+GAMECORE	0x4024D310	fxQuatCellDefault			no load or store in the binary	
+GAMECORE	0x4024D320	fxPosCellDefault			not a plain scalar access: sqc2	v_sqc2=1
+GAMECORE	0x4024D3A0	replayOmakeReloadDone			array or struct: arith=1	lw=1;neutral=1;nosign=1
+GAMECORE	0x4024D3AC	titleGalleryHandle	uint32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x4024D3B0	sprLogWork			no load or store in the binary	
+GAMECORE	0x402500B0	mapAllSprite			no load or store in the binary	
+GAMECORE	0x40250100	mapBgSprite			no load or store in the binary	
+GAMECORE	0x40250150	loadOmakeReloadDone	int32	source		lw=1;neutral=1;nosign=1
+GAMECORE	0x40250158	vsOfstSegments	uint32	binary		nosign=2;unsigned=2;v_lw=4
+GAMECORE	0x40250180	cameramanManagerAddr	int32	source		lw=2;nosign=4;sw=1;v_lw=2;v_sw=1
+GAMECORE	0x40250184	totalCameraman	uint32	source		lw=1;neutral=1;nosign=2;v_lw=1
+GAMECORE	0x40250188	cameramanTable	uint32	source		lw=2;nosign=2
+GAMECORE	0x40250840	bossPathColiGroup	uint32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x40250844	horsePathColiGroup	uint32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x40250848	pathNodeTable			no load or store in the binary	
+GAMECORE	0x40255C48	pathAreaTable			struct-typed site	
+GAMECORE	0x40255EA8	pathInfoPlayerObj	uint32	source		v_sw=1
+GAMECORE	0x40255EAC	pathInfoPlayerCharaClass	uint32	binary		lw=2;nosign=1;unsigned=1
+GAMECORE	0x40255EB0	gazeToolPos			not a plain scalar access: lq,lqc2,sqc2	v_lq=1;v_lqc2=2;v_sqc2=4
+GAMECORE	0x40255ED0	bossConditionResult	uint32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x40255ED4	horseConditionResult	uint32	source		lw=1;nosign=1;sw=1
+GAMECORE	0x40255ED8	eventDemoSlots			array or struct: arith=1	nosign=4;v_lw=4
+GAMECORE	0x40255F90	attackIkRefQuat			no load or store in the binary	
+GAMECORE	0x40255FA0	beardScratch			not a plain scalar access: lqc2,sqc2	v_lqc2=3;v_sqc2=1
+KERNEL	0x40034CD0	cdCallback1	uint32	source		lw=5;nosign=5;sw=1
+KERNEL	0x40034CD4	cdCallback2	uint32	source		lw=5;nosign=5;sw=1
+KERNEL	0x40034CD8	iosClock	int64	source		ld=1;nosign=1
+KERNEL	0x40034D80	rootPtnRemainWords	uint32	source		lw=1;nosign=4;sw=1;v_lw=3;v_sw=4
+KERNEL	0x40034D8C	memorySafetyLockFlag			no load or store in the binary	
+KERNEL	0x40034D90	heapSizeClassTable	int8	binary		lb=8;nosign=8
+KERNEL	0x40034F38	padTickHook	int32	default		lw=1;nosign=1;sw=1
+KERNEL	0x40034F40	iosDefaultPadData			array or struct: arith=10	lw=1;nosign=1
+KERNEL	0x40035030	printfMode			no load or store in the binary	
+KERNEL	0x40035038	shockVoiceSetRegistry	uint32	binary		lw=4;nosign=2;unsigned=4;v_lw=2;v_sw=1
+KERNEL	0x4003503C	ShockVoiceSetCommon	uint32	source		lw=1;nosign=1
+KERNEL	0x40035040	execModuleSize	int32	default		lw=2;nosign=7;v_lw=5;v_sw=5
+KERNEL	0x40035044	isysDefaultModuleName	uint32	source		lw=2;nosign=2
+KERNEL	0x40035060	symbolDefModuleGroup			no load or store in the binary	
+KERNEL	0x40035064	DldSysUndefSymbol			name collision at file scope: src/gamecore/animation/ik_set_target_q.h:7	lw=1280;nosign=1289;unsigned=4;v_lw=13
+KERNEL	0x40035090	UnitMatrix			not a plain scalar access: lq	v_lq=7
+KERNEL	0x400350D0	IdentityQuaternion			array or struct: arith=3	v_lq=43;v_lqc2=31
+KERNEL	0x40035104	arcFuncCallD	int32	source		neutral=1
+KERNEL	0x40035108	arcFuncCallC	int32	source		neutral=1
+KERNEL	0x4003510C	arcFuncCallB	int32	source		neutral=1
+KERNEL	0x40035110	arcFuncCallA	int32	source		neutral=1
+KERNEL	0x40035120	ZeroVector			not a plain scalar access: lq,lqc2	v_lq=168;v_lqc2=6
+KERNEL	0x40035130	XUnitVector			not a plain scalar access: lq,lqc2	v_lq=7;v_lqc2=7
+KERNEL	0x40035140	YUnitVector			not a plain scalar access: lq,lqc2	v_lq=22;v_lqc2=67
+KERNEL	0x40035150	ZUnitVector			not a plain scalar access: lq,lqc2	v_lq=37;v_lqc2=40
+KERNEL	0x40035160	ZeroPoint			not a plain scalar access: lq,lqc2,lwc1	v_lq=140;v_lqc2=2;v_lwc1=1
+KERNEL	0x40035190	YUnitVectorInv			not a plain scalar access: lq,lqc2	v_lq=3;v_lqc2=3
+KERNEL	0x400351A0	ZUnitVectorInv			not a plain scalar access: lq,lqc2	v_lq=12;v_lqc2=4
+KERNEL	0x40035220	currentDC	int32	source		lw=2;nosign=2;sw=5
+KERNEL	0x40035224	rootDC	int32	source		lw=2;nosign=2;sw=1
+KERNEL	0x40035228	dcStackDepth	int32	source		neutral=1;nosign=5;v_lw=5;v_sw=5
+KERNEL	0x40035230	dlInitDone	int32	source		v_sw=1
+KERNEL	0x4003523C	dlPacketQwords	int32	source		lw=5;nosign=5;sw=1
+KERNEL	0x40035240	dlLayerDepth	uint32	binary		lw=3;nosign=3;unsigned=2;v_lw=2;v_sw=2
+KERNEL	0x40035270	gsInterlace	int32	hand	written by sw; lh reads the low half as a GS argument	lh=2;neutral=1;nosign=2;sw=2
+KERNEL	0x40035274	gsVideoMode	int32	hand	written by sw; lh reads the low half as a GS argument	lh=2;nosign=2;sw=3
+KERNEL	0x40035278	gsFieldFrameMode	int32	hand	written by sw; lh reads the low half as a GS argument	lh=2;neutral=1;nosign=2;sw=2
+KERNEL	0x40035280	screenClearColor	int32	source		nosign=3;v_lw=3;v_sw=2
+KERNEL	0x400352E0	gpFinishSignaled	int32	source		neutral=1;nosign=2;v_lw=2;v_sw=1
+KERNEL	0x400352E8	intrGpCount	int64	binary		nosign=3;signed=1;v_ld=4;v_sd=1
+KERNEL	0x400352F0	gpTransInFlight	int32	source		v_sw=6
+KERNEL	0x40035328	gpSkipFrameCopy	int32	source		neutral=2;nosign=2;v_lw=2
+KERNEL	0x40035334	gsRegListState	uint32	binary		lw=3;nosign=20;unsigned=41;v_lw=58
+KERNEL	0x40035338	spriteDrawFirst	int32	source		lw=2;nosign=2
+KERNEL	0x40035340	transTexPacketTail	int64	default		nosign=1;v_ld=1
+KERNEL	0x4003549C	isysObjSemaOwner	int32	source		nosign=13;sw=13;v_lw=13
+KERNEL	0x400354A0	isysObjSemaCount	int32	source		nosign=26;sw=13;v_lw=26;v_sw=13
+KERNEL	0x400354A8	vIntrCount	int32	source		nosign=6;v_lw=6;v_sw=1
+KERNEL	0x400354AC	schedAdpcmTickProc	uint32	source		lw=1;nosign=1;sw=1
+KERNEL	0x400354B4	ivSyncMode	int32	source		lw=2;neutral=1;nosign=2;sw=1
+KERNEL	0x400354B8	ischedExecSubThread	int32	source		lw=1;neutral=1;nosign=1;v_sw=1
+KERNEL	0x400354BC	ischedulerExecCount	int32	source		lw=1;nosign=1
+KERNEL	0x400354C0	schedGarbageDisableFlag	int32	source		lw=1;nosign=3;v_lw=2;v_sw=2
+KERNEL	0x400354C4	schedAdpcmFunc	uint32	source		lw=1;nosign=1;sw=1
+KERNEL	0x400354C8	ischedulerSubthreadTask	int32	source		lw=1;nosign=1;sw=1
+KERNEL	0x400354D0	systemConfLang	int32	binary		lw=1;signed=1;sw=2
+KERNEL	0x400354D4	vschedGameTime	int32	source		lw=1;neutral=1;nosign=2;sw=1;v_lw=1;v_sw=1
+KERNEL	0x400354D8	vschedGameTimeExec	int32	default		lw=1;neutral=3;nosign=2;sw=3;v_lw=1
+KERNEL	0x400354DC	g_pLetterMem	int32	source		lw=3;nosign=3;sw=1
+KERNEL	0x400356EC	subThreadSleepProtection	int32	source		sw=1
+KERNEL	0x400356F4	sndSepAllPausedFlag	int32	source		lw=1;neutral=1;nosign=1;sw=1
+KERNEL	0x400356F8	soundOutputMode	int32	source		lw=2;nosign=2;sw=1
+KERNEL	0x400356FC	soundTickProcCnt	int32	source		lw=2;nosign=3;v_lw=1
+KERNEL	0x40035700	soundTickStopMode	int32	source		lw=2;nosign=2;sw=3
+KERNEL	0x4003587C	sg2NicoReverbMode	int32	source		lw=3;neutral=1;nosign=5;v_lw=2
+KERNEL	0x40035BB8	sepDebugPosMinutes	int32	source		lw=2;nosign=2;v_sw=1
+KERNEL	0x40035BBC	sepDebugPosSeconds	int32	source		lw=2;nosign=2;v_sw=1
+KERNEL	0x40035BC0	sepDebugPosMillis	int32	binary		lw=1;signed=1;v_sw=1
+KERNEL	0x40035C68	smfpDebugTimeMinutes	int32	source		lw=2;neutral=1;nosign=3;v_lw=1;v_sw=2
+KERNEL	0x40035C6C	smfpDebugTimeSeconds	int32	source		lw=2;nosign=2;v_sw=1
+KERNEL	0x40035C70	smfpDebugTimeMillis	int32	binary		lw=2;nosign=1;signed=1;v_sw=1
+KERNEL	0x40035C88	scfT10kConfig	int16	binary		lh=1;nosign=1
+KERNEL	0x40035C8A	scfT10kAspect	uint8	binary		lbu=1;nosign=1
+KERNEL	0x40035C8B	scfT10kDateNotation	uint8	binary		lbu=1;nosign=1
+KERNEL	0x40035C8C	scfT10kLanguage	uint8	binary		lbu=1;nosign=1
+KERNEL	0x40035C8D	scfT10kSpdif	uint8	binary		lbu=1;nosign=1
+KERNEL	0x40035C8F	scfT10kTimeNotation			not a plain scalar access: lbu,sdl	lbu=1;nosign=1;v_sdl=1
+KERNEL	0x40035C94	scfT10kMarker	int8	binary		nosign=1;v_lb=1
+KERNEL	0x40035CA0	strAssertFailed			no load or store in the binary	
+KERNEL	0x40035CF8	strIntcNotFound			no load or store in the binary	
+KERNEL	0x40035D40	strIntcAlreadyRegistered			no load or store in the binary	
+KERNEL	0x40035E28	strMallocAlignTrace			no load or store in the binary	
+KERNEL	0x40035E58	strMallocAlignPtns			no load or store in the binary	
+KERNEL	0x40035E88	strMallocAlignCallback			no load or store in the binary	
+KERNEL	0x40035E98	strMallocAlignMemoryOver			no load or store in the binary	
+KERNEL	0x40035ED8	strRootPartitionInfoArea			no load or store in the binary	
+KERNEL	0x40036448	strRecvMsgMultipleWaiters			no load or store in the binary	
+KERNEL	0x400364C8	strThreadSp			not a plain scalar access: ldr	v_ldr=1
+KERNEL	0x400364D8	strThreadSpEnd			not a plain scalar access: ldr	v_ldr=1
+KERNEL	0x400364E8	strCreateThreadFailed			no load or store in the binary	
+KERNEL	0x40036518	strCreateThreadSNoStack			no load or store in the binary	
+KERNEL	0x40036550	strWakeupThreadError			no load or store in the binary	
+KERNEL	0x40036578	strThreadMgrOpError			no load or store in the binary	
+KERNEL	0x400366C8	strDldNoAllocNeeded			no load or store in the binary	
+KERNEL	0x40036700	strDldEntryInForcedAlloc			no load or store in the binary	
+KERNEL	0x40036760	strDldEntryMisaligned			no load or store in the binary	
+KERNEL	0x400367C8	strDldEntryInBss			no load or store in the binary	
+KERNEL	0x40036950	strDldCantSearch			not a plain scalar access: ldr	v_ldr=1
+KERNEL	0x40038140	strAddGroupLinkModeError			no load or store in the binary	
+KERNEL	0x40038198	strDeleteGroupNotIncluded			no load or store in the binary	
+KERNEL	0x400381D0	scfLanguageMap			not a plain scalar access: ldr	v_ldr=1
+KERNEL	0x40038750	strSepTickParamMismatch			no load or store in the binary	
+KERNEL	0x40038790	strBDOpenNoIopArea			no load or store in the binary	
+KERNEL	0x400387C8	strStrHashKeyNotFound			no load or store in the binary	
+KERNEL	0x40038800	strVolMarkers			not a plain scalar access: lwr	v_lwr=1
+KERNEL	0x40038808	strVolEmpty	uint8	binary		lbu=1;nosign=1
+KERNEL	0x40038810	strVolMidiChHeader			no load or store in the binary	
+KERNEL	0x40038838	strVolIndent			no load or store in the binary	
+KERNEL	0x40038848	strVolChIdle			no load or store in the binary	
+KERNEL	0x40038850	strVolNewline			no load or store in the binary	
+KERNEL	0x40038858	strVolSlClsid			no load or store in the binary	
+KERNEL	0x400388F0	strVolMidiBuf			no load or store in the binary	
+KERNEL	0x40038918	strVolParamHeader			no load or store in the binary	
+KERNEL	0x40038928	strVolMasterVol			no load or store in the binary	
+KERNEL	0x40038960	strVolNoteShift			no load or store in the binary	
+KERNEL	0x40038990	strVolTableHeader			no load or store in the binary	
+KERNEL	0x400389A0	strVolVelocityNo			no load or store in the binary	
+KERNEL	0x400389B8	strVolVelocityHave			no load or store in the binary	
+KERNEL	0x400389D0	strVolLfoWave			no load or store in the binary	
+KERNEL	0x40038A30	strSepEmpty	uint8	binary		lbu=1;nosign=1
+KERNEL	0x40038A38	strSepPosition			no load or store in the binary	
+KERNEL	0x40038A60	strSepPositionColon			no load or store in the binary	
+KERNEL	0x40038A88	sepDebugMsPerSecond	int64	default		ld=1;nosign=1
+KERNEL	0x40038AB8	strSmfpEmpty	uint8	binary		lbu=1;nosign=1
+KERNEL	0x40038AC0	strSmfpBeatPosition			no load or store in the binary	
+KERNEL	0x40038B68	strSmfpPlayerSpeed			no load or store in the binary	
+KERNEL	0x40038B88	strSmfpIds			no load or store in the binary	
+KERNEL	0x40038BB0	smfpDebugMsPerSecond	int64	default		ld=1;nosign=1
+KERNEL	0x40038BC8	smfpUsPerMinute	int64	default		ld=1;nosign=1
+KERNEL	0x40038BD0	smfpUsPerSecond	int64	default		ld=1;nosign=1
+KERNEL	0x4003944C	cdReadModePtr	uint32	source		lw=3;nosign=3;sw=2
+KERNEL	0x40039450	cdStreamModePtr	uint32	source		lw=1;nosign=1;sw=1
+KERNEL	0x40039454	cdLoaderDiscFileLsn	uint32	source		lw=7;nosign=7;sw=1
+KERNEL	0x40039458	cdLoaderUseHostFile	uint32	source		lw=3;nosign=3;v_sw=1
+KERNEL	0x4003945C	cdLoaderFileHandle	uint32	source		lw=2;nosign=6;sw=1;v_lw=4
+KERNEL	0x40041480	cdLoaderReadOffset	int64	binary		ld=1;sd=2;signed=1
+KERNEL	0x40041488	cdLoaderReadEnd	int64	binary		ld=1;sd=2;signed=1
+KERNEL	0x400424F0	mallocSema	int32	source		lw=5;nosign=30;sw=1;v_lw=25
+KERNEL	0x40046E10	shockVoiceSetRegistryHeader	int32	source		v_sw=1
+KERNEL	0x40046E20	shockVoiceSetSlots			no load or store in the binary	
+KERNEL	0x40046E28	shockNodePoolHeader	int32	source		v_sw=1
+KERNEL	0x40046E30	shockNodePool			no load or store in the binary	
+KERNEL	0x400472A0	isysModulePartition			struct-typed site	lw=3;nosign=4;v_lw=1;v_sw=1
+KERNEL	0x400472F0	vu0SaveBlockB			not a plain scalar access: lqc2	v_lqc2=1
+KERNEL	0x400474F0	vu0SaveBlockA			not a plain scalar access: lqc2,sqc2	v_lqc2=1;v_sqc2=1
+KERNEL	0x400476F0	vu0PushPopSema	int32	source		sw=1
+KERNEL	0x40057B08	dcStack			array or struct: arith=1	sw=5
+KERNEL	0x40057F10	ivArbitrationSema	int32	source		nosign=7;v_lw=7;v_sw=1
+KERNEL	0x40057F18	dlState			array or struct: arith=1	v_sw=1
+KERNEL	0x40058450	screenEnv	int32	default		lw=1;nosign=6;signed=10;unsigned=1;v_lw=16
+KERNEL	0x400584D8	screenDCArray	int32	source		lw=2;nosign=5;v_lw=3;v_sw=1
+KERNEL	0x400584DC	crtcFieldSelectWord	int32	source		nosign=1;v_lw=1
+KERNEL	0x400584F0	screenAntiAlias	int32	source		nosign=7;v_lw=7;v_sw=1
+KERNEL	0x400584FC	screenOffsetX	int32	source		nosign=1;v_lw=1
+KERNEL	0x40058500	screenOffsetY	int32	source		nosign=2;v_lw=2
+KERNEL	0x400B25C0	isysObjNodeListHead	uint32	binary		lw=2;nosign=1;sw=2;unsigned=3;v_lw=2
+KERNEL	0x400B25D0	vschedLastTCount	uint64	source		ld=2;nosign=2;sd=1
+KERNEL	0x400B25D8	garbageTime	uint64	source		ld=1;nosign=1;sd=2
+KERNEL	0x400B25E0	ischedStopDepth	int32	source		neutral=1;nosign=7;v_lw=7;v_sw=2
+KERNEL	0x400B2604	vschedThreadRecord	int32	source		lw=1;nosign=1;sw=1
+KERNEL	0x400B5650	letterRootPost	uint32	source		lw=3;nosign=5;sw=1;v_lw=2
+KERNEL	0x400B5658	letterTypeStore			array or struct: index=1	lw=1;nosign=2;v_lw=1;v_sw=1
+KERNEL	0x400B56A8	sjisEncodeInput	int32	binary		signed=2;v_lw=2;v_sw=4
+KERNEL	0x400B56AC	sjisEncodeOutput	int32	source		lw=1;neutral=1;nosign=2;v_lw=1;v_sw=1
+KERNEL	0x400B56B0	sjisEncodeSection			no load or store in the binary	
+KERNEL	0x400B56B8	fontInfoTable			array or struct: arith=1	ldr=1;v_sdr=1
+KERNEL	0x400B6610	sndSepSema	int32	source		lw=2;nosign=2;sw=1
+KERNEL	0x400B6848	adpcmTickProcFunc	int32	source		lw=1;neutral=1;nosign=1;sw=1
+KERNEL	0x400B684C	pcmTickProcFunc	int32	source		lw=1;nosign=1;sw=1
+KERNEL	0x400B6850	iopDevSema	int32	source		lw=2;nosign=2;sw=1
+KERNEL	0x400B8980	sg2CtrlTickProcTable	int32	source		nosign=2;v_lw=2;v_sw=1
+KERNEL	0x400B8984	sg2CtrlTickProcArg0	int32	source		neutral=2;nosign=1;v_lw=1;v_sw=1
+KERNEL	0x400B8A00	sg2CtrlTickTime	int32	source		lw=1;nosign=3;v_lw=2;v_sw=1
+KERNEL	0x400B8A04	sg2CtrlTickMode	int32	source		lw=1;nosign=2;v_lw=1
+KERNEL	0x400B8A38	sg2ExStAdpcmOutputMode	int32	source		nosign=1;v_lw=1;v_sw=2
+KERNEL	0x400B8A3C	sg2ExStAdpcmStopMode	int32	source		lw=1;neutral=1;nosign=1;sw=1
+KERNEL	0x400B8A40	sg2ExStAdpcmSlotFlags	int32	source		neutral=1;nosign=1;v_lw=1;v_sw=2
+KERNEL	0x400B8B00	sg2ExStAdpcmSignalFunc	int32	source		lw=2;nosign=2;sw=1
+KERNEL	0x400B8B08	sg2ModCurrentId	int32	source		lw=16;neutral=1;nosign=21;v_lw=5;v_sw=1
+KERNEL	0x400B8B0C	sg2ModCurrentEvent	uint32	binary		lw=48;nosign=13;sw=1;unsigned=41;v_lw=6
+KERNEL	0x400B8B10	sg2ModCurrentRec	uint32	binary		lw=56;nosign=43;sw=1;unsigned=34;v_lw=21
+KERNEL	0x400B8B18	sg2ModRecBase			struct-typed site	lw=1;nosign=1
+KERNEL	0x400CC118	sg2ModOpenCursor	int32	source		nosign=2;sw=1;v_lw=2
+KERNEL	0x400CC140	sg2RemoteCmdWrite	int32	binary		lw=2;neutral=1;nosign=3;signed=1;v_lw=2;v_sw=1
+KERNEL	0x400CC144	sg2RemoteCmdRead	int32	binary		lw=2;neutral=1;nosign=1;signed=1;sw=1
+KERNEL	0x400CC180	sg2RemoteCmdRing			no load or store in the binary	
+KERNEL	0x400D0300	sg2RemotePcmStmTransOffset	int32	source		lw=1;nosign=1
+KERNEL	0x400D0364	sg2RemoteClientServer			no load or store in the binary	
+KERNEL	0x400D0368	sg2RemoteDmaWrite	int32	source		neutral=1;nosign=2;v_lw=2;v_sw=1
+KERNEL	0x400D036C	sg2RemoteDmaRead	int32	source		lw=1;neutral=1;nosign=2;v_lw=1;v_sw=1
+KERNEL	0x400D0380	sg2RemoteDmaRing			no load or store in the binary	
+KERNEL	0x400D0600	sg2SepRecBase			struct-typed site	lw=1;neutral=1;nosign=3;v_lw=2
+KERNEL	0x400D1000	sg2SepOpenCursor	int32	source		nosign=1;sw=1;v_lw=1
+KERNEL	0x400D1010	sg2SepEventRing	uint8	source		sb=2
+KERNEL	0x400D1110	sg2SepEventRingIdx	int32	source		lw=2;neutral=1;nosign=14;v_lw=12;v_sw=9
+KERNEL	0x400D1114	sg2SepEventRingLastStatus	int32	source		neutral=1;nosign=6;v_lw=6;v_sw=6
+KERNEL	0x400D1120	sg2SepCmdRing			no load or store in the binary	
+KERNEL	0x400D1220	sg2SepCmdRingIdx	int32	binary		lw=2;neutral=2;nosign=2;signed=1;v_lw=1;v_sw=1
+KERNEL	0x400D1230	sg2SlotKeyOnBits			array or struct: arith=1	neutral=2;nosign=1;v_lw=1
+KERNEL	0x400D1234	sg2SlotKeyOnBitsHi	int32	source		neutral=1;nosign=1;v_lw=1
+KERNEL	0x400D1238	sg2SlotKeyOffBits			array or struct: arith=5	neutral=1;nosign=1;v_lw=1;v_sw=1
+KERNEL	0x400D123C	sg2SlotKeyOffBitsHi	int32	source		neutral=1;nosign=1;v_lw=1
+KERNEL	0x400D1240	sg2SlotNoiseBits			array or struct: arith=2	neutral=1;nosign=1;v_lw=1
+KERNEL	0x400D1244	sg2SlotNoiseBitsHi	int32	source		nosign=1;v_lw=1
+KERNEL	0x400D1248	sg2SlotNoiseBitsSent	int32	source		nosign=1;v_lw=1;v_sw=1
+KERNEL	0x400D124C	sg2SlotNoiseBitsSentHi	int32	source		nosign=1;v_lw=1
+KERNEL	0x400D1250	sg2SlotReverbBits			array or struct: arith=2	neutral=1;nosign=1;v_lw=1
+KERNEL	0x400D1254	sg2SlotReverbBitsHi	int32	source		nosign=1;v_lw=1
+KERNEL	0x400D1258	sg2SlotReverbBitsSent	int32	source		nosign=1;v_lw=1;v_sw=1
+KERNEL	0x400D125C	sg2SlotReverbBitsSentHi	int32	source		nosign=1;v_lw=1
+KERNEL	0x400D1260	sg2SlotAllocStamp	uint32	binary		lw=7;neutral=1;nosign=4;unsigned=5;v_lw=2;v_sw=2
+KERNEL	0x400D1264	sg2SlotClassCounter	int32	source		neutral=1;nosign=1;v_lw=1
+KERNEL	0x400D1268	sg2SlotOutputMode	int32	source		lw=1;nosign=2;sw=1;v_lw=1
+KERNEL	0x400D126C	sg2SlotVolShiftDown	int32	source		lw=1;nosign=3;sw=1;v_lw=2
+KERNEL	0x400D1270	sg2SlotTable			struct-typed site	nosign=13;v_lw=13;v_sw=1
+KERNEL	0x400D3CC0	sg2SmfpRecBase			struct-typed site	lw=1;neutral=1;nosign=2;sw=1;v_lw=1
+KERNEL	0x400D40C0	sg2SmfpTickingIndex	uint8	binary		lbu=1;nosign=1;sb=1
+KERNEL	0x400D40C4	sg2SmfpOpenCursor	int32	source		nosign=1;sw=1;v_lw=1
+KERNEL	0x400D40C8	sg2SmfpSignalFunc	int32	source		lw=1;neutral=1;nosign=1;sw=1
+KERNEL	0x400D40D0	sg2SmfpEventRing	uint8	source		sb=4
+KERNEL	0x400D48D0	sg2SmfpEventRingIdx	int32	source		lw=1;neutral=1;nosign=12;v_lw=11;v_sw=6
+KERNEL	0x400D48D4	sg2SmfpEventRingLastStatus	int32	source		neutral=1;nosign=4;v_lw=4;v_sw=3
+KERNEL	0x400D48E0	sg2SmfpMidiOutRing			no load or store in the binary	
+KERNEL	0x400D50E0	sg2SmfpMidiOutRingIdx	int32	binary		lw=2;neutral=2;nosign=1;signed=2;v_lw=1;v_sw=1
+KERNEL	0x400D5100	sg2VabTable			array or struct: arith=13	lw=1;nosign=1;unsigned=1;v_lw=1
+KERNEL	0x400D5260	sg2ExPcmState			array or struct: member=8	sw=1
+KERNEL	0x400D5418	sg2ExPcmInputs			array or struct: arith=15	v_sw=1
+KERNEL	0x400D5B68	sg2ExPcmSignalFunc	int32	source		lw=1;nosign=1;sw=1
+MANAGER	0x40319280	debugUtilityDeltaTime			array or struct: arith=4	lwc1=1;swc1=1
+MANAGER	0x40319284	debugCameraLockMode	uint32	binary		lw=4;nosign=4;unsigned=1;v_lw=1
+MANAGER	0x40319288	debugUtilityDispTimer	float	binary		lwc1=1;swc1=1;v_lwc1=1
+MANAGER	0x4031928C	debugUpdatePositionMethod	uint32	source		lw=1;nosign=1;sw=1
+MANAGER	0x40319294	debugCylinderGluObject	uint32	source		lw=1;nosign=2;v_lw=1;v_sw=1
+MANAGER	0x403197E8	fastGetMallocPartition	int32	source		lw=2;nosign=2;sw=1
+MANAGER	0x403197EC	managerPartitionConf	uint32	binary		lw=2;nosign=1;sw=1;unsigned=1
+MANAGER	0x403197F0	bgAntiLevel			no load or store in the binary	
+MANAGER	0x40319800	bossEffectWhiteRGBA			no load or store in the binary	
+MANAGER	0x40319810	bossEffectClearRGBA			no load or store in the binary	
+MANAGER	0x40319820	bossEffectBeginClearRGBA			no load or store in the binary	
+MANAGER	0x40319830	bossEffectFlags	int32	source		lw=3;nosign=9;v_lw=6;v_sw=2
+MANAGER	0x40319834	shadowEffectFlag	int32	source		neutral=1;nosign=1;sw=1;v_lw=1
+MANAGER	0x40319838	bossDeathEffectRamp	float	binary		lwc1=1;neutral=2;v_lwc1=4;v_swc1=2
+MANAGER	0x4031983C	bossDeathEffectRampRate	float	binary		lwc1=1;swc1=1
+MANAGER	0x40319840	bossEffectBlurLevel	int32	binary		signed=1;v_lw=1
+MANAGER	0x40319850	bossEffectColorR	int32	source		nosign=2;v_lw=2
+MANAGER	0x40319854	bossEffectColorG	int32	default		nosign=2;v_lw=2
+MANAGER	0x40319858	bossEffectColorB	int32	default		nosign=2;v_lw=2
+MANAGER	0x40319860	bossEffectBlendRatio	int32	source		lw=1;nosign=1
+MANAGER	0x40319864	bossEffectOutLine	int32	source		lw=1;nosign=1
+MANAGER	0x40319870	depthOfFieldSw	int32	source		lw=1;nosign=1
+MANAGER	0x40319874	depthOfFieldLevel	int32	binary		signed=1;v_lw=1
+MANAGER	0x40319878	depthOfFieldPlanes	int32	binary		signed=1;v_lw=1
+MANAGER	0x4031987C	depthOfFieldNearZ	float	binary		lwc1=1
+MANAGER	0x40319880	depthOfFieldBlitRGBA			no load or store in the binary	
+MANAGER	0x40319890	fsEffectListHead	uint32	binary		lw=3;neutral=1;nosign=3;unsigned=1;v_lw=1
+MANAGER	0x40319894	fsEffectListCount	int32	source		nosign=4;v_lw=4;v_sw=3
+MANAGER	0x403198C0	fogInterpTimer	int32	source		nosign=1;sw=1;v_lw=1
+MANAGER	0x403198C4	fogColorMulRatio	float	binary		lwc1=2;swc1=3
+MANAGER	0x403198CC	bgColorLock	int32	source		lw=2;neutral=1;nosign=2;sw=1
+MANAGER	0x403198D0	blurSkipCount	int32	binary		signed=2;sw=1;v_lw=2
+MANAGER	0x403198E0	fadeColor	int32	source		neutral=1;nosign=1;v_lw=1;v_sw=1
+MANAGER	0x403198F0	fadeLayer	int32	source		lw=1;nosign=1;sw=1
+MANAGER	0x403198F4	cameraBlurSw	int32	source		lw=1;nosign=1
+MANAGER	0x403198F8	blurAlsoChara	int32	source		lw=1;nosign=1
+MANAGER	0x403198FC	blurWorkSize	int32	source		lw=1;nosign=1
+MANAGER	0x40319900	nBlurPlanes	int32	source		lw=1;nosign=1
+MANAGER	0x40319904	blurIntensity	int32	default		lw=1;nosign=1
+MANAGER	0x40319908	blurDistArray	float	binary		lwc1=4;v_lwc1=1;v_swc1=1
+MANAGER	0x4031990C	blurZBase	float	binary		lwc1=1
+MANAGER	0x40319910	blurMinThreshold	float	binary		lwc1=1
+MANAGER	0x40319914	blurMaxThreshold	float	binary		lwc1=1
+MANAGER	0x40319918	blurShutterSpeed	float	binary		lwc1=1
+MANAGER	0x4031991C	blurXYZRatio	float	binary		lwc1=1
+MANAGER	0x40319920	blurCamMoveThreshold	float	binary		lwc1=2
+MANAGER	0x40319930	glState			struct-typed site	lw=5;nosign=8;sw=1;v_lw=3
+MANAGER	0x40319934	glRegPacketCursor	uint32	source		nosign=2;v_lw=2;v_sw=1
+MANAGER	0x40319950	glLineSmooth	int32	source		lw=1;neutral=1;nosign=1;sw=1
+MANAGER	0x40319960	glAlphaContext2	int32	source		neutral=2;nosign=3;sw=1;v_lw=3
+MANAGER	0x40319964	glZTest	int32	source		lw=1;neutral=1;nosign=1;sw=1;v_sw=1
+MANAGER	0x40319968	glZWrite	int32	source		lw=1;neutral=1;nosign=1;sw=1;v_sw=1
+MANAGER	0x40319990	glFogFactor	uint32	binary		nosign=4;sw=1;v_lwu=4
+MANAGER	0x403199C0	glCurrentColor			not a plain scalar access: lq,swc1	v_lq=1;v_swc1=4
+MANAGER	0x403199D0	glCurrentTexCoord	float	binary		v_lwc1=1;v_swc1=2
+MANAGER	0x40319A60	glLightVectorMatrix			array or struct: arith=1	
+MANAGER	0x40319AA0	glLightColorMatrix			struct-typed site	
+MANAGER	0x4031C87C	vramPoolNodeCell			no load or store in the binary	
+MANAGER	0x4031DB24	glZScale	float	binary		swc1=1;v_lwc1=1;v_swc1=1
+MANAGER	0x4031ECE0	mBlur	int32	binary		signed=1;sw=1;v_lw=1
+MANAGER	0x4031ECE4	brightness	int32	source		lw=1;nosign=1
+MANAGER	0x4031ECE8	fullScreenEffect	int32	source		lw=2;nosign=2
+MANAGER	0x4031ECEC	graphReady	int32	source		lw=3;nosign=3;sw=1
+MANAGER	0x4031ECF0	FBOfs			base of inside rows	nosign=7;v_lw=7
+MANAGER	0x4031EE60	graphFrameDelta	float	binary		lwc1=1;swc1=1;v_lwc1=4
+MANAGER	0x4031EE64	frameBufferReInitRequest	int32	source		nosign=1;sw=1;v_lw=1
+MANAGER	0x4031EE68	frameBufferReInitCallback	int32	source		neutral=2;nosign=1;sw=1;v_lw=1
+MANAGER	0x4031EE6C	fullScreenEffectLock	int32	source		lw=2;neutral=1;nosign=2;sw=1
+MANAGER	0x4031EE70	genv			base of inside rows	lw=5;nosign=10;v_lw=5;v_sw=2
+MANAGER	0x4031EEA0	printfContext	int32	source		lw=2;nosign=7;v_lw=5;v_sw=1
+MANAGER	0x4031EEA4	printfFontSlot	int32	source		lw=2;neutral=1;nosign=3;v_lw=1
+MANAGER	0x4031EEA8	fontBoard	int32	source		neutral=1;nosign=1;v_lw=1
+MANAGER	0x4031EF30	printfColorR	float	binary		v_lwc1=3;v_swc1=2
+MANAGER	0x4031EF34	printfColorG	float	binary		v_lwc1=3;v_swc1=2
+MANAGER	0x4031EF38	printfColorB	float	binary		v_lwc1=3;v_swc1=2
+MANAGER	0x4031EF3C	printfColorA	float	binary		v_lwc1=3;v_swc1=1
+MANAGER	0x4031EF40	printfColorAlpha	int32	source		nosign=3;v_lw=3;v_sw=1
+MANAGER	0x4031EFF0	printfTexHandle	int32	source		lw=1;nosign=1;sw=1
+MANAGER	0x4031F000	specularity	float	binary		swc1=2
+MANAGER	0x4031F010	lightSrcHpb0	float	binary		v_swc1=1
+MANAGER	0x4031F014	light0Pitch	float	binary		v_swc1=1
+MANAGER	0x4031F018	light0Bank	float	binary		v_swc1=1
+MANAGER	0x4031F020	lightSrcHpb1	float	binary		v_swc1=1
+MANAGER	0x4031F024	light1Pitch			no load or store in the binary	
+MANAGER	0x4031F028	light1Bank			no load or store in the binary	
+MANAGER	0x4031F030	lightSrcHpb2			no load or store in the binary	
+MANAGER	0x4031F034	light2Pitch			no load or store in the binary	
+MANAGER	0x4031F038	light2Bank			no load or store in the binary	
+MANAGER	0x4031F050	lightSrcCol0			not a plain scalar access: lq,swc1	v_lq=1;v_swc1=1
+MANAGER	0x4031F060	lightSrcCol1			not a plain scalar access: lq,swc1	v_lq=1;v_swc1=1
+MANAGER	0x4031F070	lightSrcCol2			not a plain scalar access: lq	v_lq=1
+MANAGER	0x4031F080	ambientColorR			not a plain scalar access: lq,lwc1	v_lq=1;v_lwc1=1
+MANAGER	0x4031F084	ambientColorG	float	binary		v_lwc1=1
+MANAGER	0x4031F088	ambientColorB	float	binary		v_lwc1=1
+MANAGER	0x4031F08C	lightSrcAmbW			no load or store in the binary	
+MANAGER	0x4031F090	lightSrcEnable	int32	source		v_sw=1
+MANAGER	0x4031F190	lineDispGifTemplate			no load or store in the binary	
+MANAGER	0x4031F1E0	lineDispGifTemplateFog4			no load or store in the binary	
+MANAGER	0x4031F220	lineDispGifTemplateFogCol5			no load or store in the binary	
+MANAGER	0x4031F270	lineObjectTemplatePacket12			not a plain scalar access: lq	v_lq=1
+MANAGER	0x4031F3F0	lineObjectTemplatePacket4			no load or store in the binary	
+MANAGER	0x4031F430	lineObjectTemplatePacket3			no load or store in the binary	
+MANAGER	0x4031F460	lineDispGifTemplateFrame2			no load or store in the binary	
+MANAGER	0x4031F568	modelArray	uint32	source		lw=17;nosign=18;v_lw=1;v_sw=1
+MANAGER	0x4031F56C	modelLayerArray	uint32	source		lw=1;nosign=2;v_lw=1;v_sw=1
+MANAGER	0x4031F570	modelMaxCount	int32	binary		nosign=1;signed=2;v_lw=3;v_sw=1
+MANAGER	0x4031F574	modelNearClippingSwitch	int32	source		lw=2;nosign=2;sw=1
+MANAGER	0x4031F5A0	refBlurLevel	int32	binary		signed=1;v_lw=1
+MANAGER	0x4031F5B0	reflectionBlitRGBA			no load or store in the binary	
+MANAGER	0x4031F5C0	reflectionClearRGBA			no load or store in the binary	
+MANAGER	0x4031F5D0	reflectionPhase	float	binary		lwc1=1;v_lwc1=1
+MANAGER	0x4031F5D4	isInWater			no load or store in the binary	
+MANAGER	0x4031F5D8	refractBlurSpeed			no load or store in the binary	
+MANAGER	0x4031F5DC	refractBlurSpeedRand			no load or store in the binary	
+MANAGER	0x4031F5E0	refractBlurLevel	float	binary		lwc1=1
+MANAGER	0x4031F5E4	refractBlurLevelRand	float	binary		lwc1=1
+MANAGER	0x4031F5E8	refractLengthRatio	float	binary		lwc1=1
+MANAGER	0x4031F5EC	refractBlendRatio	int32	source		lw=1;nosign=1
+MANAGER	0x4031F5F0	refractBrightness	int32	source		lw=1;nosign=1
+MANAGER	0x4031F5F4	refractStrength	float	binary		swc1=1
+MANAGER	0x4031F5F8	inWaterEffectBuffer	uint32	source		nosign=1;v_lw=1;v_sw=1
+MANAGER	0x4031F600	shadowZTable			no load or store in the binary	
+MANAGER	0x4031F610	shadowAlphaTable			no load or store in the binary	
+MANAGER	0x4031F61C	shadowDispFlag	int32	source		lw=1;nosign=1
+MANAGER	0x4031F620	shadowGate	int32	source		lw=1;neutral=1;nosign=2;sw=1;v_lw=1
+MANAGER	0x4031F624	shadowIntensity	int32	source		lw=1;nosign=1;sw=1
+MANAGER	0x4031F628	shadowDebug	int32	source		nosign=4;v_lw=4
+MANAGER	0x4031F62C	shadowDC	uint32	binary		lw=2;unsigned=2;v_sw=1
+MANAGER	0x4031F630	solarFlareSw	int32	binary		lw=1;signed=1
+MANAGER	0x4031F634	solarFlarePanelZ	int32	source		lw=2;nosign=2
+MANAGER	0x4031F638	solarFlareSamplePix	int32	source		lw=1;nosign=1
+MANAGER	0x4031F63C	solarFlareBlur	int32	source		lw=1;nosign=1
+MANAGER	0x4031F640	solarFlareSolarLevel	int32	source		lw=1;nosign=1
+MANAGER	0x4031F644	solarGlowLevel	int32	source		lw=1;nosign=1
+MANAGER	0x4031F648	solarFlareColorR	int32	source		lw=1;nosign=1
+MANAGER	0x4031F64C	solarFlareColorG	int32	source		lw=1;nosign=1
+MANAGER	0x4031F650	solarFlareColorB	int32	source		lw=1;nosign=1
+MANAGER	0x4031F660	solarFlareClearRGBA			no load or store in the binary	
+MANAGER	0x4031F670	solarFlareClearRGBA2			no load or store in the binary	
+MANAGER	0x4031F680	solarFlareBlitRGBA			no load or store in the binary	
+MANAGER	0x4031F690	solarFlareTap16RGBA			no load or store in the binary	
+MANAGER	0x4031F6A0	solarFlareTap32RGBA			no load or store in the binary	
+MANAGER	0x4031F6B0	solarFlareTap48RGBA			no load or store in the binary	
+MANAGER	0x4031F6C0	solarFlareFeedbackRGBA			no load or store in the binary	
+MANAGER	0x4031F6CC	solarFlareFeedbackAlpha	int32	source		nosign=2;v_lw=2;v_sw=1
+MANAGER	0x4031F6D0	solarFlareGhostRGBA			no load or store in the binary	
+MANAGER	0x4031F6DC	solarFlareGhostAlpha	int32	source		nosign=1;v_lw=1;v_sw=1
+MANAGER	0x4031F6E0	solarFlareFinalRGBA	int32	source		lw=1;nosign=2;v_lw=1;v_sw=1
+MANAGER	0x4031F6E4	solarFlareFinalG	int32	source		nosign=2;v_lw=2;v_sw=1
+MANAGER	0x4031F6E8	solarFlareFinalB	int32	source		nosign=2;v_lw=2;v_sw=1
+MANAGER	0x4031F6EC	solarFlareFinalAlpha	int32	source		nosign=1;v_lw=1;v_sw=1
+MANAGER	0x4031F6F0	spriteDispFlag			no load or store in the binary	
+MANAGER	0x4031F6F8	spriteQuadCornerTableX			no load or store in the binary	
+MANAGER	0x4031F708	spriteQuadCornerTableY			no load or store in the binary	
+MANAGER	0x4031F730	texPsmInfoTable			array or struct: arith=5	lw=6;nosign=6
+MANAGER	0x4031F9EC	texTransEnableFlag			no load or store in the binary	
+MANAGER	0x4031F9F0	texModelName	int32	source		sw=1
+MANAGER	0x4031F9F8	vramBlockListHead	uint32	binary		lw=1;neutral=1;nosign=1;unsigned=1;v_lw=1;v_sw=1
+MANAGER	0x4031FA00	vramNodeBlock	uint32	binary		lw=1;nosign=2;unsigned=1;v_lw=2;v_sw=1
+MANAGER	0x4031FA04	vramFreeNodeHead	uint32	binary		nosign=3;unsigned=5;v_lw=8;v_sw=3
+MANAGER	0x4031FA08	vramFreeNodeCount	uint32	source		nosign=3;v_lw=3;v_sw=2
+MANAGER	0x4031FA0C	zFogDivide	int32	binary		lw=3;signed=3
+MANAGER	0x4031FA10	zFogWidth	float	binary		lwc1=2
+MANAGER	0x4031FA14	zFogFarMargin	float	binary		lwc1=2
+MANAGER	0x4031FA18	zFogScissorMargin			no load or store in the binary	
+MANAGER	0x4031FA1C	bgFogOffset			no load or store in the binary	
+MANAGER	0x4031FA20	zFogFar	float	binary		lwc1=2;swc1=1
+MANAGER	0x4031FA30	motionRootMatrix			struct-typed site	
+MANAGER	0x4031FA70	motionBoolInfoDefaults	int8	binary		nosign=1;v_lb=1
+MANAGER	0x4031FA80	addMotionEnableFlag			no load or store in the binary	
+MANAGER	0x4031FA84	ikControlEnableFlag			no load or store in the binary	
+MANAGER	0x4031FA88	rootMoveDisableFlag			no load or store in the binary	
+MANAGER	0x4031FA8C	collisionKeepAreaDispFlag			no load or store in the binary	
+MANAGER	0x4031FA90	collisionFinderDispFlag			no load or store in the binary	
+MANAGER	0x4031FA94	motdebugprint			no load or store in the binary	
+MANAGER	0x4031FA9C	collisionDisableAtDirectPlayFlag			no load or store in the binary	
+MANAGER	0x4031FC30	playableCtrlStatusDefault			ld/sd copy of a wider record: a site is narrower	nosign=2;v_ld=2
+MANAGER	0x4031FF60	motionPrintTarget			no load or store in the binary	
+MANAGER	0x4031FF68	scriptControlButtonDefault			not a plain scalar access: ldr	v_ldr=1
+MANAGER	0x4031FF8C	padControlFlag	int32	source		lw=1;nosign=1;sw=1
+MANAGER	0x4031FF90	yattsukePlayerR1On	int32	source		lw=1;nosign=1;sw=1
+MANAGER	0x4031FF94	motionInterpMode			no load or store in the binary	
+MANAGER	0x4031FF98	jumpSpeedLimitEnableFlag			no load or store in the binary	
+MANAGER	0x4031FFB0	edgeHangDebugFlag			no load or store in the binary	
+MANAGER	0x4031FFB4	airResistEnableFlag			no load or store in the binary	
+MANAGER	0x4031FFB8	disableExtendWallFlag			no load or store in the binary	
+MANAGER	0x4031FFC0	offsetGlobalPosScratch			not a plain scalar access: lqc2,swc1	v_lqc2=1;v_swc1=1
+MANAGER	0x4031FFD0	iyPlaneScratch			not a plain scalar access: lqc2,swc1	neutral=1;v_lqc2=4;v_swc1=3
+MANAGER	0x4031FFE0	avgNormalProbeAxisX			not a plain scalar access: lqc2,swc1	swc1=1;v_lqc2=1
+MANAGER	0x4031FFF4	avgNormalProbeAxisYLaneY	float	binary		swc1=1
+MANAGER	0x40320008	avgNormalProbeAxisZLaneZ	float	binary		swc1=1
+MANAGER	0x40320010	fittingYqAxisOffsetX			not a plain scalar access: lqc2,swc1	swc1=1;v_lqc2=1
+MANAGER	0x40320024	fittingYqAxisOffsetYLaneY	float	binary		swc1=1
+MANAGER	0x40320038	fittingYqAxisOffsetZLaneZ	float	binary		swc1=1
+MANAGER	0x40320040	rootFittingEnableFlag			no load or store in the binary	
+MANAGER	0x40320044	rootFittingMode			no load or store in the binary	
+MANAGER	0x40320048	ikExpressionSw	int32	source		lw=1;nosign=1
+MANAGER	0x40320050	xzFitStabScratch			not a plain scalar access: lqc2,swc1	v_lqc2=1;v_swc1=1
+MANAGER	0x40320060	xzFitStabHeightOffset			no load or store in the binary	
+MANAGER	0x40320070	pendulumSwing			not a plain scalar access: lqc2,lwc1,swc1	lwc1=2;swc1=1;v_lqc2=2
+MANAGER	0x40320080	ellipsoidClipLocalPos			not a plain scalar access: lqc2	v_lqc2=1
+MANAGER	0x40320088	ellipsoidClipLocalPosZ	float	binary		v_swc1=1
+MANAGER	0x40320090	layoutSeqNo	uint16	binary		nosign=3;v_lhu=3;v_sh=2
+MANAGER	0x40320094	subObjDispSw	int32	source		lw=1;nosign=1
+MANAGER	0x40320098	cameraResetSw	int32	source		lw=2;neutral=1;nosign=2;sw=1
+MANAGER	0x4032009C	motionBlurSw			no load or store in the binary	
+MANAGER	0x403200A0	layoutDisplayFlag	int32	source		lw=1;nosign=1;sw=1
+MANAGER	0x403200A4	motionBlurTestType			no load or store in the binary	
+MANAGER	0x403200A8	sortDisplayList1	int32	source		lw=7;nosign=8;v_lw=1;v_sw=1
+MANAGER	0x403200AC	sortDisplayList2	int32	source		lw=4;nosign=9;v_lw=5
+MANAGER	0x403200B0	lightColMan	uint32	binary		lw=5;neutral=1;nosign=3;sw=3;unsigned=2
+MANAGER	0x403200B4	colLightDebugSts	int32	source		lw=1;nosign=1
+MANAGER	0x403200B8	lwsDemoOrientInterpFlag	int32	default		lw=2;nosign=2
+MANAGER	0x403200C4	objInitMessageDebugSw			no load or store in the binary	
+MANAGER	0x40320138	memInfoTotals	uint32	binary		nosign=1;unsigned=1;v_lw=2
+MANAGER	0x40320170	memoryInfoMode	uint32	source		lw=3;neutral=1;nosign=4;v_lw=1;v_sw=1
+MANAGER	0x40320174	memoryInfoLightSw	uint32	source		lw=4;nosign=5;v_lw=1;v_sw=1
+MANAGER	0x40320208	stackViewFlag			no load or store in the binary	
+MANAGER	0x40320250	lwsDebugMode			no load or store in the binary	
+MANAGER	0x40320254	lwsDebugMode2			no load or store in the binary	
+MANAGER	0x40320258	externalLwsFlag			no load or store in the binary	
+MANAGER	0x40320260	info			base of inside rows	v_sdr=1
+MANAGER	0x40320320	scriptCharDefaultScriptFunc	int32	source		lw=1;nosign=1;sw=1
+MANAGER	0x40320324	scriptLwsOrientObjDefaultScriptFunc	int32	source		sw=1
+MANAGER	0x40320328	menuControlButtonMap	uint32	binary		lw=3;sw=1;unsigned=11;v_lw=8
+MANAGER	0x40320330	MicroCode	uint32	source		lw=3;nosign=3
+MANAGER	0x403203A0	collisionDebugIterationCount	int32	default		neutral=1;nosign=1;v_lw=1
+MANAGER	0x403203A4	volumeCollisionDebugMode			no load or store in the binary	
+MANAGER	0x403203A8	collisionDebugGraphMode			no load or store in the binary	
+MANAGER	0x403203AC	collisionVirtualWallDispFlag			no load or store in the binary	
+MANAGER	0x403203B0	colDebug	int32	source		sw=1
+MANAGER	0x403203C0	rayPolygonScratch			no load or store in the binary	
+MANAGER	0x403203D0	rayPolygonEdge1			no load or store in the binary	
+MANAGER	0x403203E0	rayPolygonEdge2			no load or store in the binary	
+MANAGER	0x40320400	rayPolygonDelta			no load or store in the binary	
+MANAGER	0x40320410	InitialCollisionFinder			not a plain scalar access: ldr	v_ldr=1
+MANAGER	0x40320430	collisionWideAreaSearchGroup	int32	source		lw=2;nosign=2;sw=1
+MANAGER	0x40320440	collisionWideAreaSearchInfoDefault			ld/sd copy of a wider record: a site is narrower	nosign=1;v_ld=1
+MANAGER	0x40320530	InitialGeometryPointer			ld/sd copy of a wider record: a site is narrower	nosign=1;v_ld=1
+MANAGER	0x40320578	particlePrintfDispLevel			no load or store in the binary	
+MANAGER	0x40320580	particleWaterGroup	int32	source		lw=4;nosign=4;sw=1
+MANAGER	0x40320584	particleCollisionGroup	int32	source		lw=5;nosign=5;sw=1
+MANAGER	0x40320588	particleStepPtr	uint32	binary		lw=9;nosign=1;sw=1;unsigned=18;v_lw=10
+MANAGER	0x4032058C	particlePlayerObj	int32	source		lw=2;nosign=2;sw=1
+MANAGER	0x40320590	ptclDisp	int32	source		lw=8;nosign=8
+MANAGER	0x40320594	particleBudgetAccum	int32	source		neutral=1;nosign=1;v_lw=1;v_sw=1
+MANAGER	0x40320598	limitGlDrawParticleFlag	int32	source		lw=1;nosign=1
+MANAGER	0x403205A0	particleDispMatrix	float	binary		v_swc1=1
+MANAGER	0x403205E0	actParticleLodSelectFlag	int32	source		sw=1
+MANAGER	0x403205E4	dispParticleCollisionDebugFlag	int32	source		sw=1
+MANAGER	0x40320BB8	mcProcessPer	float	binary		lwc1=1;neutral=13;swc1=8;v_swc1=1
+MANAGER	0x40320BBC	mcLastSaveGameDataIndex	int32	source		neutral=1;nosign=1;sw=1;v_lw=1
+MANAGER	0x40320BC0	mcGameClearFlag	int32	source		lw=1;nosign=1;sw=2
+MANAGER	0x40320BC4	mcCompleteTimeAttack1	int32	source		lw=1;nosign=1;sw=2
+MANAGER	0x40320BC8	mcCompleteTimeAttack2	int32	source		lw=1;nosign=1;sw=2
+MANAGER	0x40320BCC	mcRequestActive	int32	source		lw=2;neutral=2;nosign=2;sw=13
+MANAGER	0x40320BD0	mcMainNeedCluster	int32	binary		lw=3;nosign=5;signed=1;v_lw=3;v_sw=2
+MANAGER	0x40320BD4	mouseLastEventTime	float	binary		lwc1=6;swc1=2
+MANAGER	0x40320BD8	padHistoryWriteIndex	uint32	source		lw=5;neutral=1;nosign=7;v_lw=2;v_sw=1
+MANAGER	0x40320BDC	padHistoryCount	uint32	source		neutral=1;nosign=2;v_lw=2;v_sw=2
+MANAGER	0x40320C20	padManagerData			array or struct: arith=2	lw=8;nosign=25;v_lw=17
+MANAGER	0x40322B50	vibrationEnableWorkAdrs	uint32	binary		lw=2;nosign=1;sw=1;unsigned=1
+MANAGER	0x40322B54	shockManagerVibePause			name collision at file scope: src/manager/render/manager_data.h:268	lw=2;nosign=2;sw=1
+MANAGER	0x40322B58	shockRequestSeq	int32	source		nosign=1;v_lw=1
+MANAGER	0x40322B5C	shockRequestCount	int32	source		nosign=1;v_lw=1;v_sw=1
+MANAGER	0x40322BD0	yesNoDialogLatch	int32	source		lw=1;neutral=1;nosign=1;sw=3
+MANAGER	0x40322BD4	yesNoDialogSelection	uint32	binary		lw=2;neutral=1;nosign=2;sw=1;unsigned=1;v_lw=1;v_sw=1
+MANAGER	0x40322BD8	stringInputCharsetTable	uint32	source		lw=1;nosign=1
+MANAGER	0x40322FF0	stringInputCursorColumn	int32	source		lw=1;neutral=2;nosign=4;v_lw=3;v_sw=3
+MANAGER	0x40322FF4	stringInputCursorRow	int32	source		lw=1;neutral=2;nosign=4;v_lw=3;v_sw=3
+MANAGER	0x40323030	windowState	uint32	binary		lw=3;nosign=2;sw=1;unsigned=1
+MANAGER	0x40323034	windowMouseStatus	uint32	binary		lw=1;nosign=3;unsigned=45;v_lw=47;v_sw=2
+MANAGER	0x40323038	windowMouseButton1	int32	source		neutral=2;nosign=2;v_lw=2;v_sw=1
+MANAGER	0x4032303C	windowMouseButton2	int32	source		neutral=2;nosign=2;v_lw=2;v_sw=1
+MANAGER	0x40323040	windowCursorX			not a plain scalar access: lq,lwc1,sq,swc1	v_lq=2;v_lwc1=34;v_sq=4;v_swc1=1
+MANAGER	0x40323050	menuRegionHit	uint32	source		neutral=2;v_sw=2
+MANAGER	0x40323058	windowListTail	uint32	binary		lw=3;neutral=1;nosign=7;unsigned=10;v_lw=14;v_sw=6
+MANAGER	0x40323070	windowSemiTransRate	int32	source		lw=4;nosign=5;v_lw=1
+MANAGER	0x40323080	windowMousePressTime	float	binary		lwc1=1;swc1=1
+MANAGER	0x4032308C	adpcmBoot	int32	source		lw=2;nosign=2;sw=1
+MANAGER	0x40323090	adpcmBufferSize	int32	source		lw=2;neutral=1;nosign=4;v_lw=2
+MANAGER	0x40323094	adpcmGamePausedFlag	int32	source		lw=2;nosign=2;sw=1
+MANAGER	0x40323098	adpcmScriptTickProc	uint32	source		lw=1;nosign=1;sw=1
+MANAGER	0x4032309C	adpcmPauseFadeScale	float	binary		lwc1=3;v_lwc1=2;v_swc1=3
+MANAGER	0x40323128	nicosysdEnable	int32	source		lw=16;nosign=16
+MANAGER	0x4032312C	nicosysdSendFd	int32	source		lw=1;nosign=2;v_lw=1;v_sw=1
+MANAGER	0x40323130	nicosysdRecvFd	int32	source		lw=1;nosign=1;sw=1
+MANAGER	0x40323134	nicosysdBooted	int32	source		lw=1;nosign=1;sw=1
+MANAGER	0x4032313C	sheetFsSpecialFs	int32	source		lw=3;nosign=3;sw=1
+MANAGER	0x40323140	sheetBootSeqCounter	int32	source		nosign=1;v_lw=1
+MANAGER	0x40323144	sheetDebugNoLoadMode	int32	source		lw=3;nosign=3
+MANAGER	0x40323148	sheetRegistryTable	int32	source		lw=7;nosign=8;v_lw=1;v_sw=1
+MANAGER	0x4032314C	sheetTypeDescHead	uint32	binary		lw=1;nosign=2;unsigned=2;v_lw=3;v_sw=1
+MANAGER	0x40323150	sheetLoadedObjHead	uint32	binary		lw=1;nosign=4;unsigned=3;v_lw=6;v_sw=2
+MANAGER	0x40323154	sheetServicerWakeRequest	int32	source		neutral=1;nosign=1;sw=3;v_lw=1
+MANAGER	0x40323158	sheetMgrNoWaitMode	int32	default		lw=3;nosign=3;sw=1
+MANAGER	0x4032315C	sheetCurrentRequest	uint32	binary		lw=4;nosign=3;sw=1;unsigned=3;v_lw=2;v_sw=1
+MANAGER	0x40323160	sheetServicerStarted	int32	source		lw=2;nosign=2;sw=1
+MANAGER	0x40323164	waitSemaphore	int32	source		sw=1
+MANAGER	0x40323168	debPcWinSw	int32	source		lw=1;nosign=1
+MANAGER	0x4032316C	debPcWinType	int32	source		lw=1;nosign=1
+MANAGER	0x40323170	debPcWinCategory	int32	source		lw=1;nosign=1
+MANAGER	0x40323174	currentCameraContextIndex	int32	binary		lw=1;neutral=1;nosign=1;signed=2;v_lw=2;v_sw=2
+MANAGER	0x40323178	mainTypeCameraLwsAnimationUpdateFlag	int32	source		lw=2;neutral=2;nosign=2;sw=1
+MANAGER	0x4032317C	colAttrCamRegionCount	int32	binary		lw=6;nosign=1;signed=6;v_lw=1;v_sw=1
+MANAGER	0x40323180	colAttrCamRegionTable	uint32	binary		lw=4;nosign=6;unsigned=1;v_lw=3
+MANAGER	0x40323184	colAttrCamRegionSelectFlag			no load or store in the binary	
+MANAGER	0x40323188	colAttrCamRegionSelectIndex			no load or store in the binary	
+MANAGER	0x4032318C	wideRatio	float	binary		lwc1=6;swc1=1
+MANAGER	0x40323190	screenSizeRatio	float	binary		lwc1=4
+MANAGER	0x40323194	screenSizeScale	float	binary		lwc1=1
+MANAGER	0x40323198	damageLetterTypeA	int32	source		lw=1;nosign=1;sw=1
+MANAGER	0x4032319C	damageLetterTypeB	int32	source		lw=4;nosign=4;sw=1
+MANAGER	0x403231A0	damageTableTypeCell	int32	source		lw=2;nosign=2;sw=1
+MANAGER	0x403231B0	animeTableDebugMode	int32	source		sw=1
+MANAGER	0x403231B4	seTriggerTestMode			no load or store in the binary	
+MANAGER	0x403231E0	moviePcmBuf	uint32	binary		lw=4;neutral=1;nosign=6;unsigned=1;v_lw=3;v_sw=1
+MANAGER	0x403231E8	movieSkip	int32	default		lw=1;nosign=1;sw=1
+MANAGER	0x403231F0	mpegPlayStrNumber			name collision at file scope: src/manager/sprite/sprite_menu_parts_by_hash.h:132	lw=1;neutral=1;nosign=1;sw=1
+MANAGER	0x40323568	mpegMovieId	int32	source		nosign=1;sw=1;v_lw=1;v_sw=1
+MANAGER	0x4032356C	mpegPlayState	int32	source		lw=1;neutral=1;nosign=1;v_sw=2
+MANAGER	0x40323570	muxBuff	int32	source		lw=6;neutral=1;nosign=7;v_lw=1;v_sw=1
+MANAGER	0x40323578	audioDec			no load or store in the binary	
+MANAGER	0x40323690	mpegPredLut16			no load or store in the binary	
+MANAGER	0x403236B0	mpegPredLut8			no load or store in the binary	
+MANAGER	0x40324DD0	colNameNoneStr			no load or store in the binary	
+MANAGER	0x40324EB0	bgEndRgba			ld/sd copy of a wider record: a site is narrower	nosign=1;v_ld=1
+MANAGER	0x40324EC0	bgDrawRgba			ld/sd copy of a wider record: a site is narrower	nosign=1;v_ld=1
+MANAGER	0x40324ED0	bgDrawUvRect			ld/sd copy of a wider record: a site is narrower	nosign=1;v_ld=1
+MANAGER	0x40324F20	bossDeathEffectRect	int64	default		nosign=1;v_ld=1
+MANAGER	0x40324FB0	screenBlurRgba	int64	default		nosign=1;v_ld=1
+MANAGER	0x40324FC0	blurRadiusZeroVec	float	binary		lwc1=1
+MANAGER	0x40325134	glVertex2fDepth	float	binary		lwc1=1
+MANAGER	0x40325138	glVertex2fvDepth	float	binary		lwc1=1
+MANAGER	0x403259B0	reflectionBandRgba			ld/sd copy of a wider record: a site is narrower	nosign=1;v_ld=1
+MANAGER	0x403259C0	reflectionBandScale	float	binary		v_lwc1=1
+MANAGER	0x403259D0	refractionSpriteRgba	int64	default		nosign=1;v_ld=1
+MANAGER	0x403259E0	waterRefractionRgbaA	int64	source		nosign=1;v_ld=1
+MANAGER	0x403259F0	waterRefractionRgbaB	int64	source		nosign=1;v_ld=1
+MANAGER	0x40325A00	waterRefractionRgbaC	int64	source		nosign=1;v_ld=1
+MANAGER	0x40325A50	shadowDrawRectA	int64	default		nosign=1;v_ld=1
+MANAGER	0x40325A60	shadowDrawRectB	int64	default		nosign=1;v_ld=1
+MANAGER	0x40325A70	shadowTexRgba	int64	default		nosign=1;v_ld=1
+MANAGER	0x40325A80	shadowCompUvRect	int64	default		nosign=1;v_ld=1
+MANAGER	0x40325A90	shadowFinalRgba	int64	default		nosign=1;v_ld=1
+MANAGER	0x40325AE0	shadowLightDir			ld/sd copy of a wider record: a site is narrower	nosign=1;v_ld=1
+MANAGER	0x40325AF0	solarFlareResetTemplate			not a plain scalar access: ldr	v_ldr=1
+MANAGER	0x40325B50	spriteDrawGsOffset			not a plain scalar access: ldr	v_ldr=1
+MANAGER	0x40325B60	spriteDrawScaleOffset			not a plain scalar access: ldr	v_ldr=1
+MANAGER	0x40326B70	strVramInit			no load or store in the binary	
+MANAGER	0x40326CE0	errMotionAddressNull			no load or store in the binary	
+MANAGER	0x40327010	charaNameYamoriBossKai			no load or store in the binary	
+MANAGER	0x40327020	errInitCharacterObjFinder			no load or store in the binary	
+MANAGER	0x40327060	charaOptionNodeDefaultVec			not a plain scalar access: lqc2	v_lqc2=1
+MANAGER	0x40327350	fogColClassDefaultColor	int64	default		nosign=1;v_ld=1
+MANAGER	0x40327EB0	clothReflectionRgba	int64	default		nosign=1;v_ld=1
+MANAGER	0x40327EC0	strReverbOffPrefix			no load or store in the binary	
+MANAGER	0x40328378	errObjmanRelocFailed			no load or store in the binary	
+MANAGER	0x403283C8	particleObjectTemplate			not a plain scalar access: ldr	v_ldr=1
+MANAGER	0x40328560	memInfoThresholds			no load or store in the binary	
+MANAGER	0x403285A0	memInfoHeaderRgba	int64	source		nosign=1;v_ld=1
+MANAGER	0x403285B0	memInfoFmtStr			no load or store in the binary	
+MANAGER	0x403285B8	memInfoFmtPercent			no load or store in the binary	
+MANAGER	0x403285C0	memInfoFmtMB			no load or store in the binary	
+MANAGER	0x403285D0	memInfoFmtUsage			no load or store in the binary	
+MANAGER	0x403289B0	volumeShapeUnitScale			array or struct: arith=1	nosign=2;v_ld=2
+MANAGER	0x403289E0	debugVolumeColor	int64	default		nosign=1;v_ld=1
+MANAGER	0x40328CE0	spriteMenuDigitChars			not a plain scalar access: ldr	v_ldr=1
+MANAGER	0x40328CF0	spriteMenuFmtInt			no load or store in the binary	
+MANAGER	0x40328CF8	spriteMenuSpaceStr			no load or store in the binary	
+MANAGER	0x40328D00	spriteMenuTimeChars			not a plain scalar access: ldr	v_ldr=1
+MANAGER	0x40328D20	spriteMenuTimeBlank			no load or store in the binary	
+MANAGER	0x40328D30	spriteMenuTimeFmt			no load or store in the binary	
+MANAGER	0x40328E48	triNextVertexIndex	int32	source		lw=15;nosign=15
+MANAGER	0x40328EC0	surfJudgeNoHeight	float	binary		lwc1=1
+MANAGER	0x40328EC8	errCollisionFinderAlloc			no load or store in the binary	
+MANAGER	0x40328F10	errGeoptrNotCollisionTarget			no load or store in the binary	
+MANAGER	0x40329260	particleDispPosScale			ld/sd copy of a wider record: a site is narrower	nosign=1;v_ld=1
+MANAGER	0x40329270	strPauseStart			no load or store in the binary	
+MANAGER	0x40329280	strPauseEnd			no load or store in the binary	
+MANAGER	0x403292B0	volumeShapeClipMatrix			not a plain scalar access: ldr	v_ldr=1
+MANAGER	0x40329310	errModmanClear			no load or store in the binary	
+MANAGER	0x403293A0	mcSaveDirPath			no load or store in the binary	
+MANAGER	0x403293B8	mcStatMagic			ld/sd copy of a wider record: a site is narrower	nosign=4;v_ld=4
+MANAGER	0x403293C8	mcSaveDirName			no load or store in the binary	
+MANAGER	0x403294E8	shockRequestTemplate			not a plain scalar access: lwr	v_lwr=2
+MANAGER	0x403294F0	fmtSheetName			no load or store in the binary	
+MANAGER	0x40329500	menuFmtStr			no load or store in the binary	
+MANAGER	0x40329508	menuFmtStr10			no load or store in the binary	
+MANAGER	0x40329510	menuFmtInt10			no load or store in the binary	
+MANAGER	0x40329518	menuFmtFloat10			no load or store in the binary	
+MANAGER	0x40329520	dialogColors	int64	default		nosign=3;v_ld=3
+MANAGER	0x40329540	strInputFmt11			no load or store in the binary	
+MANAGER	0x40329A10	windowFmtStr			no load or store in the binary	
+MANAGER	0x40329A20	windowFrameArcRadii			ld/sd copy of a wider record: a site is narrower	nosign=1;v_ld=1
+MANAGER	0x40329A30	windowFrameCornerInset			ld/sd copy of a wider record: a site is narrower	nosign=1;v_ld=1
+MANAGER	0x40329A40	windowShadowOffset			not a plain scalar access: ldr	v_ldr=1
+MANAGER	0x40329A50	windowTitleRgba			ld/sd copy of a wider record: a site is narrower	ld=1;nosign=1
+MANAGER	0x40329A60	windowBodyRgba			ld/sd copy of a wider record: a site is narrower	ld=1;nosign=1
+MANAGER	0x40329AD0	errAdpcmOpenReq			no load or store in the binary	
+MANAGER	0x40329B00	errAdpcmSegHeader			no load or store in the binary	
+MANAGER	0x40329B20	errAdpcmIopBufAlloc			no load or store in the binary	
+MANAGER	0x40329B90	errSpuLayoutInfoNotFound			no load or store in the binary	
+MANAGER	0x40329BC8	errSeHdNotInit			no load or store in the binary	
+MANAGER	0x40329C00	errSeEeBufAlloc			no load or store in the binary	
+MANAGER	0x40329C38	dsysHostPathFmt			no load or store in the binary	
+MANAGER	0x40329C48	errDsysOpen			no load or store in the binary	
+MANAGER	0x40329C70	errDsysClose			no load or store in the binary	
+MANAGER	0x40329C90	errDsysRead			no load or store in the binary	
+MANAGER	0x40329CB0	errDsysWrite			no load or store in the binary	
+MANAGER	0x40329D00	csvTmpPathFmt			no load or store in the binary	
+MANAGER	0x40329D08	csvModPathFmt			no load or store in the binary	
+MANAGER	0x40329D10	csvEmptyStr	uint8	binary		lbu=2;nosign=2
+MANAGER	0x40329D18	csvMemberTag	int64	default		ld=1;nosign=1
+MANAGER	0x40329D30	csvFmtSegment			no load or store in the binary	
+MANAGER	0x40329D40	csvValueTag	int32	default		nosign=1;v_lw=1
+MANAGER	0x40329D68	csvModChkCmdFmt			no load or store in the binary	
+MANAGER	0x40329D88	errNicosysdFifoNotOpen			no load or store in the binary	
+MANAGER	0x40329DD8	nicosysdFifoPathFmt			no load or store in the binary	
+MANAGER	0x40329DE0	nicosysdFifoPrefix			no load or store in the binary	
+MANAGER	0x40329E00	nicosysdFifoSuffixBoot			no load or store in the binary	
+MANAGER	0x40329E10	nicosysdFifoSuffixServer			no load or store in the binary	
+MANAGER	0x40329E20	nicosysdFifoSuffixClient			no load or store in the binary	
+MANAGER	0x40329E30	errSendFifoHeader			no load or store in the binary	
+MANAGER	0x40329E60	errSendFifoData			no load or store in the binary	
+MANAGER	0x40329E88	errRecvBuffOver			no load or store in the binary	
+MANAGER	0x40329EB0	errRecvFifoHeader			no load or store in the binary	
+MANAGER	0x40329EE0	errRecvFifoNoReadFunc			no load or store in the binary	
+MANAGER	0x40329F00	errNicosysdSendBuffOver			no load or store in the binary	
+MANAGER	0x40329F28	errNicosysdNotBooted			no load or store in the binary	
+MANAGER	0x40329F40	errNicosysdEchoRead			no load or store in the binary	
+MANAGER	0x40329F78	nicosysdHostPathFmt			no load or store in the binary	
+MANAGER	0x40329F88	nicosysdRebootCmd			not a plain scalar access: lwr	v_lwr=1
+MANAGER	0x40329F90	csvMakePathFmt			no load or store in the binary	
+MANAGER	0x40329F98	errCsvMakeBufferOver			no load or store in the binary	
+MANAGER	0x40329FC0	sheetStageTexSegDefName			no load or store in the binary	
+MANAGER	0x40329FD8	errSheetSegIndexNotFound			no load or store in the binary	
+MANAGER	0x4032A098	errSheetFileSizeOver			no load or store in the binary	
+MANAGER	0x4032A0B8	errSheetFileNotOpen			no load or store in the binary	
+MANAGER	0x4032A0E8	errSegRefOver			no load or store in the binary	
+MANAGER	0x4032A110	errLoadSegIndexSheetNotFound			no load or store in the binary	
+MANAGER	0x4032A140	errLoadSegIndexSdobjNotFound			no load or store in the binary	
+MANAGER	0x4032A180	errFreeDecodeSdobjNotFound			no load or store in the binary	
+MANAGER	0x4032A1E0	errSheetMgrUnresolvedHash			no load or store in the binary	
+MANAGER	0x4032A2B8	errSegLoadSheetHeaderNotFound			no load or store in the binary	
+MANAGER	0x4032A2F0	errSheetMgrReqOver			no load or store in the binary	
+MANAGER	0x4032A310	errSheetManagerOp			no load or store in the binary	
+MANAGER	0x4032A368	sheetCmdNicoMkData			not a plain scalar access: ldr	v_ldr=1
+MANAGER	0x4032A378	sheetCmdNicoUpd			not a plain scalar access: ldr	v_ldr=1
+MANAGER	0x4032A380	sheetCmdNicoClean			not a plain scalar access: ldr	v_ldr=1
+MANAGER	0x4032A390	sheetCmdNicoCommit			not a plain scalar access: ldr	v_ldr=1
+MANAGER	0x4032A3B0	cameraLwsSegColorA	int64	default		nosign=1;v_ld=1
+MANAGER	0x4032A3C0	cameraLwsSegColorB	int64	default		nosign=1;v_ld=1
+MANAGER	0x4032A3D0	cameraLwsDebugTextColor			no load or store in the binary	
+MANAGER	0x4032A3E0	cameraLwsDebugFmt			no load or store in the binary	
+MANAGER	0x4032A418	cameraRegionMaxDist	float	binary		lwc1=1
+MANAGER	0x4032A450	errAnimSelfReference			no load or store in the binary	
+MANAGER	0x4032A468	errEditWork			no load or store in the binary	
+MANAGER	0x4032A480	movieSpriteRgba	int64	default		nosign=1;v_ld=1
+MANAGER	0x4032A490	movieSpriteUvRect	int64	default		nosign=1;v_ld=1
+MANAGER	0x4032A658	mpegErrBufferTooSmall			no load or store in the binary	
+MANAGER	0x4032AA58	mpegSliceHandlerTable			not a plain scalar access: ldr	v_ldr=1
+MANAGER	0x4032AAC0	bossDeathEffectPos	float	binary		v_lwc1=1
+MANAGER	0x4032AAD0	fsEffectCurrent			not a plain scalar access: sdr	v_sdr=3
+MANAGER	0x4032AB30	fsEffectFogRecord	int32	source		lw=1;neutral=1;nosign=1;sw=2
+MANAGER	0x4032AB38	fogTargetParams			not a plain scalar access: ldr,sdr	v_ldr=1;v_sdr=1
+MANAGER	0x4032AB60	fogCurrentParams			not a plain scalar access: ldr,lw,sdr,sw	nosign=1;v_ldr=1;v_lw=1;v_sdr=2;v_sw=1
+MANAGER	0x4032AB7C	fogNowColorR	int32	hand	lwc1 is followed by cvt.s.w; sdl and sdr are block copies of the fog record	lw=1;nosign=2;v_lw=1;v_lwc1=2;v_sw=1
+MANAGER	0x4032AB80	fogNowColorG			not a plain scalar access: lw,lwc1,sdr	lw=2;nosign=3;v_lw=1;v_lwc1=2;v_sdr=2
+MANAGER	0x4032AB88	bgColorR	float	binary		lwc1=2;swc1=1
+MANAGER	0x4032AB8C	bgColorG	float	binary		lwc1=2;swc1=1
+MANAGER	0x4032AB90	bgColorB	float	binary		lwc1=2;swc1=1
+MANAGER	0x4032ABA0	cameraBlurSnapshot			ld/sd copy of a wider record: a site is narrower	v_sd=1
+MANAGER	0x4032B240	cameraBlurSavedLookAt			not a plain scalar access: lqc2,lwc1,sq,sqc2	v_lqc2=4;v_lwc1=1;v_sq=2;v_sqc2=2
+MANAGER	0x4032B250	cameraBlurIntensity	float	binary		v_lwc1=2;v_swc1=1
+MANAGER	0x4032B270	glMatrixStack			struct-typed site	
+MANAGER	0x4032BA70	glMatrixStackIndex	uint32	source		lw=19;neutral=1;nosign=21;v_lw=2;v_sw=2
+MANAGER	0x4032BA78	kprintfTextBuffer	int8	binary		nosign=1;v_lb=1
+MANAGER	0x4032BEB0	lightCol0			not a plain scalar access: lq,sq	v_lq=1;v_sq=1
+MANAGER	0x4032BEB4	lightCol0G			no load or store in the binary	
+MANAGER	0x4032BEB8	lightCol0B			no load or store in the binary	
+MANAGER	0x4032BEC0	lightCol1			not a plain scalar access: lq,sq	v_lq=1;v_sq=1
+MANAGER	0x4032BEC4	lightCol1G			no load or store in the binary	
+MANAGER	0x4032BEC8	lightCol1B			no load or store in the binary	
+MANAGER	0x4032BED0	lightCol2			not a plain scalar access: lq,sq	v_lq=1;v_sq=1
+MANAGER	0x4032BED4	lightCol2G			no load or store in the binary	
+MANAGER	0x4032BED8	lightCol2B			no load or store in the binary	
+MANAGER	0x4032BEE0	lightAmb			not a plain scalar access: lq,sq	v_lq=2;v_sq=1
+MANAGER	0x4032BEE4	lightAmbG			no load or store in the binary	
+MANAGER	0x4032BEE8	lightAmbB			no load or store in the binary	
+MANAGER	0x4032BEF0	lightEnable	int32	source		lw=1;nosign=1
+MANAGER	0x4032BEF4	lightEnable1	int32	source		nosign=1;v_lw=1
+MANAGER	0x4032BEF8	lightEnable2	int32	source		nosign=1;v_lw=1
+MANAGER	0x4032BEFC	lightEnable3	int32	source		nosign=1;v_lw=1
+MANAGER	0x4032C1D4	texSlotArrayACell	int32	source		lw=4;nosign=6;v_lw=2;v_sw=1
+MANAGER	0x4032C1D8	texSlotArrayBCell	int32	source		nosign=7;v_lw=7;v_sw=1
+MANAGER	0x4032C1DC	texSlotCountCell	int32	source		lw=2;nosign=2;signed=3;unsigned=1;v_lw=4;v_sw=1
+MANAGER	0x4032C1E0	debugMotionObjs	uint32	source		lw=1;nosign=1;v_sw=1
+MANAGER	0x4032C210	fogColMan			array or struct: arith=2	
+MANAGER	0x4032C4C0	lightColManWork			array or struct: arith=1	
+MANAGER	0x4032D090	binarySizeTable	int32	source		lw=10;nosign=12;v_lw=2;v_sw=2
+MANAGER	0x4032D094	binarySizeColResCluster	int32	source		nosign=2;v_lw=2
+MANAGER	0x4032D098	binarySizeCollisionWorkBoss	int32	source		nosign=1;v_lw=1
+MANAGER	0x4032D09C	binarySizeColResNormal	int32	source		nosign=2;v_lw=2;v_sw=2
+MANAGER	0x4032D0A0	binarySizeCollisionWorkStage	int32	source		nosign=1;v_lw=1
+MANAGER	0x4032D0A4	binarySizeNmo	int32	source		nosign=2;v_lw=2;v_sw=1
+MANAGER	0x4032D0A8	binarySizeNso	int32	source		nosign=2;v_lw=2;v_sw=1
+MANAGER	0x4032D0AC	binarySizeNto	int32	source		nosign=4;v_lw=4;v_sw=1
+MANAGER	0x4032D0B0	binarySizeSeamlessWork	int32	source		nosign=1;v_lw=1
+MANAGER	0x4032D0B4	binarySizeSheetWork	int32	source		nosign=1;v_lw=1
+MANAGER	0x4032D0B8	binarySizeXff	int32	source		nosign=2;v_lw=2;v_sw=2
+MANAGER	0x4032D0BC	binarySizeGameObject	int32	source		nosign=1;v_lw=1
+MANAGER	0x4032D0C0	memInfoStats	uint32	source		nosign=2;v_lw=2
+MANAGER	0x4032D180	particleFreePool			struct-typed site	neutral=1;nosign=8;v_lw=8;v_sw=6
+MANAGER	0x4032D190	particleGeodispGroup			no load or store in the binary	
+MANAGER	0x4032D198	particleStepGame	float	binary		v_swc1=1
+MANAGER	0x4032D1A8	particleStepFixed	float	binary		v_swc1=1
+MANAGER	0x4032D1B8	particleStepSecond	float	binary		v_swc1=1
+MANAGER	0x4032D1D0	globalXformMatrix			not a plain scalar access: lqc2	v_lqc2=3
+MANAGER	0x4032D254	particleCameraDepth	float	binary		lwc1=1;neutral=1;v_lwc1=2
+MANAGER	0x4032D25C	particleGameTimeDelta	float	binary		lwc1=1;neutral=1;v_swc1=1
+MANAGER	0x4032D260	particleDispGate	int32	source		lw=3;neutral=1;nosign=3
+MANAGER	0x4032D280	windEmitterPool	uint32	binary		lw=5;nosign=4;unsigned=5;v_lw=4
+MANAGER	0x4032D3C0	windEffectArray	int32	source		lw=1;nosign=1
+MANAGER	0x4032DE90	kbWork			name collision at file scope: src/manager/input/kb_get_status.h:4	nosign=2;v_lw=2;v_sw=2
+MANAGER	0x403302A0	mcWorkBuffer			no load or store in the binary	
+MANAGER	0x403302D4	mcThreadId	int32	source		lw=1;nosign=1;sw=1
+MANAGER	0x40331308	mcOptionList	uint32	binary		lw=2;sw=1;unsigned=2
+MANAGER	0x4033130C	mcGameList	uint32	binary		lw=3;sw=1;unsigned=3
+MANAGER	0x40331310	mcSheetList	uint32	binary		lw=2;sw=1;unsigned=2
+MANAGER	0x40331314	mcListCount	int32	source		sw=1
+MANAGER	0x40331318	mcLoadDate	int64	default		v_sd=1
+MANAGER	0x40331320	mcCommand	int32	source		nosign=13;v_lw=13
+MANAGER	0x40331350	mcCommandResult			no load or store in the binary	
+MANAGER	0x40331380	mcProgress	float	binary		lwc1=2;swc1=2
+MANAGER	0x40331384	mcWaitFunc	uint32	source		lw=26;nosign=26;sw=1
+MANAGER	0x40331388	usbMouseState	float	binary		v_lwc1=4;v_swc1=4
+MANAGER	0x403313DC	padHistorySema	int32	source		lw=2;nosign=5;sw=1;v_lw=3
+MANAGER	0x403313E0	usbdevCallbackList	uint32	binary		lw=1;neutral=1;nosign=1;unsigned=1;v_lw=1
+MANAGER	0x40331438	usbdevKeybdCallbackList	uint32	binary		lw=1;neutral=1;nosign=1;unsigned=1;v_lw=1
+MANAGER	0x4033143C	usbdevKeybdState	int32	source		nosign=1;v_lw=1
+MANAGER	0x40331440	usbdevKeybdStatus			no load or store in the binary	
+MANAGER	0x40332040	paramMenuState			struct-typed site	signed=1;v_lw=1;v_swc1=1
+MANAGER	0x40332060	adpcmStreamSectors	uint32	binary		lw=1;unsigned=1;v_sw=1
+MANAGER	0x40332068	adpcmChannels			array or struct: arith=11	nosign=2;v_lw=2
+MANAGER	0x40333088	adpcmSema	int32	source		lw=4;nosign=4;sw=1
+MANAGER	0x40333090	seTickParam			no load or store in the binary	
+MANAGER	0x40333A90	seRegionTable	uint32	binary		lw=1;nosign=2;unsigned=1;v_lw=2;v_sw=1
+MANAGER	0x40333A94	seRegionCount	int32	binary		lw=1;signed=2;sw=1;v_lw=1
+MANAGER	0x40333A98	seHdBytesLeft	int32	binary		nosign=2;signed=2;sw=1;v_lw=4;v_sw=2
+MANAGER	0x40333A9C	seHdDirectFileIndex	int32	source		lw=1;nosign=1;sw=1
+MANAGER	0x40333AA0	seHdLoadOffset	int32	source		lw=1;neutral=1;nosign=2;v_lw=1;v_sw=1
+MANAGER	0x40333AA4	seHdLoadCallback	int32	source		lw=2;nosign=2;sw=1
+MANAGER	0x40333AA8	seHdDirectFileHandle	int32	source		lw=1;nosign=1;sw=1
+MANAGER	0x40333AAC	seHdLoadBuffer	int32	source		lw=2;nosign=4;sw=1;v_lw=2
+MANAGER	0x40333AB0	sePlay3DParam2	uint32	binary		lw=1;sw=1;unsigned=1
+MANAGER	0x40333AB4	sePlay3DParam3	uint32	source		lw=1;nosign=1;sw=1
+MANAGER	0x40333AB8	sePlay3DParam4	uint32	source		lw=1;nosign=1;sw=1
+MANAGER	0x40333ABC	dsysFreeList	uint32	binary		neutral=1;nosign=8;unsigned=4;v_lw=12;v_sw=11
+MANAGER	0x40333AC0	dsysOpenList	uint32	binary		lw=10;neutral=1;nosign=5;sw=9;unsigned=9;v_lw=4;v_sw=4
+MANAGER	0x40333AC8	nicosysdEchoBuf			no load or store in the binary	
+MANAGER	0x40333EB4	nicosysdSema	int32	source		nosign=2;sw=1;v_lw=2
+MANAGER	0x40333EB8	nicosysdFifoBootPath			no load or store in the binary	
+MANAGER	0x40333EF8	nicosysdFifoServerPath			no load or store in the binary	
+MANAGER	0x40333F38	nicosysdFifoClientPath			no load or store in the binary	
+MANAGER	0x40333F78	nicosysdRecvStage			array or struct: arith=2	
+MANAGER	0x40333F7C	nicosysdRecvStaged	int32	source		neutral=2;nosign=3;v_lw=3;v_sw=1
+MANAGER	0x40333F80	nicosysdRecvPending	int32	binary		lw=1;nosign=1;signed=1;sw=1;v_lw=1
+MANAGER	0x40333F88	csvMakeBuffer			no load or store in the binary	
+MANAGER	0x40334F88	stageTexSegTable	uint32	hand	word cell; the byte store is csvMakeBlockWriteData terminating its 0x1000 buffer at the address before it	lw=4;nosign=8;sw=1;v_lb=1;v_lw=3;v_sb=1
+MANAGER	0x40334F8C	stageTexSegCount	int32	binary		lw=3;nosign=2;signed=2;v_lw=1;v_sw=1
+MANAGER	0x40334F90	sheetFileIndex	uint32	binary		lw=2;nosign=1;unsigned=1;v_sw=1
+MANAGER	0x40334F98	sheetBootHeader	int32	source		lw=1;nosign=1
+MANAGER	0x40334FA0	sheetRootHeader	int32	source		lw=1;nosign=1
+MANAGER	0x40334FA8	sheetSegDefCount	int32	binary		lw=5;nosign=1;signed=6;v_lw=2
+MANAGER	0x40334FAC	sheetSegDefNames	int32	source		lw=1;nosign=1;v_sw=1
+MANAGER	0x40334FB0	sheetSegDefTable	int32	default		lw=4;nosign=4;v_sw=1
+MANAGER	0x40334FB8	sheetMapCount	int32	binary		signed=1;v_lw=1;v_sw=1
+MANAGER	0x40334FBC	sheetMapTable	uint32	source		nosign=1;v_lw=1;v_sw=1
+MANAGER	0x40334FC0	sheetAdpcmIntCount	int32	binary		nosign=1;signed=2;v_lw=3
+MANAGER	0x40334FC4	sheetAdpcmIntTable	uint32	source		lw=1;nosign=3;v_lw=2;v_sw=1
+MANAGER	0x40334FC8	sheetDirectFileCount	int32	binary		nosign=1;signed=2;v_lw=3
+MANAGER	0x40334FCC	sheetDirectFileTable	uint32	source		lw=2;nosign=4;v_lw=2;v_sw=1
+MANAGER	0x40334FD0	sheetSpecialFs	int32	binary		signed=1;v_lw=1;v_sw=1
+MANAGER	0x40334FD8	sheetFileUnloadWork	int32	source		neutral=1
+MANAGER	0x40334FEC	sheetFileCompletion	int32	source		lw=1;nosign=1;sw=4
+MANAGER	0x40334FF0	sheetFilePtn	int32	source		lw=2;nosign=4;sw=5;v_lw=2
+MANAGER	0x40334FF4	sheetFileMapArg	int32	source		lw=2;nosign=2;sw=1
+MANAGER	0x40334FF8	sheetFileMapCount	int32	binary		lw=1;signed=1;sw=1
+MANAGER	0x40334FFC	sheetBootCallbackB	int32	source		lw=1;nosign=1;sw=1
+MANAGER	0x40335000	sheetBootCallbackA	int32	source		lw=1;nosign=1;sw=1
+MANAGER	0x40335004	sheetBootCallbackC	int32	source		lw=1;nosign=1;sw=1
+MANAGER	0x40335010	sheetMgrSlotCount	int32	source		nosign=1;v_lw=1;v_sw=1
+MANAGER	0x40335014	sheetMgrNoWaitObj	int32	source		sw=1
+MANAGER	0x40335018	segLoadListHead	uint32	binary		lw=4;neutral=8;nosign=6;unsigned=1;v_lw=3;v_sw=1
+MANAGER	0x4033501C	segLoadListTail	int32	source		neutral=8
+MANAGER	0x40335020	segInitListHead	uint32	binary		lw=3;neutral=8;nosign=5;unsigned=2;v_lw=4;v_sw=3
+MANAGER	0x40335024	segInitListTail	int32	source		lw=2;neutral=8;nosign=2;sw=2
+MANAGER	0x40335030	sheetMgrSema	int32	source		lw=31;nosign=31;sw=1
+MANAGER	0x40338C38	sheetReqFreeHead	uint32	binary		unsigned=13;v_lw=13;v_sw=15
+MANAGER	0x40338C3C	sheetReqFreeTail	uint32	binary		neutral=13;unsigned=1;v_lw=1;v_sw=2
+MANAGER	0x40338C40	sheetReqQueues			array or struct: arith=2	unsigned=3;v_lw=3;v_sw=5
+MANAGER	0x40338C48	sheetReqQueue1	uint32	binary		lw=2;unsigned=2
+MANAGER	0x40338C50	sheetReqQueue2			no load or store in the binary	
+MANAGER	0x40338C58	sheetReqQueue3			no load or store in the binary	
+MANAGER	0x40338C60	sheetReqQueue4Head			no load or store in the binary	
+MANAGER	0x40338C64	sheetReqQueue4Tail			no load or store in the binary	
+MANAGER	0x40338C68	sheetServicerThreadId	int32	source		lw=2;nosign=2;sw=1
+MANAGER	0x40340C70	stageIndexSkipInfo			no load or store in the binary	
+MANAGER	0x40340C78	stageIndexResolvedBits	uint32	source		lw=1;nosign=4;v_lw=3;v_sw=1
+MANAGER	0x40340C7C	sheetServicerExecCnt	int32	source		sw=1
+MANAGER	0x40340C80	cameraContextArray	uint32	source		lw=2;nosign=2;sw=2
+MANAGER	0x403413A0	cameraLwsSlots			array or struct: arith=1	lw=1;neutral=2;nosign=4;unsigned=1;v_lw=4;v_sw=1
+MANAGER	0x40341B20	cameraRegionTable	uint32	binary		nosign=7;unsigned=2;v_lw=9;v_sw=1
+MANAGER	0x40341BF0	animeTableExecScale			not a plain scalar access: sq	v_sq=4
+MANAGER	0x40341C00	animeTableExecPos			not a plain scalar access: lq,sq	v_lq=1;v_sq=4
+MANAGER	0x40341C10	animeTableExecQuat			not a plain scalar access: lqc2,sq	v_lqc2=1;v_sq=4
+MANAGER	0x40341C20	movieWork			no load or store in the binary	
+MANAGER	0x40341C48	pssAudioPresetLatched	int32	source		neutral=1;nosign=1;v_lw=1;v_sw=1
+MANAGER	0x40341C4C	pssFrameAreaScaled	float	binary		swc1=1
+MANAGER	0x40341C50	pssMuxBytesLeft	int32	source		lw=3;neutral=1;nosign=3;sw=2
+MANAGER	0x40341C54	pssImageDmaChain	int32	source		lw=2;nosign=2;sw=1
+MANAGER	0x40341C58	pssAudioBufBase	int32	source		lw=1;nosign=4;sw=1;v_lw=3
+MANAGER	0x40341C5C	pssAudioBufSize	uint32	binary		lw=6;nosign=5;sw=1;unsigned=1
+MANAGER	0x40341C60	pssAudioBufWrite	int32	source		lw=3;nosign=4;sw=1;v_lw=1
+MANAGER	0x40341C64	pssAudioBufReadMark	int32	source		lw=2;nosign=2;sw=2
+MANAGER	0x40341C68	pssAudioBufRead	int32	source		lw=3;nosign=3;sw=1;v_sw=2
+MANAGER	0x40341C90	strFileRunning	int32	source		neutral=1;v_sw=1
+MANAGER	0x40341C98	strFileStopped	int32	source		neutral=1;nosign=1;v_lw=1;v_sw=1
+MANAGER	0x40341C9C	strFileThreadId	int32	source		sw=1

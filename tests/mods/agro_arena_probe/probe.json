@@ -1,0 +1,9 @@
+{
+ "kind": "measure",
+ "env": {
+  "AOM_BOSS": "dirge",
+  "AOM_WARP_AFTER": "14500"
+ },
+ "frames": 40000,
+ "timeout": 2400
+}

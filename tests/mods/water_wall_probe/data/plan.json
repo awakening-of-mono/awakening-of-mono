@@ -1,0 +1,10 @@
+{
+  "pit": true,
+  "climb_surfaces": [-1.0, -0.6, -1.4],
+  "pit_surfaces": [],
+  "ways": ["triangle+r1", "triangle"],
+  "lake_spread": 20,
+  "lake_walls": 14,
+  "lake_need_edge": true,
+  "lake_tested": 2
+}

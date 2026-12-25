@@ -1,0 +1,30 @@
+# Android arm64 shell executable: API 29, arm64-v8a, static libc++.
+#   cmake -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/android_arm64.cmake -S . -B <build>
+# The NDK is ANDROID_NDK, else $AOM_ANDROID_SDK/ndk/android-ndk-r30 (tools/android/memprobe/build.sh pins r30),
+# else the same in android_sdk/ in this checkout or the nearest folder above it.
+if(NOT ANDROID_NDK)
+    if(DEFINED ENV{ANDROID_NDK})
+        set(ANDROID_NDK "$ENV{ANDROID_NDK}")
+    elseif(DEFINED ENV{AOM_ANDROID_SDK})
+        set(ANDROID_NDK "$ENV{AOM_ANDROID_SDK}/ndk/android-ndk-r30")
+    else()
+        get_filename_component(_aom_dir "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
+        set(_aom_up "")
+        while(NOT ANDROID_NDK AND NOT _aom_dir STREQUAL _aom_up)
+            if(EXISTS "${_aom_dir}/android_sdk/ndk/android-ndk-r30")
+                set(ANDROID_NDK "${_aom_dir}/android_sdk/ndk/android-ndk-r30")
+            endif()
+            set(_aom_up "${_aom_dir}")
+            get_filename_component(_aom_dir "${_aom_dir}" DIRECTORY)
+        endwhile()
+    endif()
+    if(NOT EXISTS "${ANDROID_NDK}/build/cmake/android.toolchain.cmake")
+        message(FATAL_ERROR "No Android NDK r30: run tools/android/memprobe/build.sh fetch, or set AOM_ANDROID_SDK or ANDROID_NDK")
+    endif()
+endif()
+set(ANDROID_ABI arm64-v8a CACHE STRING "")
+set(ANDROID_PLATFORM android-29 CACHE STRING "")
+set(ANDROID_STL c++_static CACHE STRING "")
+# Ported code passes the game's own format strings (sg2_remote.h); the Windows and Linux builds take them as is.
+set(ANDROID_DISABLE_FORMAT_STRING_CHECKS ON CACHE BOOL "")
+include("${ANDROID_NDK}/build/cmake/android.toolchain.cmake")

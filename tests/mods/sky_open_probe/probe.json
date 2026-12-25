@@ -1,0 +1,39 @@
+{
+ "build": [
+  {
+   "cmd": [
+    "{py}",
+    "-I",
+    "{repo}/tools/make_arena_gltf.py",
+    "{out}/.tmp/block.glb",
+    "--tiers",
+    "2",
+    "--base",
+    "10",
+    "--rise",
+    "1.8",
+    "--step",
+    "2",
+    "--wall",
+    "3"
+   ]
+  },
+  {
+   "cmd": [
+    "{py}",
+    "-I",
+    "{repo}/tools/import_gltf.py",
+    "{out}/.tmp/block.glb",
+    "--arena",
+    "--name",
+    "AOM_BLOCK",
+    "--out",
+    "{out}/groups/block",
+    "--nico",
+    "{nico}"
+   ]
+  }
+ ],
+ "frames": 20000,
+ "timeout": 1200
+}

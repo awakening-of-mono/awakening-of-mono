@@ -1,0 +1,10 @@
+{
+  "id": "grip_move",
+  "name": "Grip move (example)",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "groups": ["grip_move"],
+  "description": "An example of a new grip move: while holding on with your feet on the surface, the action button plays a move of the mod's own and you keep your hold. Its group is written once by a tool from your own copy of the game and kept only on your machine."
+}

@@ -1,0 +1,12 @@
+{
+  "id": "menu_tex",
+  "name": "Language texture group test",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test for replace_tex_groups: language texture group 114's English copy, unchanged. Built by tools/extract_mod_assets.py replace --tex 114 --lang 1 tests/mods/menu_tex --name menu_en.",
+  "replace_tex_groups": {
+    "114.1": "menu_en"
+  }
+}

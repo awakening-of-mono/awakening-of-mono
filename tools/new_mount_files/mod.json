@@ -1,0 +1,10 @@
+{
+  "id": "@ID@",
+  "name": "@TITLE@",
+  "version": "0.1.0",
+  "author": "",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "groups": ["@ID@"],
+  "description": "A mount of its own in Agro's place, made with tools/new_mount.py: whistle for it and ride it as Agro. Its asset group is built from your own game files by make_mod.py. Asset changes apply when the game starts."
+}

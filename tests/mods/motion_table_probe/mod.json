@@ -1,0 +1,10 @@
+{
+  "id": "motion_table_probe",
+  "name": "Motion table probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "groups": ["fox"],
+  "description": "A headless test of an imported colossus's own motion table: spawns MOTFOX_P from this mod's group \"fox\" (made at test time by tools/add_gltf_test_motions.py and tools/import_gltf.py, import/), plays each of its 26 named motions and the old slot names by name, and logs what plays, the neck's pose and whether the leg IK runs."
+}

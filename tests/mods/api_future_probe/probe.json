@@ -1,0 +1,5 @@
+{
+ "kind": "fixture",
+ "why": "the load check reads its refusal",
+ "load": "refused"
+}

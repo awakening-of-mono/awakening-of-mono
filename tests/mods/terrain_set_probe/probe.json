@@ -1,0 +1,35 @@
+{
+ "build": [
+  {
+   "cmd": [
+    "{py}",
+    "{repo}/tools/make_arena_gltf.py",
+    "{out}/.tmp/set.glb",
+    "--set",
+    "200,200",
+    "--plinth",
+    "60,0.4",
+    "--cell",
+    "10"
+   ]
+  },
+  {
+   "cmd": [
+    "{py}",
+    "{repo}/tools/import_gltf.py",
+    "{out}/.tmp/set.glb",
+    "--arena",
+    "--name",
+    "TERRAIN_SET",
+    "--nico",
+    "{nico}",
+    "--out",
+    "{out}/groups/set"
+   ]
+  }
+ ],
+ "full": false,
+ "why": "logs the ground at the chip borders, no check of its own",
+ "frames": 20000,
+ "timeout": 1200
+}

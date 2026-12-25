@@ -1,0 +1,9 @@
+{
+  "id": "path_probe",
+  "name": "Path probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test of colossus paths: saves a 4-point path with the workbench, gives a colossus a table brain that walks it, chases the player who comes near and goes back to it, then walks a back-and-forth path through colossus.follow_path. Logs positions and headings."
+}

@@ -1,0 +1,9 @@
+{
+  "id": "cutscene_probe",
+  "name": "Cutscene probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "Spawns Dormin at 3x east of the shrine and plays cutscenes at it: an intro, one skipped with Start, one of the game's camera animations, and the death scene after a kill by stabs. A headless test of the cutscene table."
+}

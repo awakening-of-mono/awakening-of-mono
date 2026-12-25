@@ -1,0 +1,9 @@
+{
+  "id": "api_future_probe",
+  "name": "Future API test",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 3,
+  "min_game_version": "0.1.0",
+  "description": "A headless test of the API check: it asks for mod API 3, one more than the game provides, so it is refused with both numbers."
+}

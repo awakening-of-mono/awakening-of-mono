@@ -1,0 +1,9 @@
+{
+  "id": "world_objects_probe",
+  "name": "World objects probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test of the workbench's World object item: a hide, a move, a layout object and a broken breakable set through workbench.placement, saved into data/placement.json, cleared, loaded back, and applied with placed.apply in the shrine hall."
+}

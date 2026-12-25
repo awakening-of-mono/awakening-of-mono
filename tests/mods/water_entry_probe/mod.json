@@ -1,0 +1,9 @@
+{
+  "id": "water_entry_probe",
+  "name": "Water entry probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test of what picks the sound and effect rows of falling into water and swimming, from a New Game: every walk of the animation event tables at Pelagia's lake and at a mod water body with the lake bed, each condition and random list they meet, and the player's fall and water fields. Developer mode only; not for play."
+}

@@ -1,0 +1,953 @@
+{
+ "schema": "girl_A -> player_A bone map, retail PAL SCES_533.26",
+ "sources": {
+  "player_A": {
+   "file": "NICO.DAT group 99 (segment 182) PLAYER skelobj, skel/player_A.skb",
+   "md5": "045ffac00d073c5042e895fdb233b90c",
+   "bones": 29
+  },
+  "girl_A": {
+   "file": "NICO.DAT group 2 (segment 3) GIRL skelobj, skel/girl_A.skb (identical in every GIRL group)",
+   "md5": "9045170be1dba7406ae79149640aa6f5",
+   "bones": 75
+  },
+  "player_A_head": {
+   "md5": "70d651ac9f8d829c3ce09172321ef289",
+   "bones": 36
+  },
+  "girl_A_head": {
+   "md5": "826a50a7082c77578c62f4ebe2744a40",
+   "bones": 36
+  },
+  "girl_A_hair": {
+   "md5": "7d362ae2af09b37f64fe03ac6327ea8e",
+   "bones": 33
+  }
+ },
+ "stature_scale": {
+  "value": 0.8406,
+  "definition": "|KAO-TOE_L| player_A / girl_A in bind world space (1.0534 / 1.2532)"
+ },
+ "nmo_skin_encoding": "VIF 0x6c, 16 bytes per vertex: 3 floats boneIndex+weight (bone = floor, weight = frac), word 3 = u32 influence count, slots past it 0.0. Bone 0 with weight w is plain w. Retail writes a lone influence as B + 0.99999 (never B.0) and multi-influence weights largest first; when slots merge, write a lone one as B + 0.99999 (never B+1.0) and recompute word 3.",
+ "body": {
+  "direct": [
+   {
+    "girl_index": 0,
+    "name": "KOSI",
+    "girl_parent": null,
+    "player_index": 0
+   },
+   {
+    "girl_index": 1,
+    "name": "MOMO_L",
+    "girl_parent": "KOSI",
+    "player_index": 1
+   },
+   {
+    "girl_index": 2,
+    "name": "SUNE_L",
+    "girl_parent": "MOMO_L",
+    "player_index": 2
+   },
+   {
+    "girl_index": 3,
+    "name": "MOMO_R",
+    "girl_parent": "KOSI",
+    "player_index": 5
+   },
+   {
+    "girl_index": 4,
+    "name": "SUNE_R",
+    "girl_parent": "MOMO_R",
+    "player_index": 6
+   },
+   {
+    "girl_index": 5,
+    "name": "TOE_L",
+    "girl_parent": "SUNE_L",
+    "player_index": 3
+   },
+   {
+    "girl_index": 6,
+    "name": "TUMASAKI_L",
+    "girl_parent": "TOE_L",
+    "player_index": 4
+   },
+   {
+    "girl_index": 7,
+    "name": "TOE_R",
+    "girl_parent": "SUNE_R",
+    "player_index": 7
+   },
+   {
+    "girl_index": 8,
+    "name": "TUMASAKI_R",
+    "girl_parent": "TOE_R",
+    "player_index": 8
+   },
+   {
+    "girl_index": 9,
+    "name": "HARA",
+    "girl_parent": null,
+    "player_index": 9
+   },
+   {
+    "girl_index": 10,
+    "name": "MUNE",
+    "girl_parent": "HARA",
+    "player_index": 10
+   },
+   {
+    "girl_index": 11,
+    "name": "KUBI",
+    "girl_parent": "MUNE",
+    "player_index": 11
+   },
+   {
+    "girl_index": 12,
+    "name": "KAO",
+    "girl_parent": "KUBI",
+    "player_index": 12
+   },
+   {
+    "girl_index": 13,
+    "name": "KATA_L",
+    "girl_parent": "MUNE",
+    "player_index": 13
+   },
+   {
+    "girl_index": 14,
+    "name": "JOWA_L",
+    "girl_parent": "KATA_L",
+    "player_index": 14
+   },
+   {
+    "girl_index": 15,
+    "name": "UDE_L",
+    "girl_parent": "JOWA_L",
+    "player_index": 15
+   },
+   {
+    "girl_index": 16,
+    "name": "KATA_R",
+    "girl_parent": "MUNE",
+    "player_index": 21
+   },
+   {
+    "girl_index": 17,
+    "name": "JOWA_R",
+    "girl_parent": "KATA_R",
+    "player_index": 22
+   },
+   {
+    "girl_index": 18,
+    "name": "UDE_R",
+    "girl_parent": "JOWA_R",
+    "player_index": 23
+   },
+   {
+    "girl_index": 19,
+    "name": "HAND_A_L",
+    "girl_parent": "UDE_L",
+    "player_index": 16
+   },
+   {
+    "girl_index": 20,
+    "name": "HAND_A_R",
+    "girl_parent": "UDE_R",
+    "player_index": 24
+   },
+   {
+    "girl_index": 21,
+    "name": "YUBI_A_L",
+    "girl_parent": "HAND_A_L",
+    "player_index": 17
+   },
+   {
+    "girl_index": 22,
+    "name": "YUBI_B_L",
+    "girl_parent": "YUBI_A_L",
+    "player_index": 18
+   },
+   {
+    "girl_index": 23,
+    "name": "YUBI_A_R",
+    "girl_parent": "HAND_A_R",
+    "player_index": 25
+   },
+   {
+    "girl_index": 24,
+    "name": "YUBI_B_R",
+    "girl_parent": "YUBI_A_R",
+    "player_index": 26
+   },
+   {
+    "girl_index": 31,
+    "name": "OYAYUBI_A_L",
+    "girl_parent": "HAND_A_L",
+    "player_index": 19
+   },
+   {
+    "girl_index": 32,
+    "name": "OYAYUBI_A_R",
+    "girl_parent": "HAND_A_R",
+    "player_index": 27
+   },
+   {
+    "girl_index": 33,
+    "name": "OYAYUBI_B_L",
+    "girl_parent": "OYAYUBI_A_L",
+    "player_index": 20
+   },
+   {
+    "girl_index": 34,
+    "name": "OYAYUBI_B_R",
+    "girl_parent": "OYAYUBI_A_R",
+    "player_index": 28
+   }
+  ],
+  "collapse": [
+   {
+    "girl_index": 25,
+    "name": "HAND_B_L",
+    "girl_parent": "HAND_A_L",
+    "collapse_to": [
+     {
+      "name": "HAND_A_L",
+      "player_index": 16,
+      "weight": 1.0
+     }
+    ],
+    "note": "finger: palm bone B folds into the palm"
+   },
+   {
+    "girl_index": 26,
+    "name": "HAND_B_R",
+    "girl_parent": "HAND_A_R",
+    "collapse_to": [
+     {
+      "name": "HAND_A_R",
+      "player_index": 24,
+      "weight": 1.0
+     }
+    ],
+    "note": "finger: palm bone B folds into the palm"
+   },
+   {
+    "girl_index": 27,
+    "name": "KOYUBI_A_L",
+    "girl_parent": "HAND_B_L",
+    "collapse_to": [
+     {
+      "name": "YUBI_A_L",
+      "player_index": 17,
+      "weight": 1.0
+     }
+    ],
+    "note": "finger: Wander has one 4-finger chain (YUBI_A/B)"
+   },
+   {
+    "girl_index": 28,
+    "name": "KOYUBI_A_R",
+    "girl_parent": "HAND_B_R",
+    "collapse_to": [
+     {
+      "name": "YUBI_A_R",
+      "player_index": 25,
+      "weight": 1.0
+     }
+    ],
+    "note": "finger: Wander has one 4-finger chain (YUBI_A/B)"
+   },
+   {
+    "girl_index": 29,
+    "name": "KOYUBI_B_L",
+    "girl_parent": "KOYUBI_A_L",
+    "collapse_to": [
+     {
+      "name": "YUBI_B_L",
+      "player_index": 18,
+      "weight": 1.0
+     }
+    ],
+    "note": "finger: Wander has one 4-finger chain (YUBI_A/B)"
+   },
+   {
+    "girl_index": 30,
+    "name": "KOYUBI_B_R",
+    "girl_parent": "KOYUBI_A_R",
+    "collapse_to": [
+     {
+      "name": "YUBI_B_R",
+      "player_index": 26,
+      "weight": 1.0
+     }
+    ],
+    "note": "finger: Wander has one 4-finger chain (YUBI_A/B)"
+   },
+   {
+    "girl_index": 35,
+    "name": "KUSURIYUBI_A_L",
+    "girl_parent": "HAND_A_L",
+    "collapse_to": [
+     {
+      "name": "YUBI_A_L",
+      "player_index": 17,
+      "weight": 1.0
+     }
+    ],
+    "note": "finger: Wander has one 4-finger chain (YUBI_A/B)"
+   },
+   {
+    "girl_index": 36,
+    "name": "KUSURIYUBI_A_R",
+    "girl_parent": "HAND_A_R",
+    "collapse_to": [
+     {
+      "name": "YUBI_A_R",
+      "player_index": 25,
+      "weight": 1.0
+     }
+    ],
+    "note": "finger: Wander has one 4-finger chain (YUBI_A/B)"
+   },
+   {
+    "girl_index": 37,
+    "name": "KUSURIYUBI_B_L",
+    "girl_parent": "KUSURIYUBI_A_L",
+    "collapse_to": [
+     {
+      "name": "YUBI_B_L",
+      "player_index": 18,
+      "weight": 1.0
+     }
+    ],
+    "note": "finger: Wander has one 4-finger chain (YUBI_A/B)"
+   },
+   {
+    "girl_index": 38,
+    "name": "KUSURIYUBI_B_R",
+    "girl_parent": "KUSURIYUBI_A_R",
+    "collapse_to": [
+     {
+      "name": "YUBI_B_R",
+      "player_index": 26,
+      "weight": 1.0
+     }
+    ],
+    "note": "finger: Wander has one 4-finger chain (YUBI_A/B)"
+   },
+   {
+    "girl_index": 39,
+    "name": "SASIYUBI_A_L",
+    "girl_parent": "HAND_A_L",
+    "collapse_to": [
+     {
+      "name": "YUBI_A_L",
+      "player_index": 17,
+      "weight": 1.0
+     }
+    ],
+    "note": "finger: Wander has one 4-finger chain (YUBI_A/B)"
+   },
+   {
+    "girl_index": 40,
+    "name": "SASIYUBI_A_R",
+    "girl_parent": "HAND_A_R",
+    "collapse_to": [
+     {
+      "name": "YUBI_A_R",
+      "player_index": 25,
+      "weight": 1.0
+     }
+    ],
+    "note": "finger: Wander has one 4-finger chain (YUBI_A/B)"
+   },
+   {
+    "girl_index": 41,
+    "name": "SASIYUBI_B_R",
+    "girl_parent": "SASIYUBI_A_R",
+    "collapse_to": [
+     {
+      "name": "YUBI_B_R",
+      "player_index": 26,
+      "weight": 1.0
+     }
+    ],
+    "note": "finger: Wander has one 4-finger chain (YUBI_A/B)"
+   },
+   {
+    "girl_index": 42,
+    "name": "SASIYUBI_B_L",
+    "girl_parent": "SASIYUBI_A_L",
+    "collapse_to": [
+     {
+      "name": "YUBI_B_L",
+      "player_index": 18,
+      "weight": 1.0
+     }
+    ],
+    "note": "finger: Wander has one 4-finger chain (YUBI_A/B)"
+   },
+   {
+    "girl_index": 43,
+    "name": "SKIRT01_F_R",
+    "girl_parent": "KOSI",
+    "collapse_to": [
+     {
+      "name": "KOSI",
+      "player_index": 0,
+      "weight": 1.0
+     }
+    ],
+    "note": "skirt: skinned, unanimated under Wander motions; blend KOSI->MOMO by depth (level 04 is at knee height, y -0.46 = SUNE)"
+   },
+   {
+    "girl_index": 44,
+    "name": "SKIRT02_F_R",
+    "girl_parent": "SKIRT01_F_R",
+    "collapse_to": [
+     {
+      "name": "KOSI",
+      "player_index": 0,
+      "weight": 0.5
+     },
+     {
+      "name": "MOMO_R",
+      "player_index": 5,
+      "weight": 0.5
+     }
+    ],
+    "note": "skirt: skinned, unanimated under Wander motions; blend KOSI->MOMO by depth (level 04 is at knee height, y -0.46 = SUNE)"
+   },
+   {
+    "girl_index": 45,
+    "name": "SKIRT03_F_R",
+    "girl_parent": "SKIRT02_F_R",
+    "collapse_to": [
+     {
+      "name": "KOSI",
+      "player_index": 0,
+      "weight": 0.25
+     },
+     {
+      "name": "MOMO_R",
+      "player_index": 5,
+      "weight": 0.75
+     }
+    ],
+    "note": "skirt: skinned, unanimated under Wander motions; blend KOSI->MOMO by depth (level 04 is at knee height, y -0.46 = SUNE)"
+   },
+   {
+    "girl_index": 46,
+    "name": "SKIRT01_F_L",
+    "girl_parent": "KOSI",
+    "collapse_to": [
+     {
+      "name": "KOSI",
+      "player_index": 0,
+      "weight": 1.0
+     }
+    ],
+    "note": "skirt: skinned, unanimated under Wander motions; blend KOSI->MOMO by depth (level 04 is at knee height, y -0.46 = SUNE)"
+   },
+   {
+    "girl_index": 47,
+    "name": "SKIRT02_F_L",
+    "girl_parent": "SKIRT01_F_L",
+    "collapse_to": [
+     {
+      "name": "KOSI",
+      "player_index": 0,
+      "weight": 0.5
+     },
+     {
+      "name": "MOMO_L",
+      "player_index": 1,
+      "weight": 0.5
+     }
+    ],
+    "note": "skirt: skinned, unanimated under Wander motions; blend KOSI->MOMO by depth (level 04 is at knee height, y -0.46 = SUNE)"
+   },
+   {
+    "girl_index": 48,
+    "name": "SKIRT03_F_L",
+    "girl_parent": "SKIRT02_F_L",
+    "collapse_to": [
+     {
+      "name": "KOSI",
+      "player_index": 0,
+      "weight": 0.25
+     },
+     {
+      "name": "MOMO_L",
+      "player_index": 1,
+      "weight": 0.75
+     }
+    ],
+    "note": "skirt: skinned, unanimated under Wander motions; blend KOSI->MOMO by depth (level 04 is at knee height, y -0.46 = SUNE)"
+   },
+   {
+    "girl_index": 49,
+    "name": "SKIRT01_B_R",
+    "girl_parent": "KOSI",
+    "collapse_to": [
+     {
+      "name": "KOSI",
+      "player_index": 0,
+      "weight": 1.0
+     }
+    ],
+    "note": "skirt: skinned, unanimated under Wander motions; blend KOSI->MOMO by depth (level 04 is at knee height, y -0.46 = SUNE)"
+   },
+   {
+    "girl_index": 50,
+    "name": "SKIRT02_B_R",
+    "girl_parent": "SKIRT01_B_R",
+    "collapse_to": [
+     {
+      "name": "KOSI",
+      "player_index": 0,
+      "weight": 0.5
+     },
+     {
+      "name": "MOMO_R",
+      "player_index": 5,
+      "weight": 0.5
+     }
+    ],
+    "note": "skirt: skinned, unanimated under Wander motions; blend KOSI->MOMO by depth (level 04 is at knee height, y -0.46 = SUNE)"
+   },
+   {
+    "girl_index": 51,
+    "name": "SKIRT03_B_R",
+    "girl_parent": "SKIRT02_B_R",
+    "collapse_to": [
+     {
+      "name": "KOSI",
+      "player_index": 0,
+      "weight": 0.25
+     },
+     {
+      "name": "MOMO_R",
+      "player_index": 5,
+      "weight": 0.75
+     }
+    ],
+    "note": "skirt: skinned, unanimated under Wander motions; blend KOSI->MOMO by depth (level 04 is at knee height, y -0.46 = SUNE)"
+   },
+   {
+    "girl_index": 52,
+    "name": "SKIRT01_B_L",
+    "girl_parent": "KOSI",
+    "collapse_to": [
+     {
+      "name": "KOSI",
+      "player_index": 0,
+      "weight": 1.0
+     }
+    ],
+    "note": "skirt: skinned, unanimated under Wander motions; blend KOSI->MOMO by depth (level 04 is at knee height, y -0.46 = SUNE)"
+   },
+   {
+    "girl_index": 53,
+    "name": "SKIRT02_B_L",
+    "girl_parent": "SKIRT01_B_L",
+    "collapse_to": [
+     {
+      "name": "KOSI",
+      "player_index": 0,
+      "weight": 0.5
+     },
+     {
+      "name": "MOMO_L",
+      "player_index": 1,
+      "weight": 0.5
+     }
+    ],
+    "note": "skirt: skinned, unanimated under Wander motions; blend KOSI->MOMO by depth (level 04 is at knee height, y -0.46 = SUNE)"
+   },
+   {
+    "girl_index": 54,
+    "name": "SKIRT03_B_L",
+    "girl_parent": "SKIRT02_B_L",
+    "collapse_to": [
+     {
+      "name": "KOSI",
+      "player_index": 0,
+      "weight": 0.25
+     },
+     {
+      "name": "MOMO_L",
+      "player_index": 1,
+      "weight": 0.75
+     }
+    ],
+    "note": "skirt: skinned, unanimated under Wander motions; blend KOSI->MOMO by depth (level 04 is at knee height, y -0.46 = SUNE)"
+   },
+   {
+    "girl_index": 55,
+    "name": "SKIRT01_S_R",
+    "girl_parent": "KOSI",
+    "collapse_to": [
+     {
+      "name": "KOSI",
+      "player_index": 0,
+      "weight": 1.0
+     }
+    ],
+    "note": "skirt: skinned, unanimated under Wander motions; blend KOSI->MOMO by depth (level 04 is at knee height, y -0.46 = SUNE)"
+   },
+   {
+    "girl_index": 56,
+    "name": "SKIRT02_S_R",
+    "girl_parent": "SKIRT01_S_R",
+    "collapse_to": [
+     {
+      "name": "KOSI",
+      "player_index": 0,
+      "weight": 0.5
+     },
+     {
+      "name": "MOMO_R",
+      "player_index": 5,
+      "weight": 0.5
+     }
+    ],
+    "note": "skirt: skinned, unanimated under Wander motions; blend KOSI->MOMO by depth (level 04 is at knee height, y -0.46 = SUNE)"
+   },
+   {
+    "girl_index": 57,
+    "name": "SKIRT03_S_R",
+    "girl_parent": "SKIRT02_S_R",
+    "collapse_to": [
+     {
+      "name": "KOSI",
+      "player_index": 0,
+      "weight": 0.25
+     },
+     {
+      "name": "MOMO_R",
+      "player_index": 5,
+      "weight": 0.75
+     }
+    ],
+    "note": "skirt: skinned, unanimated under Wander motions; blend KOSI->MOMO by depth (level 04 is at knee height, y -0.46 = SUNE)"
+   },
+   {
+    "girl_index": 58,
+    "name": "SKIRT01_S_L",
+    "girl_parent": "KOSI",
+    "collapse_to": [
+     {
+      "name": "KOSI",
+      "player_index": 0,
+      "weight": 1.0
+     }
+    ],
+    "note": "skirt: skinned, unanimated under Wander motions; blend KOSI->MOMO by depth (level 04 is at knee height, y -0.46 = SUNE)"
+   },
+   {
+    "girl_index": 59,
+    "name": "SKIRT02_S_L",
+    "girl_parent": "SKIRT01_S_L",
+    "collapse_to": [
+     {
+      "name": "KOSI",
+      "player_index": 0,
+      "weight": 0.5
+     },
+     {
+      "name": "MOMO_L",
+      "player_index": 1,
+      "weight": 0.5
+     }
+    ],
+    "note": "skirt: skinned, unanimated under Wander motions; blend KOSI->MOMO by depth (level 04 is at knee height, y -0.46 = SUNE)"
+   },
+   {
+    "girl_index": 60,
+    "name": "SKIRT03_S_L",
+    "girl_parent": "SKIRT02_S_L",
+    "collapse_to": [
+     {
+      "name": "KOSI",
+      "player_index": 0,
+      "weight": 0.25
+     },
+     {
+      "name": "MOMO_L",
+      "player_index": 1,
+      "weight": 0.75
+     }
+    ],
+    "note": "skirt: skinned, unanimated under Wander motions; blend KOSI->MOMO by depth (level 04 is at knee height, y -0.46 = SUNE)"
+   },
+   {
+    "girl_index": 61,
+    "name": "SKIRT04_F_L",
+    "girl_parent": "SKIRT03_F_L",
+    "collapse_to": [
+     {
+      "name": "MOMO_L",
+      "player_index": 1,
+      "weight": 1.0
+     }
+    ],
+    "note": "skirt: skinned, unanimated under Wander motions; blend KOSI->MOMO by depth (level 04 is at knee height, y -0.46 = SUNE)"
+   },
+   {
+    "girl_index": 62,
+    "name": "SKIRT04_F_R",
+    "girl_parent": "SKIRT03_F_R",
+    "collapse_to": [
+     {
+      "name": "MOMO_R",
+      "player_index": 5,
+      "weight": 1.0
+     }
+    ],
+    "note": "skirt: skinned, unanimated under Wander motions; blend KOSI->MOMO by depth (level 04 is at knee height, y -0.46 = SUNE)"
+   },
+   {
+    "girl_index": 63,
+    "name": "SKIRT04_S_L",
+    "girl_parent": "SKIRT03_S_L",
+    "collapse_to": [
+     {
+      "name": "MOMO_L",
+      "player_index": 1,
+      "weight": 1.0
+     }
+    ],
+    "note": "skirt: skinned, unanimated under Wander motions; blend KOSI->MOMO by depth (level 04 is at knee height, y -0.46 = SUNE)"
+   },
+   {
+    "girl_index": 64,
+    "name": "SKIRT04_S_R",
+    "girl_parent": "SKIRT03_S_R",
+    "collapse_to": [
+     {
+      "name": "MOMO_R",
+      "player_index": 5,
+      "weight": 1.0
+     }
+    ],
+    "note": "skirt: skinned, unanimated under Wander motions; blend KOSI->MOMO by depth (level 04 is at knee height, y -0.46 = SUNE)"
+   },
+   {
+    "girl_index": 65,
+    "name": "SKIRT04_B_R",
+    "girl_parent": "SKIRT03_B_R",
+    "collapse_to": [
+     {
+      "name": "MOMO_R",
+      "player_index": 5,
+      "weight": 1.0
+     }
+    ],
+    "note": "skirt: skinned, unanimated under Wander motions; blend KOSI->MOMO by depth (level 04 is at knee height, y -0.46 = SUNE)"
+   },
+   {
+    "girl_index": 66,
+    "name": "SKIRT04_B_L",
+    "girl_parent": "SKIRT03_B_L",
+    "collapse_to": [
+     {
+      "name": "MOMO_L",
+      "player_index": 1,
+      "weight": 1.0
+     }
+    ],
+    "note": "skirt: skinned, unanimated under Wander motions; blend KOSI->MOMO by depth (level 04 is at knee height, y -0.46 = SUNE)"
+   },
+   {
+    "girl_index": 67,
+    "name": "SODE_JOWA_L",
+    "girl_parent": "JOWA_L",
+    "collapse_to": [
+     {
+      "name": "JOWA_L",
+      "player_index": 14,
+      "weight": 1.0
+     }
+    ],
+    "note": "sleeve: child of JOWA"
+   },
+   {
+    "girl_index": 68,
+    "name": "SODE_UDE_L",
+    "girl_parent": "UDE_L",
+    "collapse_to": [
+     {
+      "name": "UDE_L",
+      "player_index": 15,
+      "weight": 1.0
+     }
+    ],
+    "note": "sleeve: child of UDE, zero length (same position as UDE)"
+   },
+   {
+    "girl_index": 69,
+    "name": "SODE_JOWA_R",
+    "girl_parent": "JOWA_R",
+    "collapse_to": [
+     {
+      "name": "JOWA_R",
+      "player_index": 22,
+      "weight": 1.0
+     }
+    ],
+    "note": "sleeve: child of JOWA"
+   },
+   {
+    "girl_index": 70,
+    "name": "SODE_UDE_R",
+    "girl_parent": "UDE_R",
+    "collapse_to": [
+     {
+      "name": "UDE_R",
+      "player_index": 23,
+      "weight": 1.0
+     }
+    ],
+    "note": "sleeve: child of UDE, zero length (same position as UDE)"
+   },
+   {
+    "girl_index": 71,
+    "name": "ERI_F",
+    "girl_parent": "MUNE",
+    "collapse_to": [
+     {
+      "name": "MUNE",
+      "player_index": 10,
+      "weight": 1.0
+     }
+    ],
+    "note": "collar: child of MUNE"
+   },
+   {
+    "girl_index": 72,
+    "name": "ERI_B",
+    "girl_parent": "MUNE",
+    "collapse_to": [
+     {
+      "name": "MUNE",
+      "player_index": 10,
+      "weight": 1.0
+     }
+    ],
+    "note": "collar: child of MUNE"
+   },
+   {
+    "girl_index": 73,
+    "name": "ERI_L",
+    "girl_parent": "KATA_L",
+    "collapse_to": [
+     {
+      "name": "KATA_L",
+      "player_index": 13,
+      "weight": 1.0
+     }
+    ],
+    "note": "collar: child of KATA"
+   },
+   {
+    "girl_index": 74,
+    "name": "ERI_R",
+    "girl_parent": "KATA_R",
+    "collapse_to": [
+     {
+      "name": "KATA_R",
+      "player_index": 21,
+      "weight": 1.0
+     }
+    ],
+    "note": "collar: child of KATA"
+   }
+  ]
+ },
+ "head": {
+  "rule": "identity: same 36 names, same order, same parents",
+  "map": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35
+  ]
+ },
+ "hair": {
+  "rule": "girl_A_hair (33 bones, root KAO) has no player counterpart; if merged into the player head object every hair bone collapses to head KAO (index 0), exact at bind because no player motion drives hair bones",
+  "collapse_all_to": {
+   "name": "KAO",
+   "player_head_index": 0
+  },
+  "bones": [
+   "KAO",
+   "hair01_side_L",
+   "hair02_side_L",
+   "hair03_side_L",
+   "hair04_side_L",
+   "hair01_side_R",
+   "hair02_side_R",
+   "hair03_side_R",
+   "hair04_side_R",
+   "hair01_back_L",
+   "hair02_back_L",
+   "hair03_back_L",
+   "hair04_back_L",
+   "hair01_back_R",
+   "hair02_back_R",
+   "hair03_back_R",
+   "hair04_back_R",
+   "hair01_back02_L",
+   "hair02_back02_L",
+   "hair03_back02_L",
+   "hair04_back02_L",
+   "hair01_back02_R",
+   "hair02_back02_R",
+   "hair03_back02_R",
+   "hair04_back02_R",
+   "hair01_back03_L",
+   "hair02_back03_L",
+   "hair03_back03_L",
+   "hair04_back03_L",
+   "hair01_back03_R",
+   "hair02_back03_R",
+   "hair03_back03_R",
+   "hair04_back03_R"
+  ]
+ }
+}

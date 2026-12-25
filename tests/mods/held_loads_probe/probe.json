@@ -1,0 +1,15 @@
+{
+ "frames": 20000,
+ "timeout": 1200,
+ "watch": [
+  {
+   "when": "data/phase.json",
+   "copy": [
+    [
+     "main_after.lua",
+     "main.lua"
+    ]
+   ]
+  }
+ ]
+}

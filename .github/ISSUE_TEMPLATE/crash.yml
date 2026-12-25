@@ -1,0 +1,101 @@
+name: Crash report
+description: The game closed or froze. Usually opened by the game's crash reporter with everything filled in.
+title: "[Crash] "
+labels: ["crash"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The crash reporter has filled in most of this form. Read it before you submit: it holds no names, accounts or file paths from your computer.
+        Reports of the same crash are merged automatically, so submitting one that already exists is fine.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What were you doing?
+      description: Optional. Anything you remember from just before the crash.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often does this happen?
+      options:
+        - The first time
+        - Sometimes
+        - Every time at the same place
+        - Every time the game starts
+    validations:
+      required: true
+
+  - type: textarea
+    id: version
+    attributes:
+      label: Game version
+      description: Filled in by the game.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: signature
+    attributes:
+      label: Crash signature
+      description: Filled in by the game. Used to merge reports of the same crash.
+    validations:
+      required: true
+
+  - type: textarea
+    id: hardware
+    attributes:
+      label: System
+      description: Filled in by the game. Operating system, processor, memory, graphics card and driver, renderer, display and texture packs.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: game_state
+    attributes:
+      label: Where in the game
+      description: Filled in by the game. Place, game mode and time played this session.
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: mod_list
+    attributes:
+      label: Mods loaded
+      description: Filled in by the game when mods were loaded, with their versions.
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: debug_used
+    attributes:
+      label: Debug options used
+      description: Filled in by the game when any debug option was used this session, even one turned off since.
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: stack
+    attributes:
+      label: Stack trace
+      description: Filled in by the game.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: log_tail
+    attributes:
+      label: Last log lines
+      description: Filled in by the game.
+      render: text
+    validations:
+      required: false

@@ -1,0 +1,9 @@
+{
+  "id": "mount_seat_probe",
+  "name": "Mount seat probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test of the mount seat and gaits from a New Game at the shrine: rides Agro on the open field at a walk, a canter and a gallop, then Celosia in her place the same way, with AOM_MOUNT_SEAT_TRACE=1 logging the seat per frame. Developer mode only; not for play."
+}

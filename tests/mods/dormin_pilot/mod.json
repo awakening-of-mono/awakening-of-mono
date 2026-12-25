@@ -1,0 +1,10 @@
+{
+  "id": "dormin_pilot",
+  "name": "Dormin fight pilot",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "dependencies": ["dormin_fight"],
+  "description": "A headless test of the dormin_fight sample: plays the fights its data/plan.json lists through the pad, from the title's Custom Colossi list, as a player would; logs PILOT lines."
+}

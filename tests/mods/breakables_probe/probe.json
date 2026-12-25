@@ -1,0 +1,21 @@
+{
+ "full": false,
+ "why": "two runs (a shrine save, then its load) of 26000 frames: --only runs it",
+ "runs": [
+  {
+   "name": "save",
+   "env": {
+    "AOM_MC_SAVE_CHECK_AT": "5000"
+   },
+   "pad": "650:cross,700:cross,1920:cross,2250:start,5100:cross,5250:cross,5400:cross,5550:cross",
+   "frames": 26000,
+   "timeout": 1800
+  },
+  {
+   "name": "load",
+   "reuse": true,
+   "pad": "640:cross,790:cross,940:cross",
+   "frames": 12000
+  }
+ ]
+}

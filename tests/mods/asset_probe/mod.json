@@ -1,0 +1,9 @@
+{
+  "id": "asset_probe",
+  "name": "Asset probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test for mod asset groups: logs a ready colossus's root and nodes, and finds the byte patterns data/probe.json names in game memory."
+}

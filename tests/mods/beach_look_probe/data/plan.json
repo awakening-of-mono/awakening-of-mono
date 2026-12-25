@@ -1,0 +1,19 @@
+{
+  "views": [
+    {"name": "shore", "at": [-312.0, 34.0], "yaw": 270, "walk": 20, "hold": 600},
+    {"name": "game pond", "at": [-335.5, 18.5], "yaw": 270, "walk": 10, "hold": 450},
+    {"name": "lounger", "at": [-314.5, 36.0], "yaw": 135, "walk": 10, "hold": 600},
+    {"name": "swim", "from": [-313.5, 34.5], "at": [-322.5, 34.5], "yaw": 90, "swim": [-316.5, 34.5], "hold": 900},
+    {"name": "bank turning", "at": [-312.0, 34.0], "yaw": 270, "walk": 20, "hold": 540,
+     "turns": [{"at": 60, "ticks": 240, "rx": 1.0}, {"at": 330, "ticks": 180, "rx": -1.0, "ly": -0.4}]},
+    {"name": "game pond turning", "at": [-335.5, 18.5], "yaw": 270, "walk": 10, "hold": 330,
+     "turns": [{"at": 60, "ticks": 240, "rx": 1.0}]},
+    {"name": "swim turning", "from": [-313.5, 34.5], "at": [-322.5, 34.5], "yaw": 90, "swim": [-316.5, 34.5],
+     "hold": 900, "turns": [{"at": 330, "ticks": 180, "rx": 1.0}, {"at": 540, "ticks": 120, "ry": 1.0},
+                           {"at": 690, "ticks": 120, "ry": -1.0}]},
+    {"name": "mound rope", "at": [-334.0, 33.3], "yaw": 90, "walk": 40, "hold": 300,
+     "turns": [{"at": 150, "ticks": 60, "rx": 0.3}, {"at": 220, "ticks": 60, "rx": -0.3}]},
+    {"name": "mound rope behind him", "at": [-334.0, 32.3], "top": 2, "yaw": 90, "walk": 40, "hold": 300,
+     "turns": [{"at": 120, "ticks": 25, "rx": 0.6}, {"at": 170, "ticks": 50, "rx": -0.6}, {"at": 240, "ticks": 25, "rx": 0.6}]}
+  ]
+}

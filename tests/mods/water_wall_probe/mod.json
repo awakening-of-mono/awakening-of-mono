@@ -1,0 +1,9 @@
+{
+  "id": "water_wall_probe",
+  "name": "Water wall probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test from a New Game: swims the player at a ledge of Pelagia's lake and at the wall of a mod water body (the terrain_pit sample's pit), with the stick and with R1 held, and logs the modes, the wall and edge searches and the swim modes' control rows. Developer mode only; not for play."
+}

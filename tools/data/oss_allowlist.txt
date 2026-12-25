@@ -1,0 +1,186 @@
+# What the public repository holds. Read by tools/check_oss_snapshot.py, and by the script that cuts the snapshot.
+# A tracked file is public when a "+" glob matches it and no "-" glob does; anything else is out by default.
+#
+#   + GLOB          public
+#   - GLOB          out, although a "+" glob matches it
+#   @ PATH          comes from packaging/public_repo/ of the private repository, and has to be there
+#   @? PATH         the same, optional
+#   = RULE GLOB     RULE of the check does not apply to GLOB; the reason follows "#"
+#
+# "*" stays inside one folder, "**" crosses folders. A "#" after two spaces starts a comment.
+
+# --- The root ---
+@ README.md
+@ LICENSE
+@ CONTRIBUTING.md
+@ SECURITY.md
+@ CHANGELOG.md
+@ AGENTS.md
+@ CLAUDE.md
+@ MOD_POLICY.md
+@ PRIVACY.md
+@? CODE_OF_CONDUCT.md
+@? THIRD_PARTY_NOTICES.md
+@? .gitignore
+@? .gitattributes
++ .clang-format
++ .gitattributes
++ .gitignore
++ .gitmodules
++ CMakeLists.txt
+
+# --- Whole folders ---
++ .github/**
++ cmake/**
++ docs_site/**
++ mods_examples/**
++ mods_sdk/**
++ packaging/linux/**
++ src/**
++ tests/**
++ third_party/**
+# Files made from the game's own data.
+- mods_examples/dormin_assets/**
+- mods_examples/fox_colossus/**
+- mods_examples/fox_import/**
+# Needs the preview disc.
+- mods_examples/mounted_sword_poc/**
+- tests/mods/mounted_sword_probe/**
+# Need the samples above.
+- tests/mods/eye_colour_probe/**
+- tests/mods/eye_wake_probe/**
+- tests/mods/sight_mask_probe/**
+- tests/mods/surface_looks_probe/**
+- tests/mods/weak_texture_probe/**
+- tests/mods/scene_probe/**
+- tests/mods/workbench_probe/**
+- src/manager/vu1_microcode/**
+
+# --- docs/: only what the build or a public tool reads, and the documents src/ needs ---
++ docs/online_protocol.md
++ docs/reference/data_cell_names.tsv
++ docs/reference/data_cell_scalar_types.tsv
++ docs/reference/data_cell_symbol_sizes.tsv
++ docs/reference/disc_import_strings_2026_11_08.tsv
++ docs/reference/options_menu_strings_draft_2026_10_30.md
+
+# --- tools/: the build ---
++ tools/build_fast.bat
++ tools/build_pgo.sh
++ tools/build_pgo_linux.sh
++ tools/build_shader.sh
++ tools/build_sprite_remaster_buttons.py
++ tools/build_sprite_remaster_shapes.py
++ tools/build_sprite_remaster_table.py
++ tools/data/achievements/**
++ tools/data/app_icon/**
++ tools/data/girl_a_to_player_a_bones.json
++ tools/gen_character_bone_map.py
++ tools/gen_lizard_point_table.py
++ tools/generate_disc_import_strings.py
++ tools/generate_options_strings.py
++ tools/local_paths.py
++ tools/local_paths.sh
++ tools/package_linux.sh
++ tools/package_windows.sh
++ tools/check_stack_probes.py
++ tools/pdb_paths.py
++ tools/patches/*.patch
++ tools/shaderc/**
++ tools/upscale_texture_sample.cpp
++ tools/android/**
+# A signing key: anyone holding it can sign an update of an app signed with it. build.sh makes one when it is missing.
+- tools/android/**/*.keystore
+
+# --- tools/: the game-over images, encrypted with the player's own disc ---
++ tools/build_gameover_pack.py
++ tools/data/gameover/*.bin
++ tools/data/gameover/index.json
+
+# --- tools/: the game's text, encrypted the same way; the tool that writes it needs the private text ---
++ tools/data/text/*.bin
++ tools/data/text/index.json
+
+# --- tools/: checks ---
+# The gate scripts stay out: they need the maintainers' baselines.
++ tools/check_include_paths.py
++ tools/check_lost_bodies.py
++ tools/check_mod_lua_names.py
++ tools/check_oss_snapshot.py
++ tools/check_release_build.sh
++ tools/check_saved_register_spills.py
++ tools/check_shader_provenance.py
++ tools/data/oss_allowlist.txt
++ tools/data/oss_game_text_hashes.txt
++ tools/diff_shots.py
++ tools/dump_thread_stacks.py
++ tools/hooks/**
+- tools/hooks/check_mod_hooks_staged.py  # needs the maintainers' hook tool
++ tools/profile_sample.py
++ tools/scan_package.py
+
+# --- tools/: the player's own disc ---
++ tools/build_nico_manifest.py
++ tools/dump_nico_module.py
++ tools/extract_se_bank.py
++ tools/extract_text_sprite_cells.py
++ tools/hash_pcsx2_texture.py
++ tools/hash_symbols.py
++ tools/list_nico_group_entries.py
++ tools/list_nico_root_segment.py
++ tools/list_nico_sheet_types.py
++ tools/nto2ppm.py
++ tools/write_xff2_def.py
++ tools/xff_module.py
+
+# --- tools/: mods ---
++ tools/add_gltf_test_motions.py
++ tools/blender/**
++ tools/census_collision_attributes.py
++ tools/check_blender_addon.py
++ tools/check_climb.py
++ tools/data/dub_page/template.html
++ tools/chip_plants.py
++ tools/dig_chip_pond.py
++ tools/encode_mod_assets.py
++ tools/encode_voice_bd.py
++ tools/export_game_textures.py
++ tools/extract_mod_assets.py
++ tools/extract_preview_mounted_sword.py  # other public tools import it
++ tools/gen_mod_*.py
++ tools/import_gltf.py
++ tools/list_motion_animations.py
++ tools/make_*_gltf.py
++ tools/make_grip_move_mod.py
++ tools/make_mod_music.py
++ tools/make_voice_patch.py
++ tools/nmo_file.py
++ tools/measure_hook_cost.py
++ tools/mod_*.txt
++ tools/new_colossus.py
++ tools/new_colossus_files/**
++ tools/new_mount.py
++ tools/new_mount_files/**
++ tools/pack_nico_group.py
++ tools/package_blender_addon.py
++ tools/read_game_assets.py
++ tools/repitch_voice.py
++ tools/route_test.py
++ tools/run_mod_probes.py
++ tools/split_gltf_materials.py
++ tools/voice_track.py
++ tools/write_mod_assets.py
+
+# --- Exceptions ---
+= formats tools/data/gameover/*.bin  # encrypted; the check still refuses one that is not random bytes
+= size tools/data/gameover/*.bin  # the same pack
+= formats tools/data/text/*.bin  # encrypted, checked the same way
+= raw-tables src/shaders/compiled/**  # this project's shaders, compiled; tools/check_shader_provenance.py ties them to the source
+= raw-tables src/shaders/*.bin.h  # bgfx's example shaders for Dear ImGui (BSD-2)
+= raw-tables src/kernel/ipu/ipu_backend.h  # the code tables of the MPEG standard
+= raw-tables src/manager/sprite/sprite_remaster_*.inc  # the port's own redrawn outlines
+= raw-tables third_party/**
+= personal third_party/**  # the authors' addresses in their licence notices
+= personal tests/test_crash_report.cpp  # made-up home folders, to test that a crash report leaves them out
+= personal tools/scan_package.py  # a path that is a string of the game itself, which the scan has to know
+= links third_party/**  # paths of the libraries' own repositories

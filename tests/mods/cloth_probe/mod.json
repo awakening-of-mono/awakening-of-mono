@@ -1,0 +1,9 @@
+{
+  "id": "cloth_probe",
+  "name": "Cloth probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless measurement of the game's cloth chains (Wander's mantle while running) and a proof of a mod's chains: a game chain tuned and restored, and a chain on Dormin's bones that lags its root, settles back and answers its stiffness and gravity."
+}

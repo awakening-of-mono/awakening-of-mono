@@ -1,0 +1,8 @@
+{
+  "id": "climb_limits_probe",
+  "name": "Climb limits probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "description": "Logs the player's standing and climbing limits as the game holds them (its class fields and the condition rows its motion graph judges), for tools/check_climb.py. Read-only; a test, not for play."
+}

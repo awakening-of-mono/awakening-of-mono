@@ -1,0 +1,13 @@
+{
+ "keep": {"material": "fur_body", "extras": {"aom_surface": "fur", "aom_climb": true}},
+ "parts": [
+  {"material": "mt_head", "joints": ["b_Head_05", "b_Neck_04"], "extras": {"aom_surface": "skin", "aom_weak_point": 2},
+   "texture": {"pattern": "checker", "size": 128, "colours": [[220, 120, 60], [250, 240, 230]]}},
+  {"material": "mt_tail", "joints": ["b_Tail01_012", "b_Tail02_013", "b_Tail03_014"],
+   "extras": {"aom_surface": "fur", "aom_climb": false},
+   "texture": {"pattern": "stripes", "size": 64, "colours": [[230, 110, 40], [255, 255, 255]]}},
+  {"material": "mt_paws", "joints": ["b_LeftFoot01_017", "b_LeftFoot02_018", "b_RightFoot01_021", "b_RightFoot02_022",
+                                     "b_LeftHand_011", "b_RightHand_08"], "extras": {"aom_surface": "armor"},
+   "texture": {"pattern": "dots", "size": 32, "colours": [[30, 30, 30], [120, 80, 50]]}}
+ ]
+}

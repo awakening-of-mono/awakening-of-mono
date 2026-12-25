@@ -1,0 +1,9 @@
+{
+  "id": "hook_sample",
+  "name": "Hook sample",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "Uses each hook kind (Lua pre and post, hook.skip, a native rule, a batched observer) and game.call, without changing what the game does."
+}

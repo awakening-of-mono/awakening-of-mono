@@ -1,0 +1,10 @@
+{
+  "id": "arena_steps",
+  "name": "Dormin at the stone steps",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "groups": ["steps"],
+  "description": "An arena with a piece made outside the game: a stepped stone platform with a climbable wall, built procedurally and imported from glTF with its own mesh and collision, standing on a floor of the game's own carved blocks. Dormin's giant form is fought beside it with the table brain. Start it from Custom Colossi on the title screen. The platform is this mod's own; the floor and Dormin come from the player's own game files. Build its asset group first, from your own game files, in the repository's folder: python tools/make_arena_gltf.py --rise 1.2 steps.glb and then python tools/import_gltf.py steps.glb --arena --name STONE_STEPS --nico NICO.DAT --out mods_examples/arena_steps/groups/steps"
+}

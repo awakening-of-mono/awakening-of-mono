@@ -1,0 +1,10 @@
+{
+  "id": "multitex_probe",
+  "name": "Multi-texture probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "groups": ["fox"],
+  "description": "A headless test of an imported model with four textures: spawns MTFOX_P from its own group (made at test time by tools/split_gltf_materials.py and tools/import_gltf.py, import/), stands the player in front of it and logs its weak points."
+}

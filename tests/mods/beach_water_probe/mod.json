@@ -1,0 +1,10 @@
+{
+  "id": "beach_water_probe",
+  "name": "Beach Episode water probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "dependencies": ["beach_episode"],
+  "description": "A proof of Beach Episode's pond against the game's own small pond beside it, enabled with the example beach_episode alone: Agro ridden and whistled toward each water, the player wading, swimming and dropping in (the water's own ripples and splashes, with AOM_HIDDEN_WINDOW and AOM_SHOT_FRAMES), and the camera turned round the rope's tree."
+}

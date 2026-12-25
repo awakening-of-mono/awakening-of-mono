@@ -1,0 +1,379 @@
+# A release, started by pushing a v* tag:
+#
+#   prepare -> windows, linux, android -> publish -> docs, website, draft -> announce (waits for one approval)
+#
+# A pre-release (v1.2.3-rc.1) is published as one and stops there, but for its own version of the docs. Started by hand
+# instead (Run workflow), it only builds test packages: nothing is signed with the release key and nothing is published.
+# Everything after publish is here, not in a workflow of its own, because a release made with GITHUB_TOKEN starts none.
+#
+# Repository secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, SITE_WORKFLOW_TOKEN, MEDIA_DEPLOY_KEY (only while
+# the media repository is private). Repository variables: ANDROID_CERT_SHA256, AOM_DOCS_DEPLOY. Secrets of the environment
+# "announcements": DISCORD_WEBHOOK_URL, REDDIT_ENDPOINT_URL, REDDIT_ENDPOINT_TOKEN.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Empty on a run started by hand, which makes test packages.
+  RELEASE: ${{ github.event_name == 'push' && '--release' || '' }}
+
+jobs:
+  prepare:
+    name: Check the tag
+    if: github.repository == 'awakening-of-mono/awakening-of-mono'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      prerelease: ${{ steps.check.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # A version tag, on main, with a dated section in CHANGELOG.md.
+      - name: Check the tag and the changelog
+        id: check
+        if: github.event_name == 'push'
+        run: python3 .github/scripts/release_text.py check --tag "$GITHUB_REF_NAME"
+
+      - name: Write the release notes
+        if: github.event_name == 'push'
+        run: python3 .github/scripts/release_text.py notes --tag "$GITHUB_REF_NAME" --out notes.md
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'push'
+        with:
+          name: notes
+          path: notes.md
+          if-no-files-found: error
+
+  windows:
+    name: Windows
+    needs: prepare
+    runs-on: windows-2022
+    timeout-minutes: 300
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    env:
+      AOM_VS: /c/Program Files/Microsoft Visual Studio/2022/Enterprise
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      # --no-pgo: the profile of a tuned build comes from running the game, which needs the disc.
+      - name: Build
+        run: bash tools/package_windows.sh ${RELEASE:+"$RELEASE" --no-pgo} --m1 build
+
+      # A release's zip holds the PDBs too, so Windows needs no symbols file of its own.
+      - name: Package
+        run: bash tools/package_windows.sh ${RELEASE:+"$RELEASE" --no-pgo} pack out
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-windows
+          path: out/*.zip
+          if-no-files-found: error
+          compression-level: 0
+
+  linux:
+    name: Linux
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Prepare bubblewrap
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Make the Ubuntu 22.04 build folder
+        run: bash tools/package_linux.sh rootfs "$HOME/aom_rootfs"
+
+      - name: Build
+        run: bash tools/package_linux.sh ${RELEASE:+"$RELEASE"} build "$HOME/aom_rootfs" "$GITHUB_WORKSPACE" "$HOME/aom_build" 4
+
+      - name: Package
+        run: |
+          mkdir out
+          bash tools/package_linux.sh ${RELEASE:+"$RELEASE"} pack "$HOME/aom_build" "$GITHUB_WORKSPACE" out "$HOME/aom_rootfs"
+
+      # The program as built, before packaging strips it.
+      - name: Keep the symbols
+        run: |
+          package=$(basename out/*.tar.gz .tar.gz)
+          tar -C "$HOME/aom_build" -czf "out/$package-symbols.tar.gz" awakening_of_mono
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-linux
+          path: |
+            out/*.AppImage
+            out/*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+
+  android:
+    name: Android
+    needs: prepare
+    runs-on: windows-2022
+    timeout-minutes: 300
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    env:
+      AOM_VS_CMAKE: /c/Program Files/Microsoft Visual Studio/2022/Enterprise/Common7/IDE/CommonExtensions/Microsoft/CMake
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - run: pip install --require-hashes -r .github/requirements/android.txt
+
+      - name: Prepare the Android tools and the libraries
+        run: |
+          printf '%s\\bin\n' "$JAVA_HOME_17_X64" >>"$GITHUB_PATH"
+          {
+            echo "JAVA_HOME=$JAVA_HOME_17_X64"
+            echo "AOM_ANDROID_SDK=$HOME/android_sdk"
+            echo "AOM_DEPS=$(cygpath -u "$GITHUB_WORKSPACE")/build/_deps"
+          } >>"$GITHUB_ENV"
+          AOM_ANDROID_SDK="$HOME/android_sdk" bash tools/android/memprobe/build.sh fetch
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DAOM_LTO=OFF
+
+      - name: Build
+        run: bash tools/android/apk/build.sh ${RELEASE:+"$RELEASE"} lib "$HOME/aom_lib"
+
+      # A run started by hand has no release key: build.sh signs with a debug key.
+      - name: Package and sign
+        env:
+          KEYSTORE_BASE64: ${{ github.event_name == 'push' && secrets.ANDROID_KEYSTORE_BASE64 || '' }}
+          AOM_APK_KEYSTORE_PASSWORD: ${{ github.event_name == 'push' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
+          CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
+        run: |
+          mkdir out
+          if [ -n "$RELEASE" ]; then
+            if [ -z "$KEYSTORE_BASE64" ] || [ -z "$AOM_APK_KEYSTORE_PASSWORD" ] || [ -z "$CERT_SHA256" ]; then
+              echo "::error::Set the secrets ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD and the variable ANDROID_CERT_SHA256"
+              exit 1
+            fi
+            export AOM_APK_KEYSTORE="$HOME/release.keystore"
+            trap 'rm -f "$AOM_APK_KEYSTORE"' EXIT
+            base64 -d <<<"$KEYSTORE_BASE64" >"$AOM_APK_KEYSTORE"
+          fi
+          bash tools/android/apk/build.sh ${RELEASE:+"$RELEASE"} apk "$HOME/aom_lib" "$HOME/aom_apk"
+          # An app signed with another key cannot update the players' app, so the wrong key stops the release here.
+          if [ -n "$RELEASE" ]; then
+            "$AOM_ANDROID_SDK/build-tools/36.1.0/apksigner.bat" verify --print-certs "$HOME/aom_apk/aom.apk" | tr -d '\r' >certs.txt
+            want=$(tr -d ': \r\n' <<<"$CERT_SHA256" | tr 'A-F' 'a-f')
+            grep -q "certificate SHA-256 digest: $want\$" certs.txt || { cat certs.txt; echo "::error::The APK has the wrong key"; exit 1; }
+          fi
+          version=$(sed -n 's/^#define AOM_VERSION_STRING "Awakening of Mono v\(.*\)".*/\1/p' "$HOME/aom_lib/generated/aom_version.h" | tr -d '\r')
+          [ -n "$version" ]
+          mv "$HOME/aom_apk/aom.apk" "out/awakening_of_mono-$version-android-arm64.apk"
+          7z a -tzip "out/awakening_of_mono-$version-android-arm64-symbols.zip" "$(cygpath -w "$HOME/aom_lib/libmain.so")"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-android
+          path: |
+            out/*.apk
+            out/*.zip
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    name: Publish the release
+    needs: [prepare, windows, linux, android]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write # the release
+      id-token: write # the attestation's signature
+      attestations: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+      PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
+    steps:
+      # A published release is never touched again, so a rerun of the workflow only does what is left after it.
+      - name: Is it published already?
+        id: state
+        run: |
+          state=$(gh release list --limit 1000 --json tagName,isDraft --jq '.[] | select(.tagName == env.TAG) | .isDraft')
+          echo "published=$([ "$state" = false ] && echo true || echo false)" >>"$GITHUB_OUTPUT"
+          echo "draft=${state:-false}" >>"$GITHUB_OUTPUT"
+          [ "$state" != false ] || echo "::notice::$TAG is published already; its files stay as they are"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.state.outputs.published == 'false'
+        with:
+          pattern: package-*
+          path: files
+          merge-multiple: true
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.state.outputs.published == 'false'
+        with:
+          name: notes
+
+      - name: Checksums
+        if: steps.state.outputs.published == 'false'
+        run: |
+          cd files
+          version=${TAG#v}
+          for file in windows-x86_64.zip linux-x86_64.AppImage linux-x86_64.tar.gz android-arm64.apk \
+            linux-x86_64-symbols.tar.gz android-arm64-symbols.zip; do
+            [ -s "awakening_of_mono-$version-$file" ] || { ls -l; echo "::error::No $file"; exit 1; }
+          done
+          sha256sum -- * >../SHA256SUMS.txt
+          mv ../SHA256SUMS.txt .
+          cat SHA256SUMS.txt
+
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        if: steps.state.outputs.published == 'false'
+        with:
+          subject-path: files/*
+
+      # Draft first, so that players never see a release with files missing, and so that it can be immutable.
+      - name: Release
+        if: steps.state.outputs.published == 'false'
+        env:
+          DRAFT: ${{ steps.state.outputs.draft }}
+        run: |
+          # What an earlier run left half made.
+          [ "$DRAFT" != true ] || gh release delete "$TAG" --yes
+          gh release create "$TAG" files/* --draft --verify-tag --title "Awakening of Mono ${TAG#v}" --notes-file notes.md
+          if [ "$PRERELEASE" = true ]; then
+            gh release edit "$TAG" --draft=false --prerelease
+          else
+            gh release edit "$TAG" --draft=false --latest
+          fi
+
+  docs:
+    name: Docs
+    needs: publish
+    permissions:
+      contents: write
+    uses: ./.github/workflows/mod-docs.yml
+    secrets:
+      MEDIA_DEPLOY_KEY: ${{ secrets.MEDIA_DEPLOY_KEY }}
+
+  # The site reads the newest release when it is built, so it only has to be built again.
+  website:
+    name: Website
+    needs: [prepare, publish]
+    if: needs.prepare.outputs.prerelease == 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Build the site again
+        env:
+          GH_TOKEN: ${{ secrets.SITE_WORKFLOW_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::No SITE_WORKFLOW_TOKEN: run the site's Deploy workflow by hand to show the new version"
+            exit 0
+          fi
+          gh workflow run deploy.yml --repo awakening-of-mono/site --ref main
+
+  draft:
+    name: Write the announcement
+    needs: [prepare, publish]
+    if: needs.prepare.outputs.prerelease == 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Write both texts into the run's summary
+        run: >-
+          python3 .github/scripts/release_text.py draft --tag "$GITHUB_REF_NAME"
+          --out announcement.json --summary "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: announcement
+          path: announcement.json
+          if-no-files-found: error
+
+  # One approval for both places: the environment "announcements" has a required reviewer and holds the secrets.
+  announce:
+    name: Announce on Discord and Reddit
+    needs: draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: announcements
+    permissions:
+      contents: read
+      statuses: write # the record of what was posted, on the released commit
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      AOM_COMMIT: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: announcement
+
+      - name: Discord
+        id: discord
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python3 .github/scripts/announce.py discord announcement.json
+
+      # Also when Discord failed; the job is red if either failed.
+      - name: Reddit
+        if: ${{ !cancelled() && steps.discord.outcome != 'skipped' }}
+        env:
+          REDDIT_ENDPOINT_URL: ${{ secrets.REDDIT_ENDPOINT_URL }}
+          REDDIT_ENDPOINT_TOKEN: ${{ secrets.REDDIT_ENDPOINT_TOKEN }}
+        run: python3 .github/scripts/announce.py reddit announcement.json

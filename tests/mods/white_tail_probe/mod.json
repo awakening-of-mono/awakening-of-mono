@@ -1,0 +1,9 @@
+{
+  "id": "white_tail_probe",
+  "name": "White-tail probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test of white-tailed lizards and per-spawn creature models from a New Game at the shrine: cuts and eats the tail of the shrine's own white-tail and of a spawned one and logs the grip gauge, takes creatures away and gives them back, and spawns a lizard with another row's model. Developer mode only; not for play."
+}

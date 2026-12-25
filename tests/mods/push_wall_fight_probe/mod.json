@@ -1,0 +1,9 @@
+{
+  "id": "push_wall_fight_probe",
+  "name": "Push wall fight probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless measurement of a retail colossus's own push walls (ACTION 25, its *_wall_col) in its fight (--boss N): falls dropped round the body, with the walls as the game has them, passed through, and solid."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "water_lake_probe",
+  "name": "Water lake probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "groups": ["lakepond", "ripplepond"],
+  "description": "A headless test of the game's lake material on mod water bodies from a New Game: a control body whose game textures are not held, the lake's own surfaces over Pelagia's lake, then on the field far from both lakes a body with lake = true alone, an imported pond with the lake material and lake = true, and an imported pond with its own ripple layer, removed at the end. groups/lakepond and groups/ripplepond are built locally (tools/make_arena_gltf.py --water square --grid 4 --style lake | ripple, then tools/import_gltf.py --arena on LAKESIDE_WATER_SURF) and never committed. Developer mode only; not for play."
+}

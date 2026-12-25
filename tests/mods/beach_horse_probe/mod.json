@@ -1,0 +1,10 @@
+{
+  "id": "beach_horse_probe",
+  "name": "Beach Episode horse probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "dependencies": ["beach_episode"],
+  "description": "A headless proof of Agro on Beach Episode's dug ground, enabled with the example beach_episode alone: at spots around the pond's banks and shore and off it in the dug chip's square, Agro stands on the ground, the player mounts, rides her along the bank, and dismounts; both stay on the ground."
+}

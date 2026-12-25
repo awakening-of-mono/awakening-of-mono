@@ -1,0 +1,25 @@
+#pragma once
+
+#include "player_aiwork_offsets.h"
+#include "../demo/rock_motion_shift.h"
+#include "player_aiwork_getters.h"
+#include "player_hang_point_geometry.h"
+#include "player_water_surface_check.h"
+#include "player_slip_effect.h"
+#include "nico_delete_player_parachute.h"
+#include "player_danger_edge.h"
+#include "get_player_col_cont2.h"
+#include "torch_obj_release.h"
+#include "player_attr_status.h"
+
+#include "../demo/demo.h"
+#include "../nico/nico_common.h"
+#include "nico_player.h"
+#include "../script/scr_chara_cmds.h"
+#include "player_status_sprites.h"
+#include "../collision/adjust_curve_angle_for_collision.h"
+#include "../locomotion/fast_leg_ctrl_work_setters.h"
+#include "../locomotion/slow_leg_ctrl_work_setters.h"
+
+#include "../nico/nico_script_funcs.h"
+#include "player_common.h"

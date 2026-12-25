@@ -1,0 +1,18 @@
+{
+ "build": [
+  {
+   "cmd": [
+    "{py}",
+    "-I",
+    "{repo}/tools/make_grip_move_mod.py",
+    "--out",
+    "{out}/groups/grip_move"
+   ]
+  }
+ ],
+ "covers": [
+  "mods_examples/grip_move"
+ ],
+ "frames": 20000,
+ "timeout": 1200
+}

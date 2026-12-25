@@ -1,0 +1,10 @@
+# Structs the Lua `struct` table gives views of.
+# One struct name per line, unqualified or namespace-qualified. tools/gen_mod_data_tables.py adds every
+# struct these embed by value, and the views of the struct-typed cells come from the same set.
+ScriptCharObj
+PlayerWork
+BossWork
+BossPartsDamage
+GcGlobalVar
+MotionKind
+GeoDynamics

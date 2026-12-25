@@ -1,0 +1,9 @@
+{
+  "id": "burst_probe",
+  "name": "Explosive arrow burst probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless measurement of the explosive arrow's burst: in a colossus fight (--boss N) the letters and messages his body takes from a burst beside his foot and a strike on his leg, his damage class, control modes and life; from a New Game, a burst out of the water, then one in a mod water body beside a breakable named for arrows. Developer mode only; not for play."
+}

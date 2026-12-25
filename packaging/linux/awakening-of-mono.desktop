@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Awakening of Mono
+Comment=Shadow of the Colossus, played from your own copy of the game
+Exec=awakening_of_mono
+Icon=awakening-of-mono
+Terminal=false
+Categories=Game;ActionGame;

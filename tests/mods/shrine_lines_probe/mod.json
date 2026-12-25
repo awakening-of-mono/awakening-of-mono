@@ -1,0 +1,9 @@
+{
+  "id": "shrine_lines_probe",
+  "name": "Shrine lines probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "Gives Dormin at 3x the hints of data/shrine/fox.json over two tries, kills it by stabs and returns to the shrine with the file's lines in place of the scene's own. A headless test of the shrine module."
+}

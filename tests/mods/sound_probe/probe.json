@@ -1,0 +1,7 @@
+{
+ "env": {
+  "AOM_DIAG_SOUND": "1"
+ },
+ "frames": 20000,
+ "timeout": 1200
+}

@@ -1,0 +1,10 @@
+{
+  "id": "terrain_pit",
+  "name": "A pit in the field",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "groups": ["pit"],
+  "description": "Replaces one piece of the open world's ground north-east of the shrine's bridge with a stone floor holding a pit six units deep: its model at both detail levels and its collision, streamed in and out by the game as the player comes and goes. The floor is this mod's own. Build its asset group first, from your own game files, in the repository's folder: python tools/make_arena_gltf.py pit.glb --chip 31,28 --floor 0 --pit 6 and then python tools/import_gltf.py pit.glb --arena --name TERRAIN_PIT --nico NICO.DAT --out mods_examples/terrain_pit/groups/pit"
+}

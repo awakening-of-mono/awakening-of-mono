@@ -1,0 +1,74 @@
+diff --git a/bgfx/src/bgfx.cpp b/bgfx/src/bgfx.cpp
+--- a/bgfx/src/bgfx.cpp
++++ b/bgfx/src/bgfx.cpp
+@@ -1655,10 +1655,9 @@
+ 	{
+ 		BGFX_PROFILER_SCOPE("bgfx/Sort", kColorSubmit);
+ 
+-		ViewId viewRemap[BGFX_CONFIG_MAX_VIEWS];
+ 		for (uint32_t ii = 0; ii < BGFX_CONFIG_MAX_VIEWS; ++ii)
+ 		{
+-			viewRemap[m_viewRemap[ii] ] = ViewId(ii);
++			m_viewOrder[m_viewRemap[ii] ] = ViewId(ii);
+ 
+ 			View& view = m_view[ii];
+ 			Rect rect(0, 0, uint16_t(m_resolution.width), uint16_t(m_resolution.height) );
+@@ -1690,21 +1689,23 @@
+ 			}
+ 		}
+ 
++		m_viewOrder[BGFX_CONFIG_MAX_VIEWS] = UINT16_MAX;
++
+ 		for (uint32_t ii = 0, num = m_numRenderItems; ii < num; ++ii)
+ 		{
+-			m_sortKeys[ii] = SortKey::remapView(m_sortKeys[ii], viewRemap);
++			m_sortKeys[ii] = SortKey::remapView(m_sortKeys[ii], m_viewOrder);
+ 		}
+ 
+ 		bx::radixSort(m_sortKeys, s_ctx->m_tempKeys, m_sortValues, s_ctx->m_tempValues, m_numRenderItems);
+ 
+ 		for (uint32_t ii = 0, num = m_numBlitItems; ii < num; ++ii)
+ 		{
+-			m_blitKeys[ii] = BlitKey::remapView(m_blitKeys[ii], viewRemap);
++			m_blitKeys[ii] = BlitKey::remapView(m_blitKeys[ii], m_viewOrder);
+ 		}
+ 
+ 		bx::radixSort(m_blitKeys, (uint32_t*)&s_ctx->m_tempKeys, m_numBlitItems);
+ 
+-		m_uniformCacheFrame.sort(viewRemap, s_ctx->m_tempKeys);
++		m_uniformCacheFrame.sort(m_viewOrder, s_ctx->m_tempKeys);
+ 	}
+ 
+ 	RenderFrame::Enum renderFrame(int32_t _msecs)
+diff --git a/bgfx/src/bgfx_p.h b/bgfx/src/bgfx_p.h
+--- a/bgfx/src/bgfx_p.h
++++ b/bgfx/src/bgfx_p.h
+@@ -2727,6 +2727,7 @@
+ 		}
+ 
+ 		ViewId m_viewRemap[BGFX_CONFIG_MAX_VIEWS];
++		ViewId m_viewOrder[BGFX_CONFIG_MAX_VIEWS+1]; //!< Inverse of m_viewRemap.
+ 		float m_colorPalette[BGFX_CONFIG_MAX_COLOR_PALETTE][4];
+ 
+ 		View m_view[BGFX_CONFIG_MAX_VIEWS];
+diff --git a/bgfx/src/renderer.h b/bgfx/src/renderer.h
+--- a/bgfx/src/renderer.h
++++ b/bgfx/src/renderer.h
+@@ -22,7 +22,7 @@
+ 		bool hasItem(uint16_t _view) const
+ 		{
+ 			return m_item < m_frame->m_numBlitItems
+-				&& m_key.m_view <= _view
++				&& m_key.m_view <= m_frame->m_viewOrder[_view]
+ 				;
+ 		}
+ 
+@@ -60,7 +60,7 @@
+ 		bool hasItem(uint16_t _view) const
+ 		{
+ 			return m_item < m_frame->m_uniformCacheFrame.m_numItems
+-				&& m_key.m_view <= _view
++				&& m_key.m_view <= m_frame->m_viewOrder[_view]
+ 				;
+ 		}
+ 

@@ -1,0 +1,469 @@
+--- a/bgfx/src/renderer_vk.cpp
++++ b/bgfx/src/renderer_vk.cpp
+@@ -22,6 +22,12 @@
+ 
+ namespace bgfx { namespace vk
+ {
++	// AOM: a colour render target created with this texture flag (a bit bgfx leaves unused) is also an input
++	// attachment. A framebuffer whose first colour attachment has it renders in GENERAL layout with the attachment
++	// as input attachment 0 and a self-dependency, so a shader with a SubpassData image (InputAttachmentIndex 0)
++	// reads its own pixel of the bound target, after a framebuffer-local barrier before each such draw.
++	static constexpr uint64_t kAomTextureInputAttachment = UINT64_C(0x0002000000000000);
++
+ 	static char s_viewName[BGFX_CONFIG_MAX_VIEWS][BGFX_CONFIG_MAX_VIEW_NAME];
+ 
+ 	inline void setViewType(ViewId _view, const bx::StringView _str)
+@@ -2233,6 +2239,7 @@
+ 					{ VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, MAX_DESCRIPTOR_SETS * 2                                },
+ 					{ VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,         MAX_DESCRIPTOR_SETS * BGFX_CONFIG_MAX_TEXTURE_SAMPLERS },
+ 					{ VK_DESCRIPTOR_TYPE_STORAGE_IMAGE,          MAX_DESCRIPTOR_SETS * BGFX_CONFIG_MAX_TEXTURE_SAMPLERS },
++					{ VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT,       MAX_DESCRIPTOR_SETS                                    },
+ 				};
+ 
+ 				VkDescriptorPoolCreateInfo dpci;
+@@ -3229,7 +3236,9 @@
+ 					TextureVK& texture = m_textures[newFrameBuffer.m_texture[ii].idx];
+ 					texture.setState(
+ 						  m_commandBuffer
+-						, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL
++						, 0 == ii && 0 != (texture.m_flags & kAomTextureInputAttachment)
++							? VK_IMAGE_LAYOUT_GENERAL
++							: VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL
+ 						);
+ 				}
+ 
+@@ -3253,6 +3262,32 @@
+ 			m_fbh = _fbh;
+ 		}
+ 
++		// AOM: the bound framebuffer's first colour attachment view when it is an input attachment, or VK_NULL_HANDLE.
++		VkImageView aomInputAttachmentView() const
++		{
++			if (!isValid(m_fbh) )
++			{
++				return VK_NULL_HANDLE;
++			}
++
++			const FrameBufferVK& fb = m_frameBuffers[m_fbh.idx];
++
++			for (uint8_t ii = 0; ii < fb.m_numTh; ++ii)
++			{
++				const TextureVK& texture = m_textures[fb.m_attachment[ii].handle.idx];
++
++				if (0 != (texture.m_aspectFlags & VK_IMAGE_ASPECT_COLOR_BIT) )
++				{
++					return 0 != (texture.m_flags & kAomTextureInputAttachment)
++						? fb.m_textureImageViews[ii]
++						: VK_NULL_HANDLE
++						;
++				}
++			}
++
++			return VK_NULL_HANDLE;
++		}
++
+ 		void setDebugWireframe(bool _wireframe)
+ 		{
+ 			const bool wireframe = m_deviceFeatures.fillModeNonSolid && _wireframe;
+@@ -3490,7 +3525,7 @@
+ 			}
+ 		}
+ 
+-		VkResult getRenderPass(uint8_t _num, const VkFormat* _formats, const VkImageAspectFlags* _aspects, const bool* _resolve, VkSampleCountFlagBits _samples, uint16_t _clearFlags, ::VkRenderPass* _outRenderPass, uint32_t* _outHashKey)
++		VkResult getRenderPass(uint8_t _num, const VkFormat* _formats, const VkImageAspectFlags* _aspects, const bool* _resolve, VkSampleCountFlagBits _samples, uint16_t _clearFlags, ::VkRenderPass* _outRenderPass, uint32_t* _outHashKey, bool _inputAttachment = false)
+ 		{
+ 			VkResult result = VK_SUCCESS;
+ 
+@@ -3508,6 +3543,10 @@
+ 			{
+ 				hash.add(_resolve, sizeof(bool) * _num);
+ 			}
++			if (_inputAttachment)
++			{
++				hash.add(_inputAttachment);
++			}
+ 			uint32_t hashKey = hash.end();
+ 
+ 			if (NULL != _outHashKey)
+@@ -3610,6 +3649,22 @@
+ 			sd[0].preserveAttachmentCount = 0;
+ 			sd[0].pPreserveAttachments    = NULL;
+ 
++			// AOM: the first colour attachment is also input attachment 0 (kAomTextureInputAttachment); a feedback loop
++			// needs the GENERAL layout for both uses.
++			VkAttachmentReference inputAr;
++			const bool inputAttachment = _inputAttachment && 0 < numColorAr;
++			if (inputAttachment)
++			{
++				ad[colorAr[0].attachment].initialLayout = VK_IMAGE_LAYOUT_GENERAL;
++				ad[colorAr[0].attachment].finalLayout   = VK_IMAGE_LAYOUT_GENERAL;
++				colorAr[0].layout = VK_IMAGE_LAYOUT_GENERAL;
++
++				inputAr.attachment = colorAr[0].attachment;
++				inputAr.layout     = VK_IMAGE_LAYOUT_GENERAL;
++				sd[0].inputAttachmentCount = 1;
++				sd[0].pInputAttachments    = &inputAr;
++			}
++
+ 			const VkPipelineStageFlags graphicsStages = 0
+ 				| VK_PIPELINE_STAGE_DRAW_INDIRECT_BIT
+ 				| VK_PIPELINE_STAGE_VERTEX_INPUT_BIT
+@@ -3625,7 +3680,7 @@
+ 				| VK_PIPELINE_STAGE_TRANSFER_BIT
+ 				;
+ 
+-			VkSubpassDependency dep[2];
++			VkSubpassDependency dep[3];
+ 
+ 			dep[0].srcSubpass      = VK_SUBPASS_EXTERNAL;
+ 			dep[0].dstSubpass      = 0;
+@@ -3643,6 +3698,15 @@
+ 			dep[1].dstAccessMask   = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT;
+ 			dep[1].dependencyFlags = 0;
+ 
++			// AOM: the self-dependency the barrier before an input-attachment draw names.
++			dep[2].srcSubpass      = 0;
++			dep[2].dstSubpass      = 0;
++			dep[2].srcStageMask    = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
++			dep[2].dstStageMask    = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
++			dep[2].srcAccessMask   = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
++			dep[2].dstAccessMask   = VK_ACCESS_INPUT_ATTACHMENT_READ_BIT;
++			dep[2].dependencyFlags = VK_DEPENDENCY_BY_REGION_BIT;
++
+ 			VkRenderPassCreateInfo rpi;
+ 			rpi.sType           = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
+ 			rpi.pNext           = NULL;
+@@ -3651,7 +3715,7 @@
+ 			rpi.pAttachments    = ad;
+ 			rpi.subpassCount    = BX_COUNTOF(sd);
+ 			rpi.pSubpasses      = sd;
+-			rpi.dependencyCount = BX_COUNTOF(dep);
++			rpi.dependencyCount = inputAttachment ? 3 : 2;
+ 			rpi.pDependencies   = dep;
+ 
+ 			result = vkCreateRenderPass(m_device, &rpi, m_allocatorCb, &renderPass);
+@@ -3674,6 +3738,8 @@
+ 			VkFormat formats[BGFX_CONFIG_MAX_FRAME_BUFFER_ATTACHMENTS];
+ 			VkImageAspectFlags aspects[BGFX_CONFIG_MAX_FRAME_BUFFER_ATTACHMENTS];
+ 			VkSampleCountFlagBits samples = VK_SAMPLE_COUNT_1_BIT;
++			bool inputAttachment = false;
++			bool firstColor = true;
+ 
+ 			for (uint8_t ii = 0; ii < _num; ++ii)
+ 			{
+@@ -3681,9 +3747,16 @@
+ 				formats[ii] = texture.m_format;
+ 				aspects[ii] = texture.m_aspectFlags;
+ 				samples = texture.m_sampler.Sample;
++
++				if (firstColor
++				&&  0 != (texture.m_aspectFlags & VK_IMAGE_ASPECT_COLOR_BIT) )
++				{
++					inputAttachment = 0 != (texture.m_flags & kAomTextureInputAttachment);
++					firstColor = false;
++				}
+ 			}
+ 
+-			return getRenderPass(_num, formats, aspects, NULL, samples, _clearFlags, _outRenderPass, _outHashKey);
++			return getRenderPass(_num, formats, aspects, NULL, samples, _clearFlags, _outRenderPass, _outHashKey, inputAttachment);
+ 		}
+ 
+ 		VkResult getRenderPass(const SwapChainVK& swapChain, uint16_t _clearFlags, ::VkRenderPass* _outRenderPass, uint32_t* _outHashKey = NULL)
+@@ -4285,11 +4358,21 @@
+ 								: _program.m_textures[bindInfo.index].type
+ 								;
+ 
+-							texture.setState(m_commandBuffer, texture.m_sampledLayout);
++							// AOM: an input attachment reads the bound framebuffer's colour attachment view, in the
++							// render pass's GENERAL layout; the texture bound there only supplies the sampler.
++							const VkImageView inputView = bindInfo.inputAttachment
++								? aomInputAttachmentView()
++								: VK_NULL_HANDLE
++								;
+ 
+-							imageInfo[imageCount].imageLayout = texture.m_sampledLayout;
++							if (VK_NULL_HANDLE == inputView)
++							{
++								texture.setState(m_commandBuffer, texture.m_sampledLayout);
++							}
++
++							imageInfo[imageCount].imageLayout = VK_NULL_HANDLE != inputView ? VK_IMAGE_LAYOUT_GENERAL : texture.m_sampledLayout;
+ 							imageInfo[imageCount].sampler     = sampler;
+-							imageInfo[imageCount].imageView   = getCachedImageView(
++							imageInfo[imageCount].imageView   = VK_NULL_HANDLE != inputView ? inputView : getCachedImageView(
+ 								  { bind.m_idx }
+ 								, bind.m_firstMip
+ 								, bind.m_numMips
+@@ -4305,7 +4388,10 @@
+ 							wds[wdsCount].dstBinding       = bindInfo.binding;
+ 							wds[wdsCount].dstArrayElement  = 0;
+ 							wds[wdsCount].descriptorCount  = 1;
+-							wds[wdsCount].descriptorType   = VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
++							wds[wdsCount].descriptorType   = bindInfo.inputAttachment
++								? VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT
++								: VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE
++								;
+ 							wds[wdsCount].pImageInfo       = &imageInfo[imageCount];
+ 							wds[wdsCount].pBufferInfo      = NULL;
+ 							wds[wdsCount].pTexelBufferView = NULL;
+@@ -5517,6 +5603,7 @@
+ 			m_bindInfo[ii].binding        = 0;
+ 			m_bindInfo[ii].samplerBinding = 0;
+ 			m_bindInfo[ii].index          = UINT32_MAX;
++			m_bindInfo[ii].inputAttachment = false;
+ 		}
+ 
+ 		if (0 < count)
+@@ -5699,6 +5786,64 @@
+ 		m_code = alloc(shaderSize);
+ 		bx::memCopy(m_code->data, code, shaderSize);
+ 
++		// AOM: a sampler stage whose texture binding the SPIR-V declares as a SubpassData image (an OpDecorate
++		// InputAttachmentIndex on its variable) is an input attachment (kAomTextureInputAttachment).
++		{
++			const uint32_t* words = (const uint32_t*)m_code->data;
++			const uint32_t numWords = m_code->size / 4;
++			uint32_t inputIds[BGFX_CONFIG_MAX_TEXTURE_SAMPLERS];
++			uint32_t numInputIds = 0;
++
++			for (uint32_t pass = 0; pass < 2 && 5 < numWords && 0x07230203 == words[0]; ++pass)
++			{
++				for (uint32_t at = 5; at < numWords;)
++				{
++					const uint32_t op  = words[at] & 0xffff;
++					const uint32_t len = words[at] >> 16;
++
++					if (0 == len
++					||  at + len > numWords)
++					{
++						break;
++					}
++
++					// OpDecorate (71) <id> InputAttachmentIndex (43) / Binding (33) <n>
++					if (71 == op
++					&&  4 <= len)
++					{
++						if (0 == pass
++						&&  43 == words[at + 2]
++						&&  numInputIds < BX_COUNTOF(inputIds) )
++						{
++							inputIds[numInputIds++] = words[at + 1];
++						}
++						else if (1 == pass
++						     &&  33 == words[at + 2])
++						{
++							for (uint32_t ii = 0; ii < numInputIds; ++ii)
++							{
++								if (inputIds[ii] != words[at + 1])
++								{
++									continue;
++								}
++
++								for (uint32_t stage = 0; stage < BX_COUNTOF(m_bindInfo); ++stage)
++								{
++									if (BindType::Sampler == m_bindInfo[stage].type
++									&&  words[at + 3] == m_bindInfo[stage].binding)
++									{
++										m_bindInfo[stage].inputAttachment = true;
++									}
++								}
++							}
++						}
++					}
++
++					at += len;
++				}
++			}
++		}
++
+ 		VkShaderModuleCreateInfo smci;
+ 		smci.sType    = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
+ 		smci.pNext    = NULL;
+@@ -5784,7 +5929,10 @@
+ 				{
+ 					VkDescriptorSetLayoutBinding& textureBinding = m_bindings[bidx];
+ 					textureBinding.stageFlags = shaderStage;
+-					textureBinding.descriptorType = VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
++					textureBinding.descriptorType = m_bindInfo[ii].inputAttachment
++						? VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT
++						: VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE
++						;
+ 					textureBinding.binding = m_bindInfo[ii].binding;
+ 					textureBinding.pImmutableSamplers = NULL;
+ 					textureBinding.descriptorCount = 1;
+@@ -5889,6 +6037,12 @@
+ 			}
+ 		}
+ 
++		m_inputAttachment = false;
++		for (uint8_t stage = 0; stage < BX_COUNTOF(m_bindInfo); ++stage)
++		{
++			m_inputAttachment = m_inputAttachment || m_bindInfo[stage].inputAttachment;
++		}
++
+ 		// create exact pipeline layout
+ 		m_descriptorSetLayout = VK_NULL_HANDLE;
+ 
+@@ -6483,6 +6637,7 @@
+ 				: 0
+ 				)
+ 			| (m_flags & (BGFX_TEXTURE_COMPUTE_WRITE | BGFX_TEXTURE_INTERNAL_VIDEO_DECODE_DST) ? VK_IMAGE_USAGE_STORAGE_BIT : 0)
++			| (0 != (m_flags & BGFX_TEXTURE_RT_MASK) && 0 != (m_flags & kAomTextureInputAttachment) && 0 != (m_aspectFlags & VK_IMAGE_ASPECT_COLOR_BIT) ? VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT : 0)
+ 			;
+ 		ici.format        = m_format;
+ 		ici.samples       = m_sampler.Sample;
+@@ -9358,6 +9513,18 @@
+ 
+ 		bool beginRenderPass = false;
+ 
++		// AOM_VK_PASS_COUNT=N: every Nth drawn frame (N < 1: every 240th) logs its render passes, per framebuffer
++		// size, and its input-attachment barriers.
++		static const char* const s_aomPassCountEnv = ::getenv("AOM_VK_PASS_COUNT");
++		static const uint32_t s_aomPassCount = NULL == s_aomPassCountEnv
++			? 0
++			: 0 < ::atoi(s_aomPassCountEnv) ? uint32_t(::atoi(s_aomPassCountEnv) ) : 240
++			;
++		static uint32_t s_aomPassFrame = 0;
++		uint16_t aomFbPasses[BGFX_CONFIG_MAX_FRAME_BUFFERS + 1] = {};
++		uint32_t aomPasses = 0;
++		uint32_t aomInputBarriers = 0;
++
+ 		Profiler<TimerQueryVK> profiler(
+ 			  _render
+ 			, m_gpuTimer
+@@ -9608,6 +9775,8 @@
+ 
+ 							vkCmdBeginRenderPass(m_commandBuffer, &rpbi, VK_SUBPASS_CONTENTS_INLINE);
+ 							beginRenderPass = true;
++							++aomPasses;
++							++aomFbPasses[isValid(m_fbh) ? m_fbh.idx : BGFX_CONFIG_MAX_FRAME_BUFFERS];
+ 						}
+ 						else
+ 						{
+@@ -10015,6 +10184,10 @@
+ 						hash.add(sbo.buffer);
+ 						hash.add(vsSize);
+ 						hash.add(fsSize);
++						if (program.m_inputAttachment)
++						{
++							hash.add(m_fbh.idx);
++						}
+ 						const uint32_t bindHash = hash.end();
+ 
+ 						if (currentBindHash != bindHash)
+@@ -10043,6 +10216,30 @@
+ 							);
+ 					}
+ 
++					// AOM: an input-attachment draw reads its pixel as the draws before it in this render pass left it.
++					if (program.m_inputAttachment
++					&&  beginRenderPass)
++					{
++						VkMemoryBarrier mb;
++						mb.sType         = VK_STRUCTURE_TYPE_MEMORY_BARRIER;
++						mb.pNext         = NULL;
++						mb.srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
++						mb.dstAccessMask = VK_ACCESS_INPUT_ATTACHMENT_READ_BIT;
++						vkCmdPipelineBarrier(
++							  m_commandBuffer
++							, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT
++							, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT
++							, VK_DEPENDENCY_BY_REGION_BIT
++							, 1
++							, &mb
++							, 0
++							, NULL
++							, 0
++							, NULL
++							);
++						++aomInputBarriers;
++					}
++
+ 					VkBuffer bufferIndirect = VK_NULL_HANDLE;
+ 					VkBuffer bufferNumIndirect = VK_NULL_HANDLE;
+ 					uint32_t numDrawIndirect = 0;
+@@ -10211,6 +10408,58 @@
+ 
+ 			submitBlit(bs, BGFX_CONFIG_MAX_VIEWS);
+ 
++			if (0 != s_aomPassCount
++			&&  0 == s_aomPassFrame++ % s_aomPassCount)
++			{
++				// "WxH:n" per framebuffer size, most passes first (the backbuffer as 0x0).
++				char line[512];
++				int32_t len = bx::snprintf(line, sizeof(line), "[vk-passes] frame %u passes %u input-barriers %u:"
++					, s_aomPassFrame - 1
++					, aomPasses
++					, aomInputBarriers
++					);
++				uint32_t sizes[BGFX_CONFIG_MAX_FRAME_BUFFERS + 1];
++				uint32_t counts[BGFX_CONFIG_MAX_FRAME_BUFFERS + 1];
++				uint32_t numSizes = 0;
++				for (uint32_t ii = 0; ii <= BGFX_CONFIG_MAX_FRAME_BUFFERS; ++ii)
++				{
++					if (0 == aomFbPasses[ii])
++					{
++						continue;
++					}
++					const FrameBufferVK& fb = ii < BGFX_CONFIG_MAX_FRAME_BUFFERS ? m_frameBuffers[ii] : m_backBuffer;
++					const uint32_t size = ii < BGFX_CONFIG_MAX_FRAME_BUFFERS ? (fb.m_width << 16) | (fb.m_height & 0xffff) : 0;
++					uint32_t jj = 0;
++					while (jj < numSizes && sizes[jj] != size)
++					{
++						++jj;
++					}
++					if (jj == numSizes)
++					{
++						sizes[numSizes] = size;
++						counts[numSizes++] = 0;
++					}
++					counts[jj] += aomFbPasses[ii];
++				}
++				for (uint32_t kk = 0; kk < numSizes && len < int32_t(sizeof(line) ) - 24; ++kk)
++				{
++					uint32_t best = kk;
++					for (uint32_t jj = kk + 1; jj < numSizes; ++jj)
++					{
++						best = counts[jj] > counts[best] ? jj : best;
++					}
++					bx::swap(sizes[kk], sizes[best]);
++					bx::swap(counts[kk], counts[best]);
++					len += bx::snprintf(&line[len], int32_t(sizeof(line) ) - len, " %ux%u:%u", sizes[kk] >> 16, sizes[kk] & 0xffff, counts[kk]);
++				}
++#if BX_PLATFORM_ANDROID
++				__android_log_print(ANDROID_LOG_INFO, "bgfx", "%s", line);
++#else
++				bx::snprintf(&line[len], int32_t(sizeof(line) ) - len, "\n");
++				bx::debugOutput(line);
++#endif // BX_PLATFORM_ANDROID
++			}
++
+ 			if (0 < _render->m_numRenderItems)
+ 			{
+ 				captureElapsed = -bx::getHPCounter();
+--- a/bgfx/src/renderer_vk.h
++++ b/bgfx/src/renderer_vk.h
+@@ -527,6 +527,7 @@
+ 		uint32_t binding;
+ 		uint32_t samplerBinding;
+ 		uint32_t index;
++		bool inputAttachment = false; // AOM: the texture binding is a SubpassData image (an input attachment)
+ 	};
+ 
+ 	struct TextureBindInfo
+@@ -585,6 +586,7 @@
+ 			, m_fsh(NULL)
+ 			, m_descriptorSetLayout(VK_NULL_HANDLE)
+ 			, m_pipelineLayout(VK_NULL_HANDLE)
++			, m_inputAttachment(false)
+ 		{
+ 		}
+ 
+@@ -604,6 +606,7 @@
+ 
+ 		VkDescriptorSetLayout m_descriptorSetLayout;
+ 		VkPipelineLayout m_pipelineLayout;
++		bool m_inputAttachment; // AOM: a binding reads the bound colour target in the subpass
+ 	};
+ 
+ 	struct TimerQueryVK

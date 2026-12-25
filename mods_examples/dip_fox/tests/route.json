@@ -1,0 +1,22 @@
+{
+ "entry": "title",
+ "fights": ["win"],
+ "idle": 600,
+ "scale": 3,
+ "points": [[9], [11]],
+ "route": [
+  {"wait_motion": "squat_start", "budget": 6000},
+  {"dodge": 25, "ticks": 240},
+  {"wait_motion": "squat_loop", "budget": 3000},
+  {"board": [59], "ticks": 2400},
+  {"walk": [[0, -1.5, -10.6], [0, -0.5, -7.0], [0, 0.8, -4.0], [0, 1.5, -1.6]], "near": 0.4},
+  {"walk": [[0.9, 1.8, -0.5], [0.9, 1.8, 1.0], [0.3, 1.9, 2.4]], "near": 0.3},
+  {"onto": 1, "at": [0, 2.05, 3.4]},
+  {"stab": 1, "at": [0, 2.05, 3.4], "tries": 8},
+  {"rest": 95, "ticks": 600, "optional": true},
+  {"walk": [[0.9, 2.0, 4.6], [1.0, 2.0, 5.8], [1.0, 2.0, 7.5], [0, 1.8, 8.6]], "near": 0.3},
+  {"rest": 95, "ticks": 600, "optional": true},
+  {"onto": 2, "at": [-0.2, 0.5, 9.8]},
+  {"stab": 2, "at": [-0.2, 0.5, 9.8], "tries": 8}
+ ]
+}

@@ -1,0 +1,162 @@
+{
+ "about": "box_mount's model onto Dormin's giant form (DORMIN_P, group 136 of the player's own game files), renamed BOXMOUNT, as a mount: agro.mount reads its skeleton, model and motions. make_mod.py runs tools/import_gltf.py with it.",
+ "files": {
+  "skb": "skel/dormin_A.skb",
+  "nmo": "nmo/dormin_A.nmo",
+  "clb": "col/dormin_A_coli.clb",
+  "anim": "anim/dormin_A_{name}.anb"
+ },
+ "rename": {
+  "DORMIN": "BOXMOUNT"
+ },
+ "scale": 1.0,
+ "fps": 30,
+ "root_motion": true,
+ "surface": 2,
+ "surfaces": {
+  "armor": 2
+ },
+ "default_surface": "armor",
+ "clear_flags": {
+  "2": "0x01000000"
+ },
+ "textures": [
+  {
+   "image": "coat",
+   "index": 2,
+   "size": 64,
+   "name": "box_mount_coat"
+  },
+  {
+   "image": "mane",
+   "size": 64,
+   "name": "box_mount_mane"
+  }
+ ],
+ "feet": [
+  "front_hoof_L",
+  "front_hoof_R",
+  "hind_hoof_L",
+  "hind_hoof_R"
+ ],
+ "option_nodes": [
+  {
+   "name": "OptBone_boy",
+   "joint": null,
+   "at": [
+    0.0,
+    1.62,
+    -0.1
+   ]
+  },
+  {
+   "name": "OptBone_IKFootFL",
+   "joint": "front_hoof_L"
+  },
+  {
+   "name": "OptBone_IKFootFR",
+   "joint": "front_hoof_R"
+  },
+  {
+   "name": "OptBone_IKFootBL",
+   "joint": "hind_hoof_L"
+  },
+  {
+   "name": "OptBone_IKFootBR",
+   "joint": "hind_hoof_R"
+  },
+  {
+   "name": "OptBone_Look",
+   "joint": "head",
+   "at": [
+    0.0,
+    2.0,
+    1.45
+   ]
+  },
+  {
+   "name": "OptBone_girl",
+   "joint": "hips",
+   "at": [
+    0.0,
+    1.62,
+    -0.5
+   ]
+  },
+  {
+   "name": "OptBone_gaze00",
+   "joint": "head"
+  },
+  {
+   "name": "OptBone_direction",
+   "joint": null
+  },
+  {
+   "name": "OptBone_cam_base",
+   "joint": null
+  }
+ ],
+ "joints": {
+  "hips": "Bone_KOSI",
+  "chest": "Bone_MOMO_L",
+  "front_shoulder_L": "Bone_SUNE_L",
+  "front_shoulder_R": "Bone_TOE_L",
+  "front_upper_L": "Bone_TUMASAKI_L",
+  "front_upper_R": "Bone_MOMO_R",
+  "front_thigh_L": "Bone_SUNE_R",
+  "front_shin_L": "Bone_TOE_R",
+  "front_thigh_R": "Bone_TUMASAKI_R",
+  "front_shin_R": "Bone_HARA",
+  "front_hoof_L": "Bone_MUNE",
+  "front_hoof_R": "Bone_KUBI",
+  "stirrup_L": "Bone_KAO",
+  "stirrup_R": "Bone_KATA_L",
+  "hind_hip_L": "Bone_JOWA_L",
+  "hind_upper_L": "Bone_UDE_L",
+  "hind_thigh_L": "Bone_HAND_A_L",
+  "hind_shin_L": "Bone_HAND_B_L",
+  "hind_hip_R": "Bone_KOYUBI_A_L",
+  "hind_upper_R": "Bone_KOYUBI_B_L",
+  "hind_thigh_R": "Bone_KUSURIYUBI_A_L",
+  "hind_shin_R": "Bone_KUSURIYUBI_B_L",
+  "neck": "Bone_YUBI_A_L",
+  "neck_top": "Bone_YUBI_B_L",
+  "hind_hoof_L": "Bone_SASIYUBI_A_L",
+  "hind_hoof_R": "Bone_SASIYUBI_B_L",
+  "tail": "Bone_OYAYUBI_A_L",
+  "head": "Bone_OYAYUBI_B_L",
+  "ear_L": "Bone_MABUTA_L",
+  "ear_R": "Bone_EYE_L",
+  "seat": "Bone_OP_g"
+ },
+ "motions": {
+  "stand": "idle",
+  "walk": "walk",
+  "back": "walk",
+  "turn_l": "turn_l",
+  "turn_r": "turn_r"
+ },
+ "motion_options": {
+  "idle": {
+   "loop": true
+  },
+  "walk": {
+   "loop": true
+  },
+  "canter": {
+   "loop": true
+  },
+  "gallop": {
+   "loop": true
+  },
+  "stop": {
+   "loop": false
+  },
+  "turn_l": {
+   "loop": true
+  },
+  "turn_r": {
+   "loop": true
+  }
+ }
+}

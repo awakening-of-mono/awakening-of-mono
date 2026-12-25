@@ -1,0 +1,6 @@
+{
+ "kind": "fixture",
+ "why": "run by tests/test_kernel.cpp",
+ "load": "skip",
+ "load_why": "writes game memory: tests/test_kernel.cpp runs it"
+}

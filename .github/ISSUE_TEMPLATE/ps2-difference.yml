@@ -1,0 +1,90 @@
+name: Difference from the PS2 game
+description: Something looks, sounds or behaves differently from the original game.
+title: "[PS2 difference] "
+labels: ["ps2-difference"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The port follows the PAL PS2 release. Other releases differ from it in places, so say which one you compared against.
+
+  - type: input
+    id: version
+    attributes:
+      label: Game version
+      description: Shown in the Options menu.
+    validations:
+      required: true
+
+  - type: textarea
+    id: hardware
+    attributes:
+      label: System
+      description: Operating system, processor, memory, graphics card and driver version, and the renderer selected in the options.
+      render: text
+    validations:
+      required: true
+
+  - type: dropdown
+    id: compared_against
+    attributes:
+      label: Compared against
+      options:
+        - PAL PS2
+        - NTSC PS2
+        - PS3
+        - PS4
+        - From memory
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Graphics
+        - Animation
+        - Camera
+        - Sound and music
+        - Controls
+        - Gameplay
+        - Text
+        - Cutscenes
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: difference
+    attributes:
+      label: What is different?
+      description: What the port does, what the original does, and where in the game.
+    validations:
+      required: true
+
+  - type: textarea
+    id: port_evidence
+    attributes:
+      label: Port screenshots or video
+      description: Optional.
+    validations:
+      required: false
+
+  - type: textarea
+    id: original_evidence
+    attributes:
+      label: Original screenshots or video
+      description: Optional.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I checked this with the PC enhancements turned off.
+          required: true
+        - label: No mods were loaded and no debug options were used.
+          required: true

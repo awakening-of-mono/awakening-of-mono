@@ -1,0 +1,9 @@
+{
+  "id": "state_probe",
+  "name": "Saved state probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "Sets a small saved state once a New Game is in play, and logs the state each game holds when a save is loaded or a New Game starts, with the story hash. A headless test of mod.save_state and mod.load_state across a save and a load."
+}

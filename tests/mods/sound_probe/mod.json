@@ -1,0 +1,9 @@
+{
+  "id": "sound_probe",
+  "name": "Sound probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless measurement of the game's music and ambient sound and a proof of a look's music, fight_music and sound and of the music table against the game's own BGM state: at the shrine, and at Valus's fight with --warp valus."
+}

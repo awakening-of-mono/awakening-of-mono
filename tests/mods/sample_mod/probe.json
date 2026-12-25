@@ -1,0 +1,5 @@
+{
+ "kind": "fixture",
+ "why": "run by tests/test_kernel.cpp",
+ "load_allow": "deliberate failure"
+}

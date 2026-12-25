@@ -1,0 +1,11 @@
+{
+  "site": [-90.0, -247.0],
+  "survey": 12,
+  "window": 5,
+  "radius": 0.6,
+  "drop": 3.0,
+  "push_dir": [-1.0, 0.0],
+  "pool_depth": 1.2,
+  "pool_r": 3.5,
+  "current": [0.3, 0.0]
+}

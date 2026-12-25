@@ -1,0 +1,13 @@
+{
+  "voice": null,
+  "lines": [
+    { "text": { "en": "Beyond the falls, a sleeper waits.", "fr": "Au-dela des chutes, un dormeur attend." }, "start": 0, "time": 5 },
+    { "text": "Its tail is a road to its crown.", "time": 4 },
+    { "text": "Strike where the stone breathes.", "start": 11, "time": 6, "fade": 0.5 }
+  ],
+  "hints": [
+    { "text": "Climb the tail while it rests.", "after": 5 },
+    { "text": "The crown glows when it roars.", "after": 3, "tries": 2 },
+    { "text": "Hold on when it shakes.", "after": 2, "every": 4, "times": 2 }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "mantle_oversize",
+  "name": "Oversized replacement test",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test for a replacement larger than the game's memory: Wander's cloak group with its files grown by 48 MB in all. The game refuses it when the group loads and uses the disc's group. Built by make_mod.py.",
+  "replace_groups": {
+    "102": "mantle"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "placed_probe",
+  "name": "Placed objects probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "From a New Game at the shrine: logs every placed object the game creates, then hides, moves and adds one with collision and checks the ground under each by a ray and by dropping the player on it. A headless test of the placed table."
+}

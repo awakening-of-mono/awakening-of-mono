@@ -1,0 +1,9 @@
+{
+  "id": "terrain_probe",
+  "name": "Terrain probe",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "From a New Game at the shrine: logs every map chip the game streams in and out; with data/plan.json, replaces one chip with a model and collision from an asset group and walks the player away and back to watch it stream. A headless test of the terrain table."
+}

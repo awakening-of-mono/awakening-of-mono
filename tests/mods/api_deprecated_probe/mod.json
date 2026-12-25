@@ -1,0 +1,9 @@
+{
+  "id": "api_deprecated_probe",
+  "name": "Deprecated call test",
+  "version": "0.1.0",
+  "author": "Awakening of Mono",
+  "api": 2,
+  "min_game_version": "0.1.0",
+  "description": "A headless test of a deprecated call: colossus.music twice from on_tick, so its deprecation line shows once in the log."
+}
