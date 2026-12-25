@@ -6296,7 +6296,7 @@
 thread every tick. Agro's brain is the script data system the colossi use, with a horse movement type and a filter
 on her controls. The animals are made by a manager that keeps the ones near the player loaded.</p>
 <h2 id="agros-thread">Agro's thread<a class="headerlink" href="#agros-thread" title="Permanent link">&para;</a></h2>
-<p>Agro's GameObject starts <code>nico_horseRStart</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/horse/nico_horse_start.h#L28" title="The source on GitHub" aria-label="Source"></a>.
+<p>Agro's GameObject starts <code>nico_horseRStart</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/horse/nico_horse_start.h#L28" title="The source on GitHub" aria-label="Source"></a>.
 It runs once:</p>
 <ol>
 <li>It makes her horse work and sets up her edge finder: it collects the edges of surfaces marked as virtual walls
@@ -6304,7 +6304,7 @@ It runs once:</p>
 <li><code>initScriptDataSystem</code> sets up her script data: her modes, her path work and her movement.</li>
 <li>Her life is set to 100, and her controls are routed through <code>charaAIActionDecision</code> (see
    <a href="#gaits-and-the-kick">Gaits and the kick</a>).</li>
-<li>The thread jumps to <code>taskObjectAreaLoop</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/collision/task_object_area_loop.h#L16" title="The source on GitHub" aria-label="Source"></a>,
+<li>The thread jumps to <code>taskObjectAreaLoop</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/collision/task_object_area_loop.h#L16" title="The source on GitHub" aria-label="Source"></a>,
    which never returns.</li>
 </ol>
 <p>Each tick:</p>
@@ -6314,9 +6314,9 @@ It runs once:</p>
     Y --&gt; W["wait while the AI&lt;br/&gt;stop flag is set"]
     W --&gt; L</code></pre>
 <ul>
-<li><code>updateDamageRecoveryTime</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/script/update_damage_recovery_time.h#L32" title="The source on GitHub" aria-label="Source"></a>
+<li><code>updateDamageRecoveryTime</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/script/update_damage_recovery_time.h#L32" title="The source on GitHub" aria-label="Source"></a>
   updates her life (see <a href="#in-a-fight">In a fight</a>), then calls the script data system.</li>
-<li><code>updateScriptDataSystem</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/script/update_script_data_system.h#L25" title="The source on GitHub" aria-label="Source"></a>
+<li><code>updateScriptDataSystem</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/script/update_script_data_system.h#L25" title="The source on GitHub" aria-label="Source"></a>
   is the colossi's AI routine (see <a href="colossus.html">A colossus</a>). It runs the movement of her type, which for Agro is
   <code>updateHorseCtrlWork</code>, then the modes of her script data.</li>
 <li><code>setHorseAIStopFlag</code> holds her loop: while the flag is set, she only yields.</li>
@@ -6351,13 +6351,13 @@ he takes control of her. The game tests it both ways: <code>SCRConditionHorseRid
 <p>On each change of mode, the new mode's horse record sets how she moves: whether her movement runs, how she counts a
 target as reached, whether she may dash, her speed limits, whether she walks the last stretch, her top speed and
 whether she is semi-automatic.</p>
-<p><code>updateHorseCtrlWork</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/horse/horse_ctrl_work.h#L41" title="The source on GitHub" aria-label="Source"></a>
+<p><code>updateHorseCtrlWork</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/horse/horse_ctrl_work.h#L41" title="The source on GitHub" aria-label="Source"></a>
 steers her along her path work toward her target. It does not move her: it raises control keys, and her control
 table turns them into motions.</p>
 <ul>
 <li><strong>Two points ahead.</strong> She aims for a point on the line between them. A ray toward that point tests the horse
   collision group; if it hits, the aim moves toward the path line so her collision radius clears the obstacle.</li>
-<li><strong>The last point.</strong> <code>checkArcAngleThreshold</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/horse/check_arc_angle_threshold.h#L71" title="The source on GitHub" aria-label="Source"></a>
+<li><strong>The last point.</strong> <code>checkArcAngleThreshold</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/horse/check_arc_angle_threshold.h#L71" title="The source on GitHub" aria-label="Source"></a>
   measures the angle to it. Standing, she sets off (<code>SCRAccel</code>) when the turn would take less time than the trip.
   Otherwise, past 3 degrees, she turns (<code>SCRGoR</code>, <code>SCRGoL</code>). Inside the target's range she gets <code>SCRStop</code>.</li>
 <li><strong>Dash.</strong> With dash allowed, she also gets <code>SCRDash</code> while the target lies within half her turn limit
@@ -6378,7 +6378,7 @@ table turns them into motions.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>SCRFuncSetPlayerAttainForHorse</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/horse/scr_horse_conditions.h#L499" title="The source on GitHub" aria-label="Source"></a></td>
+<td><code>SCRFuncSetPlayerAttainForHorse</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/horse/scr_horse_conditions.h#L499" title="The source on GitHub" aria-label="Source"></a></td>
 <td>Sets her target: the nearest path point of a given type near the player when he stands on ground of a given kind, else the player himself.</td>
 </tr>
 <tr>
@@ -6417,7 +6417,7 @@ table turns them into motions.</p>
 </table>
 <p>What she does with them, when she follows, waits or wanders, is her script data, not C++.</p>
 <h2 id="the-whistle">The whistle<a class="headerlink" href="#the-whistle" title="Permanent link">&para;</a></h2>
-<p>The whistle is a motion of the player. Its start runs <code>SCRPlayerCallHorse</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/script/scr_chara_cmds.h#L304" title="The source on GitHub" aria-label="Source"></a>:
+<p>The whistle is a motion of the player. Its start runs <code>SCRPlayerCallHorse</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/script/scr_chara_cmds.h#L304" title="The source on GitHub" aria-label="Source"></a>:
 it sets the player's call flag (<code>PlayerWork.callHorse</code>) and, when Agro is in the world, turns the game camera toward
 her. Its end runs <code>SCRPlayerCallHorseEnd</code>, which ends the camera's interest and clears the flag.
 <code>IsHorseCalled_withFlgOff</code> reads the flag and clears it.</p>
@@ -6426,7 +6426,7 @@ mode graph test the player's call motion (<code>SCRConditionPlayerLastMotionShif
 <h2 id="mounting-and-dismounting">Mounting and dismounting<a class="headerlink" href="#mounting-and-dismounting" title="Permanent link">&para;</a></h2>
 <p>The mount is a row of the player's control table (data). Its motions call one of three functions, by what the
 player touched: <code>nico_ChangePlayerHorseRidingControlWithParentObj</code> (the horse under him),
-<code>nico_ChangePlayerHorseRidingControlWithVCol</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/horse/player_horse_riding_control.h#L249" title="The source on GitHub" aria-label="Source"></a>
+<code>nico_ChangePlayerHorseRidingControlWithVCol</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/horse/player_horse_riding_control.h#L249" title="The source on GitHub" aria-label="Source"></a>
 (his vertical probe) or <code>nico_ChangePlayerHorseRidingControlWithHCol</code> (his horizontal probe). Scripts can use
 <code>nico_ForceChangePlayerHorseRidingControl</code>, which takes the first object of the horse group. Each one:</p>
 <ol>
@@ -6435,13 +6435,13 @@ player touched: <code>nico_ChangePlayerHorseRidingControlWithParentObj</code> (t
 <li>Their motions start in sync, and the player's node is parented to her.</li>
 <li>The reins go to his left hand (<code>nico_setHorseRidingStatusForHorse</code>), and his riding flag is set.</li>
 </ol>
-<p><code>nico_ResetPlayerHorseRidingControl</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/horse/horse_bridle.h#L439" title="The source on GitHub" aria-label="Source"></a>
+<p><code>nico_ResetPlayerHorseRidingControl</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/horse/horse_bridle.h#L439" title="The source on GitHub" aria-label="Source"></a>
 undoes it: each controls itself again, the sync ends and the flag clears.
 <code>nico_ResetPlayerHorseRidingControlAndContinueMotionCurrentSpeed</code> does the same and keeps her running at her
 current speed.</p>
 <h2 id="gaits-and-the-kick">Gaits and the kick<a class="headerlink" href="#gaits-and-the-kick" title="Permanent link">&para;</a></h2>
-<p>Each tick the character control code, <code>processCharaCtrlMailAndMotion</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/character/charactrl_proc.h#L48" title="The source on GitHub" aria-label="Source"></a>,
-copies Agro's control input and hands it to her bypass function, <code>charaAIActionDecision</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/character/chara_aiaction_decision.h#L205" title="The source on GitHub" aria-label="Source"></a>.
+<p>Each tick the character control code, <code>processCharaCtrlMailAndMotion</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/manager/character/charactrl_proc.h#L48" title="The source on GitHub" aria-label="Source"></a>,
+copies Agro's control input and hands it to her bypass function, <code>charaAIActionDecision</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/character/chara_aiaction_decision.h#L205" title="The source on GitHub" aria-label="Source"></a>.
 It can add and clear keys and change the stick before her control table picks the next motion.</p>
 <pre class="mermaid"><code>flowchart TD
     P["processCharaCtrlMailAndMotion&lt;br/&gt;copies her input"] --&gt; D[charaAIActionDecision]
@@ -6615,9 +6615,9 @@ point the ray hits:</p>
 <ul>
 <li><strong>Standing, about to set off</strong> (the row picked is <code>SCRAccel</code> or a shift up): a steep surface within
   <code>stopColiLength</code>, 2, refuses the start. The kick and the stick's push are cleared and she gets <code>SCRStopR</code> or <code>SCRStopL</code>
-  (<code>checkTargetAngleThreshold</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/ai/check_target_angle_threshold.h#L33" title="The source on GitHub" aria-label="Source"></a>).
+  (<code>checkTargetAngleThreshold</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/ai/check_target_angle_threshold.h#L33" title="The source on GitHub" aria-label="Source"></a>).
   The side follows the wall unless the rider steers past <code>sidePlay</code>, and a side is kept for up to 2 seconds.</li>
-<li><strong>Walking or running</strong>, <code>checkDamageThresholdAngleWithRecheck</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/script/damage_threshold_angle.h#L218" title="The source on GitHub" aria-label="Source"></a>
+<li><strong>Walking or running</strong>, <code>checkDamageThresholdAngleWithRecheck</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/script/damage_threshold_angle.h#L218" title="The source on GitHub" aria-label="Source"></a>
   measures the wall with the gait's numbers (<code>checkDamageThresholdAngle</code>):<ul>
 <li>Closer than <code>forceStopLength</code> (<code>cliffForceStopLength</code> at a cliff), both 0.75, or pressed into a corner for 0.3 seconds at a
   walk or a run: a wall stop, <code>SCRHorseWallStopR</code> or <code>SCRHorseWallStopL</code>. The side is the turn she was making,
@@ -6638,11 +6638,11 @@ point the ray hits:</p>
 <ul>
 <li><strong>Is a colossus out?</strong> <code>SRCConditionHorseBossChackAll</code> is true while the boss group has an object.</li>
 <li><strong>Running from it.</strong> <code>SCRFuncHorseEscapeFromBoss</code> targets a point a given distance from her, straight away from the
-  colossus. <code>SCRFuncHorseEscapeFromBossMain</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/horse/horse.h#L134" title="The source on GitHub" aria-label="Source"></a>
+  colossus. <code>SCRFuncHorseEscapeFromBossMain</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/horse/horse.h#L134" title="The source on GitHub" aria-label="Source"></a>
   looks along the line from the colossus to the player: of the horses' path points between a minimum and
   a maximum distance from the colossus, inside a given angle of that line, it takes the one nearest the colossus. With
   none, it takes the point at the minimum distance on the line.</li>
-<li><strong>Riding beside it.</strong> <code>SCRFuncHorseBossCircumferenceMain</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/horse/horse.h#L597" title="The source on GitHub" aria-label="Source"></a>
+<li><strong>Riding beside it.</strong> <code>SCRFuncHorseBossCircumferenceMain</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/horse/horse.h#L597" title="The source on GitHub" aria-label="Source"></a>
   works in the colossus's own frame, scaled by its size. If the player is behind a given span of its body, the target
   is behind it; if ahead, ahead of it; else beside it, on the player's side, at the middle of the span. A height is
   added, and the target is locked.</li>
@@ -6768,7 +6768,7 @@ map: they are for you to find.</p>
 </table>
 <p>Seven of the white-tailed lizards' spots have two or three of them, but only one is out at a time: the next can come
 once the first is gone. All the others have one.</p>
-<p><code>updateSmallManager</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/ai/small_manager_update.h#L2000" title="The source on GitHub" aria-label="Source"></a>
+<p><code>updateSmallManager</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/ai/small_manager_update.h#L2000" title="The source on GitHub" aria-label="Source"></a>
 runs once a tick from the event-script loop (<code>execCallbackLoop</code>). Its centre is the player. While
 <code>opflowAdvertiseDemoStat</code> is 1 it is Agro, and while it is 2 the advertise kite.</p>
 <pre class="mermaid"><code>flowchart TD
@@ -6784,7 +6784,7 @@ runs once a tick from the event-script loop (<code>execCallbackLoop</code>). Its
 <ol>
 <li><strong>Spots.</strong> Each resident area object of the path group carries a point table. A point holds a position, a radius,
    a row of the creature table (<code>SH_SmallAnimalTypeDEFAULT</code>), how many to keep out, flag ids, a half height and a
-   load radius. Each row belongs to one of two pools. For each pool, <code>searchObjectsInRangeVU0</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/stage/stage_proximity_loader.h#L133" title="The source on GitHub" aria-label="Source"></a>
+   load radius. Each row belongs to one of two pools. For each pool, <code>searchObjectsInRangeVU0</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/stage/stage_proximity_loader.h#L133" title="The source on GitHub" aria-label="Source"></a>
    keeps the ten spots nearest the centre that are inside their load radius (150 when the spot gives none).</li>
 <li><strong>How many.</strong> A spot wants its count. A tracked row (the white-tailed lizards) wants one creature per flag id whose
    "gone" flag (<code>gexsFlagChk</code>) is clear, up to the count. A row can also be capped at the number of colossi
@@ -6812,7 +6812,7 @@ runs once a tick from the event-script loop (<code>execCallbackLoop</code>). Its
 <tbody>
 <tr>
 <td>Lizard</td>
-<td><code>nico_SmallLizardStart</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/wildlife/lizard.h#L425" title="The source on GitHub" aria-label="Source"></a></td>
+<td><code>nico_SmallLizardStart</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/wildlife/lizard.h#L425" title="The source on GitHub" aria-label="Source"></a></td>
 <td><code>updateEntityCollisionProbe</code></td>
 </tr>
 <tr>
@@ -6844,9 +6844,9 @@ runs once a tick from the event-script loop (<code>execCallbackLoop</code>). Its
 </table>
 <p>Which row uses which start is in the row's object definition, which is data.</p>
 <h3 id="lizards-and-the-turtle">Lizards and the turtle<a class="headerlink" href="#lizards-and-the-turtle" title="Permanent link">&para;</a></h3>
-<p><code>updateEntityCollisionProbe</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/ai/entity_collision_probe.h#L42" title="The source on GitHub" aria-label="Source"></a>
+<p><code>updateEntityCollisionProbe</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/ai/entity_collision_probe.h#L42" title="The source on GitHub" aria-label="Source"></a>
 skips the brain while the area under the creature is not loaded. When it comes back, it puts the creature on the
-ground below, or makes it fall. Each tick it runs <code>entityStateMachineDispatch</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/debug/entity_state_machine_dispatch.h#L224" title="The source on GitHub" aria-label="Source"></a>:</p>
+ground below, or makes it fall. Each tick it runs <code>entityStateMachineDispatch</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/debug/entity_state_machine_dispatch.h#L224" title="The source on GitHub" aria-label="Source"></a>:</p>
 <ul>
 <li><strong>The player near.</strong> Past 20 units it ignores him. On foot he scares it within 1 unit, within twice his speed, or
   within 3 units when he speeds up hard. A rider scares it within four times his speed, within 3 units, or within 10
@@ -6864,23 +6864,23 @@ ground below, or makes it fall. Each tick it runs <code>entityStateMachineDispat
 <p>The names the port gives these states are its own.</p>
 <h3 id="birds">Birds<a class="headerlink" href="#birds" title="Permanent link">&para;</a></h3>
 <p>A bird flies its path work from point to point. Each point's action names a mode: pass, circle, land, rest, and
-others (<code>Kite_JudgeModeEnter</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/ai/kite_state_machine.h#L44" title="The source on GitHub" aria-label="Source"></a>).
+others (<code>Kite_JudgeModeEnter</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/ai/kite_state_machine.h#L44" title="The source on GitHub" aria-label="Source"></a>).
 Birds fly as a flock: one leads, the others follow it. Their control modes are <code>KITE_TAKEOFF</code>, <code>KITE_FLY</code>,
 <code>KITE_SURFING</code>, <code>KITE_LANDING</code> and <code>KITE_DEATH</code>.</p>
 <ul>
 <li><strong>To the player.</strong> At a point marked for it, a leading bird comes to the player while he is inside its area and
-  moving faster than 8 (<code>Kite_JudgeEnterNearPlayer</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/ai/ik_positioning_with_quaternion.h#L17" title="The source on GitHub" aria-label="Source"></a>).
+  moving faster than 8 (<code>Kite_JudgeEnterNearPlayer</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/ai/ik_positioning_with_quaternion.h#L17" title="The source on GitHub" aria-label="Source"></a>).
   It flies near a rider going faster than 7 and leaves when he drops under 6 or leaves its area
   (<code>Kite_JudgeNearPlayerOnHorse</code>, <code>Kite_JudgeLeaveNearPlayerOnHorse</code>). On foot, the conditions are stricter
   (<code>Kite_JudgeNearPlayerOnFoot</code>).</li>
-<li><strong>Holding on.</strong> When the player is attached to a bird, <code>Kite_UpdateParentAndLeader</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/ai/kite_ai.h#L321" title="The source on GitHub" aria-label="Source"></a>
+<li><strong>Holding on.</strong> When the player is attached to a bird, <code>Kite_UpdateParentAndLeader</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/ai/kite_ai.h#L321" title="The source on GitHub" aria-label="Source"></a>
   locks its node, so the manager does not drop it while he holds on, even if its spot goes out of range.</li>
 </ul>
 <h3 id="fish-and-bats">Fish and bats<a class="headerlink" href="#fish-and-bats" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>Fish and catfish</strong> run <code>runFrameScriptLoop</code>. Each tick <code>namazuSelectMoveRequest</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/boss/poseidon.h#L592" title="The source on GitHub" aria-label="Source"></a>
+<li><strong>Fish and catfish</strong> run <code>runFrameScriptLoop</code>. Each tick <code>namazuSelectMoveRequest</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/boss/poseidon.h#L592" title="The source on GitHub" aria-label="Source"></a>
   picks the next move; an arrow (a bow or sound-bow hit) or, when its data allows, an impact, hurts it.</li>
-<li><strong>Bats</strong> fly as a flock. <code>SmallBat_UpdateLeader</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/wildlife/small_bat.h#L210" title="The source on GitHub" aria-label="Source"></a>
+<li><strong>Bats</strong> fly as a flock. <code>SmallBat_UpdateLeader</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/wildlife/small_bat.h#L210" title="The source on GitHub" aria-label="Source"></a>
   makes the first unhurt bat of the group the leader; the leader holds the flight path and the others follow it.</li>
 </ul>
 <div class="admonition note">
@@ -6890,7 +6890,7 @@ script data system (the bird type), which colossi use, next to Agro's horse type
 </div>
 <h2 id="what-the-player-gets">What the player gets<a class="headerlink" href="#what-the-player-gets" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Tails.</strong> The player picks up a landed tail and eats it. <code>handleFruitTailReward</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/player/player_control.h#L501" title="The source on GitHub" aria-label="Source"></a>
+<li><strong>Tails.</strong> The player picks up a landed tail and eats it. <code>handleFruitTailReward</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/player/player_control.h#L501" title="The source on GitHub" aria-label="Source"></a>
   reads four numbers from the tail's own data: maximum life, maximum grip, life and grip to add. A maximum life under
   100 is raised to 100. Fruit gives its reward through the same function. What each tail gives is data.</li>
 <li><strong>The tail is remembered.</strong> Eating a tracked lizard's tail sets its spot's tail flag (<code>tailsFlagSet</code>) and stamps the
@@ -6905,7 +6905,7 @@ script data system (the bird type), which colossi use, next to Agro's horse type
 <p>For how grip works, see <a href="climbing.html">Climbing</a>.</p>
 <h2 id="agro-and-the-animals">Agro and the animals<a class="headerlink" href="#agro-and-the-animals" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Interests.</strong> <code>updateInterestWork</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/horse/scr_horse_conditions.h#L52" title="The source on GitHub" aria-label="Source"></a>
+<li><strong>Interests.</strong> <code>updateInterestWork</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/gamecore/horse/scr_horse_conditions.h#L52" title="The source on GitHub" aria-label="Source"></a>
   runs while her script calls <code>SCRFuncHorseInterestMain</code>. Her path data can hold interest points, each with a radius,
   a duration, a cooldown and a key. With no interest, she looks for a point she perceives (<code>perceptionExec</code>), with the
   largest radius, that is not cooling down. If a small animal's interest record (<code>SCRInterest_SMALLANIMAL</code>) has a

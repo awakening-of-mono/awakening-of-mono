@@ -5994,7 +5994,7 @@
 
 
 <h1 id="one-frame">One frame<a class="headerlink" href="#one-frame" title="Permanent link">&para;</a></h1>
-<p>The game's main loop is in <code>main</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/main.cpp" title="The source on GitHub" aria-label="Source"></a>.
+<p>The game's main loop is in <code>main</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/main.cpp" title="The source on GitHub" aria-label="Source"></a>.
 Each time round it reads the window's events, then runs one or more <strong>passes</strong>. A pass is one tick of the game:
 everything the console did in one video field.</p>
 <h2 id="a-pass">A pass<a class="headerlink" href="#a-pass" title="Permanent link">&para;</a></h2>
@@ -6024,19 +6024,19 @@ everything the console did in one video field.</p>
 <td>Reads the controllers for this tick.</td>
 </tr>
 <tr>
-<td><code>frameBegin</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/runtime.h" title="The source on GitHub" aria-label="Source"></a></td>
+<td><code>frameBegin</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/runtime.h" title="The source on GitHub" aria-label="Source"></a></td>
 <td>Starts the host frame: the renderer's views and the debug and mod windows. On the console this work has no equivalent.</td>
 </tr>
 <tr>
-<td><code>gamecoreTick</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/runtime.h" title="The source on GitHub" aria-label="Source"></a></td>
+<td><code>gamecoreTick</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/runtime.h" title="The source on GitHub" aria-label="Source"></a></td>
 <td>The console's main loop body: runs the game for one tick (below).</td>
 </tr>
 <tr>
-<td><code>modsTick</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/kernel/platform/mod_lua_backend.cpp" title="The source on GitHub" aria-label="Source"></a></td>
+<td><code>modsTick</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/kernel/platform/mod_lua_backend.cpp" title="The source on GitHub" aria-label="Source"></a></td>
 <td>Runs each enabled mod's <code>on_tick</code>, after the game's own tick.</td>
 </tr>
 <tr>
-<td><code>frameEnd</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/runtime.h" title="The source on GitHub" aria-label="Source"></a></td>
+<td><code>frameEnd</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/runtime.h" title="The source on GitHub" aria-label="Source"></a></td>
 <td>Closes the host frame.</td>
 </tr>
 <tr>
@@ -6056,12 +6056,12 @@ everything the console did in one video field.</p>
     E --&gt; F["garbage collector&lt;br/&gt;if time is left"]
     F --&gt; G["iFinish&lt;br/&gt;frame counters"]</code></pre>
 <ul>
-<li><code>iStart</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/kernel/thread/gp_frame.h#L32" title="The source on GitHub" aria-label="Source"></a>
+<li><code>iStart</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/kernel/thread/gp_frame.h#L32" title="The source on GitHub" aria-label="Source"></a>
   calls the frame-start hook the game installed.</li>
-<li><code>execScript</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/nico/exec_script.h#L14" title="The source on GitHub" aria-label="Source"></a>
+<li><code>execScript</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/manager/nico/exec_script.h#L14" title="The source on GitHub" aria-label="Source"></a>
   walks the 16 groups of script objects (<code>execScriptGroupThreads</code>) and runs each object's thread. A thread is a
   fiber here: it runs until it yields, then the walk moves on to the next object.</li>
-<li><code>adpcmSchedulerTask</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/audio/adpcm_channel_control.h#L346" title="The source on GitHub" aria-label="Source"></a>
+<li><code>adpcmSchedulerTask</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/manager/audio/adpcm_channel_control.h#L346" title="The source on GitHub" aria-label="Source"></a>
   runs the music and ambience and moves the sound streams along (see <a href="sound.html">Sound and music</a>). <code>adpcmMgrInit</code>
   stores it in a KERNEL cell, <code>schedAdpcmFunc</code>, and the loop calls it from there right after <code>execScript</code>.</li>
 <li>The iScheduler task table holds up to three tasks; in this game only the sheet servicer (file loading) is
@@ -6070,7 +6070,7 @@ everything the console did in one video field.</p>
 </ul>
 <h2 id="fixed-step-simulation-smooth-display">Fixed-step simulation, smooth display<a class="headerlink" href="#fixed-step-simulation-smooth-display" title="Permanent link">&para;</a></h2>
 <p>The game always advances in whole fields: 1/50 s or 1/59.94 s, as on the console. With the frame rate set to
-<em>Match Screen</em> or <em>Unlimited</em>, <code>displayPacedFieldsDue</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/runtime.h" title="The source on GitHub" aria-label="Source"></a>
+<em>Match Screen</em> or <em>Unlimited</em>, <code>displayPacedFieldsDue</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/runtime.h" title="The source on GitHub" aria-label="Source"></a>
 counts how many fields have passed since the last pass, from a clock that runs at the console's field rate:</p>
 <ul>
 <li><strong>none</strong>: the display is faster than the game. <code>presentAgain</code> draws the last tick again, with the camera, the objects

@@ -6039,7 +6039,7 @@
 
 <h1 id="game-data">Game data<a class="headerlink" href="#game-data" title="Permanent link">&para;</a></h1>
 <p>The game reads its data from one archive on the disc, <code>NICO.DAT</code>. The code has its name
-in <code>IosGetMergeDataFileName</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/kernel/io/ios_get_merge_data_file_name.h#L14" title="The source on GitHub" aria-label="Source"></a>,
+in <code>IosGetMergeDataFileName</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/kernel/io/ios_get_merge_data_file_name.h#L14" title="The source on GitHub" aria-label="Source"></a>,
 and <code>sheetFsInit</code> opens it as a stream and reads its index tables. The game then loads it in <strong>segments</strong> (the
 stages of <a href="stages.html">Stages</a> are segments), each made of <strong>sheets</strong>: typed tables of records the code finds by
 name.</p>
@@ -6059,7 +6059,7 @@ name.</p>
 <p>Each type of sheet carries the function that loads its entries; the port reaches them through
 <code>aomcc_sheet_execEntryLoadCallback</code> in <code>link/bridges/sheet_seams.h</code>. The loaders for models, textures,
 collision and shadows are in
-<code>load_cd_files.h</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/asset/load_cd_files.h#L55" title="The source on GitHub" aria-label="Source"></a>.</p>
+<code>load_cd_files.h</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/manager/asset/load_cd_files.h#L55" title="The source on GitHub" aria-label="Source"></a>.</p>
 <table>
 <thead>
 <tr>
@@ -6134,7 +6134,7 @@ more of the world than the land around Wander.</p>
 </figcaption>
 </figure>
 <p>KERNEL starts first and takes the rest of memory as one <strong>heap</strong> (<code>iosInitMallocSystem</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/kernel/memory/heap_partition.h" title="The source on GitHub" aria-label="Source"></a>). It cuts a large piece off its start for the
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/bdd5a7f1bd18cf9456c74c4ede274501fea545e2/src/kernel/memory/heap_partition.h" title="The source on GitHub" aria-label="Source"></a>). It cuts a large piece off its start for the
 files that come and go with the land: models, textures, collision, skeletons and the pieces of terrain. The code calls
 it the garbage partition, because the <a href="tick.html">garbage collector</a> slides its blocks together when gaps open between
 them. The other parts of the game's code, MANAGER and GAMECORE, are loaded into the heap like any other block, beside
