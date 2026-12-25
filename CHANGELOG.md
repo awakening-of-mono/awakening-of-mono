@@ -6,11 +6,18 @@ Each release has one section here. Its text becomes the release notes. Versions 
 
 ## [Unreleased]
 
+### Enhancements
+
+- Updates from inside the game: the title menu says when there is a new version, shows what's new, and downloads and installs it when you choose to. The game asks GitHub once at each start; **Check for Updates** in Options turns that off. [What it sends](PRIVACY.md)
 - Back on the title screen's main list asks whether to exit the game
+
+### Fixes
+
 - Android: fixed the black screen after choosing the game file or returning to the game, and a valid copy refused on newer Android versions
 - Controllers in XInput mode (ROG Ally, GameSir, 8BitDo and others) work on Windows, and a button that Steam also sends as a key counts once in menus
 - Trees no longer flicker between the original and the replaced leaves with a texture pack
 - Vulkan: fixed undrawn or missing pictures that could show as flicker, mainly on screens above 60 Hz
+- Touch and mouse: on screens faster than 60 Hz, a tap or click in a menu is no longer lost
 
 ## [1.0.0] - 2026-12-25
 

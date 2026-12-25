@@ -50,5 +50,9 @@ ZipStatus zipList(const ZipSource& zip, const std::function<bool(const std::stri
 ZipStatus zipUnpackEntry(const ZipSource& zip, const ZipEntry& e,
                          const std::function<bool(const void* data, std::size_t n)>& write);
 
+// A .gz file of one member, checked against its own size and CRC-32.
+ZipStatus gzipUnpack(const ZipSource& gz, std::uint64_t maxUnpacked,
+                     const std::function<bool(const void* data, std::size_t n)>& write);
+
 }  // namespace platform
 }  // namespace kernel

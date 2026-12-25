@@ -69,6 +69,7 @@
 #include "kernel/platform/mod_interface_backend.h"
 #endif
 #include "kernel/platform/mod_launch_backend.h"
+#include "kernel/platform/update_restart_backend.h"
 #include "kernel/debug/crash_report_info_backend.h"
 #if AOM_DEBUG_TOOLS
 #include "debug/ui/player_cheats.h"    // F1 Player cheats: needs the gamecore accessors above
@@ -205,13 +206,17 @@ int main(int argc, char* argv[]) {
             return kernel::disc_import::selfTest(argv[i + 1], argv[i + 2]);
     }
     if (listOnly) {
+        // The updater of an older version runs this one with --list before it installs it (tryProgram): it must go on
+        // ending here with 0, without a window, a file or the game's data.
         aom::dbg::printWarpBossLists();
         return 0;
     }
+    kernel::platform::update::boot();
     gamecore::crashUi::scriptedRun() = exitFrames != 0 || screenshotPath || startStage || skipBoot || bossArg ||
                                        warpArg || cutsceneFast || cutsceneSnap;
     kernel::debug::crashReportsPeekLastRun();
     gamecore::crashReportAtStart();
+    gamecore::updateCheckAtStart();
     kernel::platform::modsRecoverAfterCrash();
     // AOM_NET_SELFTEST=1: the online network layer's self-test (net_selftest_backend.h), then the usual start.
     if (const char* v = kernel::platform::setting("AOM_NET_SELFTEST"); v && std::strcmp(v, "1") == 0) {
@@ -587,6 +592,7 @@ int main(int argc, char* argv[]) {
         runtime::photoModeFrame();
         const int frozenPasses = runtime::freezeFrame();
         if (frozenPasses == 0) {
+            kernel::platform::hostMenuMouse().unread = false;
             aom::dbg::frozenFrameShot();
             if (kernel::platform::photoCamera().on)
                 runtime::presentPhotoFrame();
@@ -601,6 +607,7 @@ int main(int argc, char* argv[]) {
             aom::dbg::frameTimingEndFrame(static_cast<uint32_t>(frameNo));
             continue;
         }
+        kernel::platform::hostMenuMouse().unread = false;
         // A first pass that draws nothing reads nothing either.
         if (passesDue <= 1 || !runtime::quietPassDropsDraws())
             runtime::restoreHeldTickPicture();
@@ -669,7 +676,7 @@ int main(int argc, char* argv[]) {
             ++frameNo;
             if (exitFrames && frameNo >= static_cast<uint64_t>(exitFrames))
                 running = false;
-            if (kernel::platform::modsRestartRequested())
+            if (kernel::platform::modsRestartRequested() || kernel::platform::update::restartRequested())
                 running = false;
         }
         runtime::setQuietPass(false);
@@ -694,6 +701,7 @@ int main(int argc, char* argv[]) {
 #ifdef __ANDROID__
     kernel::platform::androidShellWriteProfile();
 #endif
+    kernel::platform::update::shutdown();
     kernel::platform::modsShutdown();
     kernel::platform::HostWindowBackend::get().saveGeometry();
     kernel::photo_save::finish();
@@ -706,7 +714,9 @@ int main(int argc, char* argv[]) {
 #if defined(__ANDROID__) && AOM_ANDROID_APK
     kernel::platform::androidMarkCleanExit();
 #endif
-    const int rc = kernel::platform::modsRestartRequested() ? kernel::platform::modsRestart(argv) : 0;
+    const int rc = kernel::platform::update::restartRequested() ? kernel::platform::updateRestart(argv)
+                   : kernel::platform::modsRestartRequested()   ? kernel::platform::modsRestart(argv)
+                                                                : 0;
 #ifndef __ANDROID__  // there the process ends in _exit anyway
     if (kernel::platform::detachedWorkers() > 0) {
         kernel::debug::noteRunEnded();

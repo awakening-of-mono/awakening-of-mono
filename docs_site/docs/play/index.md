@@ -22,4 +22,5 @@ There is no published release yet. Until there is, the game is built from source
 - [Touch controls](touch-controls.md): playing on a phone or tablet without a controller.
 - [Mods](mods.md): installing and managing mods.
 - [Saves and settings](saves.md): where the game keeps what it remembers.
+- [Updating](updating.md): how the game finds and installs a new version.
 - [Crash reports](crash-reports.md): what happens after a crash, and how to report a problem.

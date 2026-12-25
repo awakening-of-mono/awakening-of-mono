@@ -6,8 +6,8 @@
 # instead (Run workflow), it only builds test packages: nothing is signed with the release key and nothing is published.
 # Everything after publish is here, not in a workflow of its own, because a release made with GITHUB_TOKEN starts none.
 #
-# Repository secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, SITE_WORKFLOW_TOKEN, MEDIA_DEPLOY_KEY (only while
-# the media repository is private). Repository variables: ANDROID_CERT_SHA256, AOM_DOCS_DEPLOY. Secrets of the environment
+# Repository secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, UPDATE_SIGNING_KEY (.github/scripts/update_key.py
+# makes it), SITE_WORKFLOW_TOKEN, MEDIA_DEPLOY_KEY (only while the media repository is private). Repository variables: ANDROID_CERT_SHA256, AOM_DOCS_DEPLOY. Secrets of the environment
 # "announcements": DISCORD_WEBHOOK_URL, REDDIT_ENDPOINT_URL, REDDIT_ENDPOINT_TOKEN.
 name: Release
 
@@ -48,6 +48,16 @@ jobs:
         id: check
         if: github.event_name == 'push'
         run: python3 .github/scripts/release_text.py check --tag "$GITHUB_REF_NAME"
+
+      # Only whether the secret is there: its value goes to the signing step alone. If it turns out to be another key,
+      # publish stops before anything is public; correct the secret and run the failed job again, without new builds.
+      - name: Check that the update can be signed
+        if: github.event_name == 'push'
+        env:
+          HAS_KEY: ${{ secrets.UPDATE_SIGNING_KEY != '' }}
+        run: |
+          python3 .github/scripts/update_manifest.py check-keys
+          [ "$HAS_KEY" = true ] || { echo "::error::Set the secret UPDATE_SIGNING_KEY: the private key that signs the updates"; exit 1; }
 
       - name: Write the release notes
         if: github.event_name == 'push'
@@ -243,6 +253,14 @@ jobs:
           echo "draft=${state:-false}" >>"$GITHUB_OUTPUT"
           [ "$state" != false ] || echo "::notice::$TAG is published already; its files stay as they are"
 
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.state.outputs.published == 'false'
+        with:
+          sparse-checkout: |
+            .github/scripts
+            src/kernel/platform
+          persist-credentials: false
+
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: steps.state.outputs.published == 'false'
         with:
@@ -267,6 +285,22 @@ jobs:
           sha256sum -- * >../SHA256SUMS.txt
           mv ../SHA256SUMS.txt .
           cat SHA256SUMS.txt
+
+      # What the game's updater reads. After the checksums, whose list stays the players' downloads only.
+      - name: Update manifest
+        if: steps.state.outputs.published == 'false'
+        run: python3 .github/scripts/update_manifest.py write --tag "$TAG" --files files
+
+      - name: Sign the update manifest
+        if: steps.state.outputs.published == 'false'
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: python3 .github/scripts/update_manifest.py sign --files files
+
+      # Against the public keys that the released game holds.
+      - name: Verify the update manifest
+        if: steps.state.outputs.published == 'false'
+        run: python3 .github/scripts/update_manifest.py verify --files files
 
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         if: steps.state.outputs.published == 'false'

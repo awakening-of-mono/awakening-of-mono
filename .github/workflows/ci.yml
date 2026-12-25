@@ -91,6 +91,7 @@ jobs:
         run: |
           node --test .github/scripts/issue_reports.test.js
           python .github/scripts/release_test.py
+          python .github/scripts/update_test.py
 
       - name: Lint the workflows
         if: ${{ !cancelled() }}
@@ -155,7 +156,7 @@ jobs:
       - name: Build the game and the tests
         run: >-
           cmake --build build --config RelWithDebInfo --target awakening_of_mono
-          test_crash_report test_gif_interp test_issue_url test_vu0_simd
+          test_crash_report test_gif_interp test_issue_url test_menu_mouse test_update test_update_release test_vu0_simd
 
       # Needs bgfx's source, which the configure step downloaded.
       - name: Compiled shaders match their source
@@ -168,9 +169,17 @@ jobs:
           mkdir -p "$HOME/crash_report_test"
           "$bin/test_crash_report.exe" "$HOME/crash_report_test"
           "$bin/test_gif_interp.exe"
+          "$bin/test_menu_mouse.exe"
           "$bin/test_vu0_simd.exe" --random 10000000
           "$bin/test_issue_url.exe"
           AOM_TEST_ISSUE_URL="$bin/test_issue_url.exe" node --test tests/issue_url_roundtrip.test.js
+
+      - name: Updater against a server on this machine
+        timeout-minutes: 10
+        run: |
+          bin=build/RelWithDebInfo
+          openssl version
+          python tests/update_test.py "$bin/test_update.exe" "$bin/test_update_release.exe"
 
   linux:
     name: Linux
@@ -199,16 +208,24 @@ jobs:
       - name: Build the game and the tests
         run: >-
           bash tools/package_linux.sh build "$HOME/aom_rootfs" "$GITHUB_WORKSPACE" "$HOME/aom_build" 4
-          awakening_of_mono test_crash_report test_gif_interp test_issue_url test_vu0_simd
+          awakening_of_mono test_crash_report test_gif_interp test_issue_url test_menu_mouse test_update test_update_release test_vu0_simd
 
       - name: Tests without a disc
         run: |
           cd "$HOME/aom_build"
           mkdir -p crash_report_test
-          for test in "test_crash_report crash_report_test" test_gif_interp "test_vu0_simd --random 10000000" test_issue_url; do
+          for test in "test_crash_report crash_report_test" test_gif_interp test_menu_mouse "test_vu0_simd --random 10000000" test_issue_url; do
             read -ra command <<<"$test"
             bash "$GITHUB_WORKSPACE/tools/package_linux.sh" run "$HOME/aom_rootfs" "$HOME/aom_build" -- "./${command[0]}" "${command[@]:1}"
           done
+
+      # Outside the build folder's system: as root in there, no folder is read-only.
+      - name: Updater against a server on this machine
+        timeout-minutes: 10
+        run: |
+          cd "$HOME/aom_build"
+          openssl version
+          python3 "$GITHUB_WORKSPACE/tests/update_test.py" ./test_update ./test_update_release
 
   # As in release.yml, with a debug key: the libraries' sources come from a Windows configure, the packing step uses Java.
   android:

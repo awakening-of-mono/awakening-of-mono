@@ -18,7 +18,10 @@ import sys
 REPO = os.environ.get('GITHUB_REPOSITORY') or 'awakening-of-mono/awakening-of-mono'
 CHANGELOG = os.environ.get('AOM_CHANGELOG', 'CHANGELOG.md')
 API_FILE = 'src/kernel/platform/mod_lua_backend.h'
-TAG = re.compile(r'v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?')
+NUMBER = r'(?:0|[1-9][0-9]*)'
+PART = r'(?:%s|[0-9]*[A-Za-z-][0-9A-Za-z-]*)' % NUMBER
+# Strict SemVer, as the game's updater reads it, without build metadata.
+TAG = re.compile(r'v{0}\.{0}\.{0}(-{1}(?:\.{1})*)?'.format(NUMBER, PART))
 DISCORD_LIMIT = 2000
 REDDIT_TITLE_LIMIT = 300
 NEEDS = 'You need your own copy of the European PlayStation 2 disc (SCES-53326). The game is not included.'
@@ -37,7 +40,7 @@ def parse_tag(tag):
     m = TAG.fullmatch(tag)
     if not m:
         raise Refused('%s is not a version tag such as v1.2.3 or v1.2.3-rc.1' % tag)
-    return tag[1:], bool(m.group(4))
+    return tag[1:], bool(m.group(1))
 
 
 def section(text, version, prerelease):

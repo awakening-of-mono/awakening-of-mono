@@ -50,6 +50,13 @@ inline bool problemReportIsOpen();                                       // same
 inline void problemReportInput(const ::manager::menuui::MenuInput& in);  // same
 inline void problemReportDraw(const ::manager::menuui::DrawCtx& c);      // same
 
+inline bool updatesOn();                                                 // ui/update_ui_backend.h
+inline void updateOptionsOpen();                                         // same
+inline void updateOptionsClose();                                        // same
+inline bool updateOptionsIsOpen();                                       // same
+inline void updateOptionsInput(const ::manager::menuui::MenuInput& in);  // same
+inline void updateOptionsDraw(const ::manager::menuui::DrawCtx& c);      // same
+
 namespace optionsUi {
 
 namespace mui = ::manager::menuui;
@@ -823,6 +830,22 @@ inline std::vector<Entry>& entries() {
         }
         pcExtra("title_crash_reports", "crash_reports", 0, kRowsPerPage + 3, "desc_crash_reports", "line_crash_reports",
                 "line_crash_reports");
+        if (updatesOn()) {
+            pcExtra("title_check_updates", "check_updates", 1, kRowsPerPage + 3, "desc_check_updates",
+                    "line_check_updates_off", "line_check_updates_on");
+            pcExtra("title_prerelease_updates", "prerelease_updates", 1, kRowsPerPage + 4, "desc_prerelease_updates",
+                    "line_prerelease_updates_off", "line_prerelease_updates_on");
+            v.back().def = 0;
+            Entry e;
+            e.name = "title_check_now";
+            e.kind = Kind::Sub;
+            e.tab = 0, e.col = 1, e.row = kRowsPerPage + 5;
+            // From the pause menu the restart would end the game unsaved.
+            e.enabledFn = [] { return titleMenuOpen() != 0; };
+            e.dimLine = "line_check_now_title";
+            e.desc = "desc_check_now";
+            add(e);
+        }
         {
             Entry e;
             e.name = "title_mods";
@@ -1728,6 +1751,7 @@ public:
         input_.poll(true);
         reportHeld_ = removeHeld_ = true;
         problemReportClose();
+        updateOptionsClose();
         if (tab_ == kTabControlsP2 && !coopTabs())
             tab_ = 1;
         for (int t = 0; t < kTabs; ++t)
@@ -1753,6 +1777,8 @@ public:
             captureInput();
         else if (problemReportIsOpen())
             problemReportInput(in);
+        else if (updateOptionsIsOpen())
+            updateOptionsInput(in);
         else if (popup_.isOpen())
             popup_.update(in);
         else if (texturePacks_.active())
@@ -1939,6 +1965,13 @@ private:
         if (e->kind == Kind::Sub && std::strcmp(e->name, "title_mods") == 0) {
             // The pause menu's Options too: its restart would end the game unsaved, so the page never asks here.
             modsPageOpen(nullptr, false);
+            return;
+        }
+        if (e->kind == Kind::Sub && std::strcmp(e->name, "title_check_now") == 0) {
+            if (enabled(*e))
+                updateOptionsOpen();
+            else
+                entered_ = true;
             return;
         }
         if (e->kind == Kind::Sub && std::strcmp(e->name, "title_touch_layout") == 0) {
@@ -2553,6 +2586,10 @@ private:
         }
         if (problemReportIsOpen()) {
             problemReportDraw(c);
+            return;
+        }
+        if (updateOptionsIsOpen()) {
+            updateOptionsDraw(c);
             return;
         }
         if (bindings_)

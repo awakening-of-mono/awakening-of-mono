@@ -340,12 +340,57 @@ public class AomActivity extends SDLActivity {
                                       c.getSafeInsetBottom()};
     }
 
+    static Activity current() {
+        return mSingleton;
+    }
+
+    // From the updater's native thread (update_backend.cpp, update_http_backend.cpp): see Updater.
+    public static Updater.Transfer updateOpen(String url, String agent, int connectMs, int readMs, int redirects) {
+        return Updater.open(url, agent, connectMs, readMs, redirects);
+    }
+
+    public static int updateAllowed() {
+        final Activity a = mSingleton;
+        return a == null ? Updater.FAILED : Updater.allowed(a);
+    }
+
+    public static int updateAskPermission() {
+        final Activity a = mSingleton;
+        return a == null ? Updater.FAILED : Updater.askPermission(a);
+    }
+
+    public static int updatePermission() {
+        return Updater.sPermission;
+    }
+
+    public static int updateInstall(String path) {
+        final Activity a = mSingleton;
+        return a == null ? Updater.FAILED : Updater.install(a, path);
+    }
+
+    public static int updateInstalled() {
+        return Updater.installed();
+    }
+
+    public static int updateAbandon() {
+        final Activity a = mSingleton;
+        if (a != null)
+            Updater.abandon(a);
+        return Updater.DONE;
+    }
+
     private static void finishPick(int fd) {
         synchronized (sPickLock) {
             sPickFd = fd;
             sPickDone = true;
             sPickLock.notifyAll();
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        Updater.resumed(this);
     }
 
     @Override

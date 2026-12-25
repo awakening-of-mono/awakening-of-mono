@@ -119,7 +119,7 @@ if f"Awakening of Mono v{ver}\0".encode() not in open(f"{bin_dir}/{exe}", "rb").
 # Part of Windows 10 and newer.
 SYSTEM = re.compile(
     r"(api-ms-win-.*|advapi32|bcrypt|comdlg32|dbghelp|gdi32|imm32|iphlpapi|kernel32|ole32|oleaut32|setupapi|shell32"
-    r"|shlwapi|ucrtbase|user32|version|winmm|ws2_32)\.dll$", re.I)
+    r"|shlwapi|ucrtbase|user32|version|winhttp|winmm|ws2_32)\.dll$", re.I)
 # Installed by the Visual C++ v14 Redistributable (which has no debug DLL, such as msvcp140d).
 RUNTIME = re.compile(r"(concrt|msvcp|vccorlib|vcruntime)140(_\w+)?\.dll$", re.I)
 files = {exe: f"{bin_dir}/{exe}"}

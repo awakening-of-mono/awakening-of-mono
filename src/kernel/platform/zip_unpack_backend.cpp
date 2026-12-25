@@ -204,6 +204,51 @@ bool zip64Fields(const unsigned char* extra, std::size_t n, ZipEntry& e) {
     return false;
 }
 
+// What a file unpacks to, counted against the size it may have.
+struct Out {
+    const std::function<bool(const void* data, std::size_t n)>& write;
+    std::uint64_t limit = 0, made = 0;
+    std::uint32_t crc = 0;
+    bool give(const unsigned char* d, std::size_t n) {
+        made += n;
+        crc = crcUpdate(crc, d, n);
+        return n == 0 || write(d, n);
+    }
+};
+
+// One deflate stream inside the `left` bytes at `at`; `left` ends as the bytes after the stream.
+ZipStatus inflate(const ZipSource& zip, std::uint64_t at, std::uint64_t& left, Out& o) {
+    std::vector<unsigned char> in(kInBuffer), ring(kWindow);
+    const auto inflater = std::make_unique<tinfl_decompressor>();
+    tinfl_init(inflater.get());
+    for (std::size_t outAt = 0, pos = 0, have = 0;;) {
+        if (pos == have) {
+            have = static_cast<std::size_t>(std::min<std::uint64_t>(in.size(), left));
+            pos = 0;
+            if (have != 0 && !readAt(zip, at, in.data(), have))
+                return ZipStatus::Unreadable;
+            at += have;
+            left -= have;
+        }
+        std::size_t used = have - pos, got = kWindow - outAt;
+        const tinfl_status st =
+            tinfl_decompress(inflater.get(), in.data() + pos, &used, ring.data(), ring.data() + outAt, &got,
+                             left != 0 ? static_cast<mz_uint32>(TINFL_FLAG_HAS_MORE_INPUT) : 0u);
+        pos += used;
+        if (got > o.limit - o.made)
+            return ZipStatus::Damaged;
+        if (!o.give(ring.data() + outAt, got))
+            return ZipStatus::Stopped;
+        outAt = (outAt + got) & (kWindow - 1);
+        if (st == TINFL_STATUS_DONE) {
+            left += have - pos;
+            return ZipStatus::Ok;
+        }
+        if (st < TINFL_STATUS_DONE || (st == TINFL_STATUS_NEEDS_MORE_INPUT && left == 0))
+            return ZipStatus::Damaged;
+    }
+}
+
 }  // namespace
 
 bool zipSeekable(std::FILE* f) {
@@ -297,57 +342,59 @@ ZipStatus zipUnpackEntry(const ZipSource& zip, const ZipEntry& e,
         return ZipStatus::Unreadable;
     if (u32(h) != kLocalSig)
         return ZipStatus::Damaged;
-    std::uint64_t at = e.local + 30 + u16(h + 26) + u16(h + 28), left = e.packed, made = 0;
+    std::uint64_t at = e.local + 30 + u16(h + 26) + u16(h + 28), left = e.packed;
     if (at > zip.size || left > zip.size - at || (e.method == 0 && e.packed != e.unpacked))
         return ZipStatus::Damaged;
-    std::vector<unsigned char> in(kInBuffer);
-    std::uint32_t crc = 0;
-    auto give = [&](const unsigned char* d, std::size_t n) {
-        made += n;
-        crc = crcUpdate(crc, d, n);
-        return n == 0 || write(d, n);
-    };
-    std::size_t have = 0, pos = 0;
-    auto refill = [&] {
-        have = static_cast<std::size_t>(std::min<std::uint64_t>(in.size(), left));
-        pos = 0;
-        if (have != 0 && !readAt(zip, at, in.data(), have))
-            return false;
-        at += have;
-        left -= have;
-        return true;
-    };
+    Out o{write, e.unpacked};
     if (e.method == 0) {
+        std::vector<unsigned char> in(kInBuffer);
         while (left != 0) {
-            if (!refill())
+            const std::size_t have = static_cast<std::size_t>(std::min<std::uint64_t>(in.size(), left));
+            if (!readAt(zip, at, in.data(), have))
                 return ZipStatus::Unreadable;
-            if (!give(in.data(), have))
+            at += have;
+            left -= have;
+            if (!o.give(in.data(), have))
                 return ZipStatus::Stopped;
         }
-        return crc == e.crc ? ZipStatus::Ok : ZipStatus::Damaged;
+    } else if (const ZipStatus s = inflate(zip, at, left, o); s != ZipStatus::Ok) {
+        return s;
     }
-    std::vector<unsigned char> ring(kWindow);
-    const auto inflater = std::make_unique<tinfl_decompressor>();
-    tinfl_init(inflater.get());
-    for (std::size_t outAt = 0;;) {
-        if (pos == have && !refill())
-            return ZipStatus::Unreadable;
-        std::size_t used = have - pos, got = kWindow - outAt;
-        const tinfl_status st =
-            tinfl_decompress(inflater.get(), in.data() + pos, &used, ring.data(), ring.data() + outAt, &got,
-                             left != 0 ? static_cast<mz_uint32>(TINFL_FLAG_HAS_MORE_INPUT) : 0u);
-        pos += used;
-        if (got > e.unpacked - made)
+    return o.made == e.unpacked && o.crc == e.crc ? ZipStatus::Ok : ZipStatus::Damaged;
+}
+
+ZipStatus gzipUnpack(const ZipSource& gz, std::uint64_t maxUnpacked,
+                     const std::function<bool(const void* data, std::size_t n)>& write) {
+    unsigned char h[10], end[8];
+    if (!gz.read || !readAt(gz, 0, h, 10))
+        return ZipStatus::Unreadable;
+    if (h[0] != 0x1F || h[1] != 0x8B)
+        return ZipStatus::NotZip;
+    if (h[2] != 8 || (h[3] & 0xE0u) != 0)
+        return ZipStatus::Damaged;
+    std::uint64_t at = 10;
+    if ((h[3] & 4u) != 0) {  // extra field
+        if (!readAt(gz, at, h, 2))
             return ZipStatus::Damaged;
-        if (!give(ring.data() + outAt, got))
-            return ZipStatus::Stopped;
-        outAt = (outAt + got) & (kWindow - 1);
-        if (st == TINFL_STATUS_DONE)
-            break;
-        if (st < TINFL_STATUS_DONE || (st == TINFL_STATUS_NEEDS_MORE_INPUT && left == 0))
-            return ZipStatus::Damaged;
+        at += 2 + u16(h);
     }
-    return made == e.unpacked && crc == e.crc ? ZipStatus::Ok : ZipStatus::Damaged;
+    for (const unsigned flag : {8u, 16u})  // file name, comment
+        if ((h[3] & flag) != 0)
+            for (unsigned char c = 1; c != 0; ++at)
+                if (!readAt(gz, at, &c, 1))
+                    return ZipStatus::Damaged;
+    if ((h[3] & 2u) != 0)  // header checksum
+        at += 2;
+    if (at + 8 > gz.size)
+        return ZipStatus::Damaged;
+    std::uint64_t left = gz.size - 8 - at;
+    Out o{write, maxUnpacked};
+    if (const ZipStatus s = inflate(gz, at, left, o); s != ZipStatus::Ok)
+        return s;
+    if (!readAt(gz, gz.size - 8, end, 8))
+        return ZipStatus::Unreadable;
+    return left == 0 && u32(end) == o.crc && u32(end + 4) == static_cast<std::uint32_t>(o.made) ? ZipStatus::Ok
+                                                                                                : ZipStatus::Damaged;
 }
 
 }  // namespace platform
