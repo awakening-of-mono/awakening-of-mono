@@ -45,6 +45,7 @@
 #include "kernel/memory/ios_malloc.h"
 #include "kernel/isys/isys_backend.h"
 #include "kernel/pad/pad.h"
+#include "kernel/pad/pad_devices_backend.h"
 #if defined(__ANDROID__) && AOM_ANDROID_APK
 #include "kernel/platform/android_lifecycle_backend.h"
 #include "kernel/platform/android_shell_backend.h"
@@ -262,6 +263,7 @@ inline void hostPadsSync() {
     }
     if (!SDL_WasInit(SDL_INIT_GAMECONTROLLER))
         return;
+    kernel::pad_devices::logNew();
     for (int i = 0; i < SDL_NumJoysticks(); ++i) {
         if (!SDL_IsGameController(i))
             continue;
@@ -343,7 +345,8 @@ inline std::string hostFirstStartImport(bool damaged) {
 #if defined(__ANDROID__) && AOM_ANDROID_APK
             hostAndroidAppEvent(e);
 #endif
-            if (e.type == SDL_CONTROLLERDEVICEADDED || e.type == SDL_CONTROLLERDEVICEREMOVED)
+            if (e.type == SDL_CONTROLLERDEVICEADDED || e.type == SDL_CONTROLLERDEVICEREMOVED ||
+                e.type == SDL_JOYDEVICEADDED)
                 hostPadsSync();
             if (e.type == SDL_WINDOWEVENT) {
                 kernel::platform::HostWindowBackend::get().onWindowEvent(e.window);

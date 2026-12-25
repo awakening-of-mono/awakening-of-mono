@@ -254,7 +254,8 @@ inline std::string hardwareText(SDL_Window* window) {
          : l == FrameRateLimit::MatchScreen ? "match screen"
                                             : "unlimited";
     const char* const pack = ::kernel::platform::setting("AOM_TEXTURE_PACK");
-    return s + "\nTexture packs: " + (pack && *pack ? pack : "none") + "\n";
+    return s + "\nTexture packs: " + (pack && *pack ? pack : "none") +
+           "\nControllers: " + ::kernel::pad_devices::reportText() + "\n";
 }
 
 // YattsukeGetSeamlessAreaCenter's 600-unit grid, by the camera.

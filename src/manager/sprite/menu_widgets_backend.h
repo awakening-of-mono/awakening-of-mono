@@ -255,6 +255,9 @@ public:
         }
 
         auto edge = [&](int i) { return cur[i] && !prev_[i]; };
+        // A role's key and pad button are one press: Steam's desktop layout types the key for a Steam Deck's button, a
+        // frame or so after the pad reports it, and two edges would step twice, or open an option and close it.
+        auto press = [&](int i, int j) { return (cur[i] || cur[j]) && !prev_[i] && !prev_[j]; };
         // Directions: once on the press, then every 90 ms after 350 ms held.
         auto rep = [&](int i, int j) {
             const bool held = cur[i] || cur[j];
@@ -263,7 +266,7 @@ public:
                 heldSince_[d] = 0;
                 return false;
             }
-            if (edge(i) || edge(j)) {
+            if (press(i, j)) {
                 heldSince_[d] = now;
                 nextRep_[d] = now + 350;
                 return true;
@@ -278,12 +281,12 @@ public:
         in.down = rep(kDown, kPadDown);
         in.left = rep(kLeft, kPadLeft);
         in.right = rep(kRight, kPadRight);
-        in.confirm = edge(kConfirm) || edge(kPadConfirm);
-        in.back = edge(kBack) || edge(kPadBack);
-        in.restore = edge(kRestore) || edge(kPadRestore);
+        in.confirm = press(kConfirm, kPadConfirm);
+        in.back = press(kBack, kPadBack);
+        in.restore = press(kRestore, kPadRestore);
         in.start = edge(kPadStart);
-        in.tabPrev = edge(kTabPrev) || edge(kPadTabPrev);
-        in.tabNext = edge(kTabNext) || edge(kPadTabNext);
+        in.tabPrev = press(kTabPrev, kPadTabPrev);
+        in.tabNext = press(kTabNext, kPadTabNext);
 
         // Mouse: this frame's sample (window pixels) to sprite coordinates through the display's 4:3 rect.
         const ::kernel::platform::HostMenuMouse& hm = ::kernel::platform::hostMenuMouse();

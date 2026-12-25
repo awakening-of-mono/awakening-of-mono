@@ -1,0 +1,205 @@
+diff --git a/SDL_windows_gaming_input.c b/SDL_windows_gaming_input.c
+index 86c708a..a0b8ced 100644
+--- a/SDL_windows_gaming_input.c
++++ b/SDL_windows_gaming_input.c
+@@ -107,115 +107,10 @@ typedef HRESULT(WINAPI *RoGetActivationFactory_t)(HSTRING activatableClassId, RE
+ 
+ 
+ extern SDL_bool SDL_XINPUT_Enabled(void);
++extern SDL_bool SDL_XINPUT_OwnsDevice(Uint16 vendor, Uint16 product);
+ extern SDL_bool SDL_DINPUT_JoystickPresent(Uint16 vendor, Uint16 product, Uint16 version);
+ 
+ 
+-static SDL_bool SDL_IsXInputDevice(Uint16 vendor, Uint16 product)
+-{
+-#if defined(SDL_JOYSTICK_XINPUT) || defined(SDL_JOYSTICK_RAWINPUT)
+-    PRAWINPUTDEVICELIST raw_devices = NULL;
+-    UINT i, raw_device_count = 0;
+-    LONG vidpid = MAKELONG(vendor, product);
+-
+-    /* XInput and RawInput backends will pick up XInput-compatible devices */
+-    if (!SDL_XINPUT_Enabled()
+-#ifdef SDL_JOYSTICK_RAWINPUT
+-        && !RAWINPUT_IsEnabled()
+-#endif
+-    ) {
+-        return SDL_FALSE;
+-    }
+-
+-    /* Go through RAWINPUT (WinXP and later) to find HID devices. */
+-    if ((GetRawInputDeviceList(NULL, &raw_device_count, sizeof(RAWINPUTDEVICELIST)) == -1) || (!raw_device_count)) {
+-        return SDL_FALSE; /* oh well. */
+-    }
+-
+-    raw_devices = (PRAWINPUTDEVICELIST)SDL_malloc(sizeof(RAWINPUTDEVICELIST) * raw_device_count);
+-    if (!raw_devices) {
+-        SDL_OutOfMemory();
+-        return SDL_FALSE;
+-    }
+-
+-    raw_device_count = GetRawInputDeviceList(raw_devices, &raw_device_count, sizeof(RAWINPUTDEVICELIST));
+-    if (raw_device_count == (UINT)-1) {
+-        SDL_free(raw_devices);
+-        raw_devices = NULL;
+-        return SDL_FALSE; /* oh well. */
+-    }
+-
+-    for (i = 0; i < raw_device_count; i++) {
+-        RID_DEVICE_INFO rdi;
+-        char devName[MAX_PATH];
+-        UINT rdiSize = sizeof(rdi);
+-        UINT nameSize = SDL_arraysize(devName);
+-        DEVINST devNode;
+-        char devVidPidString[32];
+-        int j;
+-
+-        rdi.cbSize = sizeof(rdi);
+-
+-        if ((raw_devices[i].dwType != RIM_TYPEHID) ||
+-            (GetRawInputDeviceInfoA(raw_devices[i].hDevice, RIDI_DEVICEINFO, &rdi, &rdiSize) == ((UINT)-1)) ||
+-            (GetRawInputDeviceInfoA(raw_devices[i].hDevice, RIDI_DEVICENAME, devName, &nameSize) == ((UINT)-1)) ||
+-            (SDL_strstr(devName, "IG_") == NULL)) {
+-            /* Skip non-XInput devices */
+-            continue;
+-        }
+-
+-        /* First check for a simple VID/PID match. This will work for Xbox 360 controllers. */
+-        if (MAKELONG(rdi.hid.dwVendorId, rdi.hid.dwProductId) == vidpid) {
+-            SDL_free(raw_devices);
+-            return SDL_TRUE;
+-        }
+-
+-        /* For Xbox One controllers, Microsoft doesn't propagate the VID/PID down to the HID stack.
+-         * We'll have to walk the device tree upwards searching for a match for our VID/PID. */
+-
+-        /* Make sure the device interface string is something we know how to parse */
+-        /* Example: \\?\HID#VID_045E&PID_02FF&IG_00#9&2c203035&2&0000#{4d1e55b2-f16f-11cf-88cb-001111000030} */
+-        if ((SDL_strstr(devName, "\\\\?\\") != devName) || (SDL_strstr(devName, "#{") == NULL)) {
+-            continue;
+-        }
+-
+-        /* Unescape the backslashes in the string and terminate before the GUID portion */
+-        for (j = 0; devName[j] != '\0'; j++) {
+-            if (devName[j] == '#') {
+-                if (devName[j + 1] == '{') {
+-                    devName[j] = '\0';
+-                    break;
+-                } else {
+-                    devName[j] = '\\';
+-                }
+-            }
+-        }
+-
+-        /* We'll be left with a string like this: \\?\HID\VID_045E&PID_02FF&IG_00\9&2c203035&2&0000
+-         * Simply skip the \\?\ prefix and we'll have a properly formed device instance ID */
+-        if (CM_Locate_DevNodeA(&devNode, &devName[4], CM_LOCATE_DEVNODE_NORMAL) != CR_SUCCESS) {
+-            continue;
+-        }
+-
+-        (void)SDL_snprintf(devVidPidString, sizeof(devVidPidString), "VID_%04X&PID_%04X", vendor, product);
+-
+-        while (CM_Get_Parent(&devNode, devNode, 0) == CR_SUCCESS) {
+-            char deviceId[MAX_DEVICE_ID_LEN];
+-
+-            if ((CM_Get_Device_IDA(devNode, deviceId, SDL_arraysize(deviceId), 0) == CR_SUCCESS) &&
+-                (SDL_strstr(deviceId, devVidPidString) != NULL)) {
+-                /* The VID/PID matched a parent device */
+-                SDL_free(raw_devices);
+-                return SDL_TRUE;
+-            }
+-        }
+-    }
+-
+-    SDL_free(raw_devices);
+-#endif /* SDL_JOYSTICK_XINPUT || SDL_JOYSTICK_RAWINPUT */
+-
+-    return SDL_FALSE;
+-}
+-
+ static void WGI_LoadRawGameControllerStatics(void)
+ {
+     WindowsCreateStringReference_t WindowsCreateStringReferenceFunc = NULL;
+@@ -504,11 +399,14 @@ static HRESULT STDMETHODCALLTYPE IEventHandler_CRawGameControllerVtbl_InvokeAdde
+         }
+ #endif
+ 
+-        if (!ignore_joystick && SDL_DINPUT_JoystickPresent(vendor, product, version)) {
++        /* That also finds the devices the DirectInput driver leaves to XInput, and XInput leaves this one to us */
++        if (!ignore_joystick &&
++            !(SDL_XINPUT_Enabled() && vendor == USB_VENDOR_MICROSOFT && product == USB_PRODUCT_XBOX_ONE_XBOXGIP_CONTROLLER) &&
++            SDL_DINPUT_JoystickPresent(vendor, product, version)) {
+             ignore_joystick = SDL_TRUE;
+         }
+ 
+-        if (!ignore_joystick && SDL_IsXInputDevice(vendor, product)) {
++        if (!ignore_joystick && SDL_XINPUT_Enabled() && SDL_XINPUT_OwnsDevice(vendor, product)) {
+             ignore_joystick = SDL_TRUE;
+         }
+ 
+diff --git a/SDL_xinputjoystick.c b/SDL_xinputjoystick.c
+index 02cb445..db3ba10 100644
+--- a/SDL_xinputjoystick.c
++++ b/SDL_xinputjoystick.c
+@@ -156,6 +156,48 @@ int SDL_XINPUT_GetSteamVirtualGamepadSlot(Uint8 userid)
+     return -1;
+ }
+ 
++/* An Xbox 360 class (XUSB) or Bluetooth pad's "IG_" HID device has the pad's own VID/PID. An Xbox One / Series pad on the
++ * GIP driver has 045E:02FF there instead: Windows.Gaming.Input has that pad, as some of them never change state in XInput.
++ * Both drivers ask this one function, so that each pad is listed once.
++ */
++SDL_bool SDL_XINPUT_OwnsDevice(Uint16 vendor, Uint16 product)
++{
++    PRAWINPUTDEVICELIST devices = NULL;
++    UINT i, count = 0;
++    SDL_bool found = SDL_FALSE;
++
++    if (vendor == USB_VENDOR_MICROSOFT && product == USB_PRODUCT_XBOX_ONE_XBOXGIP_CONTROLLER) {
++        return SDL_FALSE;
++    }
++    if (!vendor || (vendor == USB_VENDOR_MICROSOFT && (!product || product == USB_PRODUCT_XBOX360_XUSB_CONTROLLER))) {
++        return SDL_TRUE; /* No identity, or the wireless Xbox 360 pad: product 0, which GetXInputDeviceInfo() renames */
++    }
++
++    if (GetRawInputDeviceList(NULL, &count, sizeof(RAWINPUTDEVICELIST)) == (UINT)-1 || !count) {
++        return SDL_FALSE;
++    }
++    devices = (PRAWINPUTDEVICELIST)SDL_malloc(sizeof(RAWINPUTDEVICELIST) * count);
++    if (!devices) {
++        return SDL_FALSE;
++    }
++    count = GetRawInputDeviceList(devices, &count, sizeof(RAWINPUTDEVICELIST));
++    for (i = 0; count != (UINT)-1 && i < count && !found; i++) {
++        RID_DEVICE_INFO rdi;
++        char name[MAX_PATH];
++        UINT rdi_size = sizeof(rdi);
++        UINT name_size = SDL_arraysize(name);
++
++        rdi.cbSize = sizeof(rdi);
++        found = devices[i].dwType == RIM_TYPEHID &&
++                GetRawInputDeviceInfoA(devices[i].hDevice, RIDI_DEVICEINFO, &rdi, &rdi_size) != (UINT)-1 &&
++                rdi.hid.dwVendorId == vendor && rdi.hid.dwProductId == product &&
++                GetRawInputDeviceInfoA(devices[i].hDevice, RIDI_DEVICENAME, name, &name_size) != (UINT)-1 &&
++                SDL_strstr(name, "IG_") != NULL;
++    }
++    SDL_free(devices);
++    return found;
++}
++
+ static void AddXInputDevice(Uint8 userid, BYTE SubType, JoyStick_DeviceData **pContext)
+ {
+     const char *name = NULL;
+@@ -187,6 +229,13 @@ static void AddXInputDevice(Uint8 userid, BYTE SubType, JoyStick_DeviceData **pC
+         return;
+     }
+ 
++    if (SDL_GetHintBoolean(SDL_HINT_JOYSTICK_WGI, SDL_TRUE)) {
++        GetXInputDeviceInfo(userid, &vendor, &product, &version);
++        if (!SDL_XINPUT_OwnsDevice(vendor, product)) {
++            return;
++        }
++    }
++
+     while (pNewJoystick) {
+         if (pNewJoystick->bXInputDevice && (pNewJoystick->XInputUserId == userid) && (pNewJoystick->SubType == SubType)) {
+             /* if we are replacing the front of the list then update it */
