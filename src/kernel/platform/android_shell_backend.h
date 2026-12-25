@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <string>
 #if AOM_ANDROID_APK
+#include <android/log.h>
 #include <jni.h>
 #include <pthread.h>
 #include <sys/mman.h>
@@ -118,6 +119,14 @@ inline void androidShellLogToStderr(void*, int, SDL_LogPriority priority, const 
                                                                 "WARN",  "ERROR",   "CRITICAL"};
     const char* const p = priority > 0 && priority < SDL_NUM_LOG_PRIORITIES ? kPrefix[priority] : "INFO";
     std::fprintf(stderr, "%s: %s\n", p, message);
+#if AOM_ANDROID_APK
+    // A release build's own storage cannot be read, so logcat is the only live log a player can send.
+    static const int kLogcat[SDL_NUM_LOG_PRIORITIES] = {ANDROID_LOG_INFO, ANDROID_LOG_VERBOSE, ANDROID_LOG_DEBUG,
+                                                        ANDROID_LOG_INFO, ANDROID_LOG_WARN,    ANDROID_LOG_ERROR,
+                                                        ANDROID_LOG_FATAL};
+    __android_log_write(priority > 0 && priority < SDL_NUM_LOG_PRIORITIES ? kLogcat[priority] : ANDROID_LOG_INFO, "aom",
+                        message);
+#endif
 }
 
 #if AOM_ANDROID_APK
