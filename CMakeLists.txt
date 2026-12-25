@@ -216,6 +216,8 @@ FetchContent_MakeAvailable(bgfx)
 # throughout instead of a new one at each frame buffer change), draws from one buffer at other vertices keep the attribute
 # pointers (DrawArrays' first, glDrawElementsInstancedBaseVertex; AOM_GL_BASE_VERTEX); AOM_GL_STATE_CACHE=0 turns all off.
 # AOM_GL_CPU_LOG=N logs the render thread's CPU time and the state calls asked for and sent.
+# bgfx_vk_suboptimal (every system but Android): a picture whose swapchain image is acquired with VK_SUBOPTIMAL_KHR is
+# drawn and presented (it was dropped), and the swapchain is made again once, not for as long as the surface says so.
 set(AOM_BGFX_PATCH "${CMAKE_SOURCE_DIR}/tools/patches/bgfx_blit_view_order.patch")
 set(AOM_BGFX_PATCH2 "${CMAKE_SOURCE_DIR}/tools/patches/bgfx_ifh_no_present.patch")
 set(AOM_BGFX_PATCH3 "${CMAKE_SOURCE_DIR}/tools/patches/bgfx_vk_android_suboptimal.patch")
@@ -229,13 +231,14 @@ set(AOM_BGFX_PATCH10 "${CMAKE_SOURCE_DIR}/tools/patches/bgfx_gl_read_back_order.
 set(AOM_BGFX_PATCH11 "${CMAKE_SOURCE_DIR}/tools/patches/bgfx_gl_mrt_clear.patch")
 set(AOM_BGFX_PATCH12 "${CMAKE_SOURCE_DIR}/tools/patches/bgfx_vk_plain_pass.patch")
 set(AOM_BGFX_PATCH13 "${CMAKE_SOURCE_DIR}/tools/patches/bgfx_gl_state_cache.patch")
+set(AOM_BGFX_PATCH14 "${CMAKE_SOURCE_DIR}/tools/patches/bgfx_vk_suboptimal.patch")
 set(AOM_BGFX_COPY "${CMAKE_BINARY_DIR}/bgfx_patched")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${AOM_BGFX_PATCH}" "${AOM_BGFX_PATCH2}"
                                                                "${AOM_BGFX_PATCH3}" "${AOM_BGFX_PATCH4}" "${AOM_BGFX_PATCH5}"
                                                                "${AOM_BGFX_PATCH6}" "${AOM_BGFX_PATCH7}" "${AOM_BGFX_PATCH8}"
                                                                "${AOM_BGFX_PATCH9}" "${AOM_BGFX_PATCH10}"
                                                                "${AOM_BGFX_PATCH11}" "${AOM_BGFX_PATCH12}"
-                                                               "${AOM_BGFX_PATCH13}")
+                                                               "${AOM_BGFX_PATCH13}" "${AOM_BGFX_PATCH14}")
 file(SHA256 "${AOM_BGFX_PATCH}" AOM_BGFX_PATCH_HASH)
 file(SHA256 "${AOM_BGFX_PATCH2}" AOM_BGFX_PATCH2_HASH)
 file(SHA256 "${AOM_BGFX_PATCH3}" AOM_BGFX_PATCH3_HASH)
@@ -249,7 +252,8 @@ file(SHA256 "${AOM_BGFX_PATCH10}" AOM_BGFX_PATCH10_HASH)
 file(SHA256 "${AOM_BGFX_PATCH11}" AOM_BGFX_PATCH11_HASH)
 file(SHA256 "${AOM_BGFX_PATCH12}" AOM_BGFX_PATCH12_HASH)
 file(SHA256 "${AOM_BGFX_PATCH13}" AOM_BGFX_PATCH13_HASH)
-set(AOM_BGFX_STAMP "${BGFX_DIR}|${AOM_BGFX_PATCH_HASH}|${AOM_BGFX_PATCH2_HASH}|${AOM_BGFX_PATCH3_HASH}|${AOM_BGFX_PATCH4_HASH}|${AOM_BGFX_PATCH5_HASH}|${AOM_BGFX_PATCH6_HASH}|${AOM_BGFX_PATCH7_HASH}|${AOM_BGFX_PATCH8_HASH}|${AOM_BGFX_PATCH9_HASH}|${AOM_BGFX_PATCH10_HASH}|${AOM_BGFX_PATCH11_HASH}|${AOM_BGFX_PATCH12_HASH}|${AOM_BGFX_PATCH13_HASH}")
+file(SHA256 "${AOM_BGFX_PATCH14}" AOM_BGFX_PATCH14_HASH)
+set(AOM_BGFX_STAMP "${BGFX_DIR}|${AOM_BGFX_PATCH_HASH}|${AOM_BGFX_PATCH2_HASH}|${AOM_BGFX_PATCH3_HASH}|${AOM_BGFX_PATCH4_HASH}|${AOM_BGFX_PATCH5_HASH}|${AOM_BGFX_PATCH6_HASH}|${AOM_BGFX_PATCH7_HASH}|${AOM_BGFX_PATCH8_HASH}|${AOM_BGFX_PATCH9_HASH}|${AOM_BGFX_PATCH10_HASH}|${AOM_BGFX_PATCH11_HASH}|${AOM_BGFX_PATCH12_HASH}|${AOM_BGFX_PATCH13_HASH}|${AOM_BGFX_PATCH14_HASH}")
 set(AOM_BGFX_HAVE "")
 if(EXISTS "${AOM_BGFX_COPY}/stamp.txt")
     file(READ "${AOM_BGFX_COPY}/stamp.txt" AOM_BGFX_HAVE)
@@ -265,7 +269,7 @@ if(NOT AOM_BGFX_HAVE STREQUAL AOM_BGFX_STAMP)
                 "${GIT_EXECUTABLE}" apply --ignore-whitespace "${AOM_BGFX_PATCH}" "${AOM_BGFX_PATCH2}"
                 "${AOM_BGFX_PATCH3}" "${AOM_BGFX_PATCH4}" "${AOM_BGFX_PATCH5}" "${AOM_BGFX_PATCH6}"
                 "${AOM_BGFX_PATCH7}" "${AOM_BGFX_PATCH8}" "${AOM_BGFX_PATCH9}" "${AOM_BGFX_PATCH10}"
-                "${AOM_BGFX_PATCH11}" "${AOM_BGFX_PATCH12}" "${AOM_BGFX_PATCH13}"
+                "${AOM_BGFX_PATCH11}" "${AOM_BGFX_PATCH12}" "${AOM_BGFX_PATCH13}" "${AOM_BGFX_PATCH14}"
         WORKING_DIRECTORY "${AOM_BGFX_COPY}"
         RESULT_VARIABLE AOM_BGFX_PATCH_RC
         ERROR_VARIABLE AOM_BGFX_PATCH_ERR)
@@ -279,6 +283,7 @@ if(NOT AOM_BGFX_HAVE STREQUAL AOM_BGFX_STAMP)
     string(FIND "${AOM_BGFX_VK_CPP}" "kAomTextureInputAttachment" AOM_BGFX_VK_INPUT)
     string(FIND "${AOM_BGFX_VK_CPP}" "aomFindDescriptorSet" AOM_BGFX_VK_SUBMIT)
     string(FIND "${AOM_BGFX_VK_CPP}" "kAomDepthUntouched" AOM_BGFX_VK_DEPTH_OPS)
+    string(FIND "${AOM_BGFX_VK_CPP}" "m_aomSuboptimalKept" AOM_BGFX_VK_SUBOPTIMAL)
     file(READ "${AOM_BGFX_COPY}/bgfx/src/renderer_gl.cpp" AOM_BGFX_GL_CPP)
     string(FIND "${AOM_BGFX_GL_CPP}" "cached = 0 != linked;" AOM_BGFX_GL_RELINK)
     string(FIND "${AOM_BGFX_GL_CPP}" "GL_BGRA == m_readPixelsFmt && bimg::TextureFormat::RGBA8" AOM_BGFX_GL_READ_ORDER)
@@ -289,8 +294,8 @@ if(NOT AOM_BGFX_HAVE STREQUAL AOM_BGFX_STAMP)
        OR AOM_BGFX_VK_PATCHED EQUAL -1 OR AOM_BGFX_VK_HOLD EQUAL -1 OR AOM_BGFX_VK_INPUT EQUAL -1
        OR AOM_BGFX_GL_RELINK EQUAL -1 OR AOM_BGFX_VK_SUBMIT EQUAL -1 OR AOM_BGFX_VK_DEPTH_OPS EQUAL -1
        OR AOM_BGFX_GL_READ_ORDER EQUAL -1 OR AOM_BGFX_GL_MRT_CLEAR EQUAL -1 OR AOM_BGFX_VK_PLAIN_PASS EQUAL -1
-       OR AOM_BGFX_GL_STATE_CACHE EQUAL -1)
-        message(FATAL_ERROR "bgfx patches ${AOM_BGFX_PATCH} ${AOM_BGFX_PATCH2} ${AOM_BGFX_PATCH3} ${AOM_BGFX_PATCH4} ${AOM_BGFX_PATCH5} ${AOM_BGFX_PATCH6} ${AOM_BGFX_PATCH7} ${AOM_BGFX_PATCH8} ${AOM_BGFX_PATCH9} ${AOM_BGFX_PATCH10} ${AOM_BGFX_PATCH11} ${AOM_BGFX_PATCH12} ${AOM_BGFX_PATCH13} did not apply: "
+       OR AOM_BGFX_GL_STATE_CACHE EQUAL -1 OR AOM_BGFX_VK_SUBOPTIMAL EQUAL -1)
+        message(FATAL_ERROR "bgfx patches ${AOM_BGFX_PATCH} ${AOM_BGFX_PATCH2} ${AOM_BGFX_PATCH3} ${AOM_BGFX_PATCH4} ${AOM_BGFX_PATCH5} ${AOM_BGFX_PATCH6} ${AOM_BGFX_PATCH7} ${AOM_BGFX_PATCH8} ${AOM_BGFX_PATCH9} ${AOM_BGFX_PATCH10} ${AOM_BGFX_PATCH11} ${AOM_BGFX_PATCH12} ${AOM_BGFX_PATCH13} ${AOM_BGFX_PATCH14} did not apply: "
                             "${AOM_BGFX_PATCH_ERR}")
     endif()
     file(WRITE "${AOM_BGFX_COPY}/stamp.txt" "${AOM_BGFX_STAMP}")

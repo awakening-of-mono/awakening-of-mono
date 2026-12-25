@@ -257,7 +257,7 @@ inline bool frameTimingOn() {
             if (const char* v = std::getenv("AOM_FRAME_TIMING_VIEWS"); v && *v) {
                 s.viewsPath = v;
                 s.viewRows.reserve(1 << 15);
-                kernel::setBgfxDebug(BGFX_DEBUG_TEXT | BGFX_DEBUG_PROFILER);
+                kernel::setBgfxDebug(BGFX_DEBUG_PROFILER);
             }
             SDL_LogGetOutputFunction(&s.chainFn, &s.chainUser);
             SDL_LogSetOutputFunction(&frameTimingLogHook, nullptr);

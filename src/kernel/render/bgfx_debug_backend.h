@@ -10,6 +10,8 @@ inline uint32_t& bgfxDebugFlags() {
     static uint32_t flags = BGFX_DEBUG_NONE;
     return flags;
 }
+// Never BGFX_DEBUG_TEXT: on Vulkan bgfx draws the text into the backbuffer, so a frame that draws only GS targets
+// would present an undrawn image.
 inline void setBgfxDebug(uint32_t flags) {
     bgfxDebugFlags() = flags;
     bgfx::setDebug(flags);
