@@ -158,7 +158,8 @@ inline void updateTexturePaletteAnimation(float deltaTime, int32_t texObj) {
             }
             for (int c = 0; c < 4; ++c)
                 to[c] = static_cast<uint8_t>(
-                    p0[c] + ps2_cvt_w_s(static_cast<float>(static_cast<int32_t>(p1[c]) - p0[c]) * blend));
+                    p0[c] +
+                    ps2_cvt_w_s(::vu0::ps2_fmul(static_cast<float>(static_cast<int32_t>(p1[c]) - p0[c]), blend)));
         }
     }
 
