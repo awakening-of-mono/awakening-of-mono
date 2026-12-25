@@ -7,6 +7,9 @@ inline void updateTexturePaletteAnimation(float deltaTime, int32_t texObj) {
     using ::kernel::ps2mem::ps2ptr;
     using ::vu0::ps2_cvt_w_s;
     using ::vu0::ps2_div;
+    using ::vu0::ps2_fadd;
+    using ::vu0::ps2_fmul;
+    using ::vu0::ps2_fsub;
     if (deltaTime == 0.0f)
         return;
 
@@ -21,17 +24,17 @@ inline void updateTexturePaletteAnimation(float deltaTime, int32_t texObj) {
     auto f2u = [](float v) -> uint32_t {
         const float k2_31 = 2147483648.0f;
         if (k2_31 <= v)
-            return static_cast<uint32_t>(ps2_cvt_w_s(v - k2_31)) | 0x80000000u;
+            return static_cast<uint32_t>(ps2_cvt_w_s(ps2_fsub(v, k2_31))) | 0x80000000u;
         return static_cast<uint32_t>(ps2_cvt_w_s(v));
     };
 
     const float old = hdr->animTime;
     const int32_t oldI = ps2_cvt_w_s(old);
-    const float now = old + deltaTime * rate();
+    const float now = ps2_fadd(old, ps2_fmul(deltaTime, rate()));
     const int32_t nowI = ps2_cvt_w_s(now);
     hdr->animTime = now;
-    const float phase = (now + sp->phaseOffset) * sp->phaseScale;
-    const float ang = (phase + phase) * __builtin_bit_cast(float, 0x40490fdau);
+    const float phase = ps2_fmul(ps2_fadd(now, sp->phaseOffset), sp->phaseScale);
+    const float ang = ps2_fmul(ps2_fadd(phase, phase), __builtin_bit_cast(float, 0x40490fdau));
     const int32_t frameStep = nowI - oldI;
 
     if (sp->waveBaseX == 0) {
@@ -39,17 +42,17 @@ inline void updateTexturePaletteAnimation(float deltaTime, int32_t texObj) {
     } else {
         uint32_t base = sp->waveBaseXHalves[0];
         if (sp->baseSwingX != 0 && sp->baseSwingPeriodX != 0.0f) {
-            const float c = ::kernel::iosGetCosf(ps2_div(ang, sp->baseSwingPeriodX * rate()));
-            base = (base + f2u(static_cast<float>(sp->baseSwingX) * c)) & 0xffffu;
+            const float c = ::kernel::iosGetCosf(ps2_div(ang, ps2_fmul(sp->baseSwingPeriodX, rate())));
+            base = (base + f2u(ps2_fmul(static_cast<float>(sp->baseSwingX), c))) & 0xffffu;
         }
-        float period = sp->wavePeriodX * rate();
+        float period = ps2_fmul(sp->wavePeriodX, rate());
         if (sp->periodSwingX != 0.0f && sp->periodSwingPeriodX != 0.0f) {
-            const float c = ::kernel::iosGetCosf(ps2_div(ang, sp->periodSwingPeriodX * rate()));
-            period = period + sp->periodSwingX * c;
+            const float c = ::kernel::iosGetCosf(ps2_div(ang, ps2_fmul(sp->periodSwingPeriodX, rate())));
+            period = ps2_fadd(period, ps2_fmul(sp->periodSwingX, c));
         }
         const float c = ::kernel::iosGetCosf(ps2_div(ang, period));
         const float fb = static_cast<float>(static_cast<int32_t>(base));
-        st->strowX = static_cast<uint16_t>(f2u(c * fb + fb) & ::manager::kTexClutScrollWrapMask);
+        st->strowX = static_cast<uint16_t>(f2u(ps2_fadd(ps2_fmul(c, fb), fb)) & ::manager::kTexClutScrollWrapMask);
     }
 
     if (sp->waveBaseY == 0) {
@@ -57,26 +60,28 @@ inline void updateTexturePaletteAnimation(float deltaTime, int32_t texObj) {
     } else {
         uint32_t base = sp->waveBaseYHalves[0];
         if (sp->baseSwingY != 0 && sp->baseSwingPeriodY != 0.0f) {
-            const float s = ::kernel::iosGetSinf(ps2_div(ang, sp->baseSwingPeriodY * rate()));
-            base = (base + f2u(static_cast<float>(sp->baseSwingY) * s)) & 0xffffu;
+            const float s = ::kernel::iosGetSinf(ps2_div(ang, ps2_fmul(sp->baseSwingPeriodY, rate())));
+            base = (base + f2u(ps2_fmul(static_cast<float>(sp->baseSwingY), s))) & 0xffffu;
         }
-        float period = sp->wavePeriodY * rate();
+        float period = ps2_fmul(sp->wavePeriodY, rate());
         if (sp->periodSwingY != 0.0f && sp->periodSwingPeriodY != 0.0f) {
-            const float s = ::kernel::iosGetSinf(ps2_div(ang, sp->periodSwingPeriodY * rate()));
-            period = period + sp->periodSwingY * s;
+            const float s = ::kernel::iosGetSinf(ps2_div(ang, ps2_fmul(sp->periodSwingPeriodY, rate())));
+            period = ps2_fadd(period, ps2_fmul(sp->periodSwingY, s));
         }
         const float s = ::kernel::iosGetSinf(ps2_div(ang, period));
         const float fb = static_cast<float>(static_cast<int32_t>(base));
-        st->strowY = static_cast<uint16_t>(f2u(s * fb + fb) & ::manager::kTexClutScrollWrapMask);
+        st->strowY = static_cast<uint16_t>(f2u(ps2_fadd(ps2_fmul(s, fb), fb)) & ::manager::kTexClutScrollWrapMask);
     }
 
     if (sp->scrollStepX != 0) {
-        const uint32_t u = f2u(static_cast<float>(sp->scrollStepX) * phase) & ::manager::kTexClutScrollWrapMask;
+        const uint32_t u =
+            f2u(ps2_fmul(static_cast<float>(sp->scrollStepX), phase)) & ::manager::kTexClutScrollWrapMask;
         st->unused_02 = static_cast<uint16_t>(u);
         st->strowX = static_cast<uint16_t>((st->strowX + u) & ::manager::kTexClutScrollWrapMask);
     }
     if (sp->scrollStepY != 0) {
-        const uint32_t v = f2u(static_cast<float>(sp->scrollStepY) * phase) & ::manager::kTexClutScrollWrapMask;
+        const uint32_t v =
+            f2u(ps2_fmul(static_cast<float>(sp->scrollStepY), phase)) & ::manager::kTexClutScrollWrapMask;
         st->unused_06 = static_cast<uint16_t>(v);
         st->strowY = static_cast<uint16_t>((st->strowY + v) & ::manager::kTexClutScrollWrapMask);
     }
@@ -158,8 +163,7 @@ inline void updateTexturePaletteAnimation(float deltaTime, int32_t texObj) {
             }
             for (int c = 0; c < 4; ++c)
                 to[c] = static_cast<uint8_t>(
-                    p0[c] +
-                    ps2_cvt_w_s(::vu0::ps2_fmul(static_cast<float>(static_cast<int32_t>(p1[c]) - p0[c]), blend)));
+                    p0[c] + ps2_cvt_w_s(ps2_fmul(static_cast<float>(static_cast<int32_t>(p1[c]) - p0[c]), blend)));
         }
     }
 

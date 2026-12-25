@@ -191,7 +191,8 @@ inline int32_t texClutScrollOne(int32_t a0 /*a0 -- see UNRECOVERABLE above*/, in
                         const int32_t a = static_cast<int32_t>(*ps2ptr<uint8_t>(static_cast<uint32_t>(from + k)));
                         const int32_t b = static_cast<int32_t>(*ps2ptr<uint8_t>(static_cast<uint32_t>(to + k)));
                         const int32_t d = b - a;                                               // subu v0,v0,v1
-                        const int32_t m = static_cast<int32_t>(static_cast<float>(d) * frac);  // cvt.s.w/mul.s/cvt.w.s
+                        const int32_t m = static_cast<int32_t>(
+                            ::vu0::ps2_fmul(static_cast<float>(d), frac));  // cvt.s.w/mul.s/cvt.w.s
                         *ps2ptr<uint8_t>(static_cast<uint32_t>(out + k)) = static_cast<uint8_t>(a + m);  // sb
                     }
                 } else {

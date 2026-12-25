@@ -87,7 +87,7 @@ inline void texScaleClutAlphaByName(const char* name, float scale) {
         uint8_t* dst = dstClut + i * 4;         // 4007c46c addu a1,v1,t1
 
         // 4007c470..4007c480: lbu +3, cvt.s.w, mul.s by f20, cvt.w.s -> truncate toward zero.
-        int32_t v = (int32_t)((float)src[3] * scale);
+        int32_t v = (int32_t)::vu0::ps2_fmul((float)src[3], scale);
         if (v >= 256) {     // 4007c488 slti / 4007c48c beql
             dst[3] = 0xff;  // 4007c490 sb t2(-1),3(a1)
         } else {
@@ -132,7 +132,7 @@ inline void texScaleClutAlpha(uint8_t* texObj, float scale) {
 
     for (int i = 0; i < entryCount; i++) {
         uint8_t alpha = srcClut[i * 4 + 3];
-        float scaled = (float)alpha * scale;
+        float scaled = ::vu0::ps2_fmul((float)alpha, scale);
         int result = (int)scaled;
         if (result >= 256)
             result = 255;
@@ -236,7 +236,7 @@ extern "C" inline void texScaleClut(uint8_t* texObj, const float rgbaScale[4]) {
         // cvt.s.w -> mul.s -> cvt.w.s, i.e. an int32 TRUNCATED toward zero.
         int32_t scaled[4];
         for (int c = 0; c < 4; ++c) {
-            scaled[c] = static_cast<int32_t>(static_cast<float>(src[c]) * rgbaScale[c]);
+            scaled[c] = static_cast<int32_t>(::vu0::ps2_fmul(static_cast<float>(src[c]), rgbaScale[c]));
         }
 
         // 4007c5b8..4007c668: clamp and store.  `slti v1,a0,256` failing loads -1, and the
