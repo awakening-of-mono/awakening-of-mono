@@ -344,14 +344,13 @@ inline void iosMulCurrentMatrixR(const Mat4& input) {
     AOM_MOD_HOOK(iosMulCurrentMatrixR, input);
     namespace lane = ::vu0::detail_vu0;
     auto& s = getMatrixState();
+    const __m128 r0 = _mm_loadu_ps(s.current.m[0]), r1 = _mm_loadu_ps(s.current.m[1]);
+    const __m128 r2 = _mm_loadu_ps(s.current.m[2]), r3 = _mm_loadu_ps(s.current.m[3]);
     Mat4 result;
     for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < 4; j++) {
-            float acc = lane::vuMul(s.current.m[0][j], input.m[i][0]);
-            acc = lane::vuMadd(acc, s.current.m[1][j], input.m[i][1]);
-            acc = lane::vuMadd(acc, s.current.m[2][j], input.m[i][2]);
-            result.m[i][j] = lane::vuMadd(acc, s.current.m[3][j], input.m[i][3]);
-        }
+        const float* in = input.m[i];
+        _mm_storeu_ps(result.m[i],
+                      lane::rows4(r0, r1, r2, r3, lane::bc(in[0]), lane::bc(in[1]), lane::bc(in[2]), lane::bc(in[3])));
     }
     s.current = result;
 }
@@ -748,12 +747,9 @@ inline void iosTransCurrentMatrix(const Mat4& mat) {
     namespace lane = ::vu0::detail_vu0;
     Mat4& m = getMatrixState().current;
     const float* t = &mat.m[0][0];
-    for (int j = 0; j < 4; j++) {
-        float acc = lane::vuMul(m.m[0][j], t[0]);
-        acc = lane::vuMadd(acc, m.m[1][j], t[1]);
-        acc = lane::vuMadd(acc, m.m[2][j], t[2]);
-        m.m[3][j] = lane::vuMadd(acc, m.m[3][j], 1.0f);
-    }
+    _mm_storeu_ps(m.m[3],
+                  lane::rows4(_mm_loadu_ps(m.m[0]), _mm_loadu_ps(m.m[1]), _mm_loadu_ps(m.m[2]), _mm_loadu_ps(m.m[3]),
+                              lane::bc(t[0]), lane::bc(t[1]), lane::bc(t[2]), lane::bc(1.0f)));
 }
 
 // Replaces iosTransGP (0x40015BF0): trigger GS path transfer

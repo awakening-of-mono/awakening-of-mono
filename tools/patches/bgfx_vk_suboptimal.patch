@@ -1,0 +1,73 @@
+--- a/bgfx/src/renderer_vk.cpp
++++ b/bgfx/src/renderer_vk.cpp
+@@ -8878,10 +8878,15 @@ VK_DESTROY
+ 				break;
+ #endif // BX_PLATFORM_ANDROID
+ 
+-			case VK_ERROR_OUT_OF_DATE_KHR:
+ #if !BX_PLATFORM_ANDROID
++			// AOM: a success code: the image is acquired and its semaphore will be signalled, so the picture is
++			// drawn and presented; present() asks for the new swapchain.
+ 			case VK_SUBOPTIMAL_KHR:
++				m_aomSuboptimal = true;
++				break;
+ #endif // !BX_PLATFORM_ANDROID
++
++			case VK_ERROR_OUT_OF_DATE_KHR:
+ 				m_needToRecreateSwapchain = true;
+ 				return false;
+ 
+@@ -8973,10 +8978,13 @@ VK_DESTROY
+ 				break;
+ #endif // BX_PLATFORM_ANDROID
+ 
+-			case VK_ERROR_OUT_OF_DATE_KHR:
+ #if !BX_PLATFORM_ANDROID
+ 			case VK_SUBOPTIMAL_KHR:
++				m_aomSuboptimal = true;
++				break;
+ #endif // !BX_PLATFORM_ANDROID
++
++			case VK_ERROR_OUT_OF_DATE_KHR:
+ 				m_needToRecreateSwapchain = true;
+ 				break;
+ 
+@@ -8985,6 +8993,18 @@ VK_DESTROY
+ 				break;
+ 			}
+ 
++			// AOM: made again once; a surface that finds the new swapchain suboptimal too keeps it.
++			if (!m_aomSuboptimal)
++			{
++				m_aomSuboptimalKept = false;
++			}
++			else if (!m_aomSuboptimalKept)
++			{
++				m_aomSuboptimalKept = true;
++				m_needToRecreateSwapchain = true;
++			}
++			m_aomSuboptimal = false;
++
+ 			m_needPresent = false;
+ 			m_lastImageRenderedSemaphore = VK_NULL_HANDLE;
+ 		}
+--- a/bgfx/src/renderer_vk.h
++++ b/bgfx/src/renderer_vk.h
+@@ -775,6 +775,8 @@ VK_DESTROY_FUNC(DescriptorSet);
+ 			, m_swapChain(VK_NULL_HANDLE)
+ 			, m_lastImageRenderedSemaphore(VK_NULL_HANDLE)
+ 			, m_lastImageAcquiredSemaphore(VK_NULL_HANDLE)
++			, m_aomSuboptimal(false)
++			, m_aomSuboptimalKept(false)
+ 			, m_backBufferDepthStencilImageView(VK_NULL_HANDLE)
+ 			, m_backBufferColorMsaaImageView(VK_NULL_HANDLE)
+ 		{
+@@ -838,6 +840,8 @@ VK_DESTROY_FUNC(DescriptorSet);
+ 		bool m_needPresent;
+ 		bool m_needToRecreateSwapchain;
+ 		bool m_needToRecreateSurface;
++		bool m_aomSuboptimal;     // This picture's acquire or present said VK_SUBOPTIMAL_KHR.
++		bool m_aomSuboptimalKept; // The swapchain was made again for it, and no picture without it came since.
+ 
+ 		TextureVK   m_backBufferDepthStencil;
+ 		VkImageView m_backBufferDepthStencilImageView;

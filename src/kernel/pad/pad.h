@@ -173,12 +173,12 @@ public:
             pollKeyboardMouse(raw, lx, ly, rx, ry, padId);
 
         // ---- gamepad source (OR'd over the keyboard when attached) ----
-        const uint16_t kbmRaw = raw;
+        uint16_t padRaw = 0xFFFF;                    // the gamepad's buttons alone: a key can hold the same one
         uint8_t padStick[4] = {128, 128, 128, 128};  // the gamepad's own sticks (menu_mouse_cursor)
         if (ctrl && SDL_GameControllerGetAttached(ctrl)) {
             auto btn = [&](SDL_GameControllerButton sdlBtn, uint16_t ps2bit) {
                 if (padclaim::button(ctrl, sdlBtn))
-                    raw &= ~ps2bit;
+                    padRaw &= ~ps2bit;
             };
             btn(SDL_CONTROLLER_BUTTON_A, PadButton::CROSS);
             btn(SDL_CONTROLLER_BUTTON_B, PadButton::CIRCLE);
@@ -196,9 +196,9 @@ public:
             btn(SDL_CONTROLLER_BUTTON_DPAD_RIGHT, PadButton::RIGHT);
             // L2/R2 are analog triggers in SDL2 (0..32767); threshold at 25%
             if (padclaim::axis(ctrl, SDL_CONTROLLER_AXIS_TRIGGERLEFT) > 8192)
-                raw &= ~PadButton::L2;
+                padRaw &= ~PadButton::L2;
             if (padclaim::axis(ctrl, SDL_CONTROLLER_AXIS_TRIGGERRIGHT) > 8192)
-                raw &= ~PadButton::R2;
+                padRaw &= ~PadButton::R2;
 
             // SDL2 axis: -32768..32767 → PS2 byte: 0..255 (center=128).  Only override the
             // keyboard-derived stick when the analog stick is actually deflected (so WASD still
@@ -227,14 +227,15 @@ public:
             touchpad::Feed& touch = touchpad::feed();
             ++touch.polls;
             if (touch.active) {
-                raw &= static_cast<uint16_t>(~touch.bits);
+                padRaw &= static_cast<uint16_t>(~touch.bits);
                 uint8_t* const out[4] = {&lx, &ly, &rx, &ry};
                 for (int i = 0; i < 4; ++i)
                     if (touch.sticks[i] != 128)
                         *out[i] = padStick[i] = touch.sticks[i];
             }
         }
-        const uint16_t ctrlDown = static_cast<uint16_t>(kbmRaw & ~raw);
+        raw &= padRaw;
+        const uint16_t ctrlDown = static_cast<uint16_t>(~padRaw);
         const bool stickPast = sticksPastDeadzone(padStick);
         if (ctrlDown != 0 || stickPast)
             padUsed_ = true;
@@ -339,7 +340,11 @@ private:
         }
         mousePrevButtons_ = mb;
         // Android's back gesture arrives as a key; with the on-screen pad in use it is not a keyboard.
-        if (pressed && !(touchpad::feed().active && firstPress == SDL_SCANCODE_AC_BACK))
+        // Nor is a key that comes while the pad is held: Steam's desktop layout types Enter, Esc and the arrows for a
+        // Steam Deck's A, B and D-pad or stick, beside the pad itself.
+        const bool arrow = firstPress >= SDL_SCANCODE_RIGHT && firstPress <= SDL_SCANCODE_UP;
+        const bool padsOwn = ctrlPrev_[port] != 0 || (arrow && stickPrev_[port]);
+        if (pressed && !padsOwn && !(touchpad::feed().active && firstPress == SDL_SCANCODE_AC_BACK))
             bindings::lastDeviceCell() = bindings::kDeviceKeyboardMouse;
 
         bindings::Capture& cap = bindings::capture();

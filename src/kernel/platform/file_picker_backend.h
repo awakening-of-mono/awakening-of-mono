@@ -17,14 +17,15 @@ struct PickResult {
     std::string path;        // UTF-8, with Picked
     std::string reasonKey;   // with Refused (pickModFile only): the player's mods_why_* text
     bool temporary = false;  // path is a copy made for this pick; the caller deletes it
-    // pickTexturePack only, with Picked.
+    // With Picked, from pickTexturePack, and from pickGameImage in the Android app (then without a path).
     std::shared_ptr<std::FILE> file;  // open for reading; may be a pipe
+    // pickTexturePack only, with Picked.
     std::string name;                 // the file's name as the player knows it
     std::uint64_t size = 0;           // 0: not known
 };
 
 // Blocks until the player answers, so it runs on its own thread. title: UTF-8; owner: the game window's HWND on
-// Windows, so the dialog stays in front of it, and ignored elsewhere.
+// Windows, so the dialog stays in front of it, and ignored elsewhere. Refused: chosen, but it cannot be opened.
 PickResult pickGameImage(const char* title, void* owner);
 // The same for the Mods page's Add from file: a mod's .zip or its mod.json; in the Android app a .zip only, copied into
 // the app's storage, since a document there has no path and no reachable neighbours.

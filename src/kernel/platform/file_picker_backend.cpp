@@ -142,8 +142,26 @@ static PickResult pickAndroid(bool* unreadable = nullptr) {
     return r;
 }
 
+// Handed over open: another app's document may refuse to be opened again through /proc/self/fd.
+static void takePickedFile(PickResult& r) {
+    r.file = sharedFile(fdopen(s_fd, "rb"));
+    if (!r.file) {
+        close(s_fd);
+        r.kind = PickKind::Refused;
+    }
+    s_fd = -1;
+}
+
 PickResult pickGameImage(const char*, void*) {
-    return pickAndroid();
+    bool unreadable = false;
+    PickResult r = pickAndroid(&unreadable);
+    if (unreadable)
+        r.kind = PickKind::Refused;
+    if (r.kind == PickKind::Picked) {
+        r.path.clear();
+        takePickedFile(r);
+    }
+    return r;
 }
 
 // The chosen document into `to`, by reading the descriptor in order: another app's document may be a pipe, or a file
@@ -234,12 +252,7 @@ PickResult pickTexturePack(const char*, void*) {
         r.kind = PickKind::Refused;
     if (r.kind != PickKind::Picked)
         return r;
-    r.file = sharedFile(fdopen(s_fd, "rb"));
-    if (!r.file) {
-        close(s_fd);
-        r.kind = PickKind::Refused;
-    }
-    s_fd = -1;
+    takePickedFile(r);
     JNIEnv* env = static_cast<JNIEnv*>(SDL_AndroidGetJNIEnv());
     jobject activity = static_cast<jobject>(SDL_AndroidGetActivity());
     if (env == nullptr || activity == nullptr)

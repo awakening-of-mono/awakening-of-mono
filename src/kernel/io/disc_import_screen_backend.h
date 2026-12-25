@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cerrno>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -93,6 +94,7 @@ enum class Page {
     Checking,
     Importing,
     Finishing,
+    FailUnreadable,
     FailNotImage,
     FailRelease,
     FailPartial,
@@ -265,6 +267,8 @@ struct ImportScreen {
         case Page::Importing:
         case Page::Finishing:
             return "importing";
+        case Page::FailUnreadable:
+            return "unreadable";
         case Page::FailNotImage:
             return "notimage";
         case Page::FailRelease:
@@ -287,6 +291,7 @@ struct ImportScreen {
             return "chooseRow";
         case Page::Importing:
             return "cancel";
+        case Page::FailUnreadable:
         case Page::FailNotImage:
         case Page::FailRelease:
         case Page::FailPartial:
@@ -410,11 +415,11 @@ struct ImportScreen {
     }
 
     // Checks, the copy, Mono, then the game-over images, on the worker thread.
-    void runImport(const std::string& imagePath) {
+    void runImport(ImageFile&& file) {
         setPageFromWorker(Page::Checking);
-        ImageFile file(imagePath);
-        if (!file.fp) {
-            setPageFromWorker(Page::FailNotImage);
+        if (!file.readable()) {
+            SDL_Log("[import] the file cannot be read: %s", std::strerror(errno));
+            setPageFromWorker(Page::FailUnreadable);
             return;
         }
         const ReadFn read = [&file](uint64_t off, void* dst, size_t n) { return file.read(off, dst, n); };
@@ -422,12 +427,14 @@ struct ImportScreen {
         Status st = in.status;
         if (st == Status::Ok)
             st = checkSpace(in, platform::dataRoot());
+        SDL_Log("[import] checked: %s", statusName(st));
         if (st != Status::Ok) {
             fail(st);
             return;
         }
         setPageFromWorker(Page::Importing);
         st = importImage(read, in, platform::dataRoot(), progress);
+        SDL_Log("[import] copied: %s", statusName(st));
         if (st == Status::Cancelled) {
             setPageFromWorker(Page::Choose);
             return;
@@ -496,7 +503,9 @@ struct ImportScreen {
             }
             const platform::PickResult& r = pick->result;
             if (r.kind == platform::PickKind::Picked)
-                runImport(r.path);
+                runImport(r.file ? ImageFile(r.file) : ImageFile(r.path));
+            else if (r.kind == platform::PickKind::Refused)
+                setPageFromWorker(Page::FailUnreadable);
             else if (r.kind == platform::PickKind::TypePath)
                 setPageFromWorker(Page::Typing);
             else
@@ -506,7 +515,7 @@ struct ImportScreen {
 
     void startImport(const std::string& path) {
         reset();
-        worker = std::thread([this, path] { runImport(path); });
+        worker = std::thread([this, path] { runImport(ImageFile(path)); });
     }
 
     void activateRow(Page p) {
@@ -518,6 +527,7 @@ struct ImportScreen {
         case Page::Importing:
             progress.cancel.store(true);
             break;
+        case Page::FailUnreadable:
         case Page::FailNotImage:
         case Page::FailRelease:
         case Page::FailPartial:
@@ -635,9 +645,16 @@ struct ImportScreen {
         static const struct {
             Page page;
             const char* name;
-        } kPages[] = {{Page::Choose, "choose"},       {Page::Checking, "checking"},     {Page::Importing, "importing"},
-                      {Page::Finishing, "finishing"}, {Page::FailNotImage, "notimage"}, {Page::FailRelease, "release"},
-                      {Page::FailPartial, "partial"}, {Page::FailDamaged, "damaged"},   {Page::FailSpace, "space"},
+        } kPages[] = {{Page::Choose, "choose"},
+                      {Page::Checking, "checking"},
+                      {Page::Importing, "importing"},
+                      {Page::Finishing, "finishing"},
+                      {Page::FailUnreadable, "unreadable"},
+                      {Page::FailNotImage, "notimage"},
+                      {Page::FailRelease, "release"},
+                      {Page::FailPartial, "partial"},
+                      {Page::FailDamaged, "damaged"},
+                      {Page::FailSpace, "space"},
                       {Page::Again, "again"}};
         progress.total.store(100);
         progress.done.store(62);

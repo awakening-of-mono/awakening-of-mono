@@ -584,7 +584,7 @@ struct DebugUI {
         static bool s_profiler = false;
         if (showRenderStats != s_profiler) {
             s_profiler = showRenderStats;
-            kernel::setBgfxDebug(BGFX_DEBUG_TEXT | (s_profiler ? BGFX_DEBUG_PROFILER : 0));
+            kernel::setBgfxDebug(s_profiler ? BGFX_DEBUG_PROFILER : BGFX_DEBUG_NONE);
         }
         if (!ImGuiDrv::shown(showRenderStats))
             return;

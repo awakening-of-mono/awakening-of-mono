@@ -15,6 +15,7 @@
 #include <cstring>
 #include <filesystem>
 #include <functional>
+#include <memory>
 #include <string>
 #include <system_error>
 #include <thread>
@@ -253,14 +254,18 @@ inline Inspection inspect(const ReadFn& read) {
     return out;
 }
 
-// An image file as a ReadFn's source. The path is UTF-8.
+// An image file as a ReadFn's source: a UTF-8 path, or a file the picker handed over open.
 struct ImageFile {
+    std::shared_ptr<std::FILE> picked;
     std::FILE* fp = nullptr;
     explicit ImageFile(const std::string& path) { fp = NicoOverlay::openPath(NicoOverlay::u8p(path)); }
+    explicit ImageFile(std::shared_ptr<std::FILE> file) : picked(std::move(file)), fp(picked.get()) {}
     ~ImageFile() {
-        if (fp)
+        if (fp && !picked)
             std::fclose(fp);
     }
+    // False for a pipe, which some document providers give: the checks read out of order.
+    bool readable() const { return fp && std::fseek(fp, 0, SEEK_SET) == 0; }
     ImageFile(const ImageFile&) = delete;
     ImageFile& operator=(const ImageFile&) = delete;
     size_t read(uint64_t off, void* dst, size_t n) {
