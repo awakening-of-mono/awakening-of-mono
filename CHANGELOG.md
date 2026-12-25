@@ -6,7 +6,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 
 ## [Unreleased]
 
-- Vulkan: fixed undrawn or missing pictures that could show as flicker, mainly on screens above 60 Hz
+- Back on the title screen's main list asks whether to exit the game
 
 ## [1.0.0] - 2026-12-25
 
