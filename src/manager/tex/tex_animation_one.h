@@ -216,14 +216,18 @@ inline float texAnimationOne(int32_t texObj, float startTime, float deltaTime) {
                 const uint8_t* pB = ::kernel::ps2mem::ps2ptr<const uint8_t>(
                     static_cast<uint32_t>(iSrc + iB * 4));  // 0x4007B6F0/FC (a1)
                 uint8_t* pOut = ::kernel::ps2mem::ps2ptr<uint8_t>(static_cast<uint32_t>(iDst + iDstOff));  // (a3)
-                pOut[0] = (uint8_t)(pA[0] + (int32_t)((float)(int32_t)((uint32_t)pB[0] - (uint32_t)pA[0]) *
-                                                      fBlend));  // 0x4007B718..3C
-                pOut[1] = (uint8_t)(pA[1] + (int32_t)((float)(int32_t)((uint32_t)pB[1] - (uint32_t)pA[1]) *
-                                                      fBlend));  // 0x4007B740..64
-                pOut[2] = (uint8_t)(pA[2] + (int32_t)((float)(int32_t)((uint32_t)pB[2] - (uint32_t)pA[2]) *
-                                                      fBlend));  // 0x4007B768..8C
-                pOut[3] = (uint8_t)(pA[3] + (int32_t)((float)(int32_t)((uint32_t)pB[3] - (uint32_t)pA[3]) *
-                                                      fBlend));  // 0x4007B790..B8
+                pOut[0] =
+                    (uint8_t)(pA[0] + (int32_t)::vu0::ps2_fmul((float)(int32_t)((uint32_t)pB[0] - (uint32_t)pA[0]),
+                                                               fBlend));  // 0x4007B718..3C
+                pOut[1] =
+                    (uint8_t)(pA[1] + (int32_t)::vu0::ps2_fmul((float)(int32_t)((uint32_t)pB[1] - (uint32_t)pA[1]),
+                                                               fBlend));  // 0x4007B740..64
+                pOut[2] =
+                    (uint8_t)(pA[2] + (int32_t)::vu0::ps2_fmul((float)(int32_t)((uint32_t)pB[2] - (uint32_t)pA[2]),
+                                                               fBlend));  // 0x4007B768..8C
+                pOut[3] =
+                    (uint8_t)(pA[3] + (int32_t)::vu0::ps2_fmul((float)(int32_t)((uint32_t)pB[3] - (uint32_t)pA[3]),
+                                                               fBlend));  // 0x4007B790..B8
             } else {
                 // single-index copy: 0x4007B7C0..0x4007B868
                 int32_t iA = i + (int16_t)pw->scrollIndex;  // 0x4007B608/7C0
