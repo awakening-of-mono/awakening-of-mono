@@ -6041,7 +6041,7 @@ describes it; generators write the rest, and the commit hooks refuse a commit th
 <h2 id="a-lua-function-or-field">A Lua function or field<a class="headerlink" href="#a-lua-function-or-field" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Bind it in the C++ setup function of its <code>src/kernel/platform/mod_*lua_backend.cpp</code>.</li>
-<li>Describe it in <a href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/tools/mod_lua_api.txt"><code>tools/mod_lua_api.txt</code></a>: a
+<li>Describe it in <a href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/tools/mod_lua_api.txt"><code>tools/mod_lua_api.txt</code></a>: a
    <code>== function &lt;path&gt;</code> or <code>== field &lt;path&gt;</code> block under the <code>== file</code> of its page, its stability tag (<code>@core</code> or
    <code>@experimental</code>; a new call starts experimental), a plain description, then its <code>---@param</code> / <code>---@return</code> (or
    <code>---@type</code>) lines. The file's header lists every block kind and tag.</li>

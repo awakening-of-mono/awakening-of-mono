@@ -6052,7 +6052,7 @@ pattern with their own work structs and loops.</p>
     CH --&gt; AN["InitAnimationClassWithFrame&lt;br/&gt;the start motion"]
     CH --&gt; LY["InitLayoutObj&lt;br/&gt;InitJudgeVolumeClass"]
     C --&gt; SO[initScriptObj]</code></pre>
-<p><code>InitCharacterObj</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/manager/character/character_obj/init_character_obj.h#L36" title="The source on GitHub" aria-label="Source"></a>
+<p><code>InitCharacterObj</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/manager/character/character_obj/init_character_obj.h#L36" title="The source on GitHub" aria-label="Source"></a>
 reads everything from the definition: the skeleton record (its nodes and IK chains), the collision, the damage
 class, the start motion, and the layout. Motions are
 <code>.anb</code> files; see <a href="data.html">Game data</a>.</p>
@@ -6095,11 +6095,11 @@ game stretches it through whatever lies below to find <a href="rendering.html#sh
 </figure>
 <h2 id="the-brain">The brain<a class="headerlink" href="#the-brain" title="Permanent link">&para;</a></h2>
 <p>The definition names a start function. For the Knight it is <code>nico_KnightBossStart</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/boss/knight.h#L19" title="The source on GitHub" aria-label="Source"></a>,
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/gamecore/boss/knight.h#L19" title="The source on GitHub" aria-label="Source"></a>,
 which runs once:</p>
 <ol>
 <li><code>SCRGetSizeOfBossWork</code> sizes the boss's memory from the definition's damage and weak-point tables.</li>
-<li><code>SCRCharaInitBossWork</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/boss/boss_work.h#L76" title="The source on GitHub" aria-label="Source"></a>
+<li><code>SCRCharaInitBossWork</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/gamecore/boss/boss_work.h#L76" title="The source on GitHub" aria-label="Source"></a>
    builds the boss work: the damage table, the weak-point table (a harder one on Hard), maximum life, and current
    life less any damage saved from an earlier try. It sets up the blood and weak-point effects and fills the life
    bar (<code>bosslifebar_resethp</code>).</li>
@@ -6117,8 +6117,8 @@ which runs once:</p>
 script functions, such as <code>SCRFuncKnightSetStand</code> and <code>SCRFuncKnightSetWalk</code>.</p>
 <h2 id="how-it-notices-you">How it notices you<a class="headerlink" href="#how-it-notices-you" title="Permanent link">&para;</a></h2>
 <p>A colossus notices you in one of three ways, tested every tick by <code>perceptionExec</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/ai/ai_util/perception.h#L20" title="The source on GitHub" aria-label="Source"></a> and <code>updatePerceptionWork</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/locomotion/slow_leg_ctrl_work.h#L52" title="The source on GitHub" aria-label="Source"></a>:</p>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/gamecore/ai/ai_util/perception.h#L20" title="The source on GitHub" aria-label="Source"></a> and <code>updatePerceptionWork</code>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/gamecore/locomotion/slow_leg_ctrl_work.h#L52" title="The source on GitHub" aria-label="Source"></a>:</p>
 <ul>
 <li><strong>It sees you.</strong> You are within its range and inside the angle its head faces, and nothing solid stands between its
   head and you. Sight goes where the head turns, not the body.</li>
@@ -6337,9 +6337,9 @@ it exists only on Hard.</p>
 <ul>
 <li><strong>Glow.</strong> The sword's light tests the weak-point triangles with <code>bossWeakPointHitDetection</code> (a cone and a ray) or
   <code>checkBossWeakPointHit</code> (distance). This only drives the glow and its effects; it deals no damage.</li>
-<li><strong>Damage.</strong> <code>SCRExecBossPreProcess</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/boss/boss_pre_process.h#L118" title="The source on GitHub" aria-label="Source"></a>
+<li><strong>Damage.</strong> <code>SCRExecBossPreProcess</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/gamecore/boss/boss_pre_process.h#L118" title="The source on GitHub" aria-label="Source"></a>
   looks at the boss's damage class each tick. On a hit to a damage surface it finds the part the attribute names
-  and calls <code>updateAttackPowerDecay</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/03a2568d4cdc798439754d1dbda62b9f17ca7b0a/src/gamecore/player/attack_power_decay.h#L19" title="The source on GitHub" aria-label="Source"></a>.</li>
+  and calls <code>updateAttackPowerDecay</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/064e6a8ebd615db0d827eaa9879357e5c491f9e8/src/gamecore/player/attack_power_decay.h#L19" title="The source on GitHub" aria-label="Source"></a>.</li>
 <li><strong>Life.</strong> The hit's size comes from the damage class (<code>calcDamageClassWeightOutput</code>), capped by the part's own life. It is added to
   that part's damage in the boss's save area, and life is the maximum less the sum of every part's damage. The life
   bar is set from life over maximum life.</li>
