@@ -1,0 +1,7274 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Playing Awakening of Mono, how it works, making Lua mods for it, and working on it.">
+      
+      
+      
+        <link rel="canonical" href="https://awakening-of-mono.github.io/awakening-of-mono/1.0.0-rc.1/game/rendering.html">
+      
+      
+        <link rel="prev" href="tick.html">
+      
+      
+        <link rel="next" href="stages.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>Drawing a frame - Awakening of Mono</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/aom.css">
+    
+      <link rel="stylesheet" href="../assets/stylesheets/code.css">
+    
+      <link rel="stylesheet" href="../assets/stylesheets/progress.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <script>
+    (function () {
+      try {
+        var palette = localStorage.getItem("aom-code-palette");
+        var theme = localStorage.getItem("aom-code-theme");
+        if (["lavender", "forbidden", "two", "ember", "quiet"].indexOf(palette) >= 0)
+          document.documentElement.setAttribute("data-aom-code-palette", palette);
+        if (theme === "dark" || theme === "light")
+          document.documentElement.setAttribute("data-aom-code-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#drawing-a-frame" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      <header class="md-header aom-header" data-md-component="header">
+  <div class="aom-header__inner">
+    <a class="aom-mark" href="../index.html" aria-label="Awakening of Mono: home" data-tip="Home" data-md-component="logo">
+      <img class="aom-mark__eye" src="../assets/images/app_icon.png" alt="" width="34" height="34">
+      <img class="aom-mark__word aom-mark__word--on-dark" src="../assets/images/v6_flat_on-dark.svg" alt="" width="167" height="18">
+      <img class="aom-mark__word aom-mark__word--on-light" src="../assets/images/v6_flat_on-light.svg" alt="" width="167" height="18">
+    </a>
+    <div class="aom-nav">
+      <label class="aom-navbtn" for="__drawer" role="button" tabindex="0" data-tip="Menu: the sections and their pages">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>
+        <span>Menu</span>
+      </label>
+      
+        
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+      
+        
+          
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../play/index.html" class="md-tabs__link">
+          
+  
+  
+  Play
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+        
+      
+        
+          
+  
+  
+  
+    
+  
+  
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="index.html" class="md-tabs__link">
+          
+  
+  
+  How the game works
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+        
+      
+        
+          
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../mods/index.html" class="md-tabs__link">
+          
+  
+  
+  Mods
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+        
+      
+        
+          
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../contributing/index.html" class="md-tabs__link">
+          
+  
+  
+  Contributing
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+        
+      
+        
+          
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../port/index.html" class="md-tabs__link">
+          
+  
+  
+  The port
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+        
+      
+    </ul>
+  </div>
+</nav>
+      
+    </div>
+    <div class="aom-ext">
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Light theme" data-tip="Switch to the light theme"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" data-tip="Switch to the light theme" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Dark theme" data-tip="Switch to the dark theme"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" data-tip="Switch to the dark theme" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+      
+        <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+      
+      
+        
+        
+          <label class="md-header__button md-icon" for="__search" role="button" tabindex="0" aria-label="Search" data-tip="Search">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+          </label>
+          <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+        
+      
+      
+      <a class="aom-ext__link" href="../../" aria-label="Awakening of Mono website" data-tip="Awakening of Mono website">
+  <svg class="aom-stroke" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9s1.2-6.4 3.7-9z"/></svg>
+</a>
+
+  <a class="aom-ext__link" href="https://github.com/awakening-of-mono/awakening-of-mono" aria-label="GitHub" data-tip="GitHub">
+    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+  </a>
+
+<a class="aom-ext__link" href="https://discord.gg/cxHx6m6aqU" aria-label="Discord" data-tip="Discord">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.028C.533 9.046-.32 13.58.099 18.058a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.042-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+</a>
+
+  <a class="aom-ext__link" href="https://www.reddit.com/r/awakeningofmono" aria-label="Reddit" data-tip="Reddit">
+
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0C5.373 0 0 5.373 0 12c0 3.314 1.343 6.314 3.515 8.485l-2.286 2.286C.775 23.225 1.097 24 1.738 24H12c6.627 0 12-5.373 12-12S18.627 0 12 0Zm4.388 3.199c1.104 0 1.999.895 1.999 1.999 0 1.105-.895 2-1.999 2-.946 0-1.739-.657-1.947-1.539v.002c-1.147.162-2.032 1.15-2.032 2.341v.007c1.776.067 3.4.567 4.686 1.363.473-.363 1.064-.58 1.707-.58 1.547 0 2.802 1.254 2.802 2.802 0 1.117-.655 2.081-1.601 2.531-.088 3.256-3.637 5.876-7.997 5.876-4.361 0-7.905-2.617-7.998-5.87-.954-.447-1.614-1.415-1.614-2.538 0-1.548 1.255-2.802 2.803-2.802.645 0 1.239.218 1.712.585 1.275-.79 2.881-1.291 4.64-1.365v-.01c0-1.663 1.263-3.034 2.88-3.207.188-.911.993-1.595 1.959-1.595Zm-8.085 8.376c-.784 0-1.459.78-1.506 1.797-.047 1.016.64 1.429 1.426 1.429.786 0 1.371-.369 1.418-1.385.047-1.017-.553-1.841-1.338-1.841Zm7.406 0c-.786 0-1.385.824-1.338 1.841.047 1.017.634 1.385 1.418 1.385.785 0 1.473-.413 1.426-1.429-.046-1.017-.721-1.797-1.506-1.797Zm-3.703 4.013c-.974 0-1.907.048-2.77.135-.147.015-.241.168-.183.305.483 1.154 1.622 1.964 2.953 1.964 1.33 0 2.47-.81 2.953-1.964.057-.137-.037-.29-.184-.305-.863-.087-1.795-.135-2.769-.135Z"/></svg>
+</a>
+<a class="aom-ext__link" href="https://gamebanana.com/games/26776" aria-label="GameBanana" data-tip="GameBanana: mods">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M18.25 0.50C18.36 0.84 18.73 1.91 18.88 2.54C19.02 3.16 19.00 3.89 19.15 4.24C19.29 4.59 19.48 4.33 19.75 4.63C20.01 4.93 20.44 5.37 20.76 6.02C21.08 6.68 21.50 7.54 21.69 8.57C21.88 9.59 22.05 10.88 21.89 12.17C21.73 13.46 21.38 14.99 20.73 16.32C20.07 17.64 19.08 19.05 17.96 20.10C16.84 21.15 15.36 22.06 14.00 22.62C12.64 23.19 11.09 23.43 9.79 23.50C8.49 23.57 7.21 23.29 6.21 23.02C5.20 22.75 4.37 22.25 3.75 21.87C3.12 21.48 2.72 21.01 2.45 20.70C2.18 20.40 2.17 20.16 2.11 20.05L2.79 17.31C2.87 17.24 3.00 17.05 3.27 16.85C3.54 16.64 3.96 16.38 4.39 16.08C4.82 15.78 5.35 15.42 5.82 15.04C6.30 14.66 6.81 14.22 7.26 13.80C7.71 13.38 8.13 12.92 8.54 12.51C8.95 12.10 9.31 11.71 9.72 11.33C10.12 10.95 10.54 10.61 10.97 10.22C11.40 9.84 11.87 9.45 12.31 9.02C12.75 8.59 13.20 8.12 13.59 7.67C13.98 7.22 14.34 6.72 14.64 6.32C14.95 5.92 15.21 5.52 15.42 5.27C15.62 5.03 15.87 5.11 15.88 4.84C15.88 4.56 15.62 4.05 15.43 3.62C15.23 3.19 14.81 2.47 14.69 2.24ZM17.37 6.76C17.44 6.89 17.69 7.15 17.79 7.55C17.88 7.96 18.07 8.52 17.95 9.21C17.84 9.89 17.47 10.88 17.12 11.67C16.77 12.45 16.33 13.21 15.84 13.91C15.35 14.60 14.78 15.26 14.16 15.85C13.55 16.45 12.87 16.99 12.15 17.45C11.43 17.91 10.65 18.32 9.86 18.64C9.06 18.96 8.06 19.28 7.37 19.37C6.68 19.45 6.13 19.25 5.73 19.14C5.32 19.02 5.08 18.77 4.95 18.69L4.95 18.69C5.07 18.61 5.35 18.37 5.70 18.18C6.06 17.98 6.50 17.75 7.09 17.53C7.67 17.32 8.53 17.17 9.21 16.90C9.89 16.62 10.55 16.27 11.16 15.88C11.77 15.48 12.35 15.02 12.88 14.52C13.40 14.01 13.89 13.45 14.31 12.85C14.73 12.26 15.11 11.61 15.41 10.95C15.71 10.28 15.90 9.43 16.13 8.85C16.37 8.28 16.62 7.84 16.83 7.49C17.04 7.14 17.28 6.88 17.37 6.76Z"/></svg>
+</a>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll(".aom-header label[role=button]").forEach(function (label) {
+      label.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          label.click();
+        }
+      });
+    });
+  </script>
+</header>
+<div class="aom-under">
+  
+  <div class="aom-versions">
+    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.0.0-rc.1</b></span>
+    <span class="aom-version" tabindex="0" data-tip="The mod API version the game provides; a mod's api in mod.json may not be higher.">Mod API <b>2</b></span>
+  </div>
+
+</div>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="Awakening of Mono" class="md-nav__button md-logo" aria-label="Awakening of Mono" data-md-component="logo">
+      <img src="../assets/images/app_icon.png" alt="">
+    </a>
+    Awakening of Mono
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Play
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Play
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../play/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../play/first-start.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your copy of the game
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../play/saves.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saves and settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../play/mods.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mods
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../play/crash-reports.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Crash reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Settings
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../play/options.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Options
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../play/enhancements.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Enhancements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../play/touch-controls.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Touch controls
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extras
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Extras
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../play/extras.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../play/extras/mono.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Playing as Mono
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../play/extras/coop.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Co-op
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../play/extras/achievements.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Achievements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../play/extras/restored-items.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Restored items
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../play/extras/boss-rush.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Boss Rush
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../play/extras/records.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Records
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../play/extras/photo-mode.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Photo mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../play/extras/skins.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Skins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How the game works
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    How the game works
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_1" id="__nav_3_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About the game
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    About the game
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="original-and-new.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Original and new
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="interviews.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The interviews
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A frame
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    A frame
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tick.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    One frame
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Drawing a frame
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="rendering.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Drawing a frame
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-layers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The layers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#who-fills-them" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Who fills them
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-order-on-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The order on screen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#one-frame-step-by-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One frame, step by step
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#console-and-pc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Console and PC
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-by-phase" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase by phase
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase by phase">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-clear-layer-0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The clear (layer 0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-background-layer-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The background (layer 1)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-world-layers-2-and-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The world (layers 2 and 3)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#depth-haze-and-camera-blur-layer-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Depth haze and camera blur (layer 4)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#models-with-the-class-flag-layers-5-and-6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Models with the class flag (layers 5 and 6)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#shadows-layer-7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shadows (layer 7)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#glowing-surfaces-layer-8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Glowing surfaces (layer 8)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#water-and-reflections-layers-9-to-17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Water and reflections (layers 9 to 17)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#particles-layers-11-18-19-and-21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Particles (layers 11, 18, 19 and 21)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#refraction-layer-19" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Refraction (layer 19)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-screen-effects-layer-20-and-others" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The screen effects (layer 20 and others)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trails-layer-23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trails (layer 23)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-2d-layer-layers-25-to-31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The 2D layer (layers 25 to 31)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The world
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The world
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="stages.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="fog-and-light.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fog and light
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="sound.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sound and music
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Characters
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Characters
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="colossus.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A colossus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="climbing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Climbing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="animation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Animation and IK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="agro-and-wildlife.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agro and wildlife
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Data
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Game data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="save-data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Save data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mods
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Mods
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mods/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mods/examples.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Example mods
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/what-is-a-mod.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What a mod is
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/installing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installing a mod
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/mod-json.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    mod.json
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/folder-layout.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Folder layout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/developer-mode.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/vscode.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VS Code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/first-mod.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A first mod
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/callbacks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Callbacks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/hooks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hooks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/game-data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Game data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/colossus-fight.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A colossus fight
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/table-brain.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A brain written as data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/colossus-paths.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A path to walk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/look-at.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A head that follows the player
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/leg-ik.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feet on the ground
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/several-colossi.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Several colossi at once
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/colossus-from-a-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building a colossus from a model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/route-tests.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Route tests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/arena.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An arena
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/replacing-assets.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Replacing the game's files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/input-screen-sound-text.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Buttons, the screen, sounds and text
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/cutscenes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cutscenes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/shrine-lines-and-hints.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dormin's lines and hints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/world-map-progress.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The sword's light, the map and saved progress
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/fog-and-light.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fog and light
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/sky-and-weather.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sky and weather
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/music-and-sound.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Music and ambient sound
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/terrain-chip.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A piece of the world's ground
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/creatures-and-agro.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Creatures and Agro
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/water.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Water
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/placed-objects.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Objects placed in the world
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/breakables.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Breaking ruins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/another-mount.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Another mount
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/player-abilities.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Player abilities and items
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/particle-effects.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Particle effects of your own
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/cloth-chains.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloth and chains
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/rope.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A rope to swing on
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/ball.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A beach ball
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/pool.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A pool in the map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/lounger.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A place to lie down
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api_changes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API changes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/core.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Core
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Game data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/hook.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hooks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/colossus.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Colossus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/arena.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arena
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/interface.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Input, screen, sound and text
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/cutscene.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cutscenes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/shrine.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shrine and hints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/world.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    World and map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/ambient.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fog and light
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/weather.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sky and weather
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/music.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Music and sound
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/terrain.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terrain
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/wildlife.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Creatures and Agro
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/water.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Water
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/player.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Player
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/photo.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Photo mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/placed.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Placed objects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/effect.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Particle effects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/cloth.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloth and chains
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/ball.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Balls
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hookable functions
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hookable functions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/a.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/b.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    B
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/c.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/d.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    D
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/e.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    E
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/f.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    F
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/g.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    G
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/h.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    H
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/i.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    I
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/j.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    J
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/k.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    K
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/l.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    L
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/m.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/n.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    N
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/o.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/p.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    P
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/q.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Q
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/r.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/s.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/t.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    T
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/u.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    U
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/v.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    V
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/w.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    W
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/x.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    X
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/y.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Y
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/z.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Z
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/functions/other.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Other
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Game data
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Game data
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/data/cells.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cells
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/data/views.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Struct views
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_6" id="__nav_4_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tools
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../formats.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Formats
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../authoring-blender.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Authoring a colossus in Blender
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../workbench.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The colossus workbench
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_1" id="__nav_5_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Working on the port
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Working on the port
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/building.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/rules.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The rules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/gates.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checking a change
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docs and the mod API
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Docs and the mod API
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/docs.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/mod-api.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changing the mod API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The port
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The port
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_1" id="__nav_6_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How it was rebuilt
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    How it was rebuilt
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../port/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../port/from-the-disc.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From the disc to names
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../port/reading-the-code.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reading the code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../port/function-by-function.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Porting function by function
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../port/retail-switch.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The retail switch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../port/checking.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checking every change
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Progress
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The rework timelapse
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-layers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The layers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#who-fills-them" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Who fills them
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-order-on-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The order on screen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#one-frame-step-by-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One frame, step by step
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#console-and-pc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Console and PC
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-by-phase" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase by phase
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase by phase">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-clear-layer-0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The clear (layer 0)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-background-layer-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The background (layer 1)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-world-layers-2-and-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The world (layers 2 and 3)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#depth-haze-and-camera-blur-layer-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Depth haze and camera blur (layer 4)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#models-with-the-class-flag-layers-5-and-6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Models with the class flag (layers 5 and 6)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#shadows-layer-7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shadows (layer 7)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#glowing-surfaces-layer-8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Glowing surfaces (layer 8)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#water-and-reflections-layers-9-to-17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Water and reflections (layers 9 to 17)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#particles-layers-11-18-19-and-21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Particles (layers 11, 18, 19 and 21)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#refraction-layer-19" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Refraction (layer 19)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-screen-effects-layer-20-and-others" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The screen effects (layer 20 and others)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trails-layer-23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trails (layer 23)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-2d-layer-layers-25-to-31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The 2D layer (layers 25 to 31)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="drawing-a-frame">Drawing a frame<a class="headerlink" href="#drawing-a-frame" title="Permanent link">&para;</a></h1>
+<p>A tick of the game (see <a href="tick.html">One frame</a>) also builds that tick's picture. The game does not draw in the order
+its code runs. Every draw goes into one of 32 <strong>layers</strong> of a display list, and the console's graphics chip, the GS,
+drew the layers in order, 0 first. A model can put its leaves in one layer and its rock in another, and the rock
+still draws first. So a frame has two orders: the order in which the game's tasks fill the layers, and the order of
+the layers themselves.</p>
+<h2 id="the-layers">The layers<a class="headerlink" href="#the-layers" title="Permanent link">&para;</a></h2>
+<p><code>InitDL</code> sets up the display list with 32 layers. A draw goes into the layer on top of a small stack:
+<code>iosDlPushLayer</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/kernel/render/ios_dl.h#L132" title="The source on GitHub" aria-label="Source"></a>
+picks one, <code>iosDlPopLayer</code> goes back to the one before. A layer number past 31 becomes 31. Within one layer, draws
+keep the order they were made in.</p>
+<p>Each tick, <code>graphFrameInit</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/manager/render/graph_frame_init.h#L6" title="The source on GitHub" aria-label="Source"></a>
+opens every layer with its start packet. Before the models draw, <code>modelSetEnviroment</code> gives each model layer its
+VU1 program (<code>transmitAllDisplayLayers</code>) and its camera and fog packet (<code>sendCameraFogPacket</code>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/manager/render/reflection_refraction.h#L351" title="The source on GitHub" aria-label="Source"></a>).</p>
+<h2 id="who-fills-them">Who fills them<a class="headerlink" href="#who-fills-them" title="Permanent link">&para;</a></h2>
+<p>The drawing is done by a few script objects of the game's own. The scheduler runs the groups of script objects in
+order (see <a href="tick.html#inside-gamecoretick">One frame</a>), so in one tick they run in this order:</p>
+<table>
+<thead>
+<tr>
+<th>Script object (group)</th>
+<th>Function</th>
+<th>Draws</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>st_gpframeinit</code> (1)</td>
+<td><code>gameLoopRenderAndPath</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/gamecore/boot/game_loop.h#L592" title="The source on GitHub" aria-label="Source"></a></td>
+<td><code>graphFrameInit</code>: the layers' start packets, texture animation. Then <code>InitLayoutObjMatrix</code> picks which of each model's two matrix copies this tick's draws read.</td>
+</tr>
+<tr>
+<td><code>particle_task</code> (8)</td>
+<td><code>gameLoopPlayerAndEffects</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/gamecore/boot/game_loop.h#L172" title="The source on GitHub" aria-label="Source"></a></td>
+<td><code>disp_particle_manager</code>: the particle effects.</td>
+</tr>
+<tr>
+<td><code>st_disp</code> (9)</td>
+<td><code>gameLoopCameraAndFade</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/gamecore/boot/game_loop.h#L88" title="The source on GitHub" aria-label="Source"></a></td>
+<td><code>DispDispObjGroupModel</code> from the main camera: every model in the world. Skipped while the screen is faded fully to black.</td>
+</tr>
+<tr>
+<td><code>st_windowdraw</code> (10)</td>
+<td><code>gameLoopFrameTiming</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/gamecore/boot/game_loop.h#L636" title="The source on GitHub" aria-label="Source"></a></td>
+<td><code>windowDraw</code>: menus and message windows.</td>
+</tr>
+<tr>
+<td><code>st_gpframefinish</code> (11)</td>
+<td><code>gameLoopFadeControl</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/gamecore/boot/game_loop.h#L613" title="The source on GitHub" aria-label="Source"></a></td>
+<td><code>fadeScreen</code>, <code>drawDemoBar</code> (the cutscene bars), then <code>graphFrameFinish</code>: the screen effects.</td>
+</tr>
+</tbody>
+</table>
+<p>Other script objects draw from their own threads as they run, such as the gauges and the captions. The light and fog
+managers run before <code>st_disp</code> and only set values that the draws read (see <a href="fog-and-light.html">Fog and light</a>).</p>
+<p><code>DispDispObjGroupModel</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/manager/render/layout_sort_packet.h#L333" title="The source on GitHub" aria-label="Source"></a>
+first runs <code>graphFsEffectReset</code>, which opens the screen effects: the background, shadows, water refraction,
+refraction, reflection, depth of field and the boss death effect. It then culls each object, sorts the visible ones
+by view depth, farthest first, and calls each one's draw. A model's draw files each of its surfaces under the layer
+that <code>modelGetDlLayer</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/manager/model/model_displaylist_init.h#L331" title="The source on GitHub" aria-label="Source"></a>
+picks from the surface's flags.</p>
+<h2 id="the-order-on-screen">The order on screen<a class="headerlink" href="#the-order-on-screen" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart LR
+    subgraph TICK["1. One tick fills the layers"]
+        direction TB
+        A["st_gpframeinit&lt;br/&gt;graphFrameInit"] --&gt; B["particle_task&lt;br/&gt;disp_particle_manager"]
+        B --&gt; C["st_disp&lt;br/&gt;DispDispObjGroupModel"]
+        C --&gt; D["st_windowdraw&lt;br/&gt;windowDraw"]
+        D --&gt; E["st_gpframefinish&lt;br/&gt;graphFrameFinish"]
+    end
+    subgraph GS["2. The layers draw, 0 to 31"]
+        direction TB
+        L0["0: the clear"] --&gt; L1["1: the background"]
+        L1 --&gt; L2["2, 3: the world"]
+        L2 --&gt; L4["4: depth haze, camera blur"]
+        L4 --&gt; L5["5, 6: characters"]
+        L5 --&gt; L7["7, 8: shadows, glowing surfaces"]
+        L7 --&gt; L9["9 to 17: water, reflections,&lt;br/&gt;particles"]
+        L9 --&gt; L18["18, 19: particles, refraction"]
+        L18 --&gt; L20["20: glare, depth of field"]
+        L20 --&gt; L21["21 to 23: particles, trails"]
+        L21 --&gt; L25["25 to 28: HUD, movies"]
+        L25 --&gt; L29["29, 30: motion blur, windows"]
+        L29 --&gt; L31["31: now loading, mods' screen"]
+    end
+    subgraph HOST["3. The host, at dlSwap"]
+        direction TB
+        H1["submitLayered&lt;br/&gt;replay into bgfx views"] --&gt; H2["eye glow,&lt;br/&gt;anti-aliasing"]
+        H2 --&gt; H3["present&lt;br/&gt;to the window"]
+    end
+    TICK --&gt; GS --&gt; HOST</code></pre>
+<figure class="aom-panels" data-zoom="1080" id="frame-stages" style="--ratio: 640 / 640; --columns: 3">
+<ol>
+<li>
+<p><strong><a href="#the-background-layer-1">Background</a></strong></p>
+<p><img loading="lazy" alt="Only a cloudy sky, blurred far cliffs and empty water." src="../assets/media/docs/learn/frame-background.webp" /></p>
+<p>Layers 0 and 1.</p>
+</li>
+<li>
+<p><strong><a href="#the-world-layers-2-and-3">World</a></strong></p>
+<p><img loading="lazy" alt="Rock cliffs, a ruin and the ground in front of the sky." src="../assets/media/docs/learn/frame-world.webp" /></p>
+<p>Layers 2 to 4.</p>
+</li>
+<li>
+<p><strong><a href="#models-with-the-class-flag-layers-5-and-6">Characters, shadows</a></strong></p>
+<p><img loading="lazy" alt="The colossus with a glowing tusk, and Wander with his sword, but no water." src="../assets/media/docs/learn/frame-characters.webp" /></p>
+<p>Layers 5 to 8.</p>
+</li>
+<li>
+<p><strong><a href="#water-and-reflections-layers-9-to-17">Water</a></strong></p>
+<p><img loading="lazy" alt="The same view with the lake and foam around the colossus." src="../assets/media/docs/learn/frame-water.webp" /></p>
+<p>Layers 9 to 18.</p>
+</li>
+<li>
+<p><strong><a href="#the-screen-effects-layer-20-and-others">Glare, trail, gauges</a></strong></p>
+<p><img loading="lazy" alt="The finished picture: paler, with the sword's trail and Wander's gauges." src="../assets/media/docs/learn/frame-finished.webp" /></p>
+<p>Layers 19 to 31.</p>
+</li>
+</ol>
+<figcaption>
+<p>One frame at five moments of its drawing, after layers 1, 4, 8, 18 and 31. Each stage draws over the one before.
+<a href="#one-frame-step-by-step">One frame, step by step</a> shows all 14 steps.</p>
+</figcaption>
+</figure>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>What draws there</th>
+<th>Placed by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>The root drawing context and its clear</td>
+<td><code>iosResetDC</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td>The background: the sky, far stand-in terrain</td>
+<td>surface flag bit 14; <code>bgBegin</code>, <code>bgEnd</code></td>
+</tr>
+<tr>
+<td>2, 3</td>
+<td>The world: opaque surfaces, then transparent ones</td>
+<td><code>modelGetDlLayer</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Depth haze; the camera blur</td>
+<td><code>zFog</code>, <code>bgDraw</code>; <code>cameraBlur</code></td>
+</tr>
+<tr>
+<td>5, 6</td>
+<td>As 2 and 3, for models whose data carry a class flag: the characters</td>
+<td><code>modelGetDlLayer</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Character shadows</td>
+<td><code>shadowReset</code>, <code>shadowDisp</code>, <code>shadowDraw</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Glowing surfaces, the shadow creatures, the boss death effect</td>
+<td>flag bits 17 and 24; <code>bossDeathEffectBegin</code>, <code>bossDeathEffectEnd</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>Water refraction</td>
+<td><code>waterRefractionBegin</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td>Surfaces with flag bit 23</td>
+<td><code>modelGetDlLayer</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td>Particles</td>
+<td><code>particleEffectDispatch</code></td>
+</tr>
+<tr>
+<td>12, 13</td>
+<td>The reflection picture: mirrored scenery</td>
+<td><code>reflectionBegin</code>, flag bit 10</td>
+</tr>
+<tr>
+<td>14, 15</td>
+<td>The reflection back on the screen, its blur, reflecting water</td>
+<td><code>reflectionBegin</code>, <code>reflectionEnd</code></td>
+</tr>
+<tr>
+<td>16</td>
+<td>Surfaces with flag bit 25</td>
+<td><code>modelGetDlLayer</code></td>
+</tr>
+<tr>
+<td>17</td>
+<td>Water surfaces</td>
+<td>flag bit 9</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Particles, projectile trails, surfaces with flag bit 15</td>
+<td><code>particleEffectDispatch</code>, <code>renderProjectileTrail</code></td>
+</tr>
+<tr>
+<td>19</td>
+<td>Refraction; one kind of particle</td>
+<td><code>refractionBegin</code>, <code>refractionEnd</code></td>
+</tr>
+<tr>
+<td>20</td>
+<td>Glare and sun flare, depth of field, front fog</td>
+<td><code>solarFlare</code>, <code>depthOfField</code>, <code>drawFrontFog</code></td>
+</tr>
+<tr>
+<td>21</td>
+<td>Particles</td>
+<td><code>particleEffectDispatch</code></td>
+</tr>
+<tr>
+<td>22</td>
+<td>Surfaces with flag bit 6</td>
+<td><code>modelGetDlLayer</code></td>
+</tr>
+<tr>
+<td>23</td>
+<td>Sword and torch trails, Wander's skin reflection; the camera blur when it blurs characters too</td>
+<td><code>DispWithSwordBlur</code>, <code>DispWithTorchBlur</code>, <code>dispSkinReflection</code>, <code>cameraBlur</code></td>
+</tr>
+<tr>
+<td>25 to 28</td>
+<td>Sprites and the HUD, the map, movies, the cutscene bars, the staff roll</td>
+<td><code>spriteDrawSprite</code>, <code>spriteMovieImage</code>, <code>drawDemoBar</code></td>
+</tr>
+<tr>
+<td>29</td>
+<td>The motion blur's afterimage</td>
+<td><code>feedbackBlur2</code></td>
+</tr>
+<tr>
+<td>30</td>
+<td>Menus and message windows, screen brightness</td>
+<td><code>windowDraw</code>, <code>screenBrightness</code></td>
+</tr>
+<tr>
+<td>31</td>
+<td>The now-loading dots; anything pushed past 31</td>
+<td><code>drawNowLoadingIndicator</code></td>
+</tr>
+</tbody>
+</table>
+<p>Layer 24 and parts of 23 hold debug drawings. The fade and the captions take the layer their own records name. What
+the surfaces of layers 10, 16 and 22 are is not settled here.</p>
+<h2 id="one-frame-step-by-step">One frame, step by step<a class="headerlink" href="#one-frame-step-by-step" title="Permanent link">&para;</a></h2>
+<p>The same frame grows here layer after layer, with the PC's default settings. Each title links to what the layer does.</p>
+<figure class="aom-panels" data-zoom="1920" id="frame-steps" style="--ratio: 800 / 450">
+<ol>
+<li>
+<p><strong><span id="step-1"></span><a href="#the-clear-layer-0">Layer 0</a>: The clear</strong></p>
+<p><img loading="lazy" alt="A flat grey-green area." src="../assets/media/docs/learn/frame-step-01.webp" /></p>
+<p>One flat colour, the colour of the fog, fills the whole picture.</p>
+</li>
+<li>
+<p><strong><span id="step-2"></span><a href="#the-background-layer-1">Layer 1</a>: Background</strong></p>
+<p><img loading="lazy" alt="A cloudy violet sky over simple, blurred cliffs and empty water." src="../assets/media/docs/learn/frame-step-02.webp" /></p>
+<p>The sky and the simple far stand-in cliffs.</p>
+</li>
+<li>
+<p><strong><span id="step-3"></span><a href="#the-world-layers-2-and-3">Layer 2</a>: World, solid</strong></p>
+<p><img loading="lazy" alt="Rock cliffs and two stone ruins now stand in front of the sky, with bare ground in front." src="../assets/media/docs/learn/frame-step-03.webp" /></p>
+<p>The cliffs, the ruins in the lake and the ground in front. The lake itself is still missing.</p>
+</li>
+<li>
+<p><strong><span id="step-4"></span><a href="#the-world-layers-2-and-3">Layer 3</a>: World, see-through</strong></p>
+<p><img loading="lazy" alt="The same cliffs with trees on top, grass in front and a pale band along the shore." src="../assets/media/docs/learn/frame-step-04.webp" /></p>
+<p>Trees and plants on the cliffs, grass in front, and a pale band along the far shore.</p>
+</li>
+<li>
+<p><strong><span id="step-5"></span><a href="#depth-haze-and-camera-blur-layer-4">Layer 4</a>: Depth haze</strong></p>
+<p><img loading="lazy" alt="The same view, almost unchanged." src="../assets/media/docs/learn/frame-step-05.webp" />
+<img loading="lazy" alt="A map of the changed pixels: patches of the sky are marked." src="../assets/media/docs/learn/frame-step-05-map.webp" /></p>
+<p>The farthest parts are mixed with a blurred copy of the background. In this frame that touches little more than the sky.</p>
+</li>
+<li>
+<p><strong><span id="step-6"></span><a href="#models-with-the-class-flag-layers-5-and-6">Layer 5</a>: Characters, solid</strong></p>
+<p><img loading="lazy" alt="The huge colossus Pelagia, and Wander with a bald head and no cloak." src="../assets/media/docs/learn/frame-step-06.webp" /></p>
+<p>The solid parts of the colossus and of Wander, who has no hair or cloak yet.</p>
+</li>
+<li>
+<p><strong><span id="step-7"></span><a href="#models-with-the-class-flag-layers-5-and-6">Layer 6</a>: Characters, see-through</strong></p>
+<p><img loading="lazy" alt="Wander with hair and cloak, and grass on the head of the colossus." src="../assets/media/docs/learn/frame-step-07.webp" /></p>
+<p>Their see-through and cut-out parts: hair, the cloak, the grass and stones on the colossus.</p>
+</li>
+<li>
+<p><strong><span id="step-8"></span><a href="#shadows-layer-7">Layer 7</a>: Shadows</strong></p>
+<p><img loading="lazy" alt="The same view, the body of the colossus a little darker." src="../assets/media/docs/learn/frame-step-08.webp" />
+<img loading="lazy" alt="A map of the changed pixels: most of the body of the colossus and a small shape beside Wander are marked." src="../assets/media/docs/learn/frame-step-08-map.webp" /></p>
+<p>The colossus darkens itself, and Wander's shadow falls on the stone: a small change on a dark subject.</p>
+</li>
+<li>
+<p><strong><span id="step-9"></span><a href="#glowing-surfaces-layer-8">Layer 8</a>: Glow</strong></p>
+<p><img loading="lazy" alt="The tips of the two tusks glow pale blue and the sword is brighter." src="../assets/media/docs/learn/frame-step-09.webp" /></p>
+<p>The glow of the two tusks and of the stones on the head, and the shine of the sword.</p>
+</li>
+<li>
+<p><strong><span id="step-10"></span><a href="#water-and-reflections-layers-9-to-17">Layers 9 to 17</a>: The lake</strong></p>
+<p><img loading="lazy" alt="Water covers the ground behind Wander, up to the body of the colossus." src="../assets/media/docs/learn/frame-step-10.webp" /></p>
+<p>The bent view of what is under water (9), <a href="#lake-reflection">the reflection</a> (15) and the water surface (17).</p>
+</li>
+<li>
+<p><strong><span id="step-11"></span><a href="#particles-layers-11-18-19-and-21">Layer 18</a>: Particles</strong></p>
+<p><img loading="lazy" alt="White foam along the waterline of the colossus." src="../assets/media/docs/learn/frame-step-11.webp" /></p>
+<p>Splashes and foam where the colossus stands in the lake.</p>
+</li>
+<li>
+<p><strong><span id="step-12"></span><a href="#the-screen-effects-layer-20-and-others">Layer 20</a>: Glare and front fog</strong></p>
+<p><img loading="lazy" alt="The whole picture paler, its blacks turned grey." src="../assets/media/docs/learn/frame-step-12.webp" /></p>
+<p>Light from the sky spills over the edges in front of it, and a thin flat colour covers the whole picture. The blacks turn grey.</p>
+</li>
+<li>
+<p><strong><span id="step-13"></span><a href="#trails-layer-23">Layer 23</a>: Sword trail</strong></p>
+<p><img loading="lazy" alt="The same view with a faint streak beside the sword." src="../assets/media/docs/learn/frame-step-13.webp" />
+<img loading="lazy" alt="A map of the changed pixels: only a narrow streak along the sword is marked." src="../assets/media/docs/learn/frame-step-13-map.webp" /></p>
+<p>The pale streak behind the moving blade.</p>
+</li>
+<li>
+<p><strong><span id="step-14"></span><a href="#the-2d-layer-layers-25-to-31">Layers 25 and 26</a>: Gauges</strong></p>
+<p><img loading="lazy" alt="The finished picture with the health bar of the colossus at the top left and Wander's gauges at the bottom right." src="../assets/media/docs/learn/frame-step-14.webp" /></p>
+<p>The grip gauge (25), then the health bars and the weapon (26). Nothing changes after this: the picture is finished.</p>
+</li>
+</ol>
+<figcaption>
+<p>One single frame of the fight with Pelagia, copied after each layer that changes it. The second pictures of steps 5, 8
+and 13 are computed, not drawn by the game: the pixels that step changed, in orange over a grey copy.</p>
+</figcaption>
+</figure>
+<p>The other layers change nothing on the screen in this frame. Layers 12 to 14 work on the reflection picture, which
+layer 15 then lays on the lake. Layers 10, 11, 16, 19, 21, 22, 24 and 27 to 31 are empty here, or their effect is off.</p>
+<h2 id="console-and-pc">Console and PC<a class="headerlink" href="#console-and-pc" title="Permanent link">&para;</a></h2>
+<p>On the console, <code>iosGPFrameInit</code>, the last call of the frame loop, chained the frame's root drawing context into
+layer 0, swapped the two packet buffers (<code>iosDlSwap</code>) and sent the finished one to the GS by DMA, layer 0 first
+(<code>iosDlTrans</code>). Model packets went through VIF1 to a VU1 program that transformed, lit and fogged each vertex; the
+rest were GS register writes and sprites.</p>
+<p>The PC keeps the game's packets and layers and replaces only the hardware:</p>
+<ul>
+<li><code>GsMeshBackend</code> draws the model packets with shaders that do the VU1 programs' work.</li>
+<li><code>GsPath1Backend</code> reads the GS register and sprite packets, the screen effects among them, as the GS would.</li>
+<li><code>ShadowVolumeBackend</code> draws the shadow models and <code>ParticleVu1Backend</code> the particles.</li>
+</ul>
+<p>Each of them queues its draws under the layer they were chained to. At <code>dlSwap</code>, <code>GsMeshBackend::submitLayered</code>
+sorts the queue by layer, stable within a layer, and replays it. <code>GsVramBackend</code> turns each run of draws on one
+target into a bgfx view. The target is the display, drawn at the window's size times Render Scale, or one of the
+GS's other buffers (the shadow buffer, the reflection picture, the blur buffers). Then it adds the eye glow and the
+anti-aliasing, if they are on, and <code>present</code> scales the display into the window. The console's video output read the
+picture twice, one line apart, and mixed the two half and half, which softens the flicker of an interlaced screen;
+<code>present</code> does the same, by default with a shift of one pixel of the window. The debug and mod windows draw last, and
+<code>bgfx::frame</code> sends the frame.</p>
+<p>When the display is faster than the game, <code>presentAgain</code> replays the same queue with the camera and everything that
+moves blended between the last two ticks (see <a href="tick.html#fixed-step-simulation-smooth-display">One frame</a>).</p>
+<h2 id="phase-by-phase">Phase by phase<a class="headerlink" href="#phase-by-phase" title="Permanent link">&para;</a></h2>
+<h3 id="the-clear-layer-0">The clear (layer 0)<a class="headerlink" href="#the-clear-layer-0" title="Permanent link">&para;</a></h3>
+<p><code>iosGsInitDC</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/kernel/render/ios_gs.h#L16" title="The source on GitHub" aria-label="Source"></a>
+picks the frame's root drawing context and <code>iosResetDC</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/kernel/thread/gp_frame.h#L122" title="The source on GitHub" aria-label="Source"></a>
+chains it into layer 0: the frame and depth buffers, and a clear to the clear colour. <code>foginterp</code> sets the clear
+colour to the fog colour each tick, so that is what shows where neither the land nor the sky dome is
+drawn (see <a href="fog-and-light.html#the-ease">Fog and light</a>).</p>
+<ul>
+<li><strong>Seen in:</strong> <a href="#step-1">step 1</a> of the frame above.</li>
+<li><strong>Changes it:</strong> a look's fog, through <a href="../reference/api/ambient.html#ambient-set"><code>ambient.set</code></a>.</li>
+</ul>
+<h3 id="the-background-layer-1">The background (layer 1)<a class="headerlink" href="#the-background-layer-1" title="Permanent link">&para;</a></h3>
+<p>Surfaces flagged as background (flag bit 14) draw here: the sky dome's, and the far stand-ins for terrain that is not
+loaded in full. Layer 1 has a camera of its own, whose near clip is pushed out to just before the haze
+starts, 30 units nearer than its first plane (<code>sendCameraFogPacket</code>), so the background draws only past it. <code>bgBegin</code> opens the layer. <code>bgEnd</code>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/manager/render/bg_draw.h#L11" title="The source on GitHub" aria-label="Source"></a>,
+called from <code>graphFrameFinish</code> but chained into layer 1, copies the screen as it stands after the background, at
+256 by 256. The depth haze in layer 4 uses that copy.</p>
+<ul>
+<li><strong>Seen in:</strong> <a href="#step-2">step 2</a> of the frame above.</li>
+<li><strong>PC:</strong> Terrain Distance above 0 (<a href="../play/options.html#graphics">Graphics options</a>) draws real terrain farther out,
+  and brings the background's near clip back in front of any area that has no terrain drawn.</li>
+</ul>
+<h3 id="the-world-layers-2-and-3">The world (layers 2 and 3)<a class="headerlink" href="#the-world-layers-2-and-3" title="Permanent link">&para;</a></h3>
+<p>The models the sort list holds draw here: the terrain around the camera, the ruins, the trees. <code>modelGetDlLayer</code>
+puts a surface in layer 2, or in layer 3 when the surface is transparent or the whole model is fading. All of layer
+2 draws before any of layer 3, so leaves and other cut-out or see-through surfaces come after the solid ground
+behind them. The sky dome is a model too and goes through the same draw, but its flags put it in layer 1. A colossus's
+fur has no draw of its own either: its shells, three copies of the skin, each a little further out, are surfaces of
+the colossus model.</p>
+<p>Each surface is fogged as it draws, by the fog factors in its layer's camera packet.</p>
+<ul>
+<li><strong>Seen in:</strong> <a href="#step-3">step 3</a> and <a href="#step-4">step 4</a> of the frame above.</li>
+<li><strong>Console:</strong> VU1 program 0.</li>
+<li><strong>PC:</strong> <code>GsMeshBackend</code>. Texture Filtering, Anisotropy, Texture Pack, Texture Upscale and Terrain Detail
+  (<a href="../play/options.html#graphics">Graphics options</a>) change how these draw. With Colossus Fur on Enhanced, each group of
+  three fur shells is drawn as eight sheets, and the shader follows the strands from one sheet to the next
+  (<code>GsMeshBackend::furPasses</code>, <code>fur_layers_backend.h</code>).</li>
+<li><strong>Changes it:</strong> <a href="../reference/api/terrain.html"><code>terrain.replace</code> and <code>terrain.place</code></a>,
+  <a href="../reference/api/placed.html">placed objects</a>, a look's <code>sky</code> dome
+  (<a href="../reference/api/weather.html#aom-SkyModel"><code>aom.SkyModel</code></a>). <code>modelGetDlLayer</code> is called too often for
+  <code>hook.add</code>; <a href="../reference/api/hook.html#hook-rule"><code>hook.rule</code></a> can change the layer it returns.</li>
+</ul>
+<h3 id="depth-haze-and-camera-blur-layer-4">Depth haze and camera blur (layer 4)<a class="headerlink" href="#depth-haze-and-camera-blur-layer-4" title="Permanent link">&para;</a></h3>
+<p><code>zFog</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/manager/render/zfog.h#L23" title="The source on GitHub" aria-label="Source"></a>
+runs from <code>graphFrameFinish</code> when the stage's fog mode is on. It writes only the screen's alpha: a few flat planes
+at set distances, each with a higher alpha than the one before, so the alpha of each pixel steps up with its depth.
+<code>bgDraw</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/manager/render/bg_draw.h#L297" title="The source on GitHub" aria-label="Source"></a>
+then stretches <code>bgEnd</code>'s small copy over the whole screen, weighted by that alpha: distant scenery fades into a
+blurred picture of the background.</p>
+<figure class="aom-shot aom-diagram" data-button="top left" id="depth-haze" style="--ratio: 1288 / 770; --phone: 1288 / 640; --pin1: 91% 79.6% auto 2.2%; --key1: #3a9a50; --pin2: 91% 60.3% auto 21.6%; --key2: #c9772b; --pin3: 91% 40.9% auto 40.9%; --key3: #d9534f; --pin4: 91% 21.6% auto 60.3%; --key4: #9a72c9; --pin5: 91% 2.2% auto 79.6%; --key5: #3e8ec7">
+<p><svg viewBox="0 0 1288 770" preserveAspectRatio="xMidYMin slice" role="img" aria-label="A side cut of the ground in front of the camera. Detailed ground runs from the camera outward; from 170 units a second, coarse ground is drawn as well. Five upright planes stand at 200, 210, 220, 230 and 240 units. Below, the share of the blurred picture over the same distances: 0 up to 210, then steps of a quarter up to 1 at 240, and a straight line from 200 to 240 for the smooth haze.">
+<path d="M70 318L82 315L94 312L106 309L118 306L130 304L142 301L154 299L166 297L178 295L190 294L202 293L214 292L226 292L238 292L250 292V360H70Z" style="fill: rgba(var(--aom-ink), 0.14); stroke: none"/><path d="M70 318L82 315L94 312L106 309L118 306L130 304L142 301L154 299L166 297L178 295L190 294L202 293L214 292L226 292L238 292L250 292" style="fill: none; stroke: rgba(var(--aom-ink), 0.75); stroke-width: 3px"/><path d="M330 343L363 341L396 338L428 335L461 332L494 328L527 324L560 320L592 315L625 310L658 305L691 299L724 294L756 288L789 282L822 276L855 270L888 264L920 258L953 252L986 246L1019 240L1052 235L1068 232V360H330Z" style="fill: rgba(var(--aom-ink), 0.14); stroke: none"/><path d="M330 343L363 341L396 338L428 335L461 332L494 328L527 324L560 320L592 315L625 310L658 305L691 299L724 294L756 288L789 282L822 276L855 270L888 264L920 258L953 252L986 246L1019 240L1052 235L1068 232" style="fill: none; stroke: rgba(var(--aom-ink), 0.75); stroke-width: 3px"/><path d="M276 330l-12 28M296 330l-12 28M276 442l-12 28M296 442l-12 28M276 582l-12 28M296 582l-12 28" style="stroke: rgba(var(--aom-ink), 0.8); stroke-width: 3px"/><text x="70" y="412">0</text><text x="220" y="412">50</text><text x="494" y="412">170</text><text x="740" y="412">200</text><text x="822" y="412">210</text><text x="904" y="412">220</text><text x="986" y="412">230</text><text x="1068" y="412">240</text><path d="M70 372v10M220 372v10M494 372v10" style="stroke: rgba(var(--aom-ink), 0.6); stroke-width: 2px"/><path d="M70 596H1248M70 456H1248" style="stroke: rgba(var(--aom-ink), 0.3); stroke-width: 2px"/><text x="40" y="607">0</text><text x="40" y="467">1</text>
+<g><path d="M70 262h34v-14l22 12v24l-22 12v-14h-34Z" transform="translate(-14 -28)" style="fill: var(--key); stroke: none"/><path d="M112 232L1248 66M112 232L262 340" style="stroke-width: 2px; stroke-dasharray: 10 8; fill: none"/></g>
+<g><path d="M494 328L683 301L871 267L1060 234L1248 208V360H494Z" style="fill: var(--key); fill-opacity: 0.35; stroke: none"/><path d="M494 328L683 301L871 267L1060 234L1248 208" style="fill: none; stroke-width: 7px"/></g>
+<g><path d="M70 596H740V596H822V561H904V526H986V491H1068V456H1248" style="fill: none; stroke-width: 6px"/></g>
+<g><path d="M740 596L1068 456H1248" style="fill: none; stroke-width: 6px; stroke-dasharray: 16 9"/></g>
+<g><path d="M822 60H904V372H822Z" style="fill: var(--key); fill-opacity: 0.12; stroke: none"/><path d="M904 60H986V372H904Z" style="fill: var(--key); fill-opacity: 0.24; stroke: none"/><path d="M986 60H1068V372H986Z" style="fill: var(--key); fill-opacity: 0.36; stroke: none"/><path d="M1068 60H1248V372H1068Z" style="fill: var(--key); fill-opacity: 0.48; stroke: none"/><path d="M740 60V372" style="stroke-width: 5px"/><path d="M822 60V372" style="stroke-width: 5px"/><path d="M904 60V372" style="stroke-width: 5px"/><path d="M986 60V372" style="stroke-width: 5px"/><path d="M1068 60V372" style="stroke-width: 5px"/></g>
+</svg>
+<svg viewBox="0 0 1288 770" aria-hidden="true">
+<g><path d="M146 701L88 236"/><circle cx="88" cy="236"/></g>
+<g><path d="M395 701L584 338"/><circle cx="584" cy="338"/></g>
+<g><path d="M644 701L863 561"/><circle cx="863" cy="561"/></g>
+<g><path d="M893 701L1035 470"/><circle cx="1035" cy="470"/></g>
+<g><path d="M1142 701L1068 110"/><circle cx="1068" cy="110"/></g>
+</svg></p>
+<ul>
+<li>Camera</li>
+<li>Coarse tiles</li>
+<li>Hard steps</li>
+<li>Smooth haze</li>
+<li>Haze planes</li>
+</ul>
+<figcaption>
+<p>The depth haze from the side in the open world, distances in units from the camera, the middle stretch left out. Below: how much of the blurred copy covers the picture, from 0 to 1. The console adds a quarter at each plane; <em>smooth haze</em> draws the line between them.</p>
+</figcaption>
+</figure>
+<p>In the open world, with Terrain Distance at its lowest, the first plane stands 200 units from the camera and the last
+240, 10 apart. The first adds nothing; each of the next four adds a quarter, so past 240 only the blurred copy is left.
+The coarse background starts nearer, at 170, so that it is already there when the haze begins. In an arena the same
+planes can stand nearer: in Avion's they are at 100 to 140.</p>
+<figure class="aom-panels" id="haze-pair" style="--ratio: 960 / 540">
+<ul>
+<li>
+<p><strong>Smooth haze off</strong></p>
+<p><img loading="lazy" alt="A piece of a hazy cliff wall. A pale strip of rock stands out with hard, straight edges against darker, hazier rock on both sides. An arrow points at its left edge." src="../assets/media/docs/learn/haze-steps.webp" />
+<svg viewBox="0 0 960 540" aria-hidden="true"><path d="M130 194H288M262 174L288 194L262 214"/></svg></p>
+<p>As on the console: the rock changes at a hard edge where a plane cuts the wall.</p>
+</li>
+<li>
+<p><strong>Smooth haze on</strong></p>
+<p><img loading="lazy" alt="The same piece of wall. The same rock fades evenly into the haze on both sides." src="../assets/media/docs/learn/haze-smooth.webp" /></p>
+<p>The haze blends from plane to plane.</p>
+</li>
+</ul>
+<figcaption>
+<p>A far cliff in Avion's arena, where the planes stand nearer. This is a small crop, a sixteenth of the picture, enlarged:
+in play the difference is subtle.</p>
+</figcaption>
+</figure>
+<p><code>cameraBlur</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/manager/render/graph_frame.h#L658" title="The source on GitHub" aria-label="Source"></a>
+smears the screen when the camera moves fast. It draws in layer 4, or in layer 23 when the effect record asks it to
+blur characters too (<code>getBlurAlsoChara</code>).</p>
+<ul>
+<li><strong>Seen in:</strong> <a href="#step-5">step 5</a> of the frame above.</li>
+<li><strong>PC:</strong> on the console the haze's planes are hard steps; <em>smooth haze</em>
+  (<a href="../play/options.html#graphics">Graphics options</a>) blends between them. Motion Blur off skips the camera blur.</li>
+</ul>
+<h3 id="models-with-the-class-flag-layers-5-and-6">Models with the class flag (layers 5 and 6)<a class="headerlink" href="#models-with-the-class-flag-layers-5-and-6" title="Permanent link">&para;</a></h3>
+<p>These take the same surfaces as layers 2 and 3, for models whose data carry a class flag, and draw them with VU1
+program 5. In every scene looked at, they were the characters, Wander and the colossi among them. That was seen,
+not proven for every model. It fits the camera blur, which leaves characters out by drawing in layer 4, just before these
+layers.</p>
+<ul>
+<li><strong>Seen in:</strong> <a href="#step-6">step 6</a> and <a href="#step-7">step 7</a> of the frame above.</li>
+</ul>
+<h3 id="shadows-layer-7">Shadows (layer 7)<a class="headerlink" href="#shadows-layer-7" title="Permanent link">&para;</a></h3>
+<p>A shadow starts from a second model, a simple closed hull in the pose of the first. The game stretches its triangles away
+from the light by a fixed length, so that together they fill the space the light does not reach. Where that space meets
+the ground, or another body, there is shadow. A colossus is the exception: its hull is stretched straight down, wherever
+the light is (<code>buildLayoutSortPacket</code>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/manager/render/layout_sort_packet.h#L48" title="The source on GitHub" aria-label="Source"></a>).</p>
+<figure class="aom-panels" data-button="top left" id="shadow-volume" style="--ratio: 800 / 660; --columns: 3">
+<ol>
+<li>
+<p><strong>The model</strong></p>
+<p><img loading="lazy" alt="Agro standing on a pale square of ground." src="../assets/media/docs/learn/shadow-model.webp" /></p>
+<p>1,446 triangles.</p>
+</li>
+<li>
+<p><strong>Its hull</strong></p>
+<p><img loading="lazy" alt="The same horse as a simple grey body of large triangles, without saddle, mane or tail." src="../assets/media/docs/learn/shadow-hull.webp" /></p>
+<p>253 triangles, in the same pose. It is never drawn on the screen.</p>
+</li>
+<li>
+<p><strong>Stretched from the light</strong></p>
+<p><img loading="lazy" alt="From the side of the hull that faces the light, a see-through orange shape runs slanting down, through the ground and out below it. Its outline on the ground is red and dark inside, in the shape of a horse." src="../assets/media/docs/learn/shadow-volume.webp" /></p>
+<p>Orange: the space in shadow. Red: where it cuts the ground.</p>
+</li>
+</ol>
+<figcaption>
+<p>What <code>shadowDisp</code> draws from. Everything inside the orange shape is in shadow, the ground and any body alike.</p>
+</figcaption>
+</figure>
+<p>Shadows take four steps in one layer:</p>
+<ol>
+<li><code>shadowReset</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/manager/render/shadow.h#L362" title="The source on GitHub" aria-label="Source"></a>,
+   from <code>graphFsEffectReset</code>, points layer 7 at a shadow buffer of its own and clears it.</li>
+<li><code>shadowDisp</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/manager/geometry/layout_obj_model_draw.h#L30" title="The source on GitHub" aria-label="Source"></a>
+   draws each character's shadow model into that buffer, adding up where the shadow volume's faces overlap. A pixel
+   whose count is not zero lies in shadow.</li>
+<li><code>shadowDraw</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/manager/render/shadow.h#L5" title="The source on GitHub" aria-label="Source"></a>,
+   from <code>graphFrameFinish</code>, turns the count into a mask in the screen's alpha and copies that to a buffer of 256 by
+   256, on to one of 128 by 128, and back. The small sizes soften its edges.</li>
+<li><code>shadowDraw</code> then darkens the screen through the softened mask.</li>
+</ol>
+<figure class="aom-panels" id="shadow-steps" style="--ratio: 800 / 600">
+<ol>
+<li>
+<p><strong>Before</strong></p>
+<p><img loading="lazy" alt="Agro and Wander on bare sand, without shadows." src="../assets/media/docs/learn/shadow-before.webp" /></p>
+</li>
+<li>
+<p><strong>The count</strong></p>
+<p><img loading="lazy" alt="Grey shapes on black, lighter where shadow volumes overlap." src="../assets/media/docs/learn/shadow-count.webp" /></p>
+<p>Black is 0; each lighter grey is one more.</p>
+</li>
+<li>
+<p><strong>The softened mask</strong></p>
+<p><img loading="lazy" alt="The same shapes, all white, with slightly soft edges." src="../assets/media/docs/learn/shadow-mask.webp" /></p>
+</li>
+<li>
+<p><strong>Laid over</strong></p>
+<p><img loading="lazy" alt="Agro and Wander with Agro's shadow on the sand and shadows on their bodies." src="../assets/media/docs/learn/shadow-after.webp" /></p>
+</li>
+</ol>
+<figcaption>
+<p>How a shadow is made: the game counts how many shadow volumes hold each pixel, softens the result and darkens the
+picture with it. The two middle pictures are data buffers, with the contrast raised; the PC's own shadow improvements
+are off.</p>
+</figcaption>
+</figure>
+<ul>
+<li><strong>Seen in:</strong> <a href="#step-8">step 8</a> of the frame above.</li>
+<li><strong>PC:</strong> <code>ShadowVolumeBackend</code> and <code>GsPath1Backend</code>. With the default settings the count stays empty: <em>soft shadows</em>
+  and <em>shadows that fade with distance</em> work out for each pixel how dark each shadow volume makes it, and write that
+  into the mask. <em>Smooth shadows</em> softens the mask at the window's size, without the steps of the small buffers.
+  <em>Colossus shadows that fall away from the sun</em> turns off the colossi's straight-down exception. See
+  <a href="../play/options.html#graphics">Graphics options</a>.</li>
+</ul>
+<h3 id="glowing-surfaces-layer-8">Glowing surfaces (layer 8)<a class="headerlink" href="#glowing-surfaces-layer-8" title="Permanent link">&para;</a></h3>
+<p><code>bossDeathEffectBegin</code> and <code>bossDeathEffectEnd</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/manager/effects/boss_effect.h#L15" title="The source on GitHub" aria-label="Source"></a>
+are named after the boss death effect, but the layer also works in ordinary play. Its surfaces draw into a buffer of
+their own, and <code>bossDeathEffectEnd</code> lays a tinted, blurred copy of it over the screen, so they seem to glow.</p>
+<ul>
+<li>Surfaces with flag bit 24 turn the layer on by themselves: the glow of Pelagia's tusks, the shine of the sword, the
+  shadow creatures.</li>
+<li>Surfaces with flag bit 17 draw only while the boss death effect runs.</li>
+<li><strong>Seen in:</strong> <a href="#step-9">step 9</a> of the frame above.</li>
+</ul>
+<h3 id="water-and-reflections-layers-9-to-17">Water and reflections (layers 9 to 17)<a class="headerlink" href="#water-and-reflections-layers-9-to-17" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>waterRefractionBegin</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/manager/sprite/sprite_object.h#L874" title="The source on GitHub" aria-label="Source"></a>
+  sets up layer 9 for water that bends what is under it.</li>
+<li><code>reflectionBegin</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/manager/render/reflection_refraction.h#L24" title="The source on GitHub" aria-label="Source"></a>
+  points layer 12 at a reflection picture, 256 by 256 on the PS2, and clears it to the clear colour. Surfaces flagged as
+  reflections (flag bit 10: scenery already mirrored about a lake's height) draw there, in layer 12 or, when
+  transparent, 13, through the frame's own camera, scaled to that picture. Layer 14 points the
+  drawing back at the screen, with the reflection picture as its texture, and layer 15 builds a ladder of blurred copies
+  from it. <code>reflectionEnd</code> closes layer 15.</li>
+<li>Water surfaces (flag bit 9) draw in layer 17. A water surface that also reflects draws again in layer 9 (VU1
+  program 2) and in layer 15 (program 1), reading the screen there.</li>
+</ul>
+<p>Layers 9, 14 and 15 come after the world, so the water reads a screen that already holds the land behind it.</p>
+<figure class="aom-panels" data-zoom="1920" id="lake-reflection" style="--ratio: 960 / 540">
+<ol>
+<li>
+<p><strong>The mirrored picture</strong></p>
+<p><img loading="lazy" alt="Cliffs upside down with a cloudy violet sky under them; the top is one flat colour." src="../assets/media/docs/learn/lake-mirrored.webp" /></p>
+<p>The cliffs and the sky upside down. The flat top is the clear colour.</p>
+</li>
+<li>
+<p><strong>Before the reflection</strong></p>
+<p><img loading="lazy" alt="A lake below sunlit cliffs, its water black and empty." src="../assets/media/docs/learn/lake-before.webp" /></p>
+<p>Deep water with nothing on it.</p>
+</li>
+<li>
+<p><strong>The reflection laid on</strong></p>
+<p><img loading="lazy" alt="The same lake with faint upside-down cliffs and clouds on the water." src="../assets/media/docs/learn/lake-laid-on.webp" /></p>
+<p>The mirrored picture, blurred, over the water.</p>
+</li>
+<li>
+<p><strong>With the water surface</strong></p>
+<p><img loading="lazy" alt="The same lake dark green and rippled, the cliffs faintly mirrored near the far shore." src="../assets/media/docs/learn/lake-finished.webp" /></p>
+<p>The ripples drawn over the reflection.</p>
+</li>
+</ol>
+<figcaption>
+<p>One frame of Pelagia's lake: the mirrored picture, then the screen after layers 14, 15 and 17. The mirrored picture is
+256 by 256 on the PS2. The PC draws it at the display's scale, 938 by 576 here, and it is shown stretched over the
+screen, as the game lays it.</p>
+</figcaption>
+</figure>
+<ul>
+<li><strong>Seen in:</strong> <a href="#step-10">step 10</a> of the frame above.</li>
+<li><strong>Changes it:</strong> <a href="../reference/api/water.html#water-add"><code>water.add</code></a> draws a body's surface in the water layer, with
+  the game's lake reflection and refraction when its material asks for them.</li>
+</ul>
+<h3 id="particles-layers-11-18-19-and-21">Particles (layers 11, 18, 19 and 21)<a class="headerlink" href="#particles-layers-11-18-19-and-21" title="Permanent link">&para;</a></h3>
+<p><code>disp_particle_manager</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/manager/particle/particle_system.h#L2548" title="The source on GitHub" aria-label="Source"></a>
+runs in <code>particle_task</code>, before <code>st_disp</code>. For each effect, <code>particleEffectDispatch</code> picks the layer: 11 by default,
+18 or 21 by the effect's layer setting, 19 for one kind of particle orientation. <code>renderProjectileTrail</code> draws in 18.</p>
+<ul>
+<li><strong>Seen in:</strong> <a href="#step-11">step 11</a> of the frame above.</li>
+<li><strong>PC:</strong> <code>ParticleVu1Backend</code>. <em>Soft particles</em> (<a href="../play/options.html#graphics">Graphics options</a>) fades a particle
+  where it nears what is behind it, instead of cutting it off there.</li>
+<li><strong>Changes it:</strong> <a href="../reference/api/effect.html"><code>effect.define</code> and <code>effect.play</code></a>.</li>
+</ul>
+<h3 id="refraction-layer-19">Refraction (layer 19)<a class="headerlink" href="#refraction-layer-19" title="Permanent link">&para;</a></h3>
+<p><code>refractionBegin</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/manager/render/reflection_refraction.h#L284" title="The source on GitHub" aria-label="Source"></a>
+copies the screen into a work buffer at the start of layer 19, so what draws in that layer can bend the picture
+behind it. <code>refractionEnd</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/manager/render/refraction_state.h#L7" title="The source on GitHub" aria-label="Source"></a>
+closes the layer and, under water, first draws the in-water effect: a grid over the screen (<code>fontRenderClipCheck</code>
+in the port).</p>
+<h3 id="the-screen-effects-layer-20-and-others">The screen effects (layer 20 and others)<a class="headerlink" href="#the-screen-effects-layer-20-and-others" title="Permanent link">&para;</a></h3>
+<p><code>graphFrameFinish</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/manager/render/graph_frame.h#L836" title="The source on GitHub" aria-label="Source"></a>
+runs the screen effects, in this order, when the full-screen effects are on and not locked. Each goes into its own
+layer, so the order on screen is the layers' order, not this one.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Layer</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bossDeathEffectEnd</code></td>
+<td>8</td>
+<td>The glowing surfaces and the boss death effect</td>
+</tr>
+<tr>
+<td><code>solarFlare</code></td>
+<td>20</td>
+<td>Glare: <code>solarFlareBloomLadder</code> paints a mask that is white where nothing nearer than a set depth was drawn, the sky above all. It shrinks the mask to 256, 128 and 64 pixels, mixes in the 64 kept from the last frame, blurs it and adds it over the screen in the glare's colour. <code>solarFlareSunFlare</code> draws the sun's flare</td>
+</tr>
+<tr>
+<td><code>reflectionEnd</code>, <code>refractionEnd</code>, <code>waterRefractionEnd</code></td>
+<td>15, 19, 9</td>
+<td>Close those layers</td>
+</tr>
+<tr>
+<td><code>shadowDraw</code></td>
+<td>7</td>
+<td>The shadows</td>
+</tr>
+<tr>
+<td><code>bgEnd</code></td>
+<td>1</td>
+<td>The background copy</td>
+</tr>
+<tr>
+<td><code>zFog</code></td>
+<td>4</td>
+<td>Depth haze, when the fog mode is on</td>
+</tr>
+<tr>
+<td><code>feedbackBlur2</code></td>
+<td>29</td>
+<td>Motion blur: the picture on display drawn faintly over the new one</td>
+</tr>
+<tr>
+<td><code>cameraBlur</code></td>
+<td>4 or 23</td>
+<td>Camera blur</td>
+</tr>
+<tr>
+<td><code>screenBrightness</code></td>
+<td>30</td>
+<td>The brightness setting</td>
+</tr>
+<tr>
+<td><code>drawFrontFog</code></td>
+<td>20</td>
+<td>A flat colour over the whole screen, from the graphics environment's image values</td>
+</tr>
+</tbody>
+</table>
+<figure class="aom-panels" data-zoom="1920" id="glare-steps" style="--ratio: 800 / 450">
+<ol>
+<li>
+<p><strong>The frame</strong></p>
+<p><img loading="lazy" alt="A plain with stone pillars under a dull cloudy sky." src="../assets/media/docs/learn/glare-frame.webp" /></p>
+</li>
+<li>
+<p><strong>The mask, 256</strong></p>
+<p><img loading="lazy" alt="White sky; the pillars, Wander and the ground black, a far hill dotted grey." src="../assets/media/docs/learn/glare-mask.webp" /></p>
+</li>
+<li>
+<p><strong>128</strong></p>
+<p><img loading="lazy" alt="The same mask with slightly soft edges." src="../assets/media/docs/learn/glare-small.webp" /></p>
+</li>
+<li>
+<p><strong>64, blurred</strong></p>
+<p><img loading="lazy" alt="A soft grey glow without clear edges." src="../assets/media/docs/learn/glare-blurred.webp" /></p>
+</li>
+<li>
+<p><strong>Added back</strong></p>
+<p><img loading="lazy" alt="The plain with a bright sky, its light spilling over the pillars and hills." src="../assets/media/docs/learn/glare-added.webp" /></p>
+</li>
+</ol>
+<figcaption>
+<p>How the glare is made: a white mask of the sky goes down through smaller buffers, is blurred there and is added back
+over the frame. The numbers are the buffers' sizes on the PS2; the PC's grow with the window. The flat front fog that
+the game draws right after it is left out here.</p>
+</figcaption>
+</figure>
+<p><code>depthOfField</code>, opened by <code>graphFsEffectReset</code>, also draws in layer 20. The fog volumes round the camera give the
+glare and depth of field their strength (see <a href="fog-and-light.html#fog-volumes">Fog and light</a>).</p>
+<ul>
+<li><strong>Seen in:</strong> <a href="#step-12">step 12</a> of the frame above.</li>
+<li><strong>PC:</strong> Motion Blur off (<a href="../play/options.html#graphics">Graphics options</a>) skips the afterimage and the camera blur.
+  Screen Brightness (<a href="../play/options.html#display">Display options</a>) is the brightness step.</li>
+</ul>
+<h3 id="trails-layer-23">Trails (layer 23)<a class="headerlink" href="#trails-layer-23" title="Permanent link">&para;</a></h3>
+<p><code>DispWithSwordBlur</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/gamecore/player/sword_blur_display.h#L24" title="The source on GitHub" aria-label="Source"></a>
+and <code>DispWithTorchBlur</code> draw the sword's and the torch's trails, and <code>dispSkinReflection</code> Wander's skin reflection.
+They come after the screen effects of layer 20.</p>
+<ul>
+<li><strong>Seen in:</strong> <a href="#step-13">step 13</a> of the frame above.</li>
+</ul>
+<h3 id="the-2d-layer-layers-25-to-31">The 2D layer (layers 25 to 31)<a class="headerlink" href="#the-2d-layer-layers-25-to-31" title="Permanent link">&para;</a></h3>
+<p>Everything flat draws last:</p>
+<ul>
+<li>Sprites, the HUD's among them, take layer 25 plus their own layer number (<code>spriteDrawSprite</code>): the grip gauge draws
+  in 25, the health bars and the weapon in 26. The title menu draws in 25 and the map in 26.</li>
+<li>Movies (<code>spriteMovieImage</code>) and the cutscene bars (<code>drawDemoBar</code>) draw in 27, the staff roll in 28.</li>
+<li><code>windowDraw</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/manager/window/window.h#L388" title="The source on GitHub" aria-label="Source"></a>
+  draws menus and message windows in 30.</li>
+<li>The now-loading dots draw in 31.</li>
+<li>
+<p><code>fadeScreen</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/manager/render/screen_overlay_draw.h#L96" title="The source on GitHub" aria-label="Source"></a>
+  draws the fade in the layer <code>setFadeLayer</code> was given.</p>
+</li>
+<li>
+<p><strong>Seen in:</strong> <a href="#step-14">step 14</a> of the frame above.</p>
+</li>
+<li><strong>PC:</strong> text is always drawn with a font, sharp at the window's resolution, and Interface Style
+  (<a href="../play/options.html#general">General options</a>) draws buttons, windows and gauges sharp
+  too, in the same layers. The anti-aliasing runs over the finished display, so it covers these too.</li>
+<li><strong>Changes it:</strong> <a href="../reference/api/interface.html#screen"><code>screen.text</code>, <code>screen.rect</code> and <code>screen.line</code></a> draw in
+  layer 31, over the HUD and the menus.</li>
+</ul>
+<div class="admonition tip">
+<p class="admonition-title">For mods</p>
+<p>Each function on this page with a <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/3d265d8ce8a476dc9a334767644ae008794cd0a2/src/manager/render/graph_frame.h#L836" title="The source on GitHub" aria-label="Source"></a>
+icon can be hooked (<a href="../reference/api/hook.html">hooks</a>). A pre hook that returns <code>hook.skip</code> on <code>zFog</code>,
+<code>shadowDraw</code>, <code>solarFlare</code> or another step leaves that step out of the picture. The
+<a href="../reference/functions/index.html">hookable functions</a> list marks the ones called too often for <code>hook.add</code>, such
+as <code>iosDlPushLayer</code> and <code>modelGetDlLayer</code>.</p>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="tick.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: One frame">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                One frame
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="stages.html" class="md-footer__link md-footer__link--next" aria-label="Next: Stages">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Stages
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  <div class="aom-legend">
+    <span class="aom-legend__item"><kbd>P</kbd>Previous</span>
+    <span class="aom-legend__item"><kbd>S</kbd>Search</span>
+    <span class="aom-legend__item"><kbd>N</kbd>Next</span>
+  </div>
+  <div class="aom-links">
+    
+    <a class="aom-icon" href="../../" aria-label="Awakening of Mono website" data-tip="Awakening of Mono website">
+  <svg class="aom-stroke" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9s1.2-6.4 3.7-9z"/></svg>
+</a>
+
+  <a class="aom-icon" href="https://github.com/awakening-of-mono/awakening-of-mono" aria-label="GitHub" data-tip="GitHub">
+    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+  </a>
+
+<a class="aom-icon" href="https://discord.gg/cxHx6m6aqU" aria-label="Discord" data-tip="Discord">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.028C.533 9.046-.32 13.58.099 18.058a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.042-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+</a>
+
+  <a class="aom-icon" href="https://www.reddit.com/r/awakeningofmono" aria-label="Reddit" data-tip="Reddit">
+
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0C5.373 0 0 5.373 0 12c0 3.314 1.343 6.314 3.515 8.485l-2.286 2.286C.775 23.225 1.097 24 1.738 24H12c6.627 0 12-5.373 12-12S18.627 0 12 0Zm4.388 3.199c1.104 0 1.999.895 1.999 1.999 0 1.105-.895 2-1.999 2-.946 0-1.739-.657-1.947-1.539v.002c-1.147.162-2.032 1.15-2.032 2.341v.007c1.776.067 3.4.567 4.686 1.363.473-.363 1.064-.58 1.707-.58 1.547 0 2.802 1.254 2.802 2.802 0 1.117-.655 2.081-1.601 2.531-.088 3.256-3.637 5.876-7.997 5.876-4.361 0-7.905-2.617-7.998-5.87-.954-.447-1.614-1.415-1.614-2.538 0-1.548 1.255-2.802 2.803-2.802.645 0 1.239.218 1.712.585 1.275-.79 2.881-1.291 4.64-1.365v-.01c0-1.663 1.263-3.034 2.88-3.207.188-.911.993-1.595 1.959-1.595Zm-8.085 8.376c-.784 0-1.459.78-1.506 1.797-.047 1.016.64 1.429 1.426 1.429.786 0 1.371-.369 1.418-1.385.047-1.017-.553-1.841-1.338-1.841Zm7.406 0c-.786 0-1.385.824-1.338 1.841.047 1.017.634 1.385 1.418 1.385.785 0 1.473-.413 1.426-1.429-.046-1.017-.721-1.797-1.506-1.797Zm-3.703 4.013c-.974 0-1.907.048-2.77.135-.147.015-.241.168-.183.305.483 1.154 1.622 1.964 2.953 1.964 1.33 0 2.47-.81 2.953-1.964.057-.137-.037-.29-.184-.305-.863-.087-1.795-.135-2.769-.135Z"/></svg>
+</a>
+<a class="aom-icon" href="https://gamebanana.com/games/26776" aria-label="GameBanana" data-tip="GameBanana: mods">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M18.25 0.50C18.36 0.84 18.73 1.91 18.88 2.54C19.02 3.16 19.00 3.89 19.15 4.24C19.29 4.59 19.48 4.33 19.75 4.63C20.01 4.93 20.44 5.37 20.76 6.02C21.08 6.68 21.50 7.54 21.69 8.57C21.88 9.59 22.05 10.88 21.89 12.17C21.73 13.46 21.38 14.99 20.73 16.32C20.07 17.64 19.08 19.05 17.96 20.10C16.84 21.15 15.36 22.06 14.00 22.62C12.64 23.19 11.09 23.43 9.79 23.50C8.49 23.57 7.21 23.29 6.21 23.02C5.20 22.75 4.37 22.25 3.75 21.87C3.12 21.48 2.72 21.01 2.45 20.70C2.18 20.40 2.17 20.16 2.11 20.05L2.79 17.31C2.87 17.24 3.00 17.05 3.27 16.85C3.54 16.64 3.96 16.38 4.39 16.08C4.82 15.78 5.35 15.42 5.82 15.04C6.30 14.66 6.81 14.22 7.26 13.80C7.71 13.38 8.13 12.92 8.54 12.51C8.95 12.10 9.31 11.71 9.72 11.33C10.12 10.95 10.54 10.61 10.97 10.22C11.40 9.84 11.87 9.45 12.31 9.02C12.75 8.59 13.20 8.12 13.59 7.67C13.98 7.22 14.34 6.72 14.64 6.32C14.95 5.92 15.21 5.52 15.42 5.27C15.62 5.03 15.87 5.11 15.88 4.84C15.88 4.56 15.62 4.05 15.43 3.62C15.23 3.19 14.81 2.47 14.69 2.24ZM17.37 6.76C17.44 6.89 17.69 7.15 17.79 7.55C17.88 7.96 18.07 8.52 17.95 9.21C17.84 9.89 17.47 10.88 17.12 11.67C16.77 12.45 16.33 13.21 15.84 13.91C15.35 14.60 14.78 15.26 14.16 15.85C13.55 16.45 12.87 16.99 12.15 17.45C11.43 17.91 10.65 18.32 9.86 18.64C9.06 18.96 8.06 19.28 7.37 19.37C6.68 19.45 6.13 19.25 5.73 19.14C5.32 19.02 5.08 18.77 4.95 18.69L4.95 18.69C5.07 18.61 5.35 18.37 5.70 18.18C6.06 17.98 6.50 17.75 7.09 17.53C7.67 17.32 8.53 17.17 9.21 16.90C9.89 16.62 10.55 16.27 11.16 15.88C11.77 15.48 12.35 15.02 12.88 14.52C13.40 14.01 13.89 13.45 14.31 12.85C14.73 12.26 15.11 11.61 15.41 10.95C15.71 10.28 15.90 9.43 16.13 8.85C16.37 8.28 16.62 7.84 16.83 7.49C17.04 7.14 17.28 6.88 17.37 6.76Z"/></svg>
+</a>
+  </div>
+  <p class="aom-made">Awakening of Mono is a fan project created by <a href="https://www.cylfox.com">Cylfox</a>.</p>
+  <p><b>Reverse Engineering &amp; Port</b><br>Cylfox</p>
+  <p><b>Special Thanks</b><br>Bluepoint Games, Nomad Colossus, Fantaskink, Lenbok, joetsoi, Matheus Garbelini and the Team Ico Wiki contributors</p>
+  <p>Awakening of Mono is not made or endorsed by Sony Interactive Entertainment, and the game's pictures, sounds and models come only from your own disc. Shadow of the Colossus and PlayStation belong to their owners.</p>
+  <p>Code under GPL-3.0. Text in Libertinus Sans, <a href="../assets/fonts/OFL.txt">SIL Open Font License 1.1</a>; the logo is set in Caslon Antique.</p>
+  <p>Built with MkDocs and Material for MkDocs.</p>
+  <div class="aom-footer-docs">
+    
+  <div class="aom-versions">
+    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.0.0-rc.1</b></span>
+    <span class="aom-version" tabindex="0" data-tip="The mod API version the game provides; a mod's api in mod.json may not be higher.">Mod API <b>2</b></span>
+  </div>
+
+  </div>
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "navigation.footer", "search.highlight", "content.code.copy", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../assets/javascripts/filter.js"></script>
+      
+        <script src="../assets/javascripts/top.js"></script>
+      
+        <script src="../assets/javascripts/tips.js"></script>
+      
+        <script src="../assets/javascripts/code.js"></script>
+      
+        <script src="../assets/javascripts/zoom.js"></script>
+      
+        <script src="../assets/javascripts/progress.js"></script>
+      
+    
+  </body>
+</html>
