@@ -8,32 +8,37 @@ Each release has one section here. Its text becomes the release notes. Versions 
 
 ## [1.0.0] - 2026-12-25
 
-The first public release.
+A native, open-source port of the PlayStation 2 *Shadow of the Colossus* for Windows, Linux and Android. It runs the
+original game's own logic, with modern enhancements and extras on top.
 
-### The game
+### Enhancements
 
-- *Shadow of the Colossus* from the European PlayStation 2 disc (SCES-53326), rebuilt from the original game's code
-- Imports the game from an image of your own disc at the first start
-- Windows, Linux and Android (experimental)
+- Unlocked frame rate
+- Widescreen
+- Render scale, SMAA/FXAA, anisotropic filtering and texture upscaling
+- Longer draw distance and more terrain detail
+- Texture packs (PCSX2 packs work out of the box)
+- Modern controls, custom bindings, mouse and keyboard, and touch
+- Six languages, with subtitle size and font options
+- Debug tools: some from the original game, others new
 
-### Added to the original
+### Extras
 
-- A new options menu, with Original, Enhanced and Ultra graphics presets
-- Smooth motion on screens faster than 60 Hz
-- Original, Modern and custom controls, for controller, keyboard and mouse, and touch
+- Play as Mono
 - Split-screen co-op
-- Playing as Mono
-- Boss Rush, Records, achievements, skins, restored items and photo mode
-- Mod support (written in Lua)
-- Crash reports that you read before you send them
+- Achievements: the 31 from the PS3 release, plus 16 new secret ones
+- Restored items: the Mask of the Titans and the Eye of the Colossus
+- Boss Rush: all 16 colossi back to back, solo or co-op
+- Records: Time Attack bests, fight times and Boss Rush runs
+- Photo mode and gallery
+- Skins for Wander and Mono
+- Mods, with a Lua API that hooks into the game's own functions
 
-### Known limits
+### Expect some bugs
 
-- Linux has only been run under WSL
-- Android is experimental: it has been played on one device, a Retroid Pocket 6. If you try it on a phone, please tell us how it runs
-- Android 16: tried on the emulator only. About one device start in four leaves no room for the game; it then says so, and restarting the device helps
-- Android: after switching to another app, the game can come back to a black screen and stop. Save before you leave it
-- Android: HD texture packs with the highest settings may not fit on a device with 6 GB of memory
-- Touch controls have not been tried on a phone yet
-- The Enhanced colossus fur is slow on handheld devices; it is off by default
-- Windows shows a SmartScreen warning, because the builds are not signed
+There are still bugs and things to polish. If you find one, please
+[report it](https://github.com/awakening-of-mono/awakening-of-mono/issues/new/choose).
+
+- Windows and Android have been tested, Android only on a Retroid Pocket 6. Linux has only been run under WSL
+- Android is experimental. Save before you switch to another app: the game can come back to a black screen and stop
+- On Android 16 the game may not start until you restart the device
