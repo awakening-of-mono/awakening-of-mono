@@ -151,6 +151,9 @@ struct GsVramBackend {
         // twinColorFill / twinDepthFill); `cleared`: what draws reading none of it wrote whole since (twinCleared).
         mutable bool twinColorStale = false;
         bool twinDepthStale = false;
+        // commitTwins: the live colour / depth still waits for its copy of the twin's (beginReplay). A dropped frame
+        // (frameDropped) would lose the copy, so it waits for the next frame that draws.
+        bool fillColor = false, fillDepth = false;
         uint8_t clearedN = 0;
         uint16_t cleared[8][4] = {};
         struct Clocks {
@@ -948,6 +951,8 @@ struct GsVramBackend {
     // frame_interpolation: a GP pass that is not its display frame's last draws the GS targets but
     // not the backbuffer.
     bool quiet = false;
+    // Its bgfx frame drops every draw and blit (runtime::notePass).
+    bool frameDropped = false;
     // What a tick's layered replay changes and a replay of that tick starts from again.
     struct TickRegs {
         uint64_t reg[0x64];
@@ -1060,8 +1065,6 @@ struct GsVramBackend {
         view0ClearW = w;
         view0ClearH = h;
     }
-    // A commit's copies into the targets it made live (destination, source), made once the picture's first view is known.
-    std::vector<std::pair<bgfx::TextureHandle, bgfx::TextureHandle>> commitFills;
     // The region's twin, swapped in when the picture first draws into it. `frameCopy`: the frame copy's region, whose
     // copy then draws into it (`covered`: over all of it); `noColorRead` / `noDepthRead`: the draw reads none of it.
     void twinRegion(Region& r, bool frameCopy = false, bool covered = false, bool noColorRead = false,
@@ -1194,7 +1197,7 @@ struct GsVramBackend {
         r.twinFb = BGFX_INVALID_HANDLE;
         r.twinColor = BGFX_INVALID_HANDLE;
         r.twinW = r.twinH = 0;
-        r.twinColorStale = r.twinDepthStale = false;
+        r.twinColorStale = r.twinDepthStale = r.fillColor = r.fillDepth = false;
     }
     void twinDisplay() {
         if (dispTwinOn || !presentOwn || !bgfx::isValid(dispTex) || !bgfx::isValid(displayDepth()))
@@ -1233,6 +1236,17 @@ struct GsVramBackend {
             dispTwinStamp = twinPictureNo;
         }
     }
+    // The copies a commit left waiting. The frame copy comes before beginReplay's own call, and its region's twin or
+    // save reads them (saveForTick). A blended picture is never in a dropped frame, so none waits at the next commit.
+    void fillLive(Region& r) {
+        if (frameDropped)
+            return;
+        if (r.fillColor)
+            bgfx::blit(firstView(), r.color, 0, 0, r.twinColor);
+        if (r.fillDepth)
+            bgfx::blit(firstView(), bgfx::getTexture(r.fb, 1), 0, 0, bgfx::getTexture(r.twinFb, 1));
+        r.fillColor = r.fillDepth = false;
+    }
     void commitTwins() {
         if (!twinLast)
             return;
@@ -1243,10 +1257,8 @@ struct GsVramBackend {
                 std::swap(r.fb, r.twinFb);
                 std::swap(r.color, r.twinColor);
                 r.meshClock = 0;
-                if (r.twinColorStale)
-                    commitFills.emplace_back(r.color, r.twinColor);
-                if (r.twinDepthStale)
-                    commitFills.emplace_back(bgfx::getTexture(r.fb, 1), bgfx::getTexture(r.twinFb, 1));
+                r.fillColor = r.twinColorStale;
+                r.fillDepth = r.twinDepthStale;
                 r.twinColorStale = r.twinDepthStale = false;
             }
         if (dispTwinStamp == twinPictureNo && presentOwn && dispFb.idx == ownFb.idx && twinDispW == ownW &&
@@ -1273,6 +1285,7 @@ struct GsVramBackend {
                      bool noDepthRead = false) {
         if (ri < 0)
             return;
+        fillLive(regions[static_cast<size_t>(ri)]);
         if (twinPicture)
             twinRegion(regions[static_cast<size_t>(ri)], frameCopy, covered, noColorRead, noDepthRead);
         if (!holdTick || tickReplay)
@@ -1421,9 +1434,8 @@ struct GsVramBackend {
             twinTick = twinPicture = false;
         }
         drawFrameCopy();
-        for (const auto& f : commitFills)
-            bgfx::blit(firstView(), f.first, 0, 0, f.second);
-        commitFills.clear();
+        for (Region& r : regions)
+            fillLive(r);
         if (holdTick && !tickReplay)
             tickFirstView = firstView();
         cur = 0;

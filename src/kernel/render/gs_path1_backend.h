@@ -597,6 +597,7 @@ struct GsPath1Backend {
     struct BatchVerts {
         BatchKey key;
         bool valid = false;
+        bool dropped = false;  // the tick's frame was dropped: the first replay that draws fills it
         std::vector<render::Vertex> v;
         float all[4];
         // A destination reader: each primitive's first vertex (then the end) and host rectangle.
@@ -605,6 +606,12 @@ struct GsPath1Backend {
     };
     std::vector<BatchVerts> batchVerts;
     size_t batchVertsCount = 0;
+    // A frame whose draws bgfx drops (GsVramBackend::frameDropped) converts and submits no vertices: textures, views,
+    // region state and clocks go on as in a drawn one. AOM_QUIET_KICKS=1 (measurement): it does.
+    static bool dropsVertices() {
+        static const bool s_submit = std::getenv("AOM_QUIET_KICKS") != nullptr;
+        return getGsVramBackend().frameDropped && !s_submit;
+    }
     // The batch's kept vertices: on a replay the tick's when `key` matches (hit), on the tick's pass a
     // new entry to fill; else nullptr. A batch the tick converts twice keeps its first conversion.
     BatchVerts* keptVerts(const gsp1::Batch& b, const BatchKey& key, bool& hit) {
@@ -616,7 +623,10 @@ struct GsPath1Backend {
                 return nullptr;
             BatchVerts& e = batchVerts[b.hostSlot.v];
             hit = e.valid && std::memcmp(&e.key, &key, sizeof(key)) == 0;
-            return hit ? &e : nullptr;
+            if (hit || !e.dropped || dropsVertices())
+                return hit ? &e : nullptr;
+            e.dropped = false;
+            return emptyVerts(e, key);
         }
         if (b.hostSlot.v != ~0u)
             return nullptr;
@@ -624,6 +634,10 @@ struct GsPath1Backend {
             batchVerts.emplace_back();
         b.hostSlot.v = static_cast<uint32_t>(batchVertsCount);
         BatchVerts& e = batchVerts[batchVertsCount++];
+        e.dropped = dropsVertices();
+        return emptyVerts(e, key);
+    }
+    static BatchVerts* emptyVerts(BatchVerts& e, const BatchKey& key) {
         e.key = key;
         e.valid = false;
         e.v.clear();
@@ -1352,6 +1366,8 @@ struct GsPath1Backend {
             key.depth = depth;
         bool hit = false;
         BatchVerts* const kept = keptVerts(b, key, hit);
+        if (dropsVertices())
+            return;
         std::vector<render::Vertex>& inc = countInc;
         std::vector<render::Vertex>& dec = countDec;
         inc.clear();
@@ -3555,6 +3571,8 @@ struct GsPath1Backend {
                     std::memcpy(all, kept->all, sizeof(all));
                     return;
                 }
+                if (dropsVertices())
+                    return;
                 for (size_t i = 0; i + per <= b.verts.size(); i += per) {
                     float r[4];
                     build(&b.verts[i], vv, r);
@@ -3635,14 +3653,14 @@ struct GsPath1Backend {
         BatchVerts* const kept = keptVerts(b, batchKey(), hit);
         size_t primNo = 0;
         for (size_t i = 0; i + per <= b.verts.size(); i += per, ++primNo) {
-            const render::Vertex* pv;
-            uint32_t pn;
-            float r[4];
+            const render::Vertex* pv = nullptr;
+            uint32_t pn = 0;
+            float r[4] = {1e30f, 1e30f, -1e30f, -1e30f};
             if (hit) {
                 pv = kept->v.data() + kept->start[primNo];
                 pn = kept->start[primNo + 1] - kept->start[primNo];
                 std::memcpy(r, kept->rect[primNo].data(), sizeof(r));
-            } else {
+            } else if (!dropsVertices()) {
                 vv.clear();
                 build(&b.verts[i], vv, r);
                 if (kept) {
@@ -3668,6 +3686,8 @@ struct GsPath1Backend {
                 ++skippedDst;
                 return;
             }
+            if (pn == 0)
+                return;
 #if AOM_DEBUG_TOOLS
             aom::dbg::drawDumpDstPrim();
 #endif

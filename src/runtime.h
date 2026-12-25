@@ -1398,6 +1398,7 @@ inline std::int64_t& passTickField() {
 }
 inline void notePass(std::int64_t pass, std::int64_t due) {
     const auto& paced = ::kernel::platform::displayPacing();
+    kernel::getGsVramBackend().frameDropped = quietPass() && quietPassDropsDraws();
     passTickField() = paced.field != 0 ? paced.lastField - (due - 1 - pass) * paced.field : 0;
     kernel::cameraInterp().keyed = false;
     manager::getGsMeshBackend().rigid.alpha = 1.0f;
@@ -3214,7 +3215,7 @@ inline void dlSwap() {
 
     // The floor runs from one frame hand-off to the next, so bgfx::frame's own time overlaps it.
     s_lastSwapPc = SDL_GetPerformanceCounter();
-    const bool dropDraws = quietPass() && quietPassDropsDraws();
+    const bool dropDraws = quietPass() && kernel::getGsVramBackend().frameDropped;
     if (dropDraws)
         bgfx::setDebug(kernel::bgfxDebugFlags() | BGFX_DEBUG_IFH);
     const uint32_t bgfxFrameNo = bgfx::frame();
