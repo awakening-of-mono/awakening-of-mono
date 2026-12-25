@@ -124,6 +124,17 @@ A GameCube controller has no L1, which is View Colossus in the Original style: g
 !!! note "Nintendo controllers are new"
     The Nintendo layouts have not yet been tried by hand with real controllers.
 
+### Steam Deck and Steam Input
+
+Steam can turn a controller into a keyboard and mouse. On a Steam Deck's desktop it does so for the built-in controls:
+A types Enter, B types Escape and the D-pad types the arrows, so B also opens the pause menu, and the game can show
+keyboard keys. Add the game to Steam as a non-Steam game, start it from there, and choose a **Gamepad** layout in its
+controller settings.
+
+!!! note "Not yet tried on a Steam Deck"
+    If a controller does not work, please [report it](crash-reports.md#reporting-anything-else): the report names the
+    controllers the game found.
+
 ## Touch controls
 
 On a phone or tablet with no controller connected, the original controller's buttons are on the screen. A stick starts

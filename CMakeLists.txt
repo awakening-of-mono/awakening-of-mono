@@ -130,6 +130,39 @@ if(MSVC)
     set_property(TARGET SDL2-static PROPERTY COMPILE_OPTIONS ${_aom_sdl_options})
 endif()
 
+# sdl_windows_pad_drivers: XInput and Windows.Gaming.Input on together, each pad listed by one of them
+# (kernel/pad/pad_devices_backend.h). Patched copies, as a worktree build shares SDL's source.
+if(WIN32)
+    find_package(Git REQUIRED)
+    set(AOM_SDL_PATCH "${CMAKE_SOURCE_DIR}/tools/patches/sdl_windows_pad_drivers.patch")
+    set(AOM_SDL_PADS "${SDL2_SOURCE_DIR}/src/joystick/windows")
+    set(AOM_SDL_COPY "${CMAKE_BINARY_DIR}/sdl_patched")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${AOM_SDL_PATCH}")
+    file(REMOVE_RECURSE "${AOM_SDL_COPY}/new")
+    file(COPY "${AOM_SDL_PADS}/SDL_xinputjoystick.c" "${AOM_SDL_PADS}/SDL_windows_gaming_input.c"
+         DESTINATION "${AOM_SDL_COPY}/new")
+    execute_process(
+        COMMAND "${CMAKE_COMMAND}" -E env "GIT_CEILING_DIRECTORIES=${AOM_SDL_COPY}"
+                "${GIT_EXECUTABLE}" apply --ignore-whitespace "${AOM_SDL_PATCH}"
+        WORKING_DIRECTORY "${AOM_SDL_COPY}/new"
+        RESULT_VARIABLE AOM_SDL_PATCH_RC
+        ERROR_VARIABLE AOM_SDL_PATCH_ERR)
+    get_target_property(AOM_SDL_SOURCES SDL2-static SOURCES)
+    foreach(AOM_SDL_SRC SDL_xinputjoystick.c SDL_windows_gaming_input.c)
+        file(READ "${AOM_SDL_COPY}/new/${AOM_SDL_SRC}" AOM_SDL_TEXT)
+        string(FIND "${AOM_SDL_TEXT}" "SDL_XINPUT_OwnsDevice(vendor, product)" AOM_SDL_PATCHED)
+        list(FILTER AOM_SDL_SOURCES EXCLUDE REGEX "/${AOM_SDL_SRC}$")
+        if(NOT AOM_SDL_PATCH_RC EQUAL 0 OR AOM_SDL_PATCHED EQUAL -1)
+            message(FATAL_ERROR "SDL patch ${AOM_SDL_PATCH} did not apply: ${AOM_SDL_PATCH_ERR}")
+        endif()
+        # Only a changed file is written, so a configure does not rebuild it.
+        configure_file("${AOM_SDL_COPY}/new/${AOM_SDL_SRC}" "${AOM_SDL_COPY}/${AOM_SDL_SRC}" COPYONLY)
+        list(APPEND AOM_SDL_SOURCES "${AOM_SDL_COPY}/${AOM_SDL_SRC}")
+    endforeach()
+    set_property(TARGET SDL2-static PROPERTY SOURCES ${AOM_SDL_SOURCES})
+    target_include_directories(SDL2-static PRIVATE "${AOM_SDL_PADS}")
+endif()
+
 # SDL_mixer deferred — conflicts with static SDL2 build.
 # Audio backend stubs work without it. Add when actual audio playback needed.
 # set(SDL2MIXER_VENDORED ON CACHE BOOL "" FORCE)
@@ -963,6 +996,13 @@ add_executable(test_freeze_watch tests/test_freeze_watch.cpp src/kernel/debug/cr
 target_link_libraries(test_freeze_watch PRIVATE SDL2::SDL2-static)
 
 add_executable(test_gif_interp tests/test_gif_interp.cpp)
+
+# Which SDL driver takes which pad on Windows, with the system's answers faked (no pad needed)
+if(WIN32)
+    add_executable(test_windows_pads tests/test_windows_pads.cpp)
+    target_link_libraries(test_windows_pads PRIVATE SDL2::SDL2-static dxguid runtimeobject)
+    target_compile_definitions(test_windows_pads PRIVATE SDL_MAIN_HANDLED)
+endif()
 
 # The NICO.DAT virtual disc (split retail parts, single-file preview) against direct file reads
 add_executable(test_nico_disc tests/test_nico_disc.cpp)

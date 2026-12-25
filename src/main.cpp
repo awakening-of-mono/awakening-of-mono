@@ -309,14 +309,7 @@ int main(int argc, char* argv[]) {
         kernel::platform::hostEnvChanged();
         SDL_Log("[headless] SDL dummy video + bgfx Noop renderer");
     }
-    SDL_SetHint(SDL_HINT_JOYSTICK_THREAD, "1");
-    // Xbox pads through Windows.Gaming.Input: some wired pads (PowerA 20D6:2005) report through XInput and
-    // RawInput but never change state there. PlayStation and other HIDAPI pads are unaffected.
-    SDL_SetHint(SDL_HINT_JOYSTICK_RAWINPUT, "0");
-    SDL_SetHint(SDL_HINT_XINPUT_ENABLED, "0");
-    SDL_SetHint(SDL_HINT_JOYSTICK_WGI, "1");
-    // Nintendo pads by position: the bottom face button is SDL's A (Cross) as on every other pad, not the one marked A.
-    SDL_SetHint(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0");
+    kernel::pad_devices::setHints();
 
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) != 0) {
         SDL_Log("SDL_Init failed: %s", SDL_GetError());
@@ -505,7 +498,8 @@ int main(int argc, char* argv[]) {
             runtime::hostAndroidAppEvent(e);
 #endif
             kernel::touchpad::onEvent(e);
-            if (e.type == SDL_CONTROLLERDEVICEADDED || e.type == SDL_CONTROLLERDEVICEREMOVED)
+            if (e.type == SDL_CONTROLLERDEVICEADDED || e.type == SDL_CONTROLLERDEVICEREMOVED ||
+                e.type == SDL_JOYDEVICEADDED)
                 runtime::hostPadsSync();
             // Host debug tools first (free-cam TAB, ImGui); a consumed event skips game input.
             if (aom::dbg::debugPadEvent(e) || aom::dbg::debugKeyWarningGate(e) ||

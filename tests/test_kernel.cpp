@@ -1780,6 +1780,7 @@ void run() {
 // ==========================================
 #include "test_texture_pack_install.h"
 #include "test_save_mods.h"
+#include "test_pad_keyboard.h"
 
 int main(int, char**) {   // SDL_main.h renames this to SDL_main(int, char**)
     std::setvbuf(stdout, nullptr, _IONBF, 0);   // a crash or hang must not swallow the log
@@ -1807,6 +1808,7 @@ int main(int, char**) {   // SDL_main.h renames this to SDL_main(int, char**)
     mods_test::run();
     texpack_install_test::run();
     save_mods_test::run();
+    pad_keyboard_test::run();
     hooks_test::run();
 #ifndef _WIN32
     fiber_guard_test::run();
