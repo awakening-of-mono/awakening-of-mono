@@ -11,7 +11,6 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue" alt="License: GPL-3.0"></a>
   <a href="#download"><img src="https://img.shields.io/badge/Platforms-Windows%20%7C%20Linux%20%7C%20Android-informational" alt="Platforms: Windows, Linux, Android"></a>
   <a href="#what-you-need"><img src="https://img.shields.io/badge/Disc%20required-PAL%20PS2-orange" alt="Disc required: PAL PS2"></a>
-  <a href="https://github.com/awakening-of-mono/awakening-of-mono/discussions"><img src="https://img.shields.io/github/discussions/awakening-of-mono/awakening-of-mono?label=Discussions" alt="Discussions"></a>
 </p>
 
 <p align="center">
