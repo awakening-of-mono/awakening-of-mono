@@ -664,6 +664,8 @@ inline bool titleRecordsOpen();
 inline void titleRecordsAfterPost(std::uint32_t self, std::uint32_t cls, float dt);
 inline bool titleBossRushResultOpen();  // ui/title_records_backend.h
 inline void titleBossRushResultInput();
+inline void titleExitAfterPost(std::uint32_t self, std::uint32_t cls);  // ui/title_exit_backend.h
+inline void titleExitDraw(std::uint32_t cls);
 // Exact port of titlemenu (RETAIL GAMECORE 0x401C9C40)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x401B1908 -- card-aware default item, bonus states, retail class slots
 // UPGRADED: options_ui -- the title's bottom line (version, author, copyright) drawn in the copyright note's place
@@ -672,6 +674,7 @@ inline void titleBossRushResultInput();
 // UPGRADED: mods -- with a mod installed, a Mods row under Co-op opens the Mods page; the menu takes no pad while it is open
 // UPGRADED: colossus_records -- a Records row under Bonus Material's Gallery opens the Records page; the menu takes no pad while it is open
 // UPGRADED: boss_rush -- a Boss Rush row beside Records once the game is cleared; a finished run's result over the list takes its pad
+// UPGRADED: title_exit -- Back on the main list asks whether to exit the game; the menu takes no pad while it is asked
 // UPGRADED: menu_fade -- entering or leaving a list, the list going away fades out and the next fades in (drawn only)
 // UPGRADED: mods -- titlemenu is hookable
 inline void titlemenu(std::uint64_t menuWork) {
@@ -759,6 +762,7 @@ inline void titlemenu(std::uint64_t menuWork) {
                 titleCharacterAfterPost(self, static_cast<std::uint32_t>(cls), dt);
                 titleCoopAfterPost(self, static_cast<std::uint32_t>(cls), dt);
                 titleBossRushResultInput();
+                titleExitAfterPost(self, static_cast<std::uint32_t>(cls));
             } else {
                 titleWaitTime() = 30.0f;  // titleWaitTime
                 titleBonusStep(self);
@@ -784,6 +788,7 @@ inline void titlemenu(std::uint64_t menuWork) {
             titleCharacterDraw(static_cast<std::uint32_t>(cls));
             titleCoopDraw(static_cast<std::uint32_t>(cls));
             titleRecordsDraw(static_cast<std::uint32_t>(cls));
+            titleExitDraw(static_cast<std::uint32_t>(cls));
             menuFadeTitleDrawEnd();
             titleVersionDraw(clsObj->layers.addr + static_cast<std::uint32_t>(W(kMenuLayer)) * 0x44u);
         }
@@ -814,3 +819,4 @@ inline void titlemenu(std::uint64_t menuWork) {
 #include "title_character_backend.h"
 #include "title_coop_backend.h"
 #include "title_records_backend.h"
+#include "title_exit_backend.h"
