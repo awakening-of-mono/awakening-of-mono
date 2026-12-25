@@ -367,7 +367,7 @@
         
       
       
-      <a class="aom-ext__link" href="../../" aria-label="Awakening of Mono website" data-tip="Awakening of Mono website">
+      <a class="aom-ext__link" href="https://awakeningofmono.org/" aria-label="Awakening of Mono website" data-tip="Awakening of Mono website">
   <svg class="aom-stroke" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9s1.2-6.4 3.7-9z"/></svg>
 </a>
 
@@ -402,7 +402,7 @@
 <div class="aom-under">
   
   <div class="aom-versions">
-    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>0.0.0</b></span>
+    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.0.0-rc.1</b></span>
     <span class="aom-version" tabindex="0" data-tip="The mod API version the game provides; a mod's api in mod.json may not be higher.">Mod API <b>2</b></span>
   </div>
 
@@ -6061,15 +6061,15 @@ Plain squares hold land. Striped ones are placeholders: they are on the disc, bu
 </figcaption>
 </figure>
 <h2 id="the-stage-manager">The stage manager<a class="headerlink" href="#the-stage-manager" title="Permanent link">&para;</a></h2>
-<p><code>CreateStageManager</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/gamecore/stage/stage_manager_lifecycle.h#L132" title="The source on GitHub" aria-label="Source"></a>
+<p><code>CreateStageManager</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/stage/stage_manager_lifecycle.h#L132" title="The source on GitHub" aria-label="Source"></a>
 sets up empty lists and starts the streaming thread, <code>stageSegmentStreamTask</code>. The game flow then picks a world with
 <code>SetupStageManager</code>, which calls <code>stageLoadCoroutine</code>: it unloads whatever was loaded, finds the new world's grid and
 area table, and tells the streaming thread it can start.</p>
 <h2 id="streaming-around-the-camera">Streaming around the camera<a class="headerlink" href="#streaming-around-the-camera" title="Permanent link">&para;</a></h2>
-<p>Each tick <code>stageSegmentStreamTask</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/gamecore/stage/segment_stream_task.h#L39" title="The source on GitHub" aria-label="Source"></a>
+<p>Each tick <code>stageSegmentStreamTask</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/stage/segment_stream_task.h#L39" title="The source on GitHub" aria-label="Source"></a>
 builds two lists from the camera's position. They hold <strong>squares</strong>, not whole areas: the world's data cuts each
 600-unit area into 4 by 4 squares of 150 units, each with stages of its own (<code>getSegmentIndexFromCoords</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/gamecore/stage/segment_variation_swap.h#L191" title="The source on GitHub" aria-label="Source"></a>).</p>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/stage/segment_variation_swap.h#L191" title="The source on GitHub" aria-label="Source"></a>).</p>
 <ul>
 <li>The <strong>near</strong> list holds up to four squares: the one the camera is in, and the three beside the corner of it the
   camera is nearest to (<code>computeStageGridNeighbors</code>).</li>
@@ -6113,7 +6113,7 @@ its stages loaded, a square that left it has them unloaded. Then it yields until
     D1 -- removed --&gt; UN["setupEntityStageStreaming&lt;br/&gt;handleStageUnload, releaseStageSlotRefPacked"]
     D2 -- added --&gt; LF["loadStageSegments1Slot&lt;br/&gt;addStageSlotRefByIndex"]
     D2 -- removed --&gt; UF[unloadStageSegments1Slot]</code></pre>
-<p>The ground you see is streamed apart from the stages, by <code>cameraGridTrackingLoop</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/gamecore/camera/cameraman_doit.h#L155" title="The source on GitHub" aria-label="Source"></a>:
+<p>The ground you see is streamed apart from the stages, by <code>cameraGridTrackingLoop</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/camera/cameraman_doit.h#L155" title="The source on GitHub" aria-label="Source"></a>:
 it loads and drops the <a href="glossary.html#chip">chips</a> around the camera, squares of 100 units on a grid of their own, in two
 levels of detail.</p>
 <figure class="aom-panels" id="chip-models" style="--ratio: 960 / 960">
@@ -6138,7 +6138,7 @@ and one plain colour in place of the textures.</p>
 <p>With Terrain Distance and Terrain Detail at their lowest, as in the original, the four chips round the grid corner
 nearest the camera stand in their detailed models, and the ring round them, out to 6 by 6 chips, in the others
 (<code>gridCellMatchesTilePattern</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/gamecore/stage/grid_tile_types.h#L51" title="The source on GitHub" aria-label="Source"></a>). Beyond that the land is one coarse
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/stage/grid_tile_types.h#L51" title="The source on GitHub" aria-label="Source"></a>). Beyond that the land is one coarse
 model per area, 600 units across. Those come with the stage the far list loads: each quarter of an area has its own set
 of them. The two settings widen the rings. Canyons and other closed regions have rules of their own.</p>
 <figure class="aom-shot" data-button="bottom left" id="ground-rings" style="--ratio: 1288 / 888; --pin1: 8% 1.6% auto 78.5%; --key1: #ffffff; --pin2: 25% 1.6% auto 78.5%; --key2: #7dff95; --pin3: 57% 1.6% auto 78.5%; --key3: #7cc8ff; --pin4: 80% 1.6% auto 78.5%; --key4: #ffb469">
@@ -6178,14 +6178,14 @@ sequenceDiagram
     S--&gt;&gt;A: status: loaded
     A-&gt;&gt;A: initstage, then initlayout places the objects</code></pre>
 <ol>
-<li>The first user calls <code>sheetMgrLoadSegmentIndex</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/asset/sheet_mgr_requests.h" title="The source on GitHub" aria-label="Source"></a>,
+<li>The first user calls <code>sheetMgrLoadSegmentIndex</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/asset/sheet_mgr_requests.h" title="The source on GitHub" aria-label="Source"></a>,
    which queues a request for the sheet servicer and marks it pending. The caller's thread waits, yielding each
    tick.</li>
-<li><code>sheetRequestServicerThread</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/asset/sheet_request_servicer_thread.h#L16" title="The source on GitHub" aria-label="Source"></a>
+<li><code>sheetRequestServicerThread</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/asset/sheet_request_servicer_thread.h#L16" title="The source on GitHub" aria-label="Source"></a>
    takes the request. A load and an unload of the same stage that are both still queued cancel out. A real load
    finds the stage's place on the disc and streams it in; <code>streamOneLayoutBindAsset</code> turns each chunk into a loaded
    sheet object.</li>
-<li>Once loaded, the caller runs <code>initstage</code>, and <code>initlayout</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/gamecore/stage/stage_layout_load.h#L435" title="The source on GitHub" aria-label="Source"></a>
+<li>Once loaded, the caller runs <code>initstage</code>, and <code>initlayout</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/stage/stage_layout_load.h#L435" title="The source on GitHub" aria-label="Source"></a>
    reads the stage's layout table and places each of its objects (<code>loadStageObjectVisible</code>).</li>
 </ol>
 <p>Unloading is the same in reverse: <code>sheetMgrUnloadSegmentIndex</code> when the count reaches 0, and the servicer releases
@@ -6284,7 +6284,7 @@ beside the game rather than stopping it.</p>
   </div>
   <div class="aom-links">
     
-    <a class="aom-icon" href="../../" aria-label="Awakening of Mono website" data-tip="Awakening of Mono website">
+    <a class="aom-icon" href="https://awakeningofmono.org/" aria-label="Awakening of Mono website" data-tip="Awakening of Mono website">
   <svg class="aom-stroke" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9s1.2-6.4 3.7-9z"/></svg>
 </a>
 
@@ -6313,7 +6313,7 @@ beside the game rather than stopping it.</p>
   <div class="aom-footer-docs">
     
   <div class="aom-versions">
-    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>0.0.0</b></span>
+    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.0.0-rc.1</b></span>
     <span class="aom-version" tabindex="0" data-tip="The mod API version the game provides; a mod's api in mod.json may not be higher.">Mod API <b>2</b></span>
   </div>
 

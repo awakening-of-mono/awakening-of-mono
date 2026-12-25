@@ -367,7 +367,7 @@
         
       
       
-      <a class="aom-ext__link" href="../../" aria-label="Awakening of Mono website" data-tip="Awakening of Mono website">
+      <a class="aom-ext__link" href="https://awakeningofmono.org/" aria-label="Awakening of Mono website" data-tip="Awakening of Mono website">
   <svg class="aom-stroke" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9s1.2-6.4 3.7-9z"/></svg>
 </a>
 
@@ -402,7 +402,7 @@
 <div class="aom-under">
   
   <div class="aom-versions">
-    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>0.0.0</b></span>
+    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.0.0-rc.1</b></span>
     <span class="aom-version" tabindex="0" data-tip="The mod API version the game provides; a mod's api in mod.json may not be higher.">Mod API <b>2</b></span>
   </div>
 
@@ -6273,12 +6273,12 @@ when one is missing or its size differs. Everything a tool needs is in the main 
     GO --&gt; MW
     W --&gt; IO["iosMcWriteFile&lt;br/&gt;the card"]
     MW --&gt; IO</code></pre>
-<p><code>initMcManager</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/save/memory_card.h#L586" title="The source on GitHub" aria-label="Source"></a>
-starts the card thread, <code>mcManager</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/save/memory_card.h#L620" title="The source on GitHub" aria-label="Source"></a>,
+<p><code>initMcManager</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/save/memory_card.h#L586" title="The source on GitHub" aria-label="Source"></a>
+starts the card thread, <code>mcManager</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/save/memory_card.h#L620" title="The source on GitHub" aria-label="Source"></a>,
 and is given three lists by GAMECORE: the icon files, the option handlers (<code>gOptionMcSave</code>, <code>gOptionMcLoad</code>) and the
 game handlers (<code>gStatMcSave</code>, <code>gStatMcLoad</code>). Each request (<code>mcSaveGameData</code>, <code>mcLoadGameData</code> and the rest) posts a
 command to the thread and waits for its result. A handler reads or writes its block through <code>mcWrite</code> and <code>mcRead</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/save/memory_card.h#L41" title="The source on GitHub" aria-label="Source"></a>,
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/save/memory_card.h#L41" title="The source on GitHub" aria-label="Source"></a>,
 which keep a file offset and complain when a block runs past the space reserved for it.</p>
 <h2 id="the-main-file">The main file<a class="headerlink" href="#the-main-file" title="Permanent link">&para;</a></h2>
 <figure class="aom-shot aom-diagram" id="main-file" style="--room: 1rem; --ratio: 1288 / 656; --phone: 1288 / 546; --pin1: 43.29% 78.9% auto 2.2%; --key1: #3e8ec7; --pin2: 43.29% 55% auto 22.0%; --key2: #9a72c9; --pin3: 43.29% 16.1% auto 64.5%; --key3: #3a9a50; --pin4: 89.6% 76% auto 3.1%; --key4: #2a9d8f; --pin5: 89.6% 48.4% auto 32.2%; --key5: #c9772b; --pin6: 89.6% 15% auto 60.0%; --key6: #d9534f">
@@ -6369,7 +6369,7 @@ which keep a file offset and complain when a block runs past the space reserved 
 </table>
 <p>Each save takes a block of <code>0x5800</code> bytes: its record, then its game data <code>0x400</code> bytes later. The last block ends at
 <code>0x37800</code>; nothing reads or writes the last <code>0x400</code> bytes of the file.</p>
-<p>The file is made whole on the first save. <code>mcSaveGameDataWorker</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/save/mc_game_data_workers.h#L80" title="The source on GitHub" aria-label="Source"></a>
+<p>The file is made whole on the first save. <code>mcSaveGameDataWorker</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/save/mc_game_data_workers.h#L80" title="The source on GitHub" aria-label="Source"></a>
 creates it and writes all <code>0x37C00</code> bytes at once. On the console the first word of that write is the worker's own
 address and the rest is whatever was in memory; Awakening of Mono writes a handle for the worker and then zeros.
 Every byte the game later reads is written again before it is read, so these bytes carry nothing.</p>
@@ -6433,7 +6433,7 @@ new one. That empties all ten saves. A tool that edits the file must keep its si
 </table>
 <p>The save and load screens are drawn from the records alone: a save's place on the map, play time, colossi, clears
 and Hard mode mark come from its record's stat block, and its game data is not read
-(<code>updateUIListEntries</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/gamecore/ui/ui_list_entries.h#L19" title="The source on GitHub" aria-label="Source"></a>).
+(<code>updateUIListEntries</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/ui/ui_list_entries.h#L19" title="The source on GitHub" aria-label="Source"></a>).
 The header's stat block is the last save's, with extra bits set (below); the game reads it at boot.</p>
 <h2 id="the-stat-block">The stat block<a class="headerlink" href="#the-stat-block" title="Permanent link">&para;</a></h2>
 <p>The stat block is <code>0x70</code> bytes. The live copy is the cell <code>omakeStat</code> (the code calls it the omake stat, the bonus
@@ -6543,19 +6543,19 @@ record); the game data holds one at <code>+0x3C20</code>, and each record holds 
 </tbody>
 </table>
 <p>The worker sets bits 9 to 15 as it writes the header, after the save's own record and game data are written, so the
-header is where to read them. Bit 9 comes from <code>mcSetGameClearFlag</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/save/mc_game_clear_flag.h#L11" title="The source on GitHub" aria-label="Source"></a>
-or a clear count above 0, bits 10 and 11 from <code>mcSetCompleteTimeAttack</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/save/time_attack_save.h#L18" title="The source on GitHub" aria-label="Source"></a>.
+header is where to read them. Bit 9 comes from <code>mcSetGameClearFlag</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/save/mc_game_clear_flag.h#L11" title="The source on GitHub" aria-label="Source"></a>
+or a clear count above 0, bits 10 and 11 from <code>mcSetCompleteTimeAttack</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/save/time_attack_save.h#L18" title="The source on GitHub" aria-label="Source"></a>.
 Reading the card back, <code>mcGetMainDataInfoWorker</code> sets the cells <code>mcGameClearFlag</code>, <code>mcCompleteTimeAttack1</code> and
-<code>mcCompleteTimeAttack2</code> from bits 9 to 11. At boot, <code>bootChooseLangScript</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/gamecore/boot/boot_choose_lang_script.h#L18" title="The source on GitHub" aria-label="Source"></a>
+<code>mcCompleteTimeAttack2</code> from bits 9 to 11. At boot, <code>bootChooseLangScript</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/boot/boot_choose_lang_script.h#L18" title="The source on GitHub" aria-label="Source"></a>
 takes the language from the newest header (by its clock) through <code>mcBootGetDisplayMode</code> and skips the language
 menu. <code>mcBootGetDisplayMode</code> also reads bit 12; nothing uses it.</p>
 <h2 id="the-game-data">The game data<a class="headerlink" href="#the-game-data" title="Permanent link">&para;</a></h2>
 <p>A save's game data is the image the game keeps in the cell <code>checkpointSaveImage</code>, <code>0x3C90</code> bytes, written and read
-whole. <code>gStatCheckPointSaveCore</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/gamecore/gamestat/gstat_checkpoint_save_core.h#L10" title="The source on GitHub" aria-label="Source"></a>
-fills it at each checkpoint; when the save screen opens at a save point, <code>memoryCardSaveScript</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/gamecore/ui/memory_card_save_script.h#L59" title="The source on GitHub" aria-label="Source"></a>
-fills it again first. <code>gStatMcSave</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/gamecore/save/gstat_save.h#L99" title="The source on GitHub" aria-label="Source"></a>
-writes it, <code>gStatMcLoad</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/gamecore/save/save_data.h#L129" title="The source on GitHub" aria-label="Source"></a>
-reads it back, and <code>gStatCheckPointLoad</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/gamecore/save/gstat_save.h#L57" title="The source on GitHub" aria-label="Source"></a>
+whole. <code>gStatCheckPointSaveCore</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/gamestat/gstat_checkpoint_save_core.h#L10" title="The source on GitHub" aria-label="Source"></a>
+fills it at each checkpoint; when the save screen opens at a save point, <code>memoryCardSaveScript</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/ui/memory_card_save_script.h#L59" title="The source on GitHub" aria-label="Source"></a>
+fills it again first. <code>gStatMcSave</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/save/gstat_save.h#L99" title="The source on GitHub" aria-label="Source"></a>
+writes it, <code>gStatMcLoad</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/save/save_data.h#L129" title="The source on GitHub" aria-label="Source"></a>
+reads it back, and <code>gStatCheckPointLoad</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/save/gstat_save.h#L57" title="The source on GitHub" aria-label="Source"></a>
 copies it into the game.</p>
 <table>
 <thead>
@@ -6638,12 +6638,12 @@ copies it into the game.</p>
 </tr>
 </tbody>
 </table>
-<p><code>gameFlagCheckPointSave</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/gamecore/gamestat/game_flags.h#L334" title="The source on GitHub" aria-label="Source"></a>
+<p><code>gameFlagCheckPointSave</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/gamestat/game_flags.h#L334" title="The source on GitHub" aria-label="Source"></a>
 copies the flags, the game work, the three flag tables and the stat block from the cells named above, which the
 <a href="../reference/data/cells.html">Cells</a> page lists. The unknown spans are saved as they are in memory; no code found
 reads them back.</p>
 <p>Which colossi have fallen is in the game flags: each colossus's row in <code>SH_BossStatusDEFAULT</code> names a game flag at
-its <code>+0x18</code>, and <code>bossStatSetDeadBoss</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/gamecore/boss/boss_status_records.h#L59" title="The source on GitHub" aria-label="Source"></a>
+its <code>+0x18</code>, and <code>bossStatSetDeadBoss</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/boss/boss_status_records.h#L59" title="The source on GitHub" aria-label="Source"></a>
 clears that flag when the colossus falls.</p>
 <h3 id="game-work">Game work<a class="headerlink" href="#game-work" title="Permanent link">&para;</a></h3>
 <table>
@@ -6676,10 +6676,10 @@ clears that flag when the colossus falls.</p>
 <h2 id="the-options">The options<a class="headerlink" href="#the-options" title="Permanent link">&para;</a></h2>
 <p>The options are the cell <code>optionFlags</code>: 34 words, <code>0x88</code> bytes, at <code>0x400</code> in the main file. There is one copy per
 main file, shared by its ten saves, and it holds only what the console's Options menu sets.
-<code>gOptionMcSave</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/gamecore/save/gstat_save.h#L26" title="The source on GitHub" aria-label="Source"></a>
-writes it with every save; <code>gOptionMcLoad</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/gamecore/ui/option.h#L704" title="The source on GitHub" aria-label="Source"></a>
+<code>gOptionMcSave</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/save/gstat_save.h#L26" title="The source on GitHub" aria-label="Source"></a>
+writes it with every save; <code>gOptionMcLoad</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/ui/option.h#L704" title="The source on GitHub" aria-label="Source"></a>
 reads it, applies it with <code>optionMenuParamSetLoadData</code> and keeps the old values if the read fails. At boot,
-<code>st_mcBootChk</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/gamecore/boot/st_mc_boot_chk.h#L211" title="The source on GitHub" aria-label="Source"></a>
+<code>st_mcBootChk</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/boot/st_mc_boot_chk.h#L211" title="The source on GitHub" aria-label="Source"></a>
 can read it from the card holding the newest save.</p>
 <table>
 <thead>
@@ -6756,17 +6756,17 @@ menu still leaves the original words as the console's menu would, so the card's 
 <p>The record goes back to empty before the data is written, so a save cut off half way reads as an empty save.</p>
 <h2 id="loading">Loading<a class="headerlink" href="#loading" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>mcGetMainDataInfoWorker</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/save/mc_game_data_workers.h#L328" title="The source on GitHub" aria-label="Source"></a>
+<li><code>mcGetMainDataInfoWorker</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/save/mc_game_data_workers.h#L328" title="The source on GitHub" aria-label="Source"></a>
   reads the header and the ten records for the save and load screens. A record whose two magics are not both
   <code>MCSTAT047</code> is taken as empty. It also checks the card's free space: with the files already on the card counted,
   a card without room for a whole save is reported full.</li>
-<li><code>mcLoadGameDataWorker</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/save/mc_game_data_workers.h#L15" title="The source on GitHub" aria-label="Source"></a>
+<li><code>mcLoadGameDataWorker</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/save/mc_game_data_workers.h#L15" title="The source on GitHub" aria-label="Source"></a>
   runs <code>gStatMcLoad</code>, which reads the save's game data into the image and sets the game clock and saved clock from
   its stat block. It does not read the record again.</li>
-<li><code>mcLoadGameData</code> keeps the loaded save's clock, so <code>mcGetLastSaveGameDataIndex</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/save/memory_card.h#L553" title="The source on GitHub" aria-label="Source"></a>
+<li><code>mcLoadGameData</code> keeps the loaded save's clock, so <code>mcGetLastSaveGameDataIndex</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/save/memory_card.h#L553" title="The source on GitHub" aria-label="Source"></a>
   can put the cursor on that save next time; failing that, on the header's last save.</li>
 </ul>
-<p>Deleting a save (<code>mcDeleteGameDataWorker</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/save/mc_game_data_workers.h#L483" title="The source on GitHub" aria-label="Source"></a>)
+<p>Deleting a save (<code>mcDeleteGameDataWorker</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/save/mc_game_data_workers.h#L483" title="The source on GitHub" aria-label="Source"></a>)
 writes its record empty. Its game data stays in the file, and the header is not changed.</p>
 <div class="admonition note">
 <p class="admonition-title">No checksum</p>
@@ -6775,7 +6775,7 @@ are all the validation there is; a tool that keeps the layout can change any val
 </div>
 <h2 id="how-awakening-of-mono-keeps-the-card">How Awakening of Mono keeps the card<a class="headerlink" href="#how-awakening-of-mono-keeps-the-card" title="Permanent link">&para;</a></h2>
 <p>The card is a folder. The console's card functions are replaced by host ones in
-<code>mc_backend.h</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/kernel/save/mc_backend.h" title="The source on GitHub" aria-label="Source"></a>
+<code>mc_backend.h</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/kernel/save/mc_backend.h" title="The source on GitHub" aria-label="Source"></a>
 that work on ordinary files, so the card's directory is a folder and its files are files of the same names and sizes.</p>
 <ul>
 <li>Only the first card slot has a card; the second always reports none.</li>
@@ -6824,7 +6824,7 @@ beside the main file (<code>mcHostCallHandler</code> in <code>link/bridges/front
 they are in the main file. A record whose hash does not match the save now there is not used, so a save changed by a
 tool keeps its game data but loses what the port kept beside it.</p>
 <p>A <code>character.dat</code> record (<code>saveCharacterWrite</code> in <code>save_character_backend.h</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/gamecore/ui/save_character_backend.h" title="The source on GitHub" aria-label="Source"></a>):</p>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/ui/save_character_backend.h" title="The source on GitHub" aria-label="Source"></a>):</p>
 <table>
 <thead>
 <tr>
@@ -6946,7 +6946,7 @@ tool keeps its game data but loses what the port kept beside it.</p>
   </div>
   <div class="aom-links">
     
-    <a class="aom-icon" href="../../" aria-label="Awakening of Mono website" data-tip="Awakening of Mono website">
+    <a class="aom-icon" href="https://awakeningofmono.org/" aria-label="Awakening of Mono website" data-tip="Awakening of Mono website">
   <svg class="aom-stroke" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9s1.2-6.4 3.7-9z"/></svg>
 </a>
 
@@ -6975,7 +6975,7 @@ tool keeps its game data but loses what the port kept beside it.</p>
   <div class="aom-footer-docs">
     
   <div class="aom-versions">
-    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>0.0.0</b></span>
+    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.0.0-rc.1</b></span>
     <span class="aom-version" tabindex="0" data-tip="The mod API version the game provides; a mod's api in mod.json may not be higher.">Mod API <b>2</b></span>
   </div>
 

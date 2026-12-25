@@ -367,7 +367,7 @@
         
       
       
-      <a class="aom-ext__link" href="../../" aria-label="Awakening of Mono website" data-tip="Awakening of Mono website">
+      <a class="aom-ext__link" href="https://awakeningofmono.org/" aria-label="Awakening of Mono website" data-tip="Awakening of Mono website">
   <svg class="aom-stroke" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9s1.2-6.4 3.7-9z"/></svg>
 </a>
 
@@ -402,7 +402,7 @@
 <div class="aom-under">
   
   <div class="aom-versions">
-    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>0.0.0</b></span>
+    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.0.0-rc.1</b></span>
     <span class="aom-version" tabindex="0" data-tip="The mod API version the game provides; a mod's api in mod.json may not be higher.">Mod API <b>2</b></span>
   </div>
 
@@ -6365,13 +6365,13 @@ still draws first. So a frame has two orders: the order in which the game's task
 the layers themselves.</p>
 <h2 id="the-layers">The layers<a class="headerlink" href="#the-layers" title="Permanent link">&para;</a></h2>
 <p><code>InitDL</code> sets up the display list with 32 layers. A draw goes into the layer on top of a small stack:
-<code>iosDlPushLayer</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/kernel/render/ios_dl.h#L132" title="The source on GitHub" aria-label="Source"></a>
+<code>iosDlPushLayer</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/kernel/render/ios_dl.h#L132" title="The source on GitHub" aria-label="Source"></a>
 picks one, <code>iosDlPopLayer</code> goes back to the one before. A layer number past 31 becomes 31. Within one layer, draws
 keep the order they were made in.</p>
-<p>Each tick, <code>graphFrameInit</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/render/graph_frame_init.h#L6" title="The source on GitHub" aria-label="Source"></a>
+<p>Each tick, <code>graphFrameInit</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/render/graph_frame_init.h#L6" title="The source on GitHub" aria-label="Source"></a>
 opens every layer with its start packet. Before the models draw, <code>modelSetEnviroment</code> gives each model layer its
 VU1 program (<code>transmitAllDisplayLayers</code>) and its camera and fog packet (<code>sendCameraFogPacket</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/render/reflection_refraction.h#L351" title="The source on GitHub" aria-label="Source"></a>).</p>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/render/reflection_refraction.h#L351" title="The source on GitHub" aria-label="Source"></a>).</p>
 <h2 id="who-fills-them">Who fills them<a class="headerlink" href="#who-fills-them" title="Permanent link">&para;</a></h2>
 <p>The drawing is done by a few script objects of the game's own. The scheduler runs the groups of script objects in
 order (see <a href="tick.html#inside-gamecoretick">One frame</a>), so in one tick they run in this order:</p>
@@ -6386,38 +6386,38 @@ order (see <a href="tick.html#inside-gamecoretick">One frame</a>), so in one tic
 <tbody>
 <tr>
 <td><code>st_gpframeinit</code> (1)</td>
-<td><code>gameLoopRenderAndPath</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/gamecore/boot/game_loop.h#L592" title="The source on GitHub" aria-label="Source"></a></td>
+<td><code>gameLoopRenderAndPath</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/boot/game_loop.h#L592" title="The source on GitHub" aria-label="Source"></a></td>
 <td><code>graphFrameInit</code>: the layers' start packets, texture animation. Then <code>InitLayoutObjMatrix</code> picks which of each model's two matrix copies this tick's draws read.</td>
 </tr>
 <tr>
 <td><code>particle_task</code> (8)</td>
-<td><code>gameLoopPlayerAndEffects</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/gamecore/boot/game_loop.h#L172" title="The source on GitHub" aria-label="Source"></a></td>
+<td><code>gameLoopPlayerAndEffects</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/boot/game_loop.h#L172" title="The source on GitHub" aria-label="Source"></a></td>
 <td><code>disp_particle_manager</code>: the particle effects.</td>
 </tr>
 <tr>
 <td><code>st_disp</code> (9)</td>
-<td><code>gameLoopCameraAndFade</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/gamecore/boot/game_loop.h#L88" title="The source on GitHub" aria-label="Source"></a></td>
+<td><code>gameLoopCameraAndFade</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/boot/game_loop.h#L88" title="The source on GitHub" aria-label="Source"></a></td>
 <td><code>DispDispObjGroupModel</code> from the main camera: every model in the world. Skipped while the screen is faded fully to black.</td>
 </tr>
 <tr>
 <td><code>st_windowdraw</code> (10)</td>
-<td><code>gameLoopFrameTiming</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/gamecore/boot/game_loop.h#L636" title="The source on GitHub" aria-label="Source"></a></td>
+<td><code>gameLoopFrameTiming</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/boot/game_loop.h#L636" title="The source on GitHub" aria-label="Source"></a></td>
 <td><code>windowDraw</code>: menus and message windows.</td>
 </tr>
 <tr>
 <td><code>st_gpframefinish</code> (11)</td>
-<td><code>gameLoopFadeControl</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/gamecore/boot/game_loop.h#L613" title="The source on GitHub" aria-label="Source"></a></td>
+<td><code>gameLoopFadeControl</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/boot/game_loop.h#L613" title="The source on GitHub" aria-label="Source"></a></td>
 <td><code>fadeScreen</code>, <code>drawDemoBar</code> (the cutscene bars), then <code>graphFrameFinish</code>: the screen effects.</td>
 </tr>
 </tbody>
 </table>
 <p>Other script objects draw from their own threads as they run, such as the gauges and the captions. The light and fog
 managers run before <code>st_disp</code> and only set values that the draws read (see <a href="fog-and-light.html">Fog and light</a>).</p>
-<p><code>DispDispObjGroupModel</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/render/layout_sort_packet.h#L333" title="The source on GitHub" aria-label="Source"></a>
+<p><code>DispDispObjGroupModel</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/render/layout_sort_packet.h#L333" title="The source on GitHub" aria-label="Source"></a>
 first runs <code>graphFsEffectReset</code>, which opens the screen effects: the background, shadows, water refraction,
 refraction, reflection, depth of field and the boss death effect. It then culls each object, sorts the visible ones
 by view depth, farthest first, and calls each one's draw. A model's draw files each of its surfaces under the layer
-that <code>modelGetDlLayer</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/model/model_displaylist_init.h#L331" title="The source on GitHub" aria-label="Source"></a>
+that <code>modelGetDlLayer</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/model/model_displaylist_init.h#L331" title="The source on GitHub" aria-label="Source"></a>
 picks from the surface's flags.</p>
 <h2 id="the-order-on-screen">The order on screen<a class="headerlink" href="#the-order-on-screen" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart LR
@@ -6723,8 +6723,8 @@ picture twice, one line apart, and mixed the two half and half, which softens th
 moves blended between the last two ticks (see <a href="tick.html#fixed-step-simulation-smooth-display">One frame</a>).</p>
 <h2 id="phase-by-phase">Phase by phase<a class="headerlink" href="#phase-by-phase" title="Permanent link">&para;</a></h2>
 <h3 id="the-clear-layer-0">The clear (layer 0)<a class="headerlink" href="#the-clear-layer-0" title="Permanent link">&para;</a></h3>
-<p><code>iosGsInitDC</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/kernel/render/ios_gs.h#L16" title="The source on GitHub" aria-label="Source"></a>
-picks the frame's root drawing context and <code>iosResetDC</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/kernel/thread/gp_frame.h#L122" title="The source on GitHub" aria-label="Source"></a>
+<p><code>iosGsInitDC</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/kernel/render/ios_gs.h#L16" title="The source on GitHub" aria-label="Source"></a>
+picks the frame's root drawing context and <code>iosResetDC</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/kernel/thread/gp_frame.h#L122" title="The source on GitHub" aria-label="Source"></a>
 chains it into layer 0: the frame and depth buffers, and a clear to the clear colour. <code>foginterp</code> sets the clear
 colour to the fog colour each tick, so that is what shows where neither the land nor the sky dome is
 drawn (see <a href="fog-and-light.html#the-ease">Fog and light</a>).</p>
@@ -6736,7 +6736,7 @@ drawn (see <a href="fog-and-light.html#the-ease">Fog and light</a>).</p>
 <p>Surfaces flagged as background (flag bit 14) draw here: the sky dome's, and the far stand-ins for terrain that is not
 loaded in full. Layer 1 has a camera of its own, whose near clip is pushed out to just before the haze
 starts, 30 units nearer than its first plane (<code>sendCameraFogPacket</code>), so the background draws only past it. <code>bgBegin</code> opens the layer. <code>bgEnd</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/render/bg_draw.h#L11" title="The source on GitHub" aria-label="Source"></a>,
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/render/bg_draw.h#L11" title="The source on GitHub" aria-label="Source"></a>,
 called from <code>graphFrameFinish</code> but chained into layer 1, copies the screen as it stands after the background, at
 256 by 256. The depth haze in layer 4 uses that copy.</p>
 <ul>
@@ -6765,10 +6765,10 @@ the colossus model.</p>
   <code>hook.add</code>; <a href="../reference/api/hook.html#hook-rule"><code>hook.rule</code></a> can change the layer it returns.</li>
 </ul>
 <h3 id="depth-haze-and-camera-blur-layer-4">Depth haze and camera blur (layer 4)<a class="headerlink" href="#depth-haze-and-camera-blur-layer-4" title="Permanent link">&para;</a></h3>
-<p><code>zFog</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/render/zfog.h#L23" title="The source on GitHub" aria-label="Source"></a>
+<p><code>zFog</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/render/zfog.h#L23" title="The source on GitHub" aria-label="Source"></a>
 runs from <code>graphFrameFinish</code> when the stage's fog mode is on. It writes only the screen's alpha: a few flat planes
 at set distances, each with a higher alpha than the one before, so the alpha of each pixel steps up with its depth.
-<code>bgDraw</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/render/bg_draw.h#L297" title="The source on GitHub" aria-label="Source"></a>
+<code>bgDraw</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/render/bg_draw.h#L297" title="The source on GitHub" aria-label="Source"></a>
 then stretches <code>bgEnd</code>'s small copy over the whole screen, weighted by that alpha: distant scenery fades into a
 blurred picture of the background.</p>
 <figure class="aom-shot aom-diagram" data-button="top left" id="depth-haze" style="--ratio: 1288 / 770; --phone: 1288 / 640; --pin1: 91% 79.6% auto 2.2%; --key1: #3a9a50; --pin2: 91% 60.3% auto 21.6%; --key2: #c9772b; --pin3: 91% 40.9% auto 40.9%; --key3: #d9534f; --pin4: 91% 21.6% auto 60.3%; --key4: #9a72c9; --pin5: 91% 2.2% auto 79.6%; --key5: #3e8ec7">
@@ -6821,7 +6821,7 @@ planes can stand nearer: in Avion's they are at 100 to 140.</p>
 in play the difference is subtle.</p>
 </figcaption>
 </figure>
-<p><code>cameraBlur</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/render/graph_frame.h#L658" title="The source on GitHub" aria-label="Source"></a>
+<p><code>cameraBlur</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/render/graph_frame.h#L658" title="The source on GitHub" aria-label="Source"></a>
 smears the screen when the camera moves fast. It draws in layer 4, or in layer 23 when the effect record asks it to
 blur characters too (<code>getBlurAlsoChara</code>).</p>
 <ul>
@@ -6842,7 +6842,7 @@ layers.</p>
 from the light by a fixed length, so that together they fill the space the light does not reach. Where that space meets
 the ground, or another body, there is shadow. A colossus is the exception: its hull is stretched straight down, wherever
 the light is (<code>buildLayoutSortPacket</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/render/layout_sort_packet.h#L48" title="The source on GitHub" aria-label="Source"></a>).</p>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/render/layout_sort_packet.h#L48" title="The source on GitHub" aria-label="Source"></a>).</p>
 <figure class="aom-panels" data-button="top left" id="shadow-volume" style="--ratio: 800 / 660; --columns: 3">
 <ol>
 <li>
@@ -6867,12 +6867,12 @@ the light is (<code>buildLayoutSortPacket</code>
 </figure>
 <p>Shadows take four steps in one layer:</p>
 <ol>
-<li><code>shadowReset</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/render/shadow.h#L362" title="The source on GitHub" aria-label="Source"></a>,
+<li><code>shadowReset</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/render/shadow.h#L362" title="The source on GitHub" aria-label="Source"></a>,
    from <code>graphFsEffectReset</code>, points layer 7 at a shadow buffer of its own and clears it.</li>
-<li><code>shadowDisp</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/geometry/layout_obj_model_draw.h#L30" title="The source on GitHub" aria-label="Source"></a>
+<li><code>shadowDisp</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/geometry/layout_obj_model_draw.h#L30" title="The source on GitHub" aria-label="Source"></a>
    draws each character's shadow model into that buffer, adding up where the shadow volume's faces overlap. A pixel
    whose count is not zero lies in shadow.</li>
-<li><code>shadowDraw</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/render/shadow.h#L5" title="The source on GitHub" aria-label="Source"></a>,
+<li><code>shadowDraw</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/render/shadow.h#L5" title="The source on GitHub" aria-label="Source"></a>,
    from <code>graphFrameFinish</code>, turns the count into a mask in the screen's alpha and copies that to a buffer of 256 by
    256, on to one of 128 by 128, and back. The small sizes soften its edges.</li>
 <li><code>shadowDraw</code> then darkens the screen through the softened mask.</li>
@@ -6912,7 +6912,7 @@ are off.</p>
   <a href="../play/options.html#graphics">Graphics options</a>.</li>
 </ul>
 <h3 id="glowing-surfaces-layer-8">Glowing surfaces (layer 8)<a class="headerlink" href="#glowing-surfaces-layer-8" title="Permanent link">&para;</a></h3>
-<p><code>bossDeathEffectBegin</code> and <code>bossDeathEffectEnd</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/effects/boss_effect.h#L15" title="The source on GitHub" aria-label="Source"></a>
+<p><code>bossDeathEffectBegin</code> and <code>bossDeathEffectEnd</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/effects/boss_effect.h#L15" title="The source on GitHub" aria-label="Source"></a>
 are named after the boss death effect, but the layer also works in ordinary play. Its surfaces draw into a buffer of
 their own, and <code>bossDeathEffectEnd</code> lays a tinted, blurred copy of it over the screen, so they seem to glow.</p>
 <ul>
@@ -6923,9 +6923,9 @@ their own, and <code>bossDeathEffectEnd</code> lays a tinted, blurred copy of it
 </ul>
 <h3 id="water-and-reflections-layers-9-to-17">Water and reflections (layers 9 to 17)<a class="headerlink" href="#water-and-reflections-layers-9-to-17" title="Permanent link">&para;</a></h3>
 <ul>
-<li><code>waterRefractionBegin</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/sprite/sprite_object.h#L874" title="The source on GitHub" aria-label="Source"></a>
+<li><code>waterRefractionBegin</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/sprite/sprite_object.h#L874" title="The source on GitHub" aria-label="Source"></a>
   sets up layer 9 for water that bends what is under it.</li>
-<li><code>reflectionBegin</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/render/reflection_refraction.h#L24" title="The source on GitHub" aria-label="Source"></a>
+<li><code>reflectionBegin</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/render/reflection_refraction.h#L24" title="The source on GitHub" aria-label="Source"></a>
   points layer 12 at a reflection picture, 256 by 256 on the PS2, and clears it to the clear colour. Surfaces flagged as
   reflections (flag bit 10: scenery already mirrored about a lake's height) draw there, in layer 12 or, when
   transparent, 13, through the frame's own camera, scaled to that picture. Layer 14 points the
@@ -6970,7 +6970,7 @@ screen, as the game lays it.</p>
   the game's lake reflection and refraction when its material asks for them.</li>
 </ul>
 <h3 id="particles-layers-11-18-19-and-21">Particles (layers 11, 18, 19 and 21)<a class="headerlink" href="#particles-layers-11-18-19-and-21" title="Permanent link">&para;</a></h3>
-<p><code>disp_particle_manager</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/particle/particle_system.h#L2548" title="The source on GitHub" aria-label="Source"></a>
+<p><code>disp_particle_manager</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/particle/particle_system.h#L2548" title="The source on GitHub" aria-label="Source"></a>
 runs in <code>particle_task</code>, before <code>st_disp</code>. For each effect, <code>particleEffectDispatch</code> picks the layer: 11 by default,
 18 or 21 by the effect's layer setting, 19 for one kind of particle orientation. <code>renderProjectileTrail</code> draws in 18.</p>
 <ul>
@@ -6980,13 +6980,13 @@ runs in <code>particle_task</code>, before <code>st_disp</code>. For each effect
 <li><strong>Changes it:</strong> <a href="../reference/api/effect.html"><code>effect.define</code> and <code>effect.play</code></a>.</li>
 </ul>
 <h3 id="refraction-layer-19">Refraction (layer 19)<a class="headerlink" href="#refraction-layer-19" title="Permanent link">&para;</a></h3>
-<p><code>refractionBegin</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/render/reflection_refraction.h#L284" title="The source on GitHub" aria-label="Source"></a>
+<p><code>refractionBegin</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/render/reflection_refraction.h#L284" title="The source on GitHub" aria-label="Source"></a>
 copies the screen into a work buffer at the start of layer 19, so what draws in that layer can bend the picture
-behind it. <code>refractionEnd</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/render/refraction_state.h#L7" title="The source on GitHub" aria-label="Source"></a>
+behind it. <code>refractionEnd</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/render/refraction_state.h#L7" title="The source on GitHub" aria-label="Source"></a>
 closes the layer and, under water, first draws the in-water effect: a grid over the screen (<code>fontRenderClipCheck</code>
 in the port).</p>
 <h3 id="the-screen-effects-layer-20-and-others">The screen effects (layer 20 and others)<a class="headerlink" href="#the-screen-effects-layer-20-and-others" title="Permanent link">&para;</a></h3>
-<p><code>graphFrameFinish</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/render/graph_frame.h#L836" title="The source on GitHub" aria-label="Source"></a>
+<p><code>graphFrameFinish</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/render/graph_frame.h#L836" title="The source on GitHub" aria-label="Source"></a>
 runs the screen effects, in this order, when the full-screen effects are on and not locked. Each goes into its own
 layer, so the order on screen is the layers' order, not this one.</p>
 <table>
@@ -7087,7 +7087,7 @@ glare and depth of field their strength (see <a href="fog-and-light.html#fog-vol
   Screen Brightness (<a href="../play/options.html#display">Display options</a>) is the brightness step.</li>
 </ul>
 <h3 id="trails-layer-23">Trails (layer 23)<a class="headerlink" href="#trails-layer-23" title="Permanent link">&para;</a></h3>
-<p><code>DispWithSwordBlur</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/gamecore/player/sword_blur_display.h#L24" title="The source on GitHub" aria-label="Source"></a>
+<p><code>DispWithSwordBlur</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/gamecore/player/sword_blur_display.h#L24" title="The source on GitHub" aria-label="Source"></a>
 and <code>DispWithTorchBlur</code> draw the sword's and the torch's trails, and <code>dispSkinReflection</code> Wander's skin reflection.
 They come after the screen effects of layer 20.</p>
 <ul>
@@ -7099,11 +7099,11 @@ They come after the screen effects of layer 20.</p>
 <li>Sprites, the HUD's among them, take layer 25 plus their own layer number (<code>spriteDrawSprite</code>): the grip gauge draws
   in 25, the health bars and the weapon in 26. The title menu draws in 25 and the map in 26.</li>
 <li>Movies (<code>spriteMovieImage</code>) and the cutscene bars (<code>drawDemoBar</code>) draw in 27, the staff roll in 28.</li>
-<li><code>windowDraw</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/window/window.h#L388" title="The source on GitHub" aria-label="Source"></a>
+<li><code>windowDraw</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/window/window.h#L388" title="The source on GitHub" aria-label="Source"></a>
   draws menus and message windows in 30.</li>
 <li>The now-loading dots draw in 31.</li>
 <li>
-<p><code>fadeScreen</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/render/screen_overlay_draw.h#L96" title="The source on GitHub" aria-label="Source"></a>
+<p><code>fadeScreen</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/render/screen_overlay_draw.h#L96" title="The source on GitHub" aria-label="Source"></a>
   draws the fade in the layer <code>setFadeLayer</code> was given.</p>
 </li>
 <li>
@@ -7117,7 +7117,7 @@ They come after the screen effects of layer 20.</p>
 </ul>
 <div class="admonition tip">
 <p class="admonition-title">For mods</p>
-<p>Each function on this page with a <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/21927c6f43a8d707da20cfd389616df776a317b2/src/manager/render/graph_frame.h#L836" title="The source on GitHub" aria-label="Source"></a>
+<p>Each function on this page with a <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/0cc9631b506f1f35df0709f48d08e74ec84a148b/src/manager/render/graph_frame.h#L836" title="The source on GitHub" aria-label="Source"></a>
 icon can be hooked (<a href="../reference/api/hook.html">hooks</a>). A pre hook that returns <code>hook.skip</code> on <code>zFog</code>,
 <code>shadowDraw</code>, <code>solarFlare</code> or another step leaves that step out of the picture. The
 <a href="../reference/functions/index.html">hookable functions</a> list marks the ones called too often for <code>hook.add</code>, such
@@ -7203,7 +7203,7 @@ as <code>iosDlPushLayer</code> and <code>modelGetDlLayer</code>.</p>
   </div>
   <div class="aom-links">
     
-    <a class="aom-icon" href="../../" aria-label="Awakening of Mono website" data-tip="Awakening of Mono website">
+    <a class="aom-icon" href="https://awakeningofmono.org/" aria-label="Awakening of Mono website" data-tip="Awakening of Mono website">
   <svg class="aom-stroke" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9s1.2-6.4 3.7-9z"/></svg>
 </a>
 
@@ -7232,7 +7232,7 @@ as <code>iosDlPushLayer</code> and <code>modelGetDlLayer</code>.</p>
   <div class="aom-footer-docs">
     
   <div class="aom-versions">
-    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>0.0.0</b></span>
+    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.0.0-rc.1</b></span>
     <span class="aom-version" tabindex="0" data-tip="The mod API version the game provides; a mod's api in mod.json may not be higher.">Mod API <b>2</b></span>
   </div>
 
