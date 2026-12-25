@@ -185,9 +185,10 @@ AOM_FORCEINLINE __m128i alignMask4(__m128i d) {
     return _mm_or_si128(_mm_andnot_si128(big, _mm_sub_epi32(zero, pow2)),
                         _mm_and_si128(big, _mm_set1_epi32(static_cast<int>(0x80000000u))));
 }
-// ps2_fadd, ps2_fsub and ps2_fmul on four lanes.
-AOM_FORCEINLINE __m128 add4(__m128 a, __m128 b) {
-    __m128i ua = flush4(_mm_castps_si128(a)), ub = flush4(_mm_castps_si128(b));
+// ps2_fadd, ps2_fsub and ps2_fmul on four lanes. addFlushed4: of operands flush4 leaves alone, as every result of
+// these is (roundToZero4 returns no exponent 255 and no denormal).
+AOM_FORCEINLINE __m128 addFlushed4(__m128 a, __m128 b) {
+    __m128i ua = _mm_castps_si128(a), ub = _mm_castps_si128(b);
     const __m128i ff = _mm_set1_epi32(0xFF);
     const __m128i diff =
         _mm_sub_epi32(_mm_and_si128(_mm_srli_epi32(ua, 23), ff), _mm_and_si128(_mm_srli_epi32(ub, 23), ff));
@@ -196,6 +197,9 @@ AOM_FORCEINLINE __m128 add4(__m128 a, __m128 b) {
     const __m128 fa = _mm_castsi128_ps(ua), fb = _mm_castsi128_ps(ub);
     return roundToZero4(_mm_add_pd(_mm_cvtps_pd(fa), _mm_cvtps_pd(fb)),
                         _mm_add_pd(_mm_cvtps_pd(_mm_movehl_ps(fa, fa)), _mm_cvtps_pd(_mm_movehl_ps(fb, fb))));
+}
+AOM_FORCEINLINE __m128 add4(__m128 a, __m128 b) {
+    return addFlushed4(_mm_castsi128_ps(flush4(_mm_castps_si128(a))), _mm_castsi128_ps(flush4(_mm_castps_si128(b))));
 }
 AOM_FORCEINLINE __m128 sub4(__m128 a, __m128 b) {
     return add4(a, _mm_xor_ps(b, _mm_castsi128_ps(_mm_set1_epi32(static_cast<int>(0x80000000u)))));
@@ -206,7 +210,11 @@ AOM_FORCEINLINE __m128 mul4(__m128 a, __m128 b) {
                         _mm_mul_pd(_mm_cvtps_pd(_mm_movehl_ps(fa, fa)), _mm_cvtps_pd(_mm_movehl_ps(fb, fb))));
 }
 AOM_FORCEINLINE __m128 madd4(__m128 acc, __m128 a, __m128 b) {
-    return add4(acc, mul4(a, b));
+    return addFlushed4(_mm_castsi128_ps(flush4(_mm_castps_si128(acc))), mul4(a, b));
+}
+// r0 * x + r1 * y + r2 * z + r3 * w: MULA, MADDA, MADDA, MADD.
+AOM_FORCEINLINE __m128 rows4(__m128 r0, __m128 r1, __m128 r2, __m128 r3, __m128 x, __m128 y, __m128 z, __m128 w) {
+    return addFlushed4(addFlushed4(addFlushed4(mul4(r0, x), mul4(r1, y)), mul4(r2, z)), mul4(r3, w));
 }
 AOM_FORCEINLINE __m128 msub4(__m128 acc, __m128 a, __m128 b) {
     return sub4(acc, mul4(a, b));
@@ -753,8 +761,7 @@ inline vec4f lerp(vec4f a, vec4f b, float t) {
 // This is the common VU0 pattern: vmulabc.x + vmaddabc.y + vmaddabc.z + vmaddbc.w
 inline vec4f mat4_mul_vec4(vec4f row0, vec4f row1, vec4f row2, vec4f row3, vec4f v) {
     using namespace detail_vu0;
-    return vec(
-        madd4(madd4(madd4(mul4(m128(row0), bc(v.x)), m128(row1), bc(v.y)), m128(row2), bc(v.z)), m128(row3), bc(v.w)));
+    return vec(rows4(m128(row0), m128(row1), m128(row2), m128(row3), bc(v.x), bc(v.y), bc(v.z), bc(v.w)));
 }
 
 // quat_rotate: rotate vector by quaternion (Hamilton product)

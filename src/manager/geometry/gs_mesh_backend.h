@@ -2893,6 +2893,11 @@ struct GsMeshBackend {
         return true;
     }
 
+    // AOM_QUIET_SURFACES=1 (measurement): a dropped frame's surfaces are submitted too.
+    static bool dropsSurfaces() {
+        static const bool s_submit = std::getenv("AOM_QUIET_SURFACES") != nullptr;
+        return ::kernel::getGsVramBackend().frameDropped && !s_submit;
+    }
     // drawCam points into `d` while the surface submits (and after an early return).
     void submitSurfaceDraw(const SurfaceDraw& d, int32_t layer) {
         const CamPacket& cam = d.cam;
@@ -2983,6 +2988,12 @@ struct GsMeshBackend {
             bandDraw(step, view);
         if (r.farMark)
             noteFarMark();
+        // A dropped frame draws nothing: past the view, only an eye (eyeglow::seen), a boss mask (its copy's view), a
+        // band and a mirrored draw leave anything for a later frame.
+        if (dropsSurfaces() && !bossTex && !r.eye && step == kBandNone && d.reflRank < 0) {
+            drawCam = nullptr;
+            return;
+        }
         drawCam = cam.valid ? &cam : nullptr;
         ::kernel::getGsVramBackend().gsZTerms(camP, gsZ);
         if (d.zBias != 0 && gsZ[7] > 0.5f) {
