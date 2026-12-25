@@ -6,9 +6,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 
 ## [Unreleased]
 
-A trial of the first release, to test its packages. [The changelog](CHANGELOG.md) lists what 1.0.0 brings.
-
-## [1.0.0] - not released
+## [1.0.0] - 2026-12-25
 
 The first public release.
 
