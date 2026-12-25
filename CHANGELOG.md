@@ -8,7 +8,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 
 ## [1.0.0] - 2026-12-25
 
-A native, open-source port of the PlayStation 2 *Shadow of the Colossus* for Windows, Linux and Android. It runs the original game's own logic, with modern enhancements and extras on top.
+A native, open-source port of the PlayStation 2 *Shadow of the Colossus* for Windows, Linux and Android. It runs the original game's own logic, with enhancements and extras on top.
 
 ### Enhancements
 
@@ -19,7 +19,7 @@ A native, open-source port of the PlayStation 2 *Shadow of the Colossus* for Win
 - Texture packs (PCSX2 packs work out of the box)
 - Modern controls, custom bindings, mouse and keyboard, and touch
 - Six languages, with subtitle size and font options
-- Debug tools: some from the original game, others new
+- Debug tools, original and new
 
 ### Extras
 
@@ -35,8 +35,18 @@ A native, open-source port of the PlayStation 2 *Shadow of the Colossus* for Win
 
 ### Expect some bugs
 
-There are still bugs and things to polish. If you find one, please [report it](https://github.com/awakening-of-mono/awakening-of-mono/issues/new/choose).
+There are still things to polish. If you find a bug, please [report it](https://github.com/awakening-of-mono/awakening-of-mono/issues/new/choose).
 
-- Windows and Android have been tested, Android only on a Retroid Pocket 6. Linux has only been run under WSL
-- Android is experimental. Save before you switch to another app: the game can come back to a black screen and stop
-- On Android 16 the game may not start until you restart the device
+- Tested on Windows and on one Android device (Retroid Pocket 6). Linux has only been run under WSL
+- Android is experimental. Save before you switch apps: the game can come back to a black screen and stop
+- On Android 16 you may have to restart the device to start the game
+
+### Links
+
+- Website: <https://awakeningofmono.org>
+- Docs and mod API: <https://docs.awakeningofmono.org>
+- Mods: <https://gamebanana.com/games/26776>
+- Questions: <https://github.com/awakening-of-mono/awakening-of-mono/discussions>
+- Discord: <https://discord.gg/cxHx6m6aqU>
+- Subreddit: <https://reddit.com/r/awakeningofmono>
+- Source code: <https://github.com/awakening-of-mono/awakening-of-mono>
