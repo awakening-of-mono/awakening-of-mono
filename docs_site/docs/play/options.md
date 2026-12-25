@@ -148,7 +148,10 @@ One setting is not in Options, only in the settings file (see [Saves and setting
 | Hanging Sway | While he hangs, Wander swings and settles in the wind as in the original. Off, he hangs lower in the wind than in the original | On |
 | Still When Down | Knocked down or dead, Wander lies still where he fell. Off (original) lets him creep slowly across the ground | On |
 | Restored Items | Finishing [Boss Rush](extras/boss-rush.md) unlocks [two items](extras/restored-items.md) the original game never gives | On |
-| Crash Reports | After a crash, the next start offers to report it. Nothing is ever sent by itself (see [Crash reports](crash-reports.md)) | On |
+| Crash Reports | After a crash, the next start offers to report it. No report is ever sent by itself (see [Crash reports](crash-reports.md)) | On |
+| Check for Updates | At each start the game looks on GitHub for a new version, and the title menu says when there is one (see [Updating](updating.md)) | On |
+| Pre-release Versions | Offers versions that are still being tested too | Off |
+| Check Now | Looks for a new version now. Only in Options opened from the title menu | |
 | Mods | Opens the [Mods page](mods.md) | |
 
 ## Audio

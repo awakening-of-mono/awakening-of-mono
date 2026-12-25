@@ -18,6 +18,7 @@
 
 #include "../../kernel/debug/crash_reports.h"
 #include "../../kernel/io/disc_import_screen_backend.h"
+#include "../../kernel/pad/touch_pad_backend.h"
 #include "../../kernel/platform/crash_report_state_backend.h"
 #include "../../kernel/platform/host_menu_mouse_backend.h"
 #include "../../kernel/platform/issue_url_backend.h"
@@ -179,6 +180,7 @@ struct Card {
     std::vector<std::pair<std::string, std::string>> facts;
     std::vector<Choice> choices;
     int sel = 0;
+    float black = 0.92f;
 
     // The choice taken this frame, or -1.
     int update(const mui::MenuInput& in) {
@@ -209,7 +211,7 @@ struct Card {
         const float w = windowWidth(px(960)), room = w - 2.0f * px(40);
         const float factsH = facts.empty() ? 0.0f : kFactPitch * static_cast<float>(facts.size() - 1) + kFactH + kGap;
         const float h = kPadTop + kTitleH + kSubGap + kSubH + kGap + factsH + kRowH + kGap + kDescH + kPadBottom;
-        drawPanel(-w * 0.5f, -h * 0.5f, w * 0.5f, h * 0.5f, 0.92f, c);
+        drawPanel(-w * 0.5f, -h * 0.5f, w * 0.5f, h * 0.5f, black, c);
         float y = -h * 0.5f + kPadTop;
         text(title, 0.0f, y + kTitleH * 0.5f, fitted(title, kTitleLine, room), kInk, mui::Align::Centre, 1.0f, c);
         y += kTitleH + kSubGap;
@@ -246,6 +248,8 @@ struct Card {
             if (on && c.cursor)
                 c.cursor(x - kCursorX, y + kRowH * 0.5f, 1.0f, false, 1.0f);
             rects_.push_back({x - kChoiceGap * 0.5f * scale, y, x + cw + kChoiceGap * 0.5f * scale, y + kRowH});
+            const mui::PopupLaid::Rect& r = rects_.back();
+            ::kernel::touchpad::menuItem(r.x0, r.y0, r.x1, r.y1);
             x += cw + kChoiceGap * scale;
         }
         y += kRowH + kGap;

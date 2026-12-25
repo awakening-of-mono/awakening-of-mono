@@ -12,6 +12,7 @@
 #include <cstdint>
 
 #include "../../debug/harness/mouse_script.h"
+#include "host_menu_mouse_state_backend.h"
 
 namespace kernel {
 namespace platform {
@@ -21,19 +22,6 @@ inline bool& hostMenuOwnsMouse() {
     return owns;
 }
 
-struct HostMenuMouse {
-    std::uint32_t seq = 0;            // host frames sampled
-    std::uint32_t spriteMenuSeq = 0;  // the frame a sprite menu last read the pad with the mouse on
-    int x = 0, y = 0;                 // window pixels
-    int winW = 0, winH = 0;           // the window's size in those pixels
-    bool valid = false, moved = false;
-    bool heldBack = false;                           // hostMenuMouseHeldBack at the last sample
-    bool left = false, right = false;                // held
-    bool leftPressed = false, rightPressed = false;  // this frame's edges
-    bool tapped = false;                             // a finger went down since the last sample
-    int wheelQueue = 0;                              // notches the window got while the mouse was free (+ up)
-    int wheel = 0;                                   // this frame's notches, taken by the first reader
-};
 inline HostMenuMouse& hostMenuMouse() {
     static HostMenuMouse m;
     return m;
@@ -74,25 +62,10 @@ inline void hostMenuMouseSample(SDL_Window* window) {
         y = static_cast<int>(sy);
         b = down ? SDL_BUTTON(SDL_BUTTON_LEFT) : 0;
     }
-    if (m.tapped)
-        b |= SDL_BUTTON(SDL_BUTTON_LEFT);  // it may be up again within the frame
-    m.tapped = false;
     if (window)
         SDL_GetWindowSize(window, &m.winW, &m.winH);
-    valid = valid && m.winW > 0 && m.winH > 0;
-    m.moved = valid && (m.valid || m.heldBack) && (x != m.x || y != m.y);
+    m.take(x, y, b, valid && m.winW > 0 && m.winH > 0);
     m.heldBack = hostMenuMouseHeldBack();
-    m.valid = valid;
-    m.x = x;
-    m.y = y;
-    const bool l = valid && (b & SDL_BUTTON(SDL_BUTTON_LEFT)) != 0;
-    const bool r = valid && (b & SDL_BUTTON(SDL_BUTTON_RIGHT)) != 0;
-    m.leftPressed = l && !m.left;
-    m.rightPressed = r && !m.right;
-    m.left = l;
-    m.right = r;
-    m.wheel = m.wheelQueue;
-    m.wheelQueue = 0;
 }
 
 }  // namespace platform

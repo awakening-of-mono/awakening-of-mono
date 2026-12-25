@@ -1,8 +1,8 @@
 # Crash reports
 
 When the game crashes or stops responding, it writes a report of what went wrong to a text file on your device. The
-next time it starts, it offers to report the problem on GitHub, where the game's bugs are tracked. Nothing is ever sent
-by itself.
+next time it starts, it offers to report the problem on GitHub, where the game's bugs are tracked. No report is ever
+sent by itself.
 
 ## After a crash
 

@@ -2,7 +2,8 @@
 // The host rows under Bonus Material's list (PC upgrades): Records (setting colossus_records),
 // Achievements, Mods while the title's main list has no Mods
 // row and, once the game has been cleared, Boss Rush (setting boss_rush).
-// Skins is in the pause list only. A start that turned every mod off after a failed one shows its notice here.
+// Skins is in the pause list only. A start that turned every mod off after a failed one shows its notice here, and the
+// updater its windows (ui/update_ui_backend.h).
 // TITLE_LAYOUT3 (Making of Movie, Ico Trailer, Gallery) grows its rows upwards as the title list grows its Co-op row
 // (ui/title_coop_backend.h): its rows are drawn a pitch higher per host row, the host rows take the places down to
 // Gallery's. On a host row the menu's own selection is Gallery's, whose lit state and cursor are drawn on the host row
@@ -32,6 +33,7 @@
 #include "skins_window_backend.h"
 #include "title_character_backend.h"
 #include "title_coop_backend.h"
+#include "update_ui_backend.h"
 
 namespace manager {
 inline int32_t spriteMenuCursorPos(float* out, std::uint32_t layer,
@@ -510,6 +512,7 @@ inline void titleRecordsBegin(std::uint32_t self) {
     }
     aom_bossRushAtTitle();
     skinsWindowAtTitle();
+    titleUpdateBegin();
     ::kernel::platform::modsBootSettled();
     if (!s.notice && ::kernel::platform::modsTakeRecoveryNotice()) {
         s.notice = true;
@@ -546,10 +549,10 @@ inline bool titleRecordsOpen() {
            s.self != 0 && pauseSaveUi::W(titleRecords::kBonusState) == 1;
 }
 
-// A finished Boss Rush's result, or the mods notice, is over the title list: the list takes no pad.
+// A finished Boss Rush's result, the mods notice or the updater's window is over the title list: the list takes no pad.
 // Name invented: not in the binary
 inline bool titleBossRushResultOpen() {
-    return titleRecords::state().result || titleRecords::state().notice;
+    return titleRecords::state().result || titleRecords::state().notice || titleUpdateOpen();
 }
 
 // titlemenu, after the list's POST: the result's input (any decide or Back closes it) and its fade.
@@ -557,6 +560,10 @@ inline bool titleBossRushResultOpen() {
 inline void titleBossRushResultInput() {
     using namespace titleRecords;
     State& s = state();
+    if (titleUpdateOpen()) {
+        titleUpdateInput();
+        return;
+    }
     if (!s.result && s.notice) {
         titleWaitTime() = 30.0f;
         s.noticeT += records::frameStep();
@@ -806,26 +813,35 @@ inline void titleRecordsDrawBegin(std::uint32_t cls) {
         }
 }
 
-// titleRecordsDraw: the Achievements popup over the title's own list, in the title menu's window; the queue waits for
-// any other list, page, popup, movie, fade or load, and for a finished Boss Rush's result to close.
+// The title's own list is up, with no other list, page, popup, movie, fade or load, and no result of a finished Boss
+// Rush.
 // Name invented: not in the binary
-inline void titleAchievementsPopup(std::uint32_t cls) {
+inline bool titleListFree(std::uint32_t cls) {
     using namespace titleRecords;
-    if (!achievements::recording())
-        return;
     ::manager::SpriteMenuClass* const clsObj = ::kernel::ps2mem::ps2ptr<::manager::SpriteMenuClass>(cls);
     const std::uint32_t no = W(cell::gamecore::titleMenuLayer);
     const std::uint32_t layer = clsObj->layers.addr + no * 0x44u;
     const std::uint32_t shown =
         W(layer + 8) & ::manager::kSpriteLayerStateMask;  // the layer state: 1..3 shown, 4 and 5 hiding
-    const bool show = W(kBonusState) == 0 && static_cast<std::uint32_t>(clsObj->selectLayer) == no &&
-                      shown >= ::manager::kSpriteLayerFadeInRequest && shown <= ::manager::kSpriteLayerShown &&
-                      F(layer + 12) >= 0.99f && W(cell::gamecore::titlePadOn) == 1 &&
-                      W(cell::gamecore::titleDemoFinishFlag) == 0 && W(cell::gamecore::titleLoadBusy) == 0 &&
-                      W(cell::gamecore::titleLoadFileDoneFlag) == 0 && getFadeValue() == 0.0f &&
-                      !titleCharacterOpen() && !titleBossRushResultOpen() && !recordsIsOpen() &&
-                      !achievementsIsOpen() && !modsPageIsOpen() && !state().chooser && !state().rushPopup;
-    aom_achievementsPopupStep(show, [layer, cls](float a) {
+    return W(kBonusState) == 0 && static_cast<std::uint32_t>(clsObj->selectLayer) == no &&
+           shown >= ::manager::kSpriteLayerFadeInRequest && shown <= ::manager::kSpriteLayerShown &&
+           F(layer + 12) >= 0.99f && W(cell::gamecore::titlePadOn) == 1 &&
+           W(cell::gamecore::titleDemoFinishFlag) == 0 && W(cell::gamecore::titleLoadBusy) == 0 &&
+           W(cell::gamecore::titleLoadFileDoneFlag) == 0 && getFadeValue() == 0.0f && !titleCharacterOpen() &&
+           !titleBossRushResultOpen() && !recordsIsOpen() && !achievementsIsOpen() && !modsPageIsOpen() &&
+           !state().chooser && !state().rushPopup;
+}
+
+// titleRecordsDraw: the Achievements popup over the title's own list, in the title menu's window; the queue waits for
+// the list to be at rest.
+// Name invented: not in the binary
+inline void titleAchievementsPopup(std::uint32_t cls) {
+    using namespace titleRecords;
+    if (!achievements::recording())
+        return;
+    const std::uint32_t layer =
+        ps2ptr<::manager::SpriteMenuClass>(cls)->layers.addr + W(cell::gamecore::titleMenuLayer) * 0x44u;
+    aom_achievementsPopupStep(titleListFree(cls), [layer, cls](float a) {
         mui::DrawCtx c = pauseSaveUi::ctxFor(layer, a, 0);
         c.window = mui::windowParts(cls);
         return c;
@@ -854,6 +870,7 @@ inline void titleRecordsDraw(std::uint32_t cls) {
         ps2ptr<::manager::SpriteMenuPartsParam>(s.fadeEntry)->fade = s.fadeWas;
     const std::uint32_t layer = layerOf(cls);
     titleAchievementsPopup(cls);
+    titleUpdateDraw(s.self, cls, titleListFree(cls) && achievements::popup().id < 0);
     const std::uint32_t topLayer = clsObj->layers.addr + W(cell::gamecore::titleMenuLayer) * 0x44u;
     auto topInk = [&] {
         const pauseSaveUi::PauseItems top = pauseSaveUi::pauseItems(topLayer, false);

@@ -1,6 +1,20 @@
-# Privacy and crash reports
+# Privacy, updates and crash reports
 
-The game sends nothing by itself. It has no accounts, no tracking and no automatic reports.
+The game has no accounts, no tracking and no automatic reports. By itself it does one thing on the internet: at each start
+it asks GitHub if there is a new version. You can turn that off.
+
+## Looking for a new version
+
+- **When.** Once each time the game starts, and when you choose **Check Now** in Options.
+- **What it contacts.** GitHub, where the game's releases are. The game fetches two small public files that describe the
+  newest release. With **Pre-release Versions** on, it also reads the public list of releases.
+- **What GitHub sees.** Your IP address, as with any page you open, and the name `AwakeningOfMono-Updater`. The game adds
+  nothing about you, your device, your game or the version you have. The project itself receives nothing.
+- **Downloading.** The game downloads a new version, also from GitHub, only after you choose **Update Now**.
+- **Turning it off.** In Options, on the General tab, set **Check for Updates** to Off. The game then contacts GitHub only
+  when you choose **Check Now**.
+
+A copy you build yourself never looks for a new version.
 
 ## After a crash
 
@@ -31,7 +45,7 @@ Most crashes on Windows also leave a "minidump" file on your PC. It is never sen
 **It can contain your Windows user name and other text from memory**, and a file you attach to an issue is public. You can
 always say no.
 
-## Turn it off
+## Turn crash reports off
 
 In Options, on the General tab, set **Crash Reports** to Off. The game then does not ask. It still writes the files to your
 device, and you can delete them.
@@ -45,4 +59,4 @@ You can edit your issue on GitHub at any time. GitHub keeps the older text in th
 To have the whole report deleted, ask in the issue. What GitHub does with your data is in the
 [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
-[Crash reports](docs_site/docs/play/crash-reports.md) has more detail, and where the files are.
+[Updating](docs_site/docs/play/updating.md) and [Crash reports](docs_site/docs/play/crash-reports.md) have more detail.

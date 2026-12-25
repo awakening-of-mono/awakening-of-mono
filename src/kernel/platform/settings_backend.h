@@ -305,8 +305,15 @@ struct SettingsBackend {
          "1: menus and popups show the line of buttons and what they do at the bottom of the screen.\n"
          "# 0: no button legend is drawn anywhere; the buttons work the same. Empty: 1."},
         {"crash_reports", "AOM_CRASH_REPORTS",
-         "1: when the game closed unexpectedly or stopped responding, the next start offers to report it. Nothing\n"
-         "# is ever sent by itself. 0: it does not ask. Empty: 1."},
+         "1: when the game closed unexpectedly or stopped responding, the next start offers to report it. No\n"
+         "# report is ever sent by itself. 0: it does not ask. Empty: 1."},
+        {"check_updates", "AOM_CHECK_UPDATES",
+         "1: at each start the game asks GitHub for the newest version and the title menu says when there is one.\n"
+         "# 0: it asks only when Check Now in Options is chosen. Empty: 1."},
+        {"prerelease_updates", "AOM_PRERELEASE_UPDATES",
+         "1: versions still being tested are offered too. 0: finished versions only. Empty: 0."},
+        {"skipped_update", "AOM_SKIPPED_UPDATE",
+         "The version Skip This Version was chosen for; the title menu does not mention it. Empty: none."},
         {"texture_pack", "AOM_TEXTURE_PACK",
          "The replacement texture pack: the name of its folder in texture_packs beside the game (a\n"
          "# PCSX2 pack for SCES-53326 works as is), or a full path. Empty: none, the original textures."},

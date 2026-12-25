@@ -42,10 +42,11 @@ inline void modsRestartPadScript() {
 // Runs this exe again with this process's command line, working folder, environment and console, in a job that ends
 // with this process, and waits for it. False: it could not start.
 inline bool modsRunAndWait(int& exitCode) {
-    wchar_t exe[MAX_PATH * 4];
-    const DWORD n = GetModuleFileNameW(nullptr, exe, static_cast<DWORD>(sizeof exe / sizeof exe[0]));
-    if (n == 0 || n >= sizeof exe / sizeof exe[0])
+    std::wstring exe(32768, L'\0');  // the longest path Windows has
+    const DWORD n = GetModuleFileNameW(nullptr, exe.data(), static_cast<DWORD>(exe.size()));
+    if (n == 0 || n >= exe.size())
         return false;
+    exe.resize(n);
     // The command line minus its first token (quoted or not), behind the exe's quoted path.
     const wchar_t* rest = GetCommandLineW();
     if (*rest == L'"') {
@@ -58,7 +59,7 @@ inline bool modsRunAndWait(int& exitCode) {
         while (*rest && *rest != L' ' && *rest != L'\t')
             ++rest;
     }
-    std::wstring cmd = std::wstring(L"\"") + exe + L"\"" + rest;
+    std::wstring cmd = L"\"" + exe + L"\"" + rest;
     HANDLE job = CreateJobObjectW(nullptr, nullptr);
     if (job) {
         JOBOBJECT_EXTENDED_LIMIT_INFORMATION lim = {};
@@ -68,7 +69,8 @@ inline bool modsRunAndWait(int& exitCode) {
     STARTUPINFOW si = {};
     si.cb = sizeof si;
     PROCESS_INFORMATION pi = {};
-    if (!CreateProcessW(exe, cmd.data(), nullptr, nullptr, TRUE, CREATE_SUSPENDED, nullptr, nullptr, &si, &pi)) {
+    if (!CreateProcessW(exe.c_str(), cmd.data(), nullptr, nullptr, TRUE, CREATE_SUSPENDED, nullptr, nullptr, &si,
+                        &pi)) {
         std::fprintf(stderr, "[mods] could not restart (error %u)\n", static_cast<std::uint32_t>(GetLastError()));
         if (job)
             CloseHandle(job);

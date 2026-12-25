@@ -80,6 +80,9 @@ repository:
 gh attestation verify <the file> --repo awakening-of-mono/awakening-of-mono
 ```
 
+Later versions come through the game itself: the title menu says when there is one, and asks before it downloads anything.
+See [Updating](docs_site/docs/play/updating.md).
+
 If the game does not open on Windows, see
 [If the game does not open on Windows](docs_site/docs/play/first-start.md#if-the-game-does-not-open-on-windows).
 
@@ -111,7 +114,7 @@ you trust.**
 
 - Questions and ideas: [Discussions](https://github.com/awakening-of-mono/awakening-of-mono/discussions)
 - Bugs and crashes: [open an issue](https://github.com/awakening-of-mono/awakening-of-mono/issues/new/choose).
-  [PRIVACY.md](PRIVACY.md) says what a crash report holds.
+  [PRIVACY.md](PRIVACY.md) says what a crash report holds, and what the check for updates contacts.
 - Security problems: [SECURITY.md](SECURITY.md)
 - Code: [CONTRIBUTING.md](CONTRIBUTING.md)
 

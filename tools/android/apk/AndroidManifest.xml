@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The APK: SDLActivity with the game as libmain.so, tools/android/apk/build.sh.
-     minSdk 29, targetSdk, versionCode and versionName come from build.sh (aapt2). One permission, VIBRATE (controller rumble, pad_backend.h); the game data comes in through the system picker. -->
+     minSdk 29, targetSdk, versionCode and versionName come from build.sh (aapt2). Permissions: VIBRATE (controller rumble, pad_backend.h), INTERNET and REQUEST_INSTALL_PACKAGES (the updater, Updater.java); the game data comes in through the system picker. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.cylfox.awakeningofmono">
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-feature android:glEsVersion="0x00030000" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.hardware.gamepad" android:required="false" />
@@ -41,5 +43,6 @@
             android:taskAffinity=""
             android:launchMode="singleInstance"
             android:screenOrientation="sensorLandscape" />
+        <receiver android:name=".Updater$Receiver" android:exported="false" />
     </application>
 </manifest>

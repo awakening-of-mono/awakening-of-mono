@@ -437,8 +437,8 @@ if(MSVC)
 endif()
 
 # Monocypher 4.0.2 (BSD-2 or CC0), vendored unmodified in third_party/monocypher: the sealed packs'
-# cipher and key hash (src/kernel/io/gameover_crypt_backend.h).
-add_library(monocypher STATIC third_party/monocypher/monocypher.c)
+# cipher and key hash (src/kernel/io/gameover_crypt_backend.h), and the updates' Ed25519 signature.
+add_library(monocypher STATIC third_party/monocypher/monocypher.c third_party/monocypher/monocypher-ed25519.c)
 target_include_directories(monocypher PUBLIC ${CMAKE_SOURCE_DIR}/third_party/monocypher)
 
 # Boost.Context 1.86.0 make_fcontext/jump_fcontext (BSL-1.0), vendored unmodified in third_party/boost_context:
@@ -581,6 +581,13 @@ set(AOM_NET_SOURCES
     src/kernel/platform/net_session_backend.cpp
     src/kernel/platform/net_selftest_backend.cpp
 )
+# The updater; also built as test_update.
+set(AOM_UPDATE_SOURCES
+    src/kernel/platform/update_backend.cpp
+    src/kernel/platform/update_http_backend.cpp
+    src/kernel/platform/update_install_backend.cpp
+    src/kernel/platform/update_manifest_backend.cpp
+)
 set(AOM_GAME_SOURCES
     src/main.cpp
     src/kernel/platform/net_online_backend.cpp
@@ -621,6 +628,7 @@ set(AOM_GAME_SOURCES
     src/kernel/platform/mod_wildlife_lua_backend.cpp
     src/kernel/render/imgui_bgfx_backend.cpp
     ${AOM_NET_SOURCES}
+    ${AOM_UPDATE_SOURCES}
 )
 if(ANDROID AND AOM_ANDROID_APK)
     add_library(awakening_of_mono SHARED ${AOM_GAME_SOURCES})
@@ -645,6 +653,7 @@ target_link_libraries(awakening_of_mono PRIVATE
     imgui_lib
     sol2_lib
     LibDataChannel::LibDataChannelStatic
+    MbedTLS::MbedTLS
 )
 target_compile_definitions(awakening_of_mono PRIVATE AOM_HAS_IMGUI=1 AOM_LUAI_MAXCCALLS=${AOM_LUAI_MAXCCALLS})
 if(ANDROID AND NOT AOM_ANDROID_APK)
@@ -703,12 +712,12 @@ message(STATUS "Version: ${AOM_VERSION_STRING}")
 # The title menu's bottom line. The copyright sign is written as its UTF-8 bytes in C escapes, so no compiler's source
 # charset matters.
 set(AOM_TITLE_CREDIT "${_aom_credit} by Cylfox | \\xC2\\xA9 2005 SCEI")
-# The ways to GitHub in the game (crash_report_backend.h): only a build configured as an official release, since a
+# The ways to GitHub in the game (crash_report_backend.h) and the updater (update_backend.cpp): only a build configured as an official release, since a
 # self-built copy of a v* tag is a release version too.
 if(AOM_BUILD_KIND STREQUAL "release")
-    target_compile_definitions(awakening_of_mono PRIVATE AOM_GITHUB_REPORTS=1)
+    target_compile_definitions(awakening_of_mono PRIVATE AOM_GITHUB_REPORTS=1 AOM_OFFICIAL_RELEASE=1)
 else()
-    target_compile_definitions(awakening_of_mono PRIVATE AOM_GITHUB_REPORTS=0)
+    target_compile_definitions(awakening_of_mono PRIVATE AOM_GITHUB_REPORTS=0 AOM_OFFICIAL_RELEASE=0)
 endif()
 file(CONFIGURE OUTPUT ${CMAKE_BINARY_DIR}/generated/aom_version.h
     CONTENT "#pragma once\n#define AOM_VERSION_STRING \"${AOM_VERSION_STRING}\"\n#define AOM_VERSION_TAG \"${AOM_VERSION_TAG}\"\n#define AOM_VERSION_COMMITS ${AOM_VERSION_COMMITS}\n#define AOM_VERSION_COMMIT \"${AOM_VERSION_COMMIT}\"\n#define AOM_TITLE_CREDIT \"${AOM_TITLE_CREDIT}\"\n")
@@ -1002,6 +1011,11 @@ target_link_libraries(test_freeze_watch PRIVATE SDL2::SDL2-static)
 
 add_executable(test_gif_interp tests/test_gif_interp.cpp)
 
+# The menus' pointer on display frames that run no game pass
+add_executable(test_menu_mouse tests/test_menu_mouse.cpp)
+target_link_libraries(test_menu_mouse PRIVATE SDL2::SDL2-static)
+target_compile_definitions(test_menu_mouse PRIVATE SDL_MAIN_HANDLED)
+
 # Which SDL driver takes which pad on Windows, with the system's answers faked (no pad needed)
 if(WIN32)
     add_executable(test_windows_pads tests/test_windows_pads.cpp)
@@ -1025,6 +1039,16 @@ target_include_directories(test_texpack_key PRIVATE ${AOM_XXHASH_DIR})
 
 # The GitHub addresses the game opens (tests/issue_url_roundtrip.test.js takes them through the issue Action's script)
 add_executable(test_issue_url tests/test_issue_url.cpp)
+
+# The updater: signature, versions, archives, the swap and a full run against tests/update_test.py. The second one is
+# built as an official release, in which the environment changes nothing. The first is its own test package's program.
+foreach(_aom_update test_update test_update_release)
+    add_executable(${_aom_update} tests/test_update.cpp ${AOM_UPDATE_SOURCES} src/kernel/platform/zip_unpack_backend.cpp)
+    target_link_libraries(${_aom_update} PRIVATE SDL2::SDL2-static monocypher MbedTLS::MbedTLS)
+    target_include_directories(${_aom_update} PRIVATE ${AOM_BIMG_3RDPARTY} ${CMAKE_BINARY_DIR}/generated)
+    target_compile_definitions(${_aom_update} PRIVATE SDL_MAIN_HANDLED)
+endforeach()
+target_compile_definitions(test_update_release PRIVATE AOM_OFFICIAL_RELEASE=1)
 
 # The game-over image pack: what tools/build_gameover_pack.py --test-vectors encrypts, decrypted here
 add_executable(test_gameover_pack tests/test_gameover_pack.cpp)

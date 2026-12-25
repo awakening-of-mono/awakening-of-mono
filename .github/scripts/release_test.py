@@ -42,7 +42,10 @@ class Texts(unittest.TestCase):
     def test_tags(self):
         self.assertEqual(rt.parse_tag('v1.2.3'), ('1.2.3', False))
         self.assertEqual(rt.parse_tag('v1.2.3-rc.1'), ('1.2.3-rc.1', True))
-        for bad in ('1.2.3', 'v1.2', 'v01.2.3', 'v1.2.3-', 'v1.2.3;x', 'v1.2.3\n'):
+        for good in ('v0.0.0', 'v1.2.3-0', 'v1.2.3-10.0', 'v1.2.3-01a', 'v1.2.3-0-1', 'v1.2.3--', 'v1.2.3-rc-2.x'):
+            self.assertEqual(rt.parse_tag(good), (good[1:], '-' in good))
+        for bad in ('1.2.3', 'v1.2', 'v01.2.3', 'v1.02.3', 'v1.2.3-', 'v1.2.3;x', 'v1.2.3\n', 'v1.2.3-01', 'v1.2.3-rc.01',
+                    'v1.2.3-rc.00', 'v1.2.3-rc.', 'v1.2.3-rc..1', 'v1.2.3+1', 'v1.2.3-rc.1+1', 'v1.2.\u0663'):
             with self.assertRaises(rt.Refused):
                 rt.parse_tag(bad)
 
