@@ -47,6 +47,7 @@ inline void title_newfile_hard();                 // same
 inline bool aom_skinsCoatEarned(int c);           // link/bridges/agro_coat.h
 inline bool aom_skinsCoatChoose(int c);           // same
 inline void aom_skinsCardCoatsRescan();           // same
+inline bool titleExitOpen();                      // ui/title_exit_backend.h
 
 // A slot of the title list as it is drawn, on screen (titleListSlot, ui/title_coop_backend.h).
 struct TitleSlot {
@@ -480,10 +481,10 @@ inline bool titleListOwnsLayout3() {
     return titleChar::state().owned;
 }
 
-// A host list or the character popup is up: the title list's own input is off.
+// A host list, the character popup or the exit question is up: the title list's own input is off.
 // Name invented: not in the binary
 inline bool titleCharacterOpen() {
-    return titleChar::state().open || titleCharacterPopupOpen();
+    return titleChar::state().open || titleCharacterPopupOpen() || titleExitOpen();
 }
 
 // Before a new game of `self`'s: true when the New Game popup opened, headed `title`, Difficulty among its rows with
