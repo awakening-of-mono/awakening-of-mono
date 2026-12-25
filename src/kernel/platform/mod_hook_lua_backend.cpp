@@ -1125,8 +1125,13 @@ const Registration* const* regEnd() {
     return &kRegEnd;
 }
 #else
+#ifdef __APPLE__
+extern "C" const Registration* const __start_aomhk[] asm("section$start$__DATA$aomhk");
+extern "C" const Registration* const __stop_aomhk[] asm("section$end$__DATA$aomhk");
+#else
 extern "C" const Registration* const __start_aomhk[];
 extern "C" const Registration* const __stop_aomhk[];
+#endif
 const Registration* const* regBegin() {
     return __start_aomhk;
 }

@@ -22,7 +22,11 @@ extern "C" IMAGE_DOS_HEADER __ImageBase;
 #else
 #include <cxxabi.h>
 #include <dlfcn.h>
+#ifdef __APPLE__
+#include <mach-o/getsect.h>
+#else
 #include <link.h>
+#endif
 #include <unwind.h>
 #endif
 
@@ -179,6 +183,11 @@ inline void findOwnImage() {
     if (dladdr(reinterpret_cast<void*>(&findOwnImage), &self) == 0)
         return;
     g_ownImage.base = reinterpret_cast<std::uintptr_t>(self.dli_fbase);
+#ifdef __APPLE__
+    unsigned long size = 0;
+    const auto* text = getsegmentdata(static_cast<const mach_header_64*>(self.dli_fbase), "__TEXT", &size);
+    g_ownImage.end = reinterpret_cast<std::uintptr_t>(text) + size;
+#else
     dl_iterate_phdr(
         [](dl_phdr_info* info, std::size_t, void*) {
             std::uintptr_t lo = ~std::uintptr_t{0}, hi = 0;
@@ -193,6 +202,7 @@ inline void findOwnImage() {
             return 0;
         },
         nullptr);
+#endif
 }
 
 struct UnwindTo {

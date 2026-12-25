@@ -1,4 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
+# Native arm64 macOS reserves the low 4 GB. The x86_64 executable can place EE RAM there under Rosetta.
+if(CMAKE_HOST_APPLE AND NOT CMAKE_OSX_ARCHITECTURES AND NOT CMAKE_TOOLCHAIN_FILE)
+    set(CMAKE_OSX_ARCHITECTURES x86_64 CACHE STRING "macOS architecture" FORCE)
+endif()
 project(awakening_of_mono CXX)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -53,9 +57,9 @@ endif()
 # Link-time optimization of every target, the fetched libraries included, in the optimized configurations:
 # MSVC /GL + /LTCG, Clang ThinLTO through lld. The FP model holds across
 # it: MSVC keeps /fp:precise per function, and lld's code generator gets -fp-contract=off as the compiler did.
-# On by default except on Android, where no device measured it. tools/build_fast.bat turns it off: a change outside
+# Off on macOS (the flags require ELF lld) and Android. tools/build_fast.bat turns it off: a change outside
 # main.cpp's unit then relinks in 12 s, not 4 minutes of whole-program code generation.
-if(ANDROID)
+if(ANDROID OR APPLE)
     set(_aom_lto_default OFF)
 else()
     set(_aom_lto_default ON)
@@ -407,7 +411,11 @@ target_include_directories(monocypher PUBLIC ${CMAKE_SOURCE_DIR}/third_party/mon
 # the host fibers off Windows (src/kernel/platform/host_fiber_backend.h).
 if(NOT MSVC)
     enable_language(ASM)
-    if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)$")
+    if(APPLE AND CMAKE_OSX_ARCHITECTURES STREQUAL "x86_64")
+        set(AOM_FCONTEXT_ABI x86_64_sysv_macho_gas)
+    elseif(APPLE AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)$")
+        set(AOM_FCONTEXT_ABI arm64_aapcs_macho_gas)
+    elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)$")
         set(AOM_FCONTEXT_ABI arm64_aapcs_elf_gas)
     else()
         set(AOM_FCONTEXT_ABI x86_64_sysv_elf_gas)
@@ -531,6 +539,9 @@ endforeach()
 # <intrin.h> off MSVC: compat/intrin.h includes msvc_compat_backend.h.
 if(NOT MSVC)
     include_directories(${CMAKE_SOURCE_DIR}/src/kernel/platform/compat)
+    if(APPLE)
+        include_directories(${CMAKE_SOURCE_DIR}/src/kernel/platform/compat/apple)
+    endif()
 endif()
 
 # AOM_ANDROID_APK (Android only): the same sources built as libmain.so, the library SDLActivity loads
@@ -593,6 +604,14 @@ if(ANDROID AND AOM_ANDROID_APK)
     target_link_options(awakening_of_mono PRIVATE -Wl,-Bsymbolic)
 else()
     add_executable(awakening_of_mono ${AOM_GAME_SOURCES})
+    if(APPLE AND CMAKE_OSX_ARCHITECTURES STREQUAL "x86_64")
+        # A PIE slide would move __RAM along with __TEXT. Keep the 64 KiB null guard and put code above 4 GB.
+        set_target_properties(awakening_of_mono PROPERTIES POSITION_INDEPENDENT_CODE OFF)
+        set_property(SOURCE src/kernel/memory/ps2_memory.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+            "$<$<STREQUAL:$<TARGET_PROPERTY:NAME>,awakening_of_mono>:AOM_MAC_LOW_RAM>")
+        target_link_options(awakening_of_mono PRIVATE
+            -Wl,-pagezero_size,0x10000,-no_pie,-image_base,0x100000000,-segaddr,__RAM,0x10000)
+    endif()
 endif()
 target_link_libraries(awakening_of_mono PRIVATE
     SDL2::SDL2-static
@@ -1009,4 +1028,11 @@ if(NOT MSVC)
             target_link_libraries(${_aom_target} PRIVATE ${CMAKE_DL_LIBS} Threads::Threads boost_fcontext)
         endif()
     endforeach()
+endif()
+
+if(APPLE)
+    include(cmake/metal.cmake)
+endif()
+if(APPLE AND CMAKE_OSX_ARCHITECTURES STREQUAL "arm64")
+    include(cmake/macos_arm.cmake)
 endif()

@@ -3,7 +3,7 @@
 ## What you need
 
 - Windows with Visual Studio 2022 (the C++ workload, which brings CMake). This page is about the Windows build unless it
-  says otherwise; [Linux](#linux) and [Android](#android) have their own scripts. Host code stays portable to all three
+  says otherwise. [Linux](#linux), [macOS](#macos) and [Android](#android) have their own scripts. Keep host code portable
   (Win32 calls only inside `#ifdef _WIN32`, with a real `#else`).
 - Python 3, for the tools in `tools/`. The build itself does not need it.
 - Git. The first configure clones the dependencies: SDL2, bgfx, Dear ImGui, Lua 5.4 and sol2, each pinned in
@@ -110,6 +110,34 @@ before each command's name builds for 64-bit ARM, and `--release` before `build`
 
 It has run only under WSL, and the ARM build only under emulation: never yet on a Linux desktop with its own graphics
 card.
+
+## macOS
+
+The experimental Universal build uses Metal on Apple Silicon and Intel. Build it on Apple Silicon with the Xcode
+Command Line Tools, CMake, Ninja and Homebrew `llvm@22`. If LLVM 22 is installed elsewhere, set `LLVM_ROOT` to its
+installation prefix. The arm64 build uses an LLVM pass to translate the game's 32-bit addresses. The Intel build
+uses a fixed executable address, which disables address randomization for the main executable.
+
+From the repository root, run
+
+```sh
+bash tools/macos/universal.sh
+./build/universal/awakening_of_mono
+```
+
+The script builds each architecture separately, combines them and signs the result locally. Keep the executable
+beside its `assets` directory. A plain CMake configure on macOS defaults to Intel.
+
+To test both slices on Apple Silicon with Rosetta installed, set `AOM_DISC_DIR` to the imported directory containing
+`NICO.DAT` and run
+
+```sh
+bash tools/macos/smoke.sh arm64 x86_64
+```
+
+Omit both arguments to test only the current shell's architecture. The script checks the Universal binary and its
+signature, then runs 120 frames with a hidden Metal window and 600 headless frames for each requested architecture.
+Logs go in `build/verify/`.
 
 ## Android
 

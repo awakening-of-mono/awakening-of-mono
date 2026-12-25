@@ -581,7 +581,11 @@ inline void unpack(Job& j, const fs::path& packs) {
 #ifndef _WIN32
         // The files' own data before the folder's new name, so a power cut cannot leave a pack of empty files.
         if (const int fd = ::open(fresh.c_str(), O_RDONLY | O_DIRECTORY); fd >= 0) {
+#ifdef __APPLE__
+            ::sync();
+#else
             syncfs(fd);
+#endif
             ::close(fd);
         }
 #endif
