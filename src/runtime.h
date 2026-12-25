@@ -1199,16 +1199,15 @@ inline void hostAndroidAppEvent(const SDL_Event& e) {
         kernel::spu2::pauseOutput();
     } else if (e.type == SDL_APP_DIDENTERFOREGROUND) {
         auto& s = state();
-        const bool renewed = kernel::platform::androidRenewSurface(s.window);
         int w = 0, h = 0;
         SDL_GetWindowSize(s.window, &w, &h);
-        if (renewed && w > 0 && h > 0)
+        if (w > 0 && h > 0)
             resize(static_cast<uint32_t>(w), static_cast<uint32_t>(h));
         hostVBlankClock().last = 0;
         kernel::spu2::restartOutputIfStopped();
-        SDL_Log("[android-life] foreground %d at frame %u, surface %dx%d%s, controller %s",
+        SDL_Log("[android-life] foreground %d at frame %u, surface %dx%d, controller %s",
                 kernel::platform::androidBackgroundCount(), static_cast<unsigned>(s.frameCount), w, h,
-                renewed ? "" : " (not renewed)", hostControllerPresent() ? "yes" : "no");
+                hostControllerPresent() ? "yes" : "no");
     }
 }
 #endif
@@ -3341,11 +3340,21 @@ inline void dlSwap() {
 // Resize — handle window resize event
 // ===================================================================
 
+// The back buffer at state()'s size. On Android every reset names the window again: bgfx forgets a changed window at a
+// second reset in the same frame, and SDL repeats the size right after a return to the foreground.
+inline void resetBackBuffer(bool vsync) {
+#if defined(__ANDROID__) && AOM_ANDROID_APK
+    if (!kernel::platform::androidRenewSurface(state().window))
+        return;  // in the background; the return resets
+#endif
+    bgfx::reset(state().width, state().height, vsync ? BGFX_RESET_VSYNC : BGFX_RESET_NONE);
+}
+
 inline void resize(uint32_t w, uint32_t h) {
     auto& s = state();
     s.width = w;
     s.height = h;
-    bgfx::reset(w, h, ::kernel::platform::hostVsync() ? BGFX_RESET_VSYNC : BGFX_RESET_NONE);
+    resetBackBuffer(::kernel::platform::hostVsync());
     bgfx::setViewRect(0, 0, 0, bgfx::BackbufferRatio::Equal);
     kernel::getGsVramBackend().noteView0Clear(0, 0);
     manager::getSpriteBackend().setScreenSize(w, h);
@@ -3358,7 +3367,7 @@ inline void applyVsyncSetting() {
     if (on == s_applied || bgfx::getRendererType() == bgfx::RendererType::Noop)
         return;
     s_applied = on;
-    bgfx::reset(state().width, state().height, on ? BGFX_RESET_VSYNC : BGFX_RESET_NONE);
+    resetBackBuffer(on);
 }
 
 // ===================================================================
