@@ -69,6 +69,29 @@ class Texts(unittest.TestCase):
         self.assertIn('and more in the full notes', text)
         self.assertTrue(text.endswith('/releases/tag/v1.1.0'))
 
+    def test_no_text_is_refused(self):
+        for body in ('', '### Added\n\n### Fixed', '<!-- - later -->', '### Added\n\n<!--\n- later\n-->', '<!-- - open'):
+            with self.assertRaises(rt.Refused):
+                rt.section('## [Unreleased]\n\n%s\n\n## [1.0.0] - 2027-01-01\n\n- x\n' % body, '1.1.0-rc.1', True)
+
+    def test_shortened(self):
+        self.assertEqual(rt.shortened('- a\n- b', 7), '- a\n- b')
+        long = '- a\n\n```\n' + 'code\n' * 50 + '```\n\n- b'
+        self.assertEqual(rt.shortened(long, 150), '- a\n- ... and more in the full notes')
+        self.assertEqual(rt.shortened('- a\n\n### Fixed\n\n- ' + 'x' * 100, 60), '- a\n- ... and more in the full notes')
+        for char in ('x', '\U0001F600'):  # the second counts twice
+            text = rt.shortened('\n'.join('- ' + char * 60 for _ in range(1000)), rt.REDDIT_LIMIT)
+            self.assertTrue(39000 < len(text.encode('utf-16-le')) // 2 <= rt.REDDIT_LIMIT)
+
+    def test_added(self):
+        before = '### Added\n\n- One\n- Two, see [What it says](P.md) in the game\n\n### Fixed\n\n- Three\n  more of three'
+        self.assertEqual(rt.added(before, before), '')
+        after = before.replace('[What it says]', '[what it says]') + '\n- Four\n  more of four\n\n### Other\n\n- Three'
+        self.assertEqual(rt.added(after, before), '### Fixed\n\n- Four\n  more of four\n\n### Other\n\n- Three')
+        # Similar to an entry that is still there: news.
+        self.assertEqual(rt.added('- Fixed a crash on Linux\n- Fixed a crash on Windows', '- Fixed a crash on Linux'),
+                         '- Fixed a crash on Windows')
+
     def test_whole_run_in_a_repository(self):
         with tempfile.TemporaryDirectory() as d:
             def git(*a):
@@ -101,14 +124,56 @@ class Texts(unittest.TestCase):
             self.assertIn('Mod API: 3 (was 2)', r.stdout)
             self.assertEqual(run('check', '--tag', 'v1.0.0', '--main', 'main').returncode, 1)  # not dated
             self.assertEqual(run('check', '--tag', 'v1.1.0', '--main', 'v1.0.0').returncode, 1)  # not on main
-            self.assertEqual(run('draft', '--tag', 'v1.1.0-rc.1', '--out', 'x').returncode, 1)  # never announced
             r = run('draft', '--tag', 'v1.1.0', '--out', 'a.json', '--summary', 's.md')
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             with open(os.path.join(d, 'a.json'), encoding='utf-8') as f:
                 a = json.load(f)
             self.assertIn('Mod API: 3 (was 2).', a['discord']['content'])
             self.assertIn('blob/v1.1.0/docs_site/docs/x.md', a['reddit']['body'])
+            self.assertEqual(a['reddit']['title'], 'Awakening of Mono 1.1.0 is out')
+            self.assertTrue(a['discord']['content'].startswith('**Awakening of Mono 1.1.0 is out**\n\n**Added**'))
+            self.assertNotIn('test version', json.dumps(a))
             self.assertEqual(run('notes', '--tag', 'v1.1.0', '--out', 'n.md').returncode, 0)
+
+            def announced(tag):
+                r = run('draft', '--tag', tag, '--out', 'p.json', '--summary', 's.md')
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                with open(os.path.join(d, 'p.json'), encoding='utf-8') as f:
+                    p = json.load(f)
+                self.assertEqual((p['tag'], p['reddit']['title']),
+                                 (tag, 'Awakening of Mono %s is ready for testing' % tag[1:]))
+                for text in (p['discord']['content'], p['reddit']['body']):
+                    for part in ('test version', '/issues', 'Pre-release Versions', 'Check Now', 'releases/tag/' + tag):
+                        self.assertIn(part, text)
+                    self.assertNotIn('is out', text)
+                self.assertLessEqual(len(p['discord']['content']), rt.DISCORD_LIMIT)
+                return p['discord']['content'], p['reddit']['body']
+
+            def tagged(tag, log):
+                put('CHANGELOG.md', log)
+                git('commit', '-q', '--allow-empty', '-am', tag)
+                git('tag', tag)
+            tagged('v1.2.0-rc.1', LOG)
+            for text in announced('v1.2.0-rc.1'):  # the first one of its version: the whole section
+                self.assertIn('Changes in 1.2.0 so far:\n\n- Next thing\n', text)
+            tagged('v1.2.0-rc.2', LOG.replace('- Next thing', '- Next thing\n- Newer, see [it](x.md)'))
+            discord, reddit = announced('v1.2.0-rc.2')
+            self.assertIn('New since 1.2.0-rc.1:\n\n- Newer, see it\n', discord)
+            self.assertIn('New since 1.2.0-rc.1:\n\n- Newer, see [it](https://github.com/%s/blob/v1.2.0-rc.2/x.md)\n' % rt.REPO,
+                          reddit)
+            self.assertNotIn('Next thing', discord + reddit)
+            tagged('v1.2.0-rc.3', LOG.replace('- Next thing', '- Next thing\n- Newer, see [it](x.md)\n<!-- note -->'))
+            for text in announced('v1.2.0-rc.3'):  # nothing was added that a reader sees
+                self.assertIn('Changes in 1.2.0 so far:\n\n- Next thing\n- Newer', text)
+            many = '\n'.join('- line %d %s' % (i, 'x' * 60) for i in range(80))
+            tagged('v1.2.0-rc.4', LOG.replace('- Next thing', many + '\n<!-- hidden -->'))
+            discord, reddit = announced('v1.2.0-rc.4')
+            self.assertIn('and more in the full notes', discord)
+            self.assertNotIn('hidden', discord + reddit)
+            tagged('v1.3.0-rc.1', LOG.replace('- Next thing', '### Fixed'))
+            for command in (('check', '--main', 'main'), ('draft', '--out', 'e.json')):  # headings only
+                self.assertEqual(run(*command, '--tag', 'v1.3.0-rc.1').returncode, 1)
+            self.assertFalse(os.path.exists(os.path.join(d, 'e.json')))
 
 
 class Fake(http.server.BaseHTTPRequestHandler):
@@ -180,6 +245,24 @@ class Posting(unittest.TestCase):
         self.assertEqual(len(self.s.posts), 1)
         self.assertEqual(self.s.posts[0][1]['allowed_mentions'], {'parse': []})
         self.assertEqual(self.states(), [('announce/discord/v1.1.0', 'pending'), ('announce/discord/v1.1.0', 'success')])
+
+    def test_prerelease_has_its_own_record(self):
+        self.assertEqual(self.run_it('reddit'), 0)
+        with open(self.file, 'w') as f:
+            json.dump({'tag': 'v1.1.0-rc.3', 'discord': {'content': 'hi'}, 'reddit': {'title': 'T', 'body': 'B'}}, f)
+        self.assertEqual([self.run_it('reddit'), self.run_it('reddit')], [0, 0])
+        self.assertEqual([p[1]['id'] for p in self.s.posts], ['v1.1.0', 'v1.1.0-rc.3'])
+        self.assertEqual(self.states()[-1], ('announce/reddit/v1.1.0-rc.3', 'success'))
+
+    def test_empty_or_too_long_is_not_sent(self):
+        for text, title in ((' ', 'T'), ('x' * 40001, 'T'), ('x', ' '), ('x', 'T' * 301)):
+            with open(self.file, 'w') as f:
+                json.dump({'tag': 'v1.1.0', 'discord': {'content': text}, 'reddit': {'title': title, 'body': text}}, f)
+            self.assertEqual(self.run_it('reddit'), 1)
+            if text != 'x':
+                self.assertEqual(self.run_it('discord'), 1)
+        self.assertEqual(self.s.posts, [])
+        self.assertEqual({s for _, s in self.states()}, {'pending', 'failure'})
 
     def test_places_are_apart(self):
         self.s.codes = [404]

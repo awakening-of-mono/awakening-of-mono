@@ -1,9 +1,10 @@
 # A release, started by pushing a v* tag:
 #
-#   prepare -> windows, linux, android -> publish -> docs, website, draft -> announce (waits for one approval)
+#   prepare -> windows, linux, android -> publish -> docs, website, draft -> announce
 #
-# A pre-release (v1.2.3-rc.1) is published as one and stops there, but for its own version of the docs. Started by hand
-# instead (Run workflow), it only builds test packages: nothing is signed with the release key and nothing is published.
+# A pre-release (v1.2.3-rc.1) goes the same way, published and announced as a test version, but the website stays as it is.
+# Started by hand instead (Run workflow), it only builds test packages: nothing is signed with the release key, published
+# or announced.
 # Everything after publish is here, not in a workflow of its own, because a release made with GITHUB_TOKEN starts none.
 #
 # Repository secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, UPDATE_SIGNING_KEY (.github/scripts/update_key.py
@@ -352,8 +353,8 @@ jobs:
 
   draft:
     name: Write the announcement
-    needs: [prepare, publish]
-    if: needs.prepare.outputs.prerelease == 'false'
+    needs: publish
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -375,10 +376,11 @@ jobs:
           path: announcement.json
           if-no-files-found: error
 
-  # One approval for both places: the environment "announcements" has a required reviewer and holds the secrets.
+  # Posts without asking anybody. The environment "announcements" holds the secrets and only lets v* tags in.
   announce:
     name: Announce on Discord and Reddit
     needs: draft
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: announcements
