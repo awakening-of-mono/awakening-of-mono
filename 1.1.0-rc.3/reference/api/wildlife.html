@@ -1,0 +1,7785 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Playing Awakening of Mono, how it works, making Lua mods for it, and working on it.">
+      
+      
+      
+        <link rel="canonical" href="https://awakening-of-mono.github.io/awakening-of-mono/1.1.0-rc.3/reference/api/wildlife.html">
+      
+      
+        <link rel="prev" href="terrain.html">
+      
+      
+        <link rel="next" href="water.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>Creatures and Agro - Awakening of Mono</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/aom.css">
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/code.css">
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/progress.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <script>
+    (function () {
+      try {
+        var palette = localStorage.getItem("aom-code-palette");
+        var theme = localStorage.getItem("aom-code-theme");
+        if (["lavender", "forbidden", "two", "ember", "quiet"].indexOf(palette) >= 0)
+          document.documentElement.setAttribute("data-aom-code-palette", palette);
+        if (theme === "dark" || theme === "light")
+          document.documentElement.setAttribute("data-aom-code-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#creatures-and-agro" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      <header class="md-header aom-header" data-md-component="header">
+  <div class="aom-header__inner">
+    <a class="aom-mark" href="../../index.html" aria-label="Awakening of Mono: home" data-tip="Home" data-md-component="logo">
+      <img class="aom-mark__eye" src="../../assets/images/app_icon.png" alt="" width="34" height="34">
+      <img class="aom-mark__word aom-mark__word--on-dark" src="../../assets/images/v6_flat_on-dark.svg" alt="" width="167" height="18">
+      <img class="aom-mark__word aom-mark__word--on-light" src="../../assets/images/v6_flat_on-light.svg" alt="" width="167" height="18">
+    </a>
+    <div class="aom-nav">
+      <label class="aom-navbtn" for="__drawer" role="button" tabindex="0" data-tip="Menu: the sections and their pages">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>
+        <span>Menu</span>
+      </label>
+      
+        
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+      
+        
+          
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../play/index.html" class="md-tabs__link">
+          
+  
+  
+  Play
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+        
+      
+        
+          
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../game/index.html" class="md-tabs__link">
+          
+  
+  
+  How the game works
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+        
+      
+        
+          
+  
+  
+  
+    
+  
+  
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../mods/index.html" class="md-tabs__link">
+          
+  
+  
+  Mods
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+        
+      
+        
+          
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../contributing/index.html" class="md-tabs__link">
+          
+  
+  
+  Contributing
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+        
+      
+        
+          
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../port/index.html" class="md-tabs__link">
+          
+  
+  
+  The port
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+        
+      
+    </ul>
+  </div>
+</nav>
+      
+    </div>
+    <div class="aom-ext">
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Light theme" data-tip="Switch to the light theme"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" data-tip="Switch to the light theme" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Dark theme" data-tip="Switch to the dark theme"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" data-tip="Switch to the dark theme" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+      
+        <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+      
+      
+        
+        
+          <label class="md-header__button md-icon" for="__search" role="button" tabindex="0" aria-label="Search" data-tip="Search">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+          </label>
+          <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+        
+      
+      
+      <a class="aom-ext__link" href="https://awakeningofmono.org/" aria-label="Awakening of Mono website" data-tip="Awakening of Mono website">
+  <svg class="aom-stroke" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9s1.2-6.4 3.7-9z"/></svg>
+</a>
+
+  <a class="aom-ext__link" href="https://github.com/awakening-of-mono/awakening-of-mono" aria-label="GitHub" data-tip="GitHub">
+    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+  </a>
+
+<a class="aom-ext__link" href="https://discord.gg/cxHx6m6aqU" aria-label="Discord" data-tip="Discord">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.028C.533 9.046-.32 13.58.099 18.058a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.042-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+</a>
+
+  <a class="aom-ext__link" href="https://www.reddit.com/r/awakeningofmono" aria-label="Reddit" data-tip="Reddit">
+
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0C5.373 0 0 5.373 0 12c0 3.314 1.343 6.314 3.515 8.485l-2.286 2.286C.775 23.225 1.097 24 1.738 24H12c6.627 0 12-5.373 12-12S18.627 0 12 0Zm4.388 3.199c1.104 0 1.999.895 1.999 1.999 0 1.105-.895 2-1.999 2-.946 0-1.739-.657-1.947-1.539v.002c-1.147.162-2.032 1.15-2.032 2.341v.007c1.776.067 3.4.567 4.686 1.363.473-.363 1.064-.58 1.707-.58 1.547 0 2.802 1.254 2.802 2.802 0 1.117-.655 2.081-1.601 2.531-.088 3.256-3.637 5.876-7.997 5.876-4.361 0-7.905-2.617-7.998-5.87-.954-.447-1.614-1.415-1.614-2.538 0-1.548 1.255-2.802 2.803-2.802.645 0 1.239.218 1.712.585 1.275-.79 2.881-1.291 4.64-1.365v-.01c0-1.663 1.263-3.034 2.88-3.207.188-.911.993-1.595 1.959-1.595Zm-8.085 8.376c-.784 0-1.459.78-1.506 1.797-.047 1.016.64 1.429 1.426 1.429.786 0 1.371-.369 1.418-1.385.047-1.017-.553-1.841-1.338-1.841Zm7.406 0c-.786 0-1.385.824-1.338 1.841.047 1.017.634 1.385 1.418 1.385.785 0 1.473-.413 1.426-1.429-.046-1.017-.721-1.797-1.506-1.797Zm-3.703 4.013c-.974 0-1.907.048-2.77.135-.147.015-.241.168-.183.305.483 1.154 1.622 1.964 2.953 1.964 1.33 0 2.47-.81 2.953-1.964.057-.137-.037-.29-.184-.305-.863-.087-1.795-.135-2.769-.135Z"/></svg>
+</a>
+<a class="aom-ext__link" href="https://gamebanana.com/games/26776" aria-label="GameBanana" data-tip="GameBanana: mods">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M18.25 0.50C18.36 0.84 18.73 1.91 18.88 2.54C19.02 3.16 19.00 3.89 19.15 4.24C19.29 4.59 19.48 4.33 19.75 4.63C20.01 4.93 20.44 5.37 20.76 6.02C21.08 6.68 21.50 7.54 21.69 8.57C21.88 9.59 22.05 10.88 21.89 12.17C21.73 13.46 21.38 14.99 20.73 16.32C20.07 17.64 19.08 19.05 17.96 20.10C16.84 21.15 15.36 22.06 14.00 22.62C12.64 23.19 11.09 23.43 9.79 23.50C8.49 23.57 7.21 23.29 6.21 23.02C5.20 22.75 4.37 22.25 3.75 21.87C3.12 21.48 2.72 21.01 2.45 20.70C2.18 20.40 2.17 20.16 2.11 20.05L2.79 17.31C2.87 17.24 3.00 17.05 3.27 16.85C3.54 16.64 3.96 16.38 4.39 16.08C4.82 15.78 5.35 15.42 5.82 15.04C6.30 14.66 6.81 14.22 7.26 13.80C7.71 13.38 8.13 12.92 8.54 12.51C8.95 12.10 9.31 11.71 9.72 11.33C10.12 10.95 10.54 10.61 10.97 10.22C11.40 9.84 11.87 9.45 12.31 9.02C12.75 8.59 13.20 8.12 13.59 7.67C13.98 7.22 14.34 6.72 14.64 6.32C14.95 5.92 15.21 5.52 15.42 5.27C15.62 5.03 15.87 5.11 15.88 4.84C15.88 4.56 15.62 4.05 15.43 3.62C15.23 3.19 14.81 2.47 14.69 2.24ZM17.37 6.76C17.44 6.89 17.69 7.15 17.79 7.55C17.88 7.96 18.07 8.52 17.95 9.21C17.84 9.89 17.47 10.88 17.12 11.67C16.77 12.45 16.33 13.21 15.84 13.91C15.35 14.60 14.78 15.26 14.16 15.85C13.55 16.45 12.87 16.99 12.15 17.45C11.43 17.91 10.65 18.32 9.86 18.64C9.06 18.96 8.06 19.28 7.37 19.37C6.68 19.45 6.13 19.25 5.73 19.14C5.32 19.02 5.08 18.77 4.95 18.69L4.95 18.69C5.07 18.61 5.35 18.37 5.70 18.18C6.06 17.98 6.50 17.75 7.09 17.53C7.67 17.32 8.53 17.17 9.21 16.90C9.89 16.62 10.55 16.27 11.16 15.88C11.77 15.48 12.35 15.02 12.88 14.52C13.40 14.01 13.89 13.45 14.31 12.85C14.73 12.26 15.11 11.61 15.41 10.95C15.71 10.28 15.90 9.43 16.13 8.85C16.37 8.28 16.62 7.84 16.83 7.49C17.04 7.14 17.28 6.88 17.37 6.76Z"/></svg>
+</a>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll(".aom-header label[role=button]").forEach(function (label) {
+      label.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          label.click();
+        }
+      });
+    });
+  </script>
+</header>
+<div class="aom-under">
+  
+  <div class="aom-versions">
+    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.1.0-rc.3</b></span>
+    <span class="aom-version" tabindex="0" data-tip="The mod API version the game provides; a mod's api in mod.json may not be higher.">Mod API <b>2</b></span>
+  </div>
+
+</div>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="Awakening of Mono" class="md-nav__button md-logo" aria-label="Awakening of Mono" data-md-component="logo">
+      <img src="../../assets/images/app_icon.png" alt="">
+    </a>
+    Awakening of Mono
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Play
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Play
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../play/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../play/first-start.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your copy of the game
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../play/saves.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saves and settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../play/mods.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mods
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../play/updating.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Updating
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../play/crash-reports.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Crash reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Settings
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../play/options.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Options
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../play/enhancements.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Enhancements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../play/touch-controls.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Touch controls
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extras
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Extras
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../play/extras.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../play/extras/mono.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Playing as Mono
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../play/extras/coop.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Co-op
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../play/extras/achievements.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Achievements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../play/extras/restored-items.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Restored items
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../play/extras/boss-rush.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Boss Rush
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../play/extras/records.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Records
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../play/extras/photo-mode.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Photo mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../play/extras/skins.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Skins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How the game works
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    How the game works
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_1" id="__nav_3_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About the game
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    About the game
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../game/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../game/original-and-new.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Original and new
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../game/glossary.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../game/interviews.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The interviews
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A frame
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    A frame
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../game/tick.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    One frame
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../game/rendering.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Drawing a frame
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The world
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The world
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../game/stages.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../game/fog-and-light.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fog and light
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../game/sound.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sound and music
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Characters
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Characters
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../game/colossus.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A colossus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../game/climbing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Climbing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../game/animation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Animation and IK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../game/agro-and-wildlife.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agro and wildlife
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Data
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../game/data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Game data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../game/save-data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Save data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mods
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Mods
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_1" id="__nav_4_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../mods/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../mods/examples.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Example mods
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/what-is-a-mod.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What a mod is
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/installing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installing a mod
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/mod-json.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    mod.json
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/folder-layout.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Folder layout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/developer-mode.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/vscode.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VS Code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/first-mod.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A first mod
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/callbacks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Callbacks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/hooks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hooks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/game-data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Game data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/colossus-fight.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A colossus fight
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/table-brain.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A brain written as data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/colossus-paths.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A path to walk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/look-at.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A head that follows the player
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/leg-ik.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feet on the ground
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/several-colossi.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Several colossi at once
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/colossus-from-a-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building a colossus from a model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/route-tests.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Route tests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/arena.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    An arena
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/replacing-assets.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Replacing the game's files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/input-screen-sound-text.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Buttons, the screen, sounds and text
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/cutscenes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cutscenes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/shrine-lines-and-hints.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dormin's lines and hints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/world-map-progress.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The sword's light, the map and saved progress
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/fog-and-light.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fog and light
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/sky-and-weather.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sky and weather
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/music-and-sound.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Music and ambient sound
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/terrain-chip.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A piece of the world's ground
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/creatures-and-agro.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Creatures and Agro
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/water.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Water
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/placed-objects.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Objects placed in the world
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/breakables.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Breaking ruins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/another-mount.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Another mount
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/player-abilities.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Player abilities and items
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/particle-effects.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Particle effects of your own
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/cloth-chains.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloth and chains
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/rope.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A rope to swing on
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/ball.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A beach ball
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/pool.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A pool in the map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/lounger.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A place to lie down
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api_changes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API changes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="core.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Core
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Game data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="hook.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hooks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="colossus.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Colossus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="arena.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arena
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="interface.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Input, screen, sound and text
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="cutscene.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cutscenes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="shrine.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shrine and hints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="world.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    World and map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="ambient.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fog and light
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="weather.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sky and weather
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="music.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Music and sound
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="terrain.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terrain
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Creatures and Agro
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="wildlife.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Creatures and Agro
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#creatures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        creatures
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="creatures">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#creatures-kinds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        creatures.kinds
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#creatures-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        creatures.list
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#creatures-spawn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        creatures.spawn
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#creatures-despawn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        creatures.despawn
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#creatures-remove" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        creatures.remove
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#creatures-cut_tail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        creatures.cut_tail
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#creatures-eat_tail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        creatures.eat_tail
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#creatures-restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        creatures.restore
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#creatures-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        creatures.state
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#agro" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agro
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="agro">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#agro-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agro.state
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agro-node" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agro.node
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agro-call" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agro.call
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agro-place" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agro.place
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agro-mount" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agro.mount
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agro-unmount" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agro.unmount
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agro-mount_state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agro.mount_state
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Types
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Types">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#aom-CreatureKind" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        aom.CreatureKind
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#aom-Creature" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        aom.Creature
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#aom-CreatureSpawn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        aom.CreatureSpawn
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#aom-CreatureModel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        aom.CreatureModel
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#aom-CreatureManager" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        aom.CreatureManager
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#aom-AgroState" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        aom.AgroState
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#aom-MountSpec" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        aom.MountSpec
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#aom-MountState" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        aom.MountState
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="water.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Water
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="player.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Player
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="photo.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Photo mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="placed.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Placed objects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="effect.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Particle effects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="cloth.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloth and chains
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="ball.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Balls
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hookable functions
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hookable functions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/a.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/b.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    B
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/c.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/d.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    D
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/e.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    E
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/f.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    F
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/g.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    G
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/h.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    H
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/i.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    I
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/j.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    J
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/k.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    K
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/l.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    L
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/m.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/n.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    N
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/o.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/p.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    P
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/q.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Q
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/r.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    R
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/s.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/t.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    T
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/u.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    U
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/v.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    V
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/w.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    W
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/x.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    X
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/y.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Y
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/z.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Z
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../functions/other.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Other
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_5" id="__nav_4_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Game data
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Game data
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data/cells.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cells
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data/views.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Struct views
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_6" id="__nav_4_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tools
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../formats.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Formats
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../authoring-blender.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Authoring a colossus in Blender
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../workbench.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The colossus workbench
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_1" id="__nav_5_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Working on the port
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Working on the port
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/building.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/rules.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The rules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/gates.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checking a change
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docs and the mod API
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Docs and the mod API
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/docs.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/mod-api.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changing the mod API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The port
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    The port
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_1" id="__nav_6_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How it was rebuilt
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    How it was rebuilt
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../port/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../port/from-the-disc.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From the disc to names
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../port/reading-the-code.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reading the code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../port/function-by-function.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Porting function by function
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../port/retail-switch.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The retail switch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../port/checking.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checking every change
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Progress
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../progress.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The rework timelapse
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#creatures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        creatures
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="creatures">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#creatures-kinds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        creatures.kinds
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#creatures-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        creatures.list
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#creatures-spawn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        creatures.spawn
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#creatures-despawn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        creatures.despawn
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#creatures-remove" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        creatures.remove
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#creatures-cut_tail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        creatures.cut_tail
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#creatures-eat_tail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        creatures.eat_tail
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#creatures-restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        creatures.restore
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#creatures-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        creatures.state
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#agro" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agro
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="agro">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#agro-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agro.state
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agro-node" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agro.node
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agro-call" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agro.call
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agro-place" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agro.place
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agro-mount" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agro.mount
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agro-unmount" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agro.unmount
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#agro-mount_state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        agro.mount_state
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Types
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Types">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#aom-CreatureKind" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        aom.CreatureKind
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#aom-Creature" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        aom.Creature
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#aom-CreatureSpawn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        aom.CreatureSpawn
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#aom-CreatureModel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        aom.CreatureModel
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#aom-CreatureManager" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        aom.CreatureManager
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#aom-AgroState" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        aom.AgroState
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#aom-MountSpec" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        aom.MountSpec
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#aom-MountState" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        aom.MountState
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<!-- Generated by tools/gen_mod_docs.py. Do not edit; rerun the generator. -->
+
+<h1 id="creatures-and-agro">Creatures and Agro<a class="headerlink" href="#creatures-and-agro" title="Permanent link">&para;</a></h1>
+<p>The <code>wildlife</code> part of the mod Lua API (mod API 2). A call marked <span class="aom-tag aom-tag--flag aom-tag--core">Core</span> keeps its name, arguments and results; one marked <span class="aom-tag aom-tag--flag aom-tag--experimental">Experimental</span> may change in any release, and every change is listed in <a href="../api_changes.html">API changes</a>.</p>
+<h2 id="creatures">creatures<a class="headerlink" href="#creatures" title="Permanent link">&para;</a></h2>
+<p>The small creatures the game makes near the player: lizards (the white-tailed ones too), birds, hawks, seagulls, fish, bats and the turtle. Each comes from a spot in its area's table, made when the player comes near and unloaded when he leaves; a mod's creature is one more spot, made and run by the game's own manager. Not while co-op is on.</p>
+<h3 id="creatures-kinds">creatures.kinds<a class="headerlink" href="#creatures-kinds" title="Permanent link">&para;</a></h3>
+<p><span class="aom-tag aom-tag--flag aom-tag--experimental" tabindex="0" data-tip="May change in any release. Each change bumps the mod API and is listed in API changes.">Experimental</span></p>
+<div class="language-lua highlight"><pre><span></span><code><span class="nv">creatures</span><span class="p">.</span><span class="nf">kinds</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nv">aom</span><span class="p">.</span><span class="py">CreatureKind</span><span class="p">[]</span>
+</code></pre></div>
+<p>The game's creature table, row by row. Only from on_tick, an observer or a hook.</p>
+<table>
+<thead>
+<tr>
+<th>Returns</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td><span class="aom-type"><a href="#aom-CreatureKind">aom.CreatureKind</a>[]</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="creatures-list">creatures.list<a class="headerlink" href="#creatures-list" title="Permanent link">&para;</a></h3>
+<p><span class="aom-tag aom-tag--flag aom-tag--experimental" tabindex="0" data-tip="May change in any release. Each change bumps the mod API and is listed in API changes.">Experimental</span></p>
+<div class="language-lua highlight"><pre><span></span><code><span class="nv">creatures</span><span class="p">.</span><span class="nf">list</span><span class="p">([</span><span class="nv">x</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="nv">z</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="nv">r</span><span class="p">])</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nv">aom</span><span class="p">.</span><span class="py">Creature</span><span class="p">[]</span>
+</code></pre></div>
+<p>The creatures out now, every one or those within r of (x, z). Only from on_tick, an observer or a hook. Only from on_tick, an observer or a hook.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>x</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">number</span></td>
+</tr>
+<tr>
+<td><code>z</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">number</span></td>
+</tr>
+<tr>
+<td><code>r</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">number</span></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Returns</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td><span class="aom-type"><a href="#aom-Creature">aom.Creature</a>[]</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="creatures-spawn">creatures.spawn<a class="headerlink" href="#creatures-spawn" title="Permanent link">&para;</a></h3>
+<p><span class="aom-tag aom-tag--flag aom-tag--experimental" tabindex="0" data-tip="May change in any release. Each change bumps the mod API and is listed in API changes.">Experimental</span></p>
+<div class="language-lua highlight"><pre><span></span><code><span class="nv">creatures</span><span class="p">.</span><span class="nf">spawn</span><span class="p">(</span><span class="nv">spawn</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nv">id</span>
+</code></pre></div>
+<p>Adds a spot where the game makes creatures of a kind when the player comes near. The spot must be in an area whose table is loaded (near the player). Returns the spawn's id. Only from on_tick, an observer or a hook. Only from on_tick, an observer or a hook.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spawn</code></td>
+<td><span class="aom-type"><a href="#aom-CreatureSpawn">aom.CreatureSpawn</a></span></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Returns</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><span class="aom-type">integer</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="creatures-despawn">creatures.despawn<a class="headerlink" href="#creatures-despawn" title="Permanent link">&para;</a></h3>
+<p><span class="aom-tag aom-tag--flag aom-tag--experimental" tabindex="0" data-tip="May change in any release. Each change bumps the mod API and is listed in API changes.">Experimental</span></p>
+<div class="language-lua highlight"><pre><span></span><code><span class="nv">creatures</span><span class="p">.</span><span class="nf">despawn</span><span class="p">(</span><span class="nv">id</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="kc">true</span>
+</code></pre></div>
+<p>Removes a spawn of this mod; its creatures are unloaded the way the game unloads them. Only from on_tick, an observer or a hook. Only from on_tick, an observer or a hook.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><span class="aom-type">integer</span></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Returns</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td><span class="aom-type">true</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="creatures-remove">creatures.remove<a class="headerlink" href="#creatures-remove" title="Permanent link">&para;</a></h3>
+<p><span class="aom-tag aom-tag--flag aom-tag--experimental" tabindex="0" data-tip="May change in any release. Each change bumps the mod API and is listed in API changes.">Experimental</span></p>
+<div class="language-lua highlight"><pre><span></span><code><span class="nv">creatures</span><span class="p">.</span><span class="nf">remove</span><span class="p">(</span><span class="nv">obj</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="kc">true</span>
+</code></pre></div>
+<p>Takes one creature away: its spot keeps one fewer out until creatures.restore or the mod unloads. Only from on_tick, an observer or a hook.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>obj</code></td>
+<td><span class="aom-type">integer</span></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Returns</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td><span class="aom-type">true</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="creatures-cut_tail">creatures.cut_tail<a class="headerlink" href="#creatures-cut_tail" title="Permanent link">&para;</a></h3>
+<p><span class="aom-tag aom-tag--flag aom-tag--experimental" tabindex="0" data-tip="May change in any release. Each change bumps the mod API and is listed in API changes.">Experimental</span></p>
+<div class="language-lua highlight"><pre><span></span><code><span class="nv">creatures</span><span class="p">.</span><span class="nf">cut_tail</span><span class="p">(</span><span class="nv">obj</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="kc">true</span>
+</code></pre></div>
+<p>Cuts a lizard's tail as an arrow on it does: the lizard falls, the tail drops and lands, and can then be eaten. Takes the lizard or its tail. Only from on_tick, an observer or a hook.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>obj</code></td>
+<td><span class="aom-type">integer</span></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Returns</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td><span class="aom-type">true</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="creatures-eat_tail">creatures.eat_tail<a class="headerlink" href="#creatures-eat_tail" title="Permanent link">&para;</a></h3>
+<p><span class="aom-tag aom-tag--flag aom-tag--experimental" tabindex="0" data-tip="May change in any release. Each change bumps the mod API and is listed in API changes.">Experimental</span></p>
+<div class="language-lua highlight"><pre><span></span><code><span class="nv">creatures</span><span class="p">.</span><span class="nf">eat_tail</span><span class="p">(</span><span class="nv">obj</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="kc">true</span>
+</code></pre></div>
+<p>The player eats a cut tail that has landed, through the game's own reward (a white tail raises the grip gauge and refills it), the pick-up and the eating motion left out (the player picks one up himself standing on it with Circle). Takes the lizard or its tail. Only from on_tick, an observer or a hook.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>obj</code></td>
+<td><span class="aom-type">integer</span></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Returns</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td><span class="aom-type">true</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="creatures-restore">creatures.restore<a class="headerlink" href="#creatures-restore" title="Permanent link">&para;</a></h3>
+<p><span class="aom-tag aom-tag--flag aom-tag--experimental" tabindex="0" data-tip="May change in any release. Each change bumps the mod API and is listed in API changes.">Experimental</span></p>
+<div class="language-lua highlight"><pre><span></span><code><span class="nv">creatures</span><span class="p">.</span><span class="nf">restore</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nv">integer</span>
+</code></pre></div>
+<p>Undoes this mod's spawns and removals. Returns how many. Only from on_tick, an observer or a hook.</p>
+<table>
+<thead>
+<tr>
+<th>Returns</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td><span class="aom-type">integer</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="creatures-state">creatures.state<a class="headerlink" href="#creatures-state" title="Permanent link">&para;</a></h3>
+<p><span class="aom-tag aom-tag--flag aom-tag--experimental" tabindex="0" data-tip="May change in any release. Each change bumps the mod API and is listed in API changes.">Experimental</span></p>
+<div class="language-lua highlight"><pre><span></span><code><span class="nv">creatures</span><span class="p">.</span><span class="nf">state</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nv">aom</span><span class="p">.</span><span class="py">CreatureManager</span>
+</code></pre></div>
+<p>The manager's state. Only from on_tick, an observer or a hook.</p>
+<table>
+<thead>
+<tr>
+<th>Returns</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td><span class="aom-type"><a href="#aom-CreatureManager">aom.CreatureManager</a></span></td>
+</tr>
+</tbody>
+</table>
+<h2 id="agro">agro<a class="headerlink" href="#agro" title="Permanent link">&para;</a></h2>
+<p>Agro, the horse.</p>
+<h3 id="agro-state">agro.state<a class="headerlink" href="#agro-state" title="Permanent link">&para;</a></h3>
+<p><span class="aom-tag aom-tag--flag aom-tag--experimental" tabindex="0" data-tip="May change in any release. Each change bumps the mod API and is listed in API changes.">Experimental</span></p>
+<div class="language-lua highlight"><pre><span></span><code><span class="nv">agro</span><span class="p">.</span><span class="nf">state</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nv">aom</span><span class="p">.</span><span class="py">AgroState</span><span class="err">?</span>
+</code></pre></div>
+<p>Where Agro is and what she does, or nil when she is not in the world. Only from on_tick, an observer or a hook.</p>
+<table>
+<thead>
+<tr>
+<th>Returns</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td><span class="aom-type"><a href="#aom-AgroState">aom.AgroState</a>?</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="agro-node">agro.node<a class="headerlink" href="#agro-node" title="Permanent link">&para;</a></h3>
+<p><span class="aom-tag aom-tag--flag aom-tag--experimental" tabindex="0" data-tip="May change in any release. Each change bumps the mod API and is listed in API changes.">Experimental</span></p>
+<div class="language-lua highlight"><pre><span></span><code><span class="nv">agro</span><span class="p">.</span><span class="nf">node</span><span class="p">(</span><span class="nv">name</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nv">x</span><span class="p">,</span><span class="w"> </span><span class="nv">y</span><span class="p">,</span><span class="w"> </span><span class="nv">z</span>
+</code></pre></div>
+<p>Where a node of her skeleton is in the world as drawn this frame, by name ("Bone_HEAD"); the mount's skeleton while another character is the mount. Nil when she is not in the world or has no node of that name. Only from on_tick, an observer or a hook.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td><span class="aom-type">string</span></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Returns</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>x</code></td>
+<td><span class="aom-type">number?</span></td>
+</tr>
+<tr>
+<td><code>y</code></td>
+<td><span class="aom-type">number?</span></td>
+</tr>
+<tr>
+<td><code>z</code></td>
+<td><span class="aom-type">number?</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="agro-call">agro.call<a class="headerlink" href="#agro-call" title="Permanent link">&para;</a></h3>
+<p><span class="aom-tag aom-tag--flag aom-tag--experimental" tabindex="0" data-tip="May change in any release. Each change bumps the mod API and is listed in API changes.">Experimental</span></p>
+<div class="language-lua highlight"><pre><span></span><code><span class="nv">agro</span><span class="p">.</span><span class="nf">call</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="kc">true</span>
+</code></pre></div>
+<p>The player whistles for her: a press of the whistle button on foot, which runs his call motion; she comes toward him the way she answers a whistle. Refused while he is not on foot on the ground. Only from on_tick, an observer or a hook.</p>
+<table>
+<thead>
+<tr>
+<th>Returns</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td><span class="aom-type">true</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="agro-place">agro.place<a class="headerlink" href="#agro-place" title="Permanent link">&para;</a></h3>
+<p><span class="aom-tag aom-tag--flag aom-tag--experimental" tabindex="0" data-tip="May change in any release. Each change bumps the mod API and is listed in API changes.">Experimental</span></p>
+<div class="language-lua highlight"><pre><span></span><code><span class="nv">agro</span><span class="p">.</span><span class="nf">place</span><span class="p">(</span><span class="nv">x</span><span class="p">,</span><span class="w"> </span><span class="nv">y</span><span class="p">,</span><span class="w"> </span><span class="nv">z</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nv">yaw</span><span class="p">])</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="kc">true</span>
+</code></pre></div>
+<p>Puts her at a place, facing yaw degrees. Not while the player rides her. Only from on_tick, an observer or a hook.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>x</code></td>
+<td><span class="aom-type">number</span></td>
+</tr>
+<tr>
+<td><code>y</code></td>
+<td><span class="aom-type">number</span></td>
+</tr>
+<tr>
+<td><code>z</code></td>
+<td><span class="aom-type">number</span></td>
+</tr>
+<tr>
+<td><code>yaw</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">number</span></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Returns</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td><span class="aom-type">true</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="agro-mount">agro.mount<a class="headerlink" href="#agro-mount" title="Permanent link">&para;</a></h3>
+<p><span class="aom-tag aom-tag--flag aom-tag--experimental" tabindex="0" data-tip="May change in any release. Each change bumps the mod API and is listed in API changes.">Experimental</span></p>
+<div class="language-lua highlight"><pre><span></span><code><span class="nv">agro</span><span class="p">.</span><span class="nf">mount</span><span class="p">(</span><span class="nv">spec</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="kc">true</span>
+</code></pre></div>
+<p>Makes another character the mount in Agro's place, a game character read from the player's own game or a mod's own imported model: Agro is made again with its skeleton, model and motions, and stays a horse to the game (her riding controls, whistle, tables and collision). Each horse motion plays the character's motion map or gaits name. The rider sits on the seat node. Loads over the next frames (agro.mount_state). One mount at a time; not while the player rides. Undone by agro.unmount or when the mod is turned off. Only from on_tick, an observer or a hook.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spec</code></td>
+<td><span class="aom-type"><a href="#aom-MountSpec">aom.MountSpec</a></span></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Returns</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td><span class="aom-type">true</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="agro-unmount">agro.unmount<a class="headerlink" href="#agro-unmount" title="Permanent link">&para;</a></h3>
+<p><span class="aom-tag aom-tag--flag aom-tag--experimental" tabindex="0" data-tip="May change in any release. Each change bumps the mod API and is listed in API changes.">Experimental</span></p>
+<div class="language-lua highlight"><pre><span></span><code><span class="nv">agro</span><span class="p">.</span><span class="nf">unmount</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="kc">true</span>
+</code></pre></div>
+<p>Puts Agro back. Only from on_tick, an observer or a hook.</p>
+<table>
+<thead>
+<tr>
+<th>Returns</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td><span class="aom-type">true</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="agro-mount_state">agro.mount_state<a class="headerlink" href="#agro-mount_state" title="Permanent link">&para;</a></h3>
+<p><span class="aom-tag aom-tag--flag aom-tag--experimental" tabindex="0" data-tip="May change in any release. Each change bumps the mod API and is listed in API changes.">Experimental</span></p>
+<div class="language-lua highlight"><pre><span></span><code><span class="nv">agro</span><span class="p">.</span><span class="nf">mount_state</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nv">aom</span><span class="p">.</span><span class="py">MountState</span>
+</code></pre></div>
+<p>The mount's state. Only from on_tick, an observer or a hook.</p>
+<table>
+<thead>
+<tr>
+<th>Returns</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td><span class="aom-type"><a href="#aom-MountState">aom.MountState</a></span></td>
+</tr>
+</tbody>
+</table>
+<h2 id="types">Types<a class="headerlink" href="#types" title="Permanent link">&para;</a></h2>
+<h3 id="aom-CreatureKind">aom.CreatureKind<a class="headerlink" href="#aom-CreatureKind" title="Permanent link">&para;</a></h3>
+<p>A row of the game's creature table (creatures.kinds).</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td><span class="aom-type">integer</span></td>
+<td>The row number, what creatures.spawn takes as type.</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td><span class="aom-type">"lizard"&#124;"bird"&#124;"hawk"&#124;"seagull"&#124;"catfish"&#124;"fish"&#124;"bat"&#124;"turtle"</span></td>
+<td></td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td><span class="aom-type">string</span></td>
+<td>The row's name, in English, after the game's own: "lizard, wall, model A, normal tail".</td>
+</tr>
+<tr>
+<td><code>tracked</code></td>
+<td><span class="aom-type">boolean</span></td>
+<td>A white-tailed lizard: each one has a flag (gone, tail eaten) the save keeps; a mod's keep theirs for the session only, unless spawned with persist.</td>
+</tr>
+<tr>
+<td><code>pool</code></td>
+<td><span class="aom-type">integer</span></td>
+<td>The manager's pool: 0 (ten creatures at once) or 1 (twenty).</td>
+</tr>
+<tr>
+<td><code>stage</code></td>
+<td><span class="aom-type">integer</span></td>
+<td>The stage that holds its model and brain, loaded while one is out.</td>
+</tr>
+<tr>
+<td><code>tail_stage</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">integer</span></td>
+<td>A lizard's: the stage of its look once its tail is cut.</td>
+</tr>
+<tr>
+<td><code>loaded</code></td>
+<td><span class="aom-type">integer</span></td>
+<td>How many creatures of the row hold its stage now.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="aom-Creature">aom.Creature<a class="headerlink" href="#aom-Creature" title="Permanent link">&para;</a></h3>
+<p>A creature the game has out now (creatures.list).</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>obj</code></td>
+<td><span class="aom-type">integer</span></td>
+<td>Its object: what creatures.remove takes.</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td><span class="aom-type">integer</span></td>
+<td></td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td><span class="aom-type">string</span></td>
+<td></td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td><span class="aom-type">string</span></td>
+<td></td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td><span class="aom-type">number</span></td>
+<td></td>
+</tr>
+<tr>
+<td><code>y</code></td>
+<td><span class="aom-type">number</span></td>
+<td></td>
+</tr>
+<tr>
+<td><code>z</code></td>
+<td><span class="aom-type">number</span></td>
+<td></td>
+</tr>
+<tr>
+<td><code>area</code></td>
+<td><span class="aom-type">integer</span></td>
+<td>The area whose table holds its spot.</td>
+</tr>
+<tr>
+<td><code>point</code></td>
+<td><span class="aom-type">integer</span></td>
+<td>Its spot in that table.</td>
+</tr>
+<tr>
+<td><code>spawn</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">integer</span></td>
+<td>The spawn of this or another mod it came from; nil for the game's own.</td>
+</tr>
+<tr>
+<td><code>tail_cut</code></td>
+<td><span class="aom-type">boolean</span></td>
+<td>It was made with its tail already eaten (the cut-tail look).</td>
+</tr>
+<tr>
+<td><code>white_tail</code></td>
+<td><span class="aom-type">boolean</span></td>
+<td>A white-tailed lizard: its tail, eaten, raises the grip gauge.</td>
+</tr>
+<tr>
+<td><code>flag</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">integer</span></td>
+<td>A white-tail's flag id in its area (what creatures.spawn's flag names).</td>
+</tr>
+<tr>
+<td><code>tail</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">integer</span></td>
+<td>A lizard's tail, its second object: what creatures.cut_tail and eat_tail also take.</td>
+</tr>
+<tr>
+<td><code>tail_x</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">number</span></td>
+<td>Where the tail is, with tail_y and tail_z: once landed, the player picks it up standing on it (within 1) with Circle.</td>
+</tr>
+<tr>
+<td><code>tail_y</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">number</span></td>
+<td></td>
+</tr>
+<tr>
+<td><code>tail_z</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">number</span></td>
+<td></td>
+</tr>
+<tr>
+<td><code>tail_landed</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">boolean</span></td>
+<td>The cut tail lies on the ground: it can be picked up and eaten.</td>
+</tr>
+<tr>
+<td><code>model</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">integer</span></td>
+<td>The stage of the model it was made with, when its spawn gave one.</td>
+</tr>
+<tr>
+<td><code>parked</code></td>
+<td><span class="aom-type">boolean</span></td>
+<td>Its spot dropped it: it waits, still loaded, for the manager to unload it or to give it to a spot of the same area and number. Its spawn and point are then the old ones.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="aom-CreatureSpawn">aom.CreatureSpawn<a class="headerlink" href="#aom-CreatureSpawn" title="Permanent link">&para;</a></h3>
+<p>What creatures.spawn takes.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kind</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">"lizard"&#124;"bird"&#124;"hawk"&#124;"seagull"&#124;"catfish"&#124;"fish"&#124;"bat"&#124;"turtle"</span></td>
+<td>Default row of the kind; or give type.</td>
+</tr>
+<tr>
+<td><code>type</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">integer</span></td>
+<td>A row of creatures.kinds.</td>
+</tr>
+<tr>
+<td><code>white_tail</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">boolean</span></td>
+<td>A white-tailed lizard (row 0, ground, model A, tail A) when no type is given. Its flags are the session's unless persist: its tail grows back and it comes back on a reload, while the grip it gave stays in the save.</td>
+</tr>
+<tr>
+<td><code>persist</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">boolean</span></td>
+<td>A white-tail's flags kept the game's way: in the game's own tables, which the save keeps (the tail stays eaten, a lost one stays gone, all tails grow back a day after the last was cut, as the game's). Needs flag. The bits stay in the save after the mod is gone; no game lizard reads them.</td>
+</tr>
+<tr>
+<td><code>flag</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">integer</span></td>
+<td>A white-tail's first flag id in its area, 0 to 63, the same every session (count ids from it); one no game spot and no other mod's white-tail of the area uses. Left out: chosen from 63 down.</td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td><span class="aom-type">number</span></td>
+<td></td>
+</tr>
+<tr>
+<td><code>y</code></td>
+<td><span class="aom-type">number</span></td>
+<td></td>
+</tr>
+<tr>
+<td><code>z</code></td>
+<td><span class="aom-type">number</span></td>
+<td></td>
+</tr>
+<tr>
+<td><code>count</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">integer</span></td>
+<td>How many the spot keeps out, 1 to 20 (a white-tail 1 to 8); default 1.</td>
+</tr>
+<tr>
+<td><code>radius</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">number</span></td>
+<td>How far from the spot they wander or fly; default the kind's.</td>
+</tr>
+<tr>
+<td><code>height</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">number</span></td>
+<td>The spot's half height (how high birds keep); default the kind's.</td>
+</tr>
+<tr>
+<td><code>range</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">number</span></td>
+<td>How near the player comes before they are made; default the kind's (80 to 200).</td>
+</tr>
+<tr>
+<td><code>model</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type"><a href="#aom-CreatureModel">aom.CreatureModel</a></span></td>
+<td>Another look for this spawn's creatures; the brain stays the row's.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="aom-CreatureModel">aom.CreatureModel<a class="headerlink" href="#aom-CreatureModel" title="Permanent link">&para;</a></h3>
+<p>What a spawn's creatures look like (creatures.spawn's model): another row's, or a GameObject's.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">integer</span></td>
+<td>A row of creatures.kinds: its body's skeleton, model and shadow. Its stage stays loaded while the spawn has creatures.</td>
+</tr>
+<tr>
+<td><code>stage</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">integer</span></td>
+<td>A stage holding the GameObject; or give group.</td>
+</tr>
+<tr>
+<td><code>group</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">string</span></td>
+<td>An asset group from mod.json "groups": "name" in this mod or "mod/name".</td>
+</tr>
+<tr>
+<td><code>object</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">string</span></td>
+<td>The GameObject's name, with stage or group. A skeleton other than the row's drops the body's cloth and skeleton blur; the brain still reads the row's node names.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="aom-CreatureManager">aom.CreatureManager<a class="headerlink" href="#aom-CreatureManager" title="Permanent link">&para;</a></h3>
+<p>The small-creatures manager (creatures.state).</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>active</code></td>
+<td><span class="aom-type">boolean</span></td>
+<td>The manager runs (play in the world).</td>
+</tr>
+<tr>
+<td><code>locked</code></td>
+<td><span class="aom-type">boolean</span></td>
+<td>Held off, as in a cutscene: nothing new is made.</td>
+</tr>
+<tr>
+<td><code>live</code></td>
+<td><span class="aom-type">integer</span></td>
+<td>Creatures out now.</td>
+</tr>
+<tr>
+<td><code>spawns</code></td>
+<td><span class="aom-type">integer</span></td>
+<td>This session's mod spawns still out.</td>
+</tr>
+<tr>
+<td><code>removed</code></td>
+<td><span class="aom-type">integer</span></td>
+<td>Game spots a mod has taken creatures from.</td>
+</tr>
+<tr>
+<td><code>tables</code></td>
+<td><span class="aom-type">integer</span></td>
+<td>Area tables a mod has changed.</td>
+</tr>
+<tr>
+<td><code>areas</code></td>
+<td><span class="aom-type">integer</span></td>
+<td>Area tables loaded.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="aom-AgroState">aom.AgroState<a class="headerlink" href="#aom-AgroState" title="Permanent link">&para;</a></h3>
+<p>Agro now (agro.state).</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>obj</code></td>
+<td><span class="aom-type">integer</span></td>
+<td></td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td><span class="aom-type">number</span></td>
+<td></td>
+</tr>
+<tr>
+<td><code>y</code></td>
+<td><span class="aom-type">number</span></td>
+<td></td>
+</tr>
+<tr>
+<td><code>z</code></td>
+<td><span class="aom-type">number</span></td>
+<td></td>
+</tr>
+<tr>
+<td><code>yaw</code></td>
+<td><span class="aom-type">number</span></td>
+<td>Degrees; 0 faces +z.</td>
+</tr>
+<tr>
+<td><code>speed</code></td>
+<td><span class="aom-type">number</span></td>
+<td>Her speed.</td>
+</tr>
+<tr>
+<td><code>riding</code></td>
+<td><span class="aom-type">boolean</span></td>
+<td>The player rides her.</td>
+</tr>
+<tr>
+<td><code>called</code></td>
+<td><span class="aom-type">boolean</span></td>
+<td>The player's whistle is under way (the flag his call motion sets).</td>
+</tr>
+<tr>
+<td><code>stand_by</code></td>
+<td><span class="aom-type">boolean</span></td>
+<td></td>
+</tr>
+<tr>
+<td><code>life</code></td>
+<td><span class="aom-type">number</span></td>
+<td></td>
+</tr>
+<tr>
+<td><code>player_mode</code></td>
+<td><span class="aom-type">string</span></td>
+<td>The player's control mode: "RIDING", "RIDING_STAND", "HORSE_CALL", "DEFAULT" and so on.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="aom-MountSpec">aom.MountSpec<a class="headerlink" href="#aom-MountSpec" title="Permanent link">&para;</a></h3>
+<p>Another character as the mount in Agro's place (agro.mount): a game character (object, stage, motion_stage) or a mod's own model (group, object).</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>object</code></td>
+<td><span class="aom-type">string</span></td>
+<td>The character's GameObject name, such as "LEO" (Celosia) or an import's object ("BOXMOUNT_P").</td>
+</tr>
+<tr>
+<td><code>stage</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">integer</span></td>
+<td>The stage that holds the character (Celosia: 278). Not with group.</td>
+</tr>
+<tr>
+<td><code>motion_stage</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">integer</span></td>
+<td>The stage that holds its motions (Celosia: 260); loaded first. Not with group.</td>
+</tr>
+<tr>
+<td><code>group</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">string</span></td>
+<td>A mod's asset group holding the model and its motions (mod.json "groups"; "mod/name" for another mod's): an imported model (tools/import_gltf.py) whose motions keep their root travel (the map's "root_motion"), since the game moves the mount by it.</td>
+</tr>
+<tr>
+<td><code>control</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">string</span></td>
+<td>"colossus": the mount moves as the character moves in its own fight, on its own motions only: the next motion, the pose it is taken at and the blend into it are the rows of its own motion orient table (orient), the pad asking for the keys its fight's AI sends (keys); its travel and its turns are its motions' own. Agro stands under it while ridden; nobody riding, her whistle answer and her walk to the player ask for its walk, run and turns. "motions" (the default): each horse motion plays the character's motion from map or gaits, and the controller runs on those.</td>
+</tr>
+<tr>
+<td><code>orient</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">string</span></td>
+<td>control = "colossus": the character's motion orient sheets (SH_MotionOrient&lt;name&gt;), comma between, such as "CERBERUS,CERBERUS_ALWAYS" (Cenobia).</td>
+</tr>
+<tr>
+<td><code>idle</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">string</span></td>
+<td>control = "colossus": the motion it starts in and stands in.</td>
+</tr>
+<tr>
+<td><code>walk</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">string</span></td>
+<td>control = "colossus": the motion that stands for its walk (its speed and stride).</td>
+</tr>
+<tr>
+<td><code>run</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">string</span></td>
+<td>control = "colossus": the motion that stands for its run.</td>
+</tr>
+<tr>
+<td><code>back</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">string</span></td>
+<td>control = "colossus": its backing-up motion, if it has one.</td>
+</tr>
+<tr>
+<td><code>keys</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">table&lt;string, string&gt;</span></td>
+<td>control = "colossus": the keys of its orient table the pad asks for, by what they do: go (walk on), faster (the walk's step into the run), run (into the run at once), slower (one speed down at the step's end), stop (stop at once), turn_l, turn_r (turning while moving), spot_l, spot_r (turning on the spot), back (backing up), hit (the charge meeting a wall). Each is "#n", row n of the game's orient keys, or an exported key's name; go and stop are needed.</td>
+</tr>
+<tr>
+<td><code>speeds</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">table&lt;string, number&gt;</span></td>
+<td>control = "colossus": motion = its play speed (the motion speed its fight plays it at); a motion left out plays at 1.</td>
+</tr>
+<tr>
+<td><code>charge</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">table</span></td>
+<td>control = "colossus": the charge, {button, motion, speed, time, nodes, radius}: the pad button that starts it (default "l3", which nothing of the rider's or Agro's answers while riding; l2, r2, l1, r1, triangle, circle, cross, square, select, l3, r3, start, up, right, down, left), the motion it charges in (its run), its play speed and length in seconds, then the stop key; the nodes (names) the blow that breaks ruins (CERBERUS_BREAKS_STRUCTURE's kind, as in Cenobia's fight) is sent from while it runs, and their reach in model units.</td>
+</tr>
+<tr>
+<td><code>map</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">table&lt;string, string&gt;</span></td>
+<td>Horse motion = the character's motion, by animation name: "uma_walk" = "walk_1" names horse_A_uma_walk and the character's own &lt;model&gt;_A_walk_1 (or a whole file name, or an imported motion's name). Wins over gaits.</td>
+</tr>
+<tr>
+<td><code>gaits</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">table&lt;string, string&gt;</span></td>
+<td>Gait = the character's motion, each naming every horse motion of that gait: idle, walk, canter, gallop, stop (left out: idle's), turn_l, turn_r, back (left out: walk's), jump, fall.</td>
+</tr>
+<tr>
+<td><code>hold</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">string</span></td>
+<td>The character's motion every unmapped horse motion plays. Default "stand".</td>
+</tr>
+<tr>
+<td><code>hold_additive</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">string</span></td>
+<td>The character's additive motion every unmapped horse additive layer (add_, adds_) plays. Default "add_insight_dummy", else "add_common_reaction" (an import's additive slot, its rest pose).</td>
+</tr>
+<tr>
+<td><code>seat</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">string</span></td>
+<td>The skeleton node the rider sits on. Default "Bone_KOSI" (the body root, mid-back on the horse rig). An import's node is the target node its seat joint was mapped to.</td>
+</tr>
+<tr>
+<td><code>seat_offset</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">number[]</span></td>
+<td>{x, y, z} from that node: x to the side, y up, z forward in the mount's root frame, in the character's model units (scaled with the mount).</td>
+</tr>
+<tr>
+<td><code>scale</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">number</span></td>
+<td>The mount's size. Left out: the horse's root height divided by the character's, so its back sits where Agro's does and her ground and mounting reach hold (Celosia and Cenobia: about 0.72). At their own size they cannot be mounted.</td>
+</tr>
+<tr>
+<td><code>speed</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">number</span></td>
+<td>The mount's travel: a scale on its motions' own travel where the game moves the horse by it (her root dynamics), 1 = as the motions go. Over 0.05, at most 10. The gaits' play speed, the turns and the jumps' heights stay the motions'. With control = "colossus" it scales its motions' play speed, so the feet stay planted.</td>
+</tr>
+<tr>
+<td><code>bridle</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">boolean</span></td>
+<td>Agro's bridle and reins on the mount. Left out: on only when the mount's skeleton carries the horse's nodes, by number and name (the bridle is drawn on them); Celosia and an import from Dormin's form do not. On a mount of another skeleton the reins are anchored to its nodes of the same names (Agro's head) and the bit, a rigid piece drawn by node number, is hidden. Agro always has hers back after agro.unmount.</td>
+</tr>
+<tr>
+<td><code>bridle_fit</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">number[]</span></td>
+<td>{x, y, z}: where the reins meet the mount's head, in its head node's frame and model units (the right rein; the left mirrors x). From there each rein lies on the mount's own model, over its head and neck, to the rider's hands, its pieces as long as their span. Celosia: {0.28, -0.41, -0.65}, the corners of her mouth.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="aom-MountState">aom.MountState<a class="headerlink" href="#aom-MountState" title="Permanent link">&para;</a></h3>
+<p>The mount (agro.mount_state).</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>state</code></td>
+<td><span class="aom-type">string</span></td>
+<td>"off", "loading", "ready" or "failed".</td>
+</tr>
+<tr>
+<td><code>object</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">string</span></td>
+<td>The character, while loading or ready.</td>
+</tr>
+<tr>
+<td><code>reason</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">string</span></td>
+<td>Why it failed.</td>
+</tr>
+<tr>
+<td><code>obj</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">integer</span></td>
+<td>The mount's object.</td>
+</tr>
+<tr>
+<td><code>mapped</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">integer</span></td>
+<td>Horse animations that play a mapped motion.</td>
+</tr>
+<tr>
+<td><code>held</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">integer</span></td>
+<td>Horse animations that play the hold.</td>
+</tr>
+<tr>
+<td><code>horse_motions</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">integer</span></td>
+<td>Horse animations in all.</td>
+</tr>
+<tr>
+<td><code>motions</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">integer</span></td>
+<td>The character's loaded motions.</td>
+</tr>
+<tr>
+<td><code>seat_node</code> <span class="aom-tag aom-tag--optional" tabindex="0" data-tip="May be left out or nil.">Optional</span></td>
+<td><span class="aom-type">integer</span></td>
+<td>The seat node's index, -1 when the skeleton has none of that name.</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="terrain.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: Terrain">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Terrain
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="water.html" class="md-footer__link md-footer__link--next" aria-label="Next: Water">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Water
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  <div class="aom-legend">
+    <span class="aom-legend__item"><kbd>P</kbd>Previous</span>
+    <span class="aom-legend__item"><kbd>S</kbd>Search</span>
+    <span class="aom-legend__item"><kbd>N</kbd>Next</span>
+  </div>
+  <div class="aom-links">
+    
+    <a class="aom-icon" href="https://awakeningofmono.org/" aria-label="Awakening of Mono website" data-tip="Awakening of Mono website">
+  <svg class="aom-stroke" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9s1.2-6.4 3.7-9z"/></svg>
+</a>
+
+  <a class="aom-icon" href="https://github.com/awakening-of-mono/awakening-of-mono" aria-label="GitHub" data-tip="GitHub">
+    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+  </a>
+
+<a class="aom-icon" href="https://discord.gg/cxHx6m6aqU" aria-label="Discord" data-tip="Discord">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.028C.533 9.046-.32 13.58.099 18.058a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.042-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+</a>
+
+  <a class="aom-icon" href="https://www.reddit.com/r/awakeningofmono" aria-label="Reddit" data-tip="Reddit">
+
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0C5.373 0 0 5.373 0 12c0 3.314 1.343 6.314 3.515 8.485l-2.286 2.286C.775 23.225 1.097 24 1.738 24H12c6.627 0 12-5.373 12-12S18.627 0 12 0Zm4.388 3.199c1.104 0 1.999.895 1.999 1.999 0 1.105-.895 2-1.999 2-.946 0-1.739-.657-1.947-1.539v.002c-1.147.162-2.032 1.15-2.032 2.341v.007c1.776.067 3.4.567 4.686 1.363.473-.363 1.064-.58 1.707-.58 1.547 0 2.802 1.254 2.802 2.802 0 1.117-.655 2.081-1.601 2.531-.088 3.256-3.637 5.876-7.997 5.876-4.361 0-7.905-2.617-7.998-5.87-.954-.447-1.614-1.415-1.614-2.538 0-1.548 1.255-2.802 2.803-2.802.645 0 1.239.218 1.712.585 1.275-.79 2.881-1.291 4.64-1.365v-.01c0-1.663 1.263-3.034 2.88-3.207.188-.911.993-1.595 1.959-1.595Zm-8.085 8.376c-.784 0-1.459.78-1.506 1.797-.047 1.016.64 1.429 1.426 1.429.786 0 1.371-.369 1.418-1.385.047-1.017-.553-1.841-1.338-1.841Zm7.406 0c-.786 0-1.385.824-1.338 1.841.047 1.017.634 1.385 1.418 1.385.785 0 1.473-.413 1.426-1.429-.046-1.017-.721-1.797-1.506-1.797Zm-3.703 4.013c-.974 0-1.907.048-2.77.135-.147.015-.241.168-.183.305.483 1.154 1.622 1.964 2.953 1.964 1.33 0 2.47-.81 2.953-1.964.057-.137-.037-.29-.184-.305-.863-.087-1.795-.135-2.769-.135Z"/></svg>
+</a>
+<a class="aom-icon" href="https://gamebanana.com/games/26776" aria-label="GameBanana" data-tip="GameBanana: mods">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M18.25 0.50C18.36 0.84 18.73 1.91 18.88 2.54C19.02 3.16 19.00 3.89 19.15 4.24C19.29 4.59 19.48 4.33 19.75 4.63C20.01 4.93 20.44 5.37 20.76 6.02C21.08 6.68 21.50 7.54 21.69 8.57C21.88 9.59 22.05 10.88 21.89 12.17C21.73 13.46 21.38 14.99 20.73 16.32C20.07 17.64 19.08 19.05 17.96 20.10C16.84 21.15 15.36 22.06 14.00 22.62C12.64 23.19 11.09 23.43 9.79 23.50C8.49 23.57 7.21 23.29 6.21 23.02C5.20 22.75 4.37 22.25 3.75 21.87C3.12 21.48 2.72 21.01 2.45 20.70C2.18 20.40 2.17 20.16 2.11 20.05L2.79 17.31C2.87 17.24 3.00 17.05 3.27 16.85C3.54 16.64 3.96 16.38 4.39 16.08C4.82 15.78 5.35 15.42 5.82 15.04C6.30 14.66 6.81 14.22 7.26 13.80C7.71 13.38 8.13 12.92 8.54 12.51C8.95 12.10 9.31 11.71 9.72 11.33C10.12 10.95 10.54 10.61 10.97 10.22C11.40 9.84 11.87 9.45 12.31 9.02C12.75 8.59 13.20 8.12 13.59 7.67C13.98 7.22 14.34 6.72 14.64 6.32C14.95 5.92 15.21 5.52 15.42 5.27C15.62 5.03 15.87 5.11 15.88 4.84C15.88 4.56 15.62 4.05 15.43 3.62C15.23 3.19 14.81 2.47 14.69 2.24ZM17.37 6.76C17.44 6.89 17.69 7.15 17.79 7.55C17.88 7.96 18.07 8.52 17.95 9.21C17.84 9.89 17.47 10.88 17.12 11.67C16.77 12.45 16.33 13.21 15.84 13.91C15.35 14.60 14.78 15.26 14.16 15.85C13.55 16.45 12.87 16.99 12.15 17.45C11.43 17.91 10.65 18.32 9.86 18.64C9.06 18.96 8.06 19.28 7.37 19.37C6.68 19.45 6.13 19.25 5.73 19.14C5.32 19.02 5.08 18.77 4.95 18.69L4.95 18.69C5.07 18.61 5.35 18.37 5.70 18.18C6.06 17.98 6.50 17.75 7.09 17.53C7.67 17.32 8.53 17.17 9.21 16.90C9.89 16.62 10.55 16.27 11.16 15.88C11.77 15.48 12.35 15.02 12.88 14.52C13.40 14.01 13.89 13.45 14.31 12.85C14.73 12.26 15.11 11.61 15.41 10.95C15.71 10.28 15.90 9.43 16.13 8.85C16.37 8.28 16.62 7.84 16.83 7.49C17.04 7.14 17.28 6.88 17.37 6.76Z"/></svg>
+</a>
+  </div>
+  <p class="aom-made">Awakening of Mono is a fan project created by <a href="https://www.cylfox.com">Cylfox</a>.</p>
+  <p><b>Reverse Engineering &amp; Port</b><br>Cylfox</p>
+  <p><b>Special Thanks</b><br>Bluepoint Games, Nomad Colossus, Fantaskink, Lenbok, joetsoi, Matheus Garbelini and the Team Ico Wiki contributors</p>
+  <p>Awakening of Mono is not made or endorsed by Sony Interactive Entertainment, and the game's pictures, sounds and models come only from your own disc. Shadow of the Colossus and PlayStation belong to their owners.</p>
+  <p>Code under GPL-3.0. Text in Libertinus Sans, <a href="../../assets/fonts/OFL.txt">SIL Open Font License 1.1</a>; the logo is set in Caslon Antique.</p>
+  <p>Built with MkDocs and Material for MkDocs.</p>
+  <div class="aom-footer-docs">
+    
+  <div class="aom-versions">
+    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.1.0-rc.3</b></span>
+    <span class="aom-version" tabindex="0" data-tip="The mod API version the game provides; a mod's api in mod.json may not be higher.">Mod API <b>2</b></span>
+  </div>
+
+  </div>
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "navigation.footer", "search.highlight", "content.code.copy", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../assets/javascripts/filter.js"></script>
+      
+        <script src="../../assets/javascripts/top.js"></script>
+      
+        <script src="../../assets/javascripts/tips.js"></script>
+      
+        <script src="../../assets/javascripts/code.js"></script>
+      
+        <script src="../../assets/javascripts/zoom.js"></script>
+      
+        <script src="../../assets/javascripts/progress.js"></script>
+      
+    
+  </body>
+</html>
