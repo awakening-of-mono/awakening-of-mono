@@ -1,4 +1,4 @@
-"""Posts one approved announcement (release_text.py draft) to one place, at most once. Standard library only.
+"""Posts one announcement (release_text.py draft) to one place, at most once. Standard library only.
 
     python announce.py discord|reddit FILE [--dry-run]
 
@@ -94,6 +94,8 @@ def post_discord(draft, dry):
     url = secret_url('DISCORD_WEBHOOK_URL', lambda h, p: h == 'discord.com' and p.startswith('/api/webhooks/'))
     # No mention: the changelog must not be able to call everyone.
     body = {'content': draft['discord']['content'], 'allowed_mentions': {'parse': []}}
+    if not body['content'].strip():
+        raise NotSent('the text is empty')
     if len(body['content']) > 2000:
         raise NotSent('the text is over 2000 characters')
     if dry:
@@ -105,6 +107,10 @@ def post_discord(draft, dry):
 def post_reddit(draft, dry):
     url = secret_url('REDDIT_ENDPOINT_URL', lambda h, p: h.endswith('-external.devvit.net') and p.startswith('/external/'))
     body = {'id': draft['tag'], 'title': draft['reddit']['title'], 'body': draft['reddit']['body']}
+    if not body['title'].strip() or not body['body'].strip():
+        raise NotSent('the text is empty')
+    if len(body['title']) > 300 or len(body['body']) > 40000:
+        raise NotSent('the title is over 300 characters or the text over 40000')
     if dry:
         return body, None
     answer = send(url, body, {'Authorization': 'bearer ' + os.environ.get('REDDIT_ENDPOINT_TOKEN', '')})

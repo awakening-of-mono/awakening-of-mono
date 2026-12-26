@@ -5,10 +5,11 @@
     python release_text.py draft --tag v1.2.3 --out FILE  the announcement (JSON) for announce.py; --summary FILE shows it
 
 Run in a checkout with full history. The text comes from the tag's section of CHANGELOG.md. A release needs its own
-section with a date; a pre-release (v1.2.3-rc.1) may use "Unreleased". `check` writes version, prerelease and previous to
-$GITHUB_OUTPUT when it is set.
+section with a date; a pre-release (v1.2.3-rc.1) may use "Unreleased", and its announcement lists only what was added
+since the pre-release before it. `check` writes version, prerelease and previous to $GITHUB_OUTPUT when it is set.
 """
 import argparse
+import difflib
 import json
 import os
 import re
@@ -24,7 +25,14 @@ PART = r'(?:%s|[0-9]*[A-Za-z-][0-9A-Za-z-]*)' % NUMBER
 TAG = re.compile(r'v{0}\.{0}\.{0}(-{1}(?:\.{1})*)?'.format(NUMBER, PART))
 DISCORD_LIMIT = 2000
 REDDIT_TITLE_LIMIT = 300
+REDDIT_LIMIT = 40000
 NEEDS = 'You need your own copy of the European PlayStation 2 disc (SCES-53326). The game is not included.'
+# 1.1.0-rc.1 is the first version with the updater. The option names are those of options_ui_strings.h.
+TESTING = ('This is a test version, so it may have problems. Please report them here: %s\n\n'
+           'How to get it:\n\n'
+           '- If you have 1.1.0-rc.1 or later: open Options from the title menu, turn on **Pre-release Versions** on the '
+           'General tab and choose **Check Now**.\n'
+           '- If you have an older version, or none: download it from the release page.')
 
 
 class Refused(Exception):
@@ -59,9 +67,13 @@ def section(text, version, prerelease):
     rest, body = found[name]
     if not prerelease and not re.fullmatch(r'- \d{4}-\d\d-\d\d', rest):
         raise Refused('the section of %s needs its date: "## [%s] - YYYY-MM-DD"' % (version, version))
-    if not body:
+    if not any(not e.startswith('#') for e in entries(without_comments(body))):
         raise Refused('the section "%s" of %s is empty' % (name, CHANGELOG))
     return body
+
+
+def without_comments(body):
+    return re.sub(r'(?s)<!--.*?(?:-->|$)', '', body).strip()
 
 
 def absolute_links(body, tag):
@@ -71,6 +83,50 @@ def absolute_links(body, tag):
 def previous_release(tag):
     """The newest full release before the tag; a pre-release is never the one compared with."""
     return git('describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*', '--exclude', '*-*', tag + '^')
+
+
+def previous_prerelease(tag):
+    """The newest pre-release of the same version before the tag."""
+    return git('describe', '--tags', '--abbrev=0', '--match', tag.split('-')[0] + '-*', tag + '^')
+
+
+def entries(body):
+    """The section's lines, each with the indented lines that belong to it."""
+    return re.findall(r'(?m)^\S.*(?:\n[ \t]+\S.*)*', body)
+
+
+def added(body, before):
+    """The entries of body that before does not have, under their headings; '' when there are none."""
+    old, new = entries(before), entries(body)
+    # Only an entry that is gone can have been reworded, so two similar entries side by side both count.
+    gone = [e for e in old if e not in new]
+    out, headings = [], []
+    for e in new:
+        level = len(e) - len(e.lstrip('#'))
+        if level:
+            headings = [h for h in headings if h[0] < level] + [(level, e)]
+        elif e not in old and not any(difflib.SequenceMatcher(None, g, e, False).ratio() >= 0.8 for g in gone):
+            for _, h in headings:
+                out += ['', h, '']
+            headings = []
+            out.append(e)
+    return re.sub(r'\n{3,}', '\n\n', '\n'.join(out)).strip()
+
+
+def prerelease_changes(tag):
+    """What a pre-release's announcement lists: the news since the last one, or the whole section if there is none."""
+    version, _ = parse_tag(tag)
+    with open(CHANGELOG, encoding='utf-8') as f:
+        body = without_comments(section(f.read(), version, True))
+    earlier = previous_prerelease(tag)
+    if earlier:
+        try:
+            news = added(body, section(git('show', '%s:%s' % (earlier, CHANGELOG)) or '', earlier[1:], True))
+        except Refused:  # the earlier one has no text to compare with
+            news = ''
+        if news:
+            return 'New since %s:\n\n%s' % (earlier[1:], absolute_links(news, tag))
+    return 'Changes in %s so far:\n\n%s' % (version.split('-')[0], absolute_links(body, tag))
 
 
 def api_version(ref):
@@ -113,37 +169,56 @@ def notes(tag):
         'compare it with `SHA256SUMS.txt` or run `gh attestation verify <the file> --repo %s`.' % REPO, ''])
 
 
-def discord_text(tag, version, body, api):
+def size(text):
+    """Characters as Discord and the Reddit app count them at most: one outside the basic plane is two."""
+    return len(text.encode('utf-16-le')) // 2
+
+
+def shortened(body, room):
+    """The body in whole lines, at most room characters long."""
+    if size(body) <= room:
+        return body
+    more = '\n- ... and more in the full notes'
+    lines, used = [], size(more)
+    for line in body.split('\n'):
+        if used + size(line) + 1 > room:
+            break
+        lines.append(line)
+        used += size(line) + 1
+    # No code block left open, which would swallow the rest of the post.
+    while sum(line.lstrip().startswith('```') for line in lines) % 2:
+        lines.pop()
+    # No heading left with nothing under it.
+    while lines and (not lines[-1].strip() or re.fullmatch(r'\*\*.+\*\*|#+ .+', lines[-1])):
+        lines.pop()
+    return '\n'.join(lines) + more
+
+
+def discord_text(tag, version, body, api, news='is out', intro=''):
     # Plain bullets: a link would unfold into a preview, and a heading would be larger than the news itself.
-    body = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', body)
+    body = re.sub(r'!?\[([^\]]+)\]\([^)]+\)', r'\1', body)
     body = re.sub(r'(?m)^#+ (.+)$', r'**\1**', body)
     body = re.sub(r'\n{3,}', '\n\n', body)
-    head = '**Awakening of Mono %s is out**\n\n' % version
+    head = '**Awakening of Mono %s %s**\n\n%s' % (version, news, intro)
     tail = '\n\n%s\n%s\n\nDownload and full notes: %s' % (re.sub(r' \[.*', '', api), NEEDS, release_url(tag))
-    more = '\n- ... and more in the full notes'
-    room = DISCORD_LIMIT - len(head) - len(tail)
-    if len(body) > room:
-        lines, used = [], len(more)
-        for line in body.split('\n'):
-            if used + len(line) + 1 > room:
-                break
-            lines.append(line)
-            used += len(line) + 1
-        # No heading left with nothing under it.
-        while lines and (not lines[-1].strip() or re.fullmatch(r'\*\*.+\*\*', lines[-1])):
-            lines.pop()
-        body = '\n'.join(lines) + more
-    return head + body + tail
+    return head + shortened(body, DISCORD_LIMIT - size(head) - size(tail)) + tail
 
 
 def draft(tag):
     version, prerelease, body = load(tag)
+    news, intro, discord_intro = 'is out', '', ''
     if prerelease:
-        raise Refused('%s is a pre-release: pre-releases are not announced' % tag)
+        body = prerelease_changes(tag)
+        issues = 'https://github.com/%s/issues' % REPO
+        news, intro = 'is ready for testing', TESTING % issues + '\n\n---\n\n'
+        # In <>, so that Discord shows no preview of the page.
+        discord_intro = (TESTING % ('<%s>' % issues)).replace(':\n\n-', ':\n-') + '\n\n'
+    body = without_comments(body)
     api = api_line(tag, previous_release(tag))
-    reddit = '%s\n\n---\n\n%s\n\n%s\n\n[Download and release notes](%s)\n' % (body, api, NEEDS, release_url(tag))
-    return {'tag': tag, 'discord': {'content': discord_text(tag, version, body, api)},
-            'reddit': {'title': ('Awakening of Mono %s is out' % version)[:REDDIT_TITLE_LIMIT], 'body': reddit}}
+    tail = '\n\n---\n\n%s\n\n%s\n\n[Download and release notes](%s)\n' % (api, NEEDS, release_url(tag))
+    reddit = intro + shortened(body, REDDIT_LIMIT - size(intro) - size(tail)) + tail
+    return {'tag': tag, 'discord': {'content': discord_text(tag, version, body, api, news, discord_intro)},
+            'reddit': {'title': ('Awakening of Mono %s %s' % (version, news))[:REDDIT_TITLE_LIMIT], 'body': reddit}}
 
 
 def fenced(text):
@@ -155,9 +230,8 @@ def fenced(text):
 
 def summary(d):
     return '\n'.join([
-        '# Announcement of %s: waiting for your approval' % d['tag'], '',
-        'Nothing is posted yet. Read both texts, then approve the **announcements** environment on this run to post them.',
-        'To change a text, reject it and write the posts by hand.', '',
+        '# Announcement of %s: the next job posts it' % d['tag'], '',
+        'The job "Announce on Discord and Reddit" posts these two texts now, and says there if one could not be posted.', '',
         '## Discord, #announcements (%d of %d characters)' % (len(d['discord']['content']), DISCORD_LIMIT), '',
         fenced(d['discord']['content']), '', '## Reddit', '', 'Title: `%s`' % d['reddit']['title'], '',
         fenced(d['reddit']['body']), ''])
@@ -184,6 +258,7 @@ def main(argv):
                 raise Refused('no tag %s here' % o.tag)
             if git('merge-base', '--is-ancestor', commit, o.main) is None:
                 raise Refused('%s is not on %s' % (o.tag, o.main))
+            draft(o.tag)  # a text that cannot be announced stops the release before anything is public
             previous = previous_release(o.tag) or ''
             facts = 'version=%s\nprerelease=%s\nprevious=%s\n' % (version, str(prerelease).lower(), previous)
             print(facts + api_line(o.tag, previous))
