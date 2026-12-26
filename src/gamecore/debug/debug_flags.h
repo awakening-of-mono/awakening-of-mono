@@ -29,7 +29,7 @@ inline int DebugDispMotionTurnRequest(::manager::CharacterClass* charClass) {
 
     // Relocation at 0x40107264: sect=5 symBase=0x40208df0, truetarget=0x40208df0 (offset 0)
     // 0x40208df0 is the sect=5 data section base; gcGlobalVar starts 0x210 bytes after.
-    int stateFlag = *(int*)(static_cast<std::uintptr_t>(cell::gamecore::statusMode));
+    int stateFlag = *reinterpret_cast<int*>(static_cast<std::uintptr_t>(cell::gamecore::statusMode));
     if (!(validRequest && (stateFlag == 1 || stateFlag == 2))) {
         return 0;
     }

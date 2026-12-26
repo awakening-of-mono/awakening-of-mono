@@ -119,7 +119,8 @@ inline void updateCharacterAcceleration(uint8_t* nodeWork, uint8_t* curveRaw) {
     accelTime *= fade;
     curveWork->curveTime = accelTime;
 
-    float minVal = *(float*)(reinterpret_cast<std::uintptr_t>(&gcGlobal()->animeDelta)) * nodeWorkObj->stateTimeScale;
+    float minVal = *reinterpret_cast<float*>(reinterpret_cast<std::uintptr_t>(&gcGlobal()->animeDelta)) *
+                   nodeWorkObj->stateTimeScale;
     curveWork->elapsedTime = minVal;
     if (accelTime < minVal) {
         curveWork->curveTime = minVal;

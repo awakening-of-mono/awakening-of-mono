@@ -104,7 +104,7 @@ extern void SCRCharaDead(char* objData);
 extern void checkDeadMotionLoadByScriptDataSystem(std::uint32_t obj);
 extern void SCRExecBossPreProcess(uint32_t bossId);
 extern void SCRExecBossPostProcess(uint32_t bossId);
-extern void updateScriptDataSystem(uintptr_t work);
+extern void updateScriptDataSystem(uint64_t work);
 extern void updateAimIKWork(void* work, const float* aimPos);
 extern uint64_t chkBossTrigTurnOff(std::int32_t param);
 extern uint64_t nico_GetCharacterAttackedGPAttr(void* obj, uint64_t mask);

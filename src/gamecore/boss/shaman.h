@@ -37,7 +37,7 @@ inline void* getPointDataByAreaIdx(::gamecore::UserPathWork* obj, uint32_t idx, 
 inline uint32_t getLastPassagePointIdx(::gamecore::UserPathWork* pathWork);
 inline uint32_t getLastPassageAreaIdx(::gamecore::UserPathWork* pathWork);
 
-std::uint64_t getEditWorkInitData(std::uint32_t obj);  // MANAGER 0x402E2388 bridge
+std::uintptr_t getEditWorkInitData(std::uint32_t obj);  // MANAGER 0x402E2388 bridge
 void* GetSCRCharaAIWorkPtr(void* obj);
 void allResetLineAttr(intptr_t scrWork);
 void setEventLinePrio(uint64_t scrWork, int16_t lineId, int16_t priority);

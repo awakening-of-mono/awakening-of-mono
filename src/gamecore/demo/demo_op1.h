@@ -25,7 +25,7 @@ inline void demo_op1() {
     // 0x40165538 HI16 GameObject_DEMO_OP1_STARTER -> s6 = &sym; 0x40165560 `lw v0,0(s6)`;
     // 0x40165564 `lw s2,8(v0)` -> demoId = *( *(&OP1_STARTER) + 8 ): the OPDEMO1_STARTER object
     // loadObj cached in _GameObjectDEMO_OP1_STARTER+8 (the demo_common manager, not this object).
-    int demoId = *(int*)(static_cast<uintptr_t>(g_demoStarterOp1) + 8);
+    int demoId = *reinterpret_cast<int*>(static_cast<uintptr_t>(g_demoStarterOp1) + 8);
     uint64_t ctx =
         static_cast<uint64_t>(static_cast<uintptr_t>(static_cast<std::uint32_t>(::kernel::isysGetThisSubThread())));
     void* demoData = reinterpret_cast<void*>(static_cast<uintptr_t>(
@@ -55,8 +55,8 @@ inline void demo_op1() {
     float orientSpeed = 1.0f;
     {
         using ::kernel::ps2mem::ps2ptr;
-        const ::manager::ScriptLayoutClass* const starterLc = ::manager::GetScriptLayoutClass(
-            ps2ptr<uint8_t>(static_cast<uint32_t>(*(int*)(static_cast<uintptr_t>(g_demoStarterOp1) + 8))));
+        const ::manager::ScriptLayoutClass* const starterLc = ::manager::GetScriptLayoutClass(ps2ptr<uint8_t>(
+            static_cast<uint32_t>(*reinterpret_cast<int*>(static_cast<uintptr_t>(g_demoStarterOp1) + 8))));
         const uint32_t ref = static_cast<const uint32_t>(starterLc->paramRef);
         if (ref != 0) {
             const ::kernel::ps2mem::BackRef<void> tag = *ps2ptr<::kernel::ps2mem::BackRef<void>>(ref);
@@ -81,7 +81,7 @@ inline void demo_op1() {
                              // t0: 0x40165618 `addiu s3,s6,0` (s6 = &OP1_STARTER) / 0x40165648 `lw a2,0(s3)` /
                              // 0x40165658 `lw t0,8(a2)` -> *( *(&OP1_STARTER) + 8 ), i.e. the SAME word as demoId --
                              // NOT *(demoDescr+8) (demoDescr stands in for the OPDEMO1_CAMERA import feeding a1).
-                             *(int32_t*)(static_cast<uintptr_t>(g_demoStarterOp1) + 8)));
+                             *reinterpret_cast<int32_t*>(static_cast<uintptr_t>(g_demoStarterOp1) + 8)));
     *taskData = static_cast<uint32_t>(orient);  // 0x40165668 sw v0,0(s4)
 
     if (AOM_DBG_ON(DiagDemoop1))
@@ -342,12 +342,13 @@ inline void demo_op1() {
         AOM_DBG_ERR("[demo-op1-trace] -> demoManStart\n");
     // 0x40165838 `lw v0,0(s3)` (s3 == s6 = &GameObject_DEMO_OP1_STARTER) then 0x40165840
     // `lw a0,8(v0)`: the starter's +8 is reloaded here, not taken from s2.
-    demoManStart(static_cast<uint64_t>(static_cast<uint32_t>(*(int*)(static_cast<uintptr_t>(g_demoStarterOp1) + 8))),
+    demoManStart(static_cast<uint64_t>(
+                     static_cast<uint32_t>(*reinterpret_cast<int*>(static_cast<uintptr_t>(g_demoStarterOp1) + 8))),
                  *taskData);
     if (AOM_DBG_ON(DiagDemoop1))
         AOM_DBG_ERR("[demo-op1-trace] demoManStart done -> demoManChkStart wait\n");
-    while (demoManChkStart(static_cast<uint64_t>(
-               static_cast<uint32_t>(*(int*)(static_cast<uintptr_t>(g_demoStarterOp1) + 8)))) != 0) {  // 0x4016585C/64
+    while (demoManChkStart(static_cast<uint64_t>(static_cast<uint32_t>(
+               *reinterpret_cast<int*>(static_cast<uintptr_t>(g_demoStarterOp1) + 8)))) != 0) {        // 0x4016585C/64
         ::gamecore::scrRun();                                                                          // 0x40165850
     }
     if (AOM_DBG_ON(DiagDemoop1))
@@ -380,10 +381,10 @@ inline void demo_op1() {
         opflowSetDemoFrame(
             ::kernel::ps2mem::ps2ptr<DemoCameraOrientWork>(static_cast<uint32_t>(*taskData))->clock);  // 0x401658A8/AC
         if (demoscrCheckDemoCutSkip() &&                                                               // 0x401658B4/BC
-            demoManChkLoadFinish(static_cast<uint32_t>(*(int*)(static_cast<uintptr_t>(g_demoStarterOp1) + 8))) !=
-                0) {  // 0x401658C4/CC
-            demoManSkip(::kernel::ps2mem::ps2ptr<void>(
-                            static_cast<uint32_t>(*(int*)(static_cast<uintptr_t>(g_demoStarterOp1) + 8))),
+            demoManChkLoadFinish(static_cast<uint32_t>(
+                *reinterpret_cast<int*>(static_cast<uintptr_t>(g_demoStarterOp1) + 8))) != 0) {  // 0x401658C4/CC
+            demoManSkip(::kernel::ps2mem::ps2ptr<void>(static_cast<uint32_t>(
+                            *reinterpret_cast<int*>(static_cast<uintptr_t>(g_demoStarterOp1) + 8))),
                         ::kernel::ps2mem::ps2ptr<void>(static_cast<uint32_t>(*taskData)));
         }
         ::gamecore::scrRun();  // 0x401658E4

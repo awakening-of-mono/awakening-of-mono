@@ -10,7 +10,7 @@ inline void SetClothSingleFixedChainLeafFixNodeOffset(uint8_t* clothChain, int32
 namespace gamecore {
 
 // gamecore's (uint32 id) -> uint64 spelling of MANAGER getEditWorkInitData (0x402E2388).
-std::uint64_t getEditWorkInitData(std::uint32_t obj) {
+std::uintptr_t getEditWorkInitData(std::uint32_t obj) {
     std::uint8_t* base = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(obj));
     std::uint8_t* res = ::manager::getEditWorkInitData(base);
     return static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(res));
