@@ -1004,16 +1004,13 @@ public:
         return gsAlphaTestPass(m_surfaces[i].gsTest, k, u, writes);
     }
     // Whether submitSurface(i, ..., state, k, writes) for the alpha-test passes alphaTestPass gives can write Z: not
-    // when the surface's ALPHA is 0x48 or 0x42 under a blend, nor through a pass gsTestState leaves without WRITE_Z.
+    // through a pass gsTestState leaves without WRITE_Z. ALPHA has no say: the GS writes Z whatever the blend.
     bool surfaceWritesZ(size_t i, uint64_t state) const {
         if ((state & BGFX_STATE_WRITE_Z) == 0)
             return false;
         if (i >= m_surfaces.size())
             return true;
         const RenderSurface& rs = m_surfaces[i];
-        const uint8_t eq = static_cast<uint8_t>(rs.gsAlpha & 0xFF);
-        if (rs.gsAlpha != 0 && (state & BGFX_STATE_BLEND_MASK) != 0 && (eq == 0x48 || eq == 0x42))
-            return false;
         for (int k = 0; k < 2; ++k) {
             float u[4];
             uint64_t writes = 0, st = state;
@@ -1166,11 +1163,11 @@ public:
             if (rs.gsAlpha != 0 && (state & BGFX_STATE_BLEND_MASK) != 0) {
                 const uint8_t eq = static_cast<uint8_t>(rs.gsAlpha & 0xFF);
                 if (eq == 0x48) {
-                    st = (state & ~(BGFX_STATE_BLEND_MASK | BGFX_STATE_BLEND_EQUATION_MASK | BGFX_STATE_WRITE_Z)) |
+                    st = (state & ~(BGFX_STATE_BLEND_MASK | BGFX_STATE_BLEND_EQUATION_MASK)) |
                          BGFX_STATE_BLEND_FUNC_SEPARATE(BGFX_STATE_BLEND_SRC_ALPHA, BGFX_STATE_BLEND_ONE,
                                                         BGFX_STATE_BLEND_ONE, BGFX_STATE_BLEND_ZERO);
                 } else if (eq == 0x42) {
-                    st = (state & ~(BGFX_STATE_BLEND_MASK | BGFX_STATE_BLEND_EQUATION_MASK | BGFX_STATE_WRITE_Z)) |
+                    st = (state & ~(BGFX_STATE_BLEND_MASK | BGFX_STATE_BLEND_EQUATION_MASK)) |
                          BGFX_STATE_BLEND_FUNC_SEPARATE(BGFX_STATE_BLEND_SRC_ALPHA, BGFX_STATE_BLEND_ONE,
                                                         BGFX_STATE_BLEND_ONE, BGFX_STATE_BLEND_ZERO) |
                          BGFX_STATE_BLEND_EQUATION_SEPARATE(BGFX_STATE_BLEND_EQUATION_REVSUB,
