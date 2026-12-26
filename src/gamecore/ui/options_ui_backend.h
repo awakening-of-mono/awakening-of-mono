@@ -32,6 +32,7 @@
 #include "../stage/terrain_settings_backend.h"
 #include "menu_fade_backend.h"
 #include "options_ui_strings.h"
+#include "subtitle_font_ui_backend.h"
 #include "texture_pack_ui_backend.h"
 #include "touch_layout_editor_backend.h"
 
@@ -582,10 +583,21 @@ inline int subtitleFontIndex() {
     const auto it = std::find(e->values.begin(), e->values.end(), ::manager::textSubtitleFontChoice());
     return it == e->values.end() ? 0 : static_cast<int>(it - e->values.begin());
 }
+inline void saveSubtitleFont(const std::string& value) {
+    save("subtitle_font", value);
+}
 inline void setSubtitleFontIndex(int i) {
     const Entry* e = findEntry("title_subtitle_font");
     if (e && i >= 0 && static_cast<std::size_t>(i) < e->values.size())
-        save("subtitle_font", e->values[static_cast<std::size_t>(i)]);
+        saveSubtitleFont(e->values[static_cast<std::size_t>(i)]);
+}
+// The name the list shows a player's font file by; the file's own when it is not listed.
+inline std::string subtitleFontLabel(const std::string& file) {
+    const Entry* e = findEntry("title_subtitle_font");
+    if (!e)
+        return file;
+    const auto it = std::find(e->values.begin(), e->values.end(), file);
+    return it == e->values.end() ? file : e->labels[static_cast<std::size_t>(it - e->values.begin())];
 }
 
 inline const char* const kTextureUpscaleValues[8] = {"",      "xbrz2", "xbrz3",    "xbrz4",
@@ -1767,9 +1779,7 @@ public:
         const float dt = tick();
         const mui::MenuInput in = input_.poll();
         animate(dt);
-        hoverEdge_ = in.mouseValid && !popup_.isOpen() && !texturePacks_.active() && !capturing_
-                         ? edgeAt(in.mouseX, in.mouseY)
-                         : 0;
+        hoverEdge_ = in.mouseValid && !popup_.isOpen() && !busyFlow() && !capturing_ ? edgeAt(in.mouseX, in.mouseY) : 0;
         int result = 0;
         const bool reportPressed = reportButtonPressed();
         const bool removePressed = removeButtonPressed();
@@ -1781,8 +1791,8 @@ public:
             updateOptionsInput(in);
         else if (popup_.isOpen())
             popup_.update(in);
-        else if (texturePacks_.active())
-            texturePacks_.update(in);
+        else if (FileChoiceFlow* busy = busyFlow())
+            busy->update(in);
         else if (modsPageIsOpen())
             modsPageInput();
         else if (touchedit::state().open)
@@ -1791,8 +1801,8 @@ public:
             bindingsInput(in);
         else if (reportPressed && !entered_ && pendingTab_ < 0)
             problemReportOpen();
-        else if (removePressed && onTexturePack() && TexturePackFlow::canRemove())
-            texturePacks_.askRemove();
+        else if (FileChoiceFlow* f = removePressed ? enteredFlow() : nullptr; f && f->canRemove())
+            f->askRemove();
         else {
             publishItems();
             result = gridInput(in);
@@ -2033,7 +2043,7 @@ private:
         return pressed && problemReportOn();
     }
 
-    // Remove, on the entered Texture Pack: Square, or on the keyboard Delete (X where Delete goes back).
+    // Remove, on the entered Texture Pack or Subtitle Font: Square, or on the keyboard Delete (X where Delete goes back).
     static std::uint32_t removeKey() {
         return ::kernel::platform::menuBackKey() == SDL_SCANCODE_DELETE ? SDL_SCANCODE_X : SDL_SCANCODE_DELETE;
     }
@@ -2048,9 +2058,20 @@ private:
         removeHeld_ = held;
         return pressed;
     }
-    bool onTexturePack() const {
+    // The entered entry's Add from File and Remove; nullptr: it has none.
+    FileChoiceFlow* enteredFlow() {
         const Entry* e = selected();
-        return entered_ && pendingTab_ < 0 && e && std::strcmp(e->name, "title_texture_pack") == 0;
+        if (!entered_ || pendingTab_ >= 0 || !e)
+            return nullptr;
+        return std::strcmp(e->name, "title_texture_pack") == 0    ? static_cast<FileChoiceFlow*>(&texturePacks_)
+               : std::strcmp(e->name, "title_subtitle_font") == 0 ? &subtitleFonts_
+                                                                  : nullptr;
+    }
+    // The one with a popup up or work under way.
+    FileChoiceFlow* busyFlow() {
+        return texturePacks_.active()    ? static_cast<FileChoiceFlow*>(&texturePacks_)
+               : subtitleFonts_.active() ? &subtitleFonts_
+                                         : nullptr;
     }
 
     int gridInput(const mui::MenuInput& in) {
@@ -2106,8 +2127,8 @@ private:
             }
         }
         if (entered_ && e) {
-            if (in.restore && onTexturePack()) {
-                texturePacks_.add();
+            if (FileChoiceFlow* f = in.restore ? enteredFlow() : nullptr) {
+                f->add();
                 return 0;
             }
             if (in.left)
@@ -2160,13 +2181,14 @@ private:
             mui::playSound("SeList_cancel");
             return 1;
         case mui::LegendAction::Restore:
-            if (onTexturePack())
-                texturePacks_.add();
+            if (FileChoiceFlow* f = enteredFlow())
+                f->add();
             else
                 askRestore();
             return 0;
         case mui::LegendAction::Remove:
-            texturePacks_.askRemove();
+            if (FileChoiceFlow* f = enteredFlow(); f && f->canRemove())
+                f->askRemove();
             return 0;
         case mui::LegendAction::Tabs:
             changeTab(1);
@@ -2600,7 +2622,8 @@ private:
         mui::DrawCtx over = c;
         over.windowBacked = true;
         popup_.draw(over, valueInk_, mui::popupBottomAbove(kLegendY));
-        texturePacks_.draw(over, valueInk_, mui::popupBottomAbove(kLegendY));
+        if (FileChoiceFlow* busy = busyFlow())
+            busy->draw(over, valueInk_, mui::popupBottomAbove(kLegendY));
         if (capturing_)
             drawCapture(over);
     }
@@ -2844,9 +2867,10 @@ private:
     void drawLegendLine(const mui::DrawCtx& c) {
         const std::string confirm = tr("legend_confirm"), back = tr("legend_back");
         std::vector<mui::LegendItem> items;
-        if (capturing_ || (texturePacks_.active() && !texturePacks_.answerable())) {
+        const FileChoiceFlow* const busy = busyFlow();
+        if (capturing_ || (busy && !busy->answerable())) {
             items.clear();
-        } else if (popup_.isOpen() || texturePacks_.active()) {
+        } else if (popup_.isOpen() || busy) {
             items = {{mui::LegendAction::Confirm, confirm, {}}, {mui::LegendAction::Back, back, {}}};
         } else if (bindings_) {
             items = {{mui::LegendAction::Confirm, confirm, {}},
@@ -2860,9 +2884,9 @@ private:
                 change.tokens = {"KEY:" + std::to_string(SDL_SCANCODE_LEFT),
                                  "KEY:" + std::to_string(SDL_SCANCODE_RIGHT)};
             items = {change, {mui::LegendAction::Confirm, confirm, {}}};
-            if (onTexturePack()) {
+            if (const FileChoiceFlow* f = enteredFlow()) {
                 items.push_back({mui::LegendAction::Restore, tr("mods_legend_add"), {}});
-                if (TexturePackFlow::canRemove())
+                if (f->canRemove())
                     items.push_back({mui::LegendAction::Remove,
                                      tr("texpack_legend_remove"),
                                      {mui::padShown() ? "SQUARE" : mui::inputToken(removeKey())}});
@@ -2971,6 +2995,7 @@ private:
     mui::MenuInputReader input_;
     mui::YesNoPopup popup_;
     TexturePackFlow texturePacks_;
+    SubtitleFontFlow subtitleFonts_;
     std::vector<mui::LegendHit> legendHits_;
 };
 

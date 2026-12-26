@@ -120,6 +120,8 @@ constexpr const char* kTextCaptionFontLato = "Lato-Bold.ttf";
 // Where the player's fonts are looked for, in order: "fonts" in the data location, and in the Android app also in
 // its shared files folder.
 std::vector<std::string> textPlayerFontFolders();
+// Makes those folders at start, so the player finds where to put a font; one that cannot be made is left out.
+void textMakePlayerFontFolders();
 // A player's font: the .ttf, .otf or .ttc file subtitle_font saves (a name in textPlayerFontFolders(); the first
 // folder's wins) and the name to list it by.
 struct TextPlayerFont {
@@ -132,6 +134,10 @@ std::vector<TextPlayerFont> textPlayerFonts();
 // The subtitle_font value in force as a list entry: macondo, almendra, lato or a player font's file name; own gives
 // the file it takes (macondo when it takes none). A saved file name stays as saved when the file is gone.
 std::string textSubtitleFontChoice();
+// The bytes of a font file are a font the list would hold. Safe on any thread.
+bool textFontLoads(const std::vector<unsigned char>& data);
+// A file in textPlayerFontFolders() was put in, replaced or deleted: what was read of them is read again.
+void textPlayerFontsChanged();
 // Changes whenever the font kTextCaptionFont loads changes.
 std::uint32_t textCaptionFontGeneration();
 

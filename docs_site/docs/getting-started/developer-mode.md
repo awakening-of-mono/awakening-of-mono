@@ -1,6 +1,7 @@
 # Developer mode
 
-Developer mode turns on the tools for making mods. Set it in `aom_settings.ini` in the game's data location:
+Developer mode turns on the tools for making mods. Set it in `aom_settings.ini`, in the folder that
+holds `game_data`, normally the game's own (see [Where it is](../play/saves.md#where-it-is)):
 
 ```ini
 developer_mode = 1

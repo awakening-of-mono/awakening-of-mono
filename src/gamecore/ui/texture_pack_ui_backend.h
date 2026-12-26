@@ -2,9 +2,6 @@
 // The Options menu's Texture Pack entry: a pack added from a .zip and one removed (PC upgrade), as popups over the
 // menu. The work runs on threads of its own (manager/tex/texture_pack_install_backend.h); the menu only polls it.
 #include <SDL.h>
-#ifdef _WIN32
-#include "../../kernel/platform/sdl_syswm_backend.h"
-#endif
 
 #include <algorithm>
 #include <atomic>
@@ -17,74 +14,39 @@
 #include <utility>
 
 #include "../../kernel/platform/file_picker_backend.h"
-#include "../../kernel/platform/window_backend.h"
 #include "../../manager/sprite/menu_widgets_backend.h"
 #include "../../manager/tex/texture_enhance_backend.h"
+#include "file_choice_flow_backend.h"
 
 namespace gamecore {
 namespace optionsUi {
 
-namespace mui = ::manager::menuui;
 namespace tx = ::manager::texenh;
 namespace ti = ::manager::texinstall;
 
-inline std::string tr(const char* key);                                              // options_ui_backend.h
-inline std::string fill(std::string s, const char* name, const std::string& value);  // same
-inline void refreshTexturePacks();                                                   // same
+inline void refreshTexturePacks();  // options_ui_backend.h
 
-// name, cut with "..." where it is wider than `room` at `line`.
-inline std::string shortName(const std::string& name, float room, float line) {
-    if (mui::textWidth(name, line) <= room)
-        return name;
-    std::string s = name;
-    while (!s.empty() && mui::textWidth(s + "...", line) > room) {
-        std::size_t at = s.size() - 1;
-        while (at > 0 && (static_cast<unsigned char>(s[at]) & 0xC0) == 0x80)
-            --at;
-        s.erase(at);
-    }
-    return s.erase(s.find_last_not_of(' ') + 1) + "...";
-}
-
-class TexturePackFlow {
+class TexturePackFlow : public FileChoiceFlow {
 public:
-    ~TexturePackFlow() {
+    ~TexturePackFlow() override {
         if (job_)
             job_->cancel = true;
     }
 
-    bool active() const { return step_ != Step::Idle; }
-    // The buttons do something in the popup on screen, so its legend shows.
-    bool answerable() const {
+    bool active() const override { return step_ != Step::Idle; }
+    bool answerable() const override {
         return step_ == Step::Unpacking || step_ == Step::Asking || step_ == Step::Telling || addingShown();
     }
 
-    // The pack in force is one the game may remove.
-    static bool canRemove() { return ti::removable(tx::packsDir(), tx::packChoice()); }
+    bool canRemove() const override { return ti::removable(tx::packsDir(), tx::packChoice()); }
 
-    void add() {
+    void add() override {
         mui::playSound("SeList_decide");
-        pick_ = std::make_shared<Pick>();
         step_ = Step::Picking;
-        if (const std::string f = testFile(); !f.empty()) {
-            pick_->result = ::kernel::platform::openTexturePack(f);
-            pick_->done = true;
-            return;
-        }
-        void* owner = nullptr;
-#ifdef _WIN32
-        SDL_SysWMinfo wmi;
-        SDL_VERSION(&wmi.version);
-        if (SDL_Window* w = ::kernel::platform::HostWindowBackend::get().window; w && SDL_GetWindowWMInfo(w, &wmi))
-            owner = wmi.info.win.window;
-#endif
-        std::thread([pick = pick_, title = tr("texpack_pick_title"), owner] {
-            pick->result = ::kernel::platform::pickTexturePack(title.c_str(), owner);
-            pick->done = true;
-        }).detach();
+        pick_ = startPick("AOM_TEXTURE_PACK_ADD_FILE", "texpack_pick_title", ::kernel::platform::pickTexturePack);
     }
 
-    void askRemove() {
+    void askRemove() override {
         mui::playSound("SeList_decide");
         removal_ = std::make_shared<Removal>();
         removal_->name = tx::packChoice();
@@ -95,7 +57,7 @@ public:
         }).detach();
     }
 
-    void update(const mui::MenuInput& in) {
+    void update(const mui::MenuInput& in) override {
         switch (step_) {
         case Step::Picking:
             if (pick_->done)
@@ -134,7 +96,7 @@ public:
         }
     }
 
-    void draw(const mui::DrawCtx& c, std::uint32_t ink, float bottom) {
+    void draw(const mui::DrawCtx& c, std::uint32_t ink, float bottom) override {
         if (step_ == Step::Picking || (step_ == Step::Inspecting && !addingShown()))
             mui::drawPopup(tr("mods_picking"), {}, -1, ink, c, bottom);
         else if (step_ == Step::Inspecting || step_ == Step::Unpacking)
@@ -147,34 +109,12 @@ public:
 
 private:
     enum class Step { Idle, Picking, Inspecting, Asking, Unpacking, Telling, Measuring, Removing };
-    struct Pick {
-        ::kernel::platform::PickResult result;
-        std::atomic<bool> done{false};
-    };
     struct Removal {
         std::string name;
         std::uint64_t bytes = 0;
         bool ok = false;
         std::atomic<bool> done{false};
     };
-    static constexpr Uint32 kQuietMs = 300;  // an archive read this fast shows no "Adding" before the next popup
-    static constexpr float kNameW = 330.0f;
-
-    // AOM_TEXTURE_PACK_ADD_FILE (the environment, for tests): paths apart by ';', one for each Add instead of the
-    // picker.
-    static std::string testFile() {
-        static std::size_t s_at = 0;
-        const char* const env = std::getenv("AOM_TEXTURE_PACK_ADD_FILE");
-        const std::string all = env ? env : "";
-        if (s_at >= all.size())
-            return {};
-        const std::size_t end = std::min(all.find(';', s_at), all.size());
-        const std::string one = all.substr(s_at, end - s_at);
-        s_at = end + 1;
-        return one;
-    }
-
-    static std::string shown(const std::string& name) { return shortName(name, kNameW, mui::kPopupBodyLine); }
 
     // Decimal units, as a phone's or a store's sizes; a size asked for is rounded up.
     static std::string sizeText(std::uint64_t bytes, bool up) {
@@ -225,15 +165,9 @@ private:
         pick_.reset();
     }
 
-    // Confirm, Back or a click on Cancel. Once the thread is past the point of no return the pack is in, so the press
-    // does nothing.
+    // Once the thread is past the point of no return the pack is in, so the press does nothing.
     bool cancelled(const mui::MenuInput& in) {
-        bool press = in.confirm || in.back;
-        if (in.mousePressed && !laid_.rows.empty()) {
-            const mui::PopupLaid::Rect& r = laid_.rows[0];
-            press = press || (in.mouseX >= r.x0 && in.mouseX < r.x1 && in.mouseY >= r.y0 && in.mouseY < r.y1);
-        }
-        if (!press || job_->finished || job_->cancel.exchange(true))
+        if (!cancelPressed(in, laid_) || job_->finished || job_->cancel.exchange(true))
             return false;
         mui::playSound("SeList_cancel");
         std::fprintf(stderr, "[texpack-ui] cancelled at %d%%\n", job_->permille.load() / 10);

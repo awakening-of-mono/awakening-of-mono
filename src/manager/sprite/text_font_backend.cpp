@@ -39,6 +39,8 @@ struct Font {
 // on 162 outlined glyphs (U+00BF and U+00A1 among them), which then draw nothing; their box is recomputed
 // here from the outline.
 void repairGlyphBoxes(Font& f) {
+    if (f.info.cff.size != 0)  // an .otf's outlines have no such header
+        return;
     for (int g = 0; g < f.info.numGlyphs; ++g) {
         const int off = stbtt__GetGlyfOffset(&f.info, g);
         if (off < 0)
@@ -76,7 +78,14 @@ std::string lowered(std::string s) {
 
 std::vector<unsigned char> readFile(const std::string& path) {
     std::ifstream in(::kernel::platform::dataPathFromUtf8(path.c_str()), std::ios::binary);
-    return std::vector<unsigned char>(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+    std::vector<unsigned char> r;
+    if (in.seekg(0, std::ios::end) && in.tellg() > 0) {
+        r.resize(static_cast<std::size_t>(in.tellg()));
+        in.seekg(0);
+        in.read(reinterpret_cast<char*>(r.data()), static_cast<std::streamsize>(r.size()));
+        r.resize(static_cast<std::size_t>(in.gcount()));
+    }
+    return r;
 }
 
 void logCannotLoad(const std::string& path) {
@@ -85,20 +94,58 @@ void logCannotLoad(const std::string& path) {
         SDL_Log("[text-font] cannot load font %s", path.c_str());
 }
 
-// The first face of the font in data (a .ttc's first) into info; false when stb_truetype cannot read it or it has
-// no line height.
-bool initFont(const std::vector<unsigned char>& data, stbtt_fontinfo& info) {
-    const int off = data.empty() ? -1 : stbtt_GetFontOffsetForIndex(data.data(), 0);
-    if (off < 0 || !stbtt_InitFont(&info, data.data(), off))
+// The tables stb_truetype reads of the face at off lie inside data, which it does not check itself: a font cut short
+// would send it past the end.
+bool tablesInside(const std::vector<unsigned char>& data, std::size_t off) {
+    if (off + 12 > data.size())
         return false;
+    unsigned char* const d = const_cast<unsigned char*>(data.data());  // stb_truetype's readers take no const
+    const std::size_t n = ttUSHORT(d + off + 4);
+    if (off + 12 + n * 16 > data.size())
+        return false;
+    static const std::pair<const char*, std::uint64_t> kLeast[] = {{"cmap", 4}, {"head", 54}, {"hhea", 36}, {"maxp", 6},
+                                                                   {"hmtx", 4}, {"loca", 2},  {"glyf", 0},  {"CFF ", 4},
+                                                                   {"kern", 4}, {"GPOS", 10}, {"name", 6}};
+    for (std::size_t i = 0; i < n; ++i) {
+        unsigned char* const r = d + off + 12 + i * 16;
+        const std::uint64_t at = ttULONG(r + 8), size = ttULONG(r + 12);
+        for (const auto& [tag, least] : kLeast)
+            if (std::memcmp(r, tag, 4) == 0 && (size < least || at + size > data.size()))
+                return false;
+        if (std::memcmp(r, "name", 4) == 0 && 6 + 12 * static_cast<std::uint64_t>(ttUSHORT(d + at + 2)) > size)
+            return false;
+    }
+    return true;
+}
+
+// The first face of the font in data (a .ttc's first) into info; false when stb_truetype cannot read it, it is cut
+// short or it has no line height.
+bool initFont(const std::vector<unsigned char>& data, stbtt_fontinfo& info) {
+    const int off = data.size() < 16 ? -1 : stbtt_GetFontOffsetForIndex(data.data(), 0);
+    if (off < 0 || !tablesInside(data, static_cast<std::size_t>(off)) || !stbtt_InitFont(&info, data.data(), off))
+        return false;
+    if (info.cff.size == 0) {
+        const std::size_t entry = info.indexToLocFormat == 0 ? 2 : 4;
+        if (static_cast<std::size_t>(info.loca) + (static_cast<std::size_t>(info.numGlyphs) + 1) * entry > data.size())
+            return false;
+        for (int g = 0; g < info.numGlyphs; ++g)
+            if (const std::int64_t at = stbtt__GetGlyfOffset(&info, g);
+                at != -1 && (at < 0 || static_cast<std::size_t>(at) + 10 > data.size()))
+                return false;
+    }
     int a = 0, d = 0, g = 0;
     stbtt_GetFontVMetrics(&info, &a, &d, &g);
     return a - d > 0;
 }
 
-// The font in the file at path (UTF-8), read once; nullptr when it does not load.
+std::unordered_map<std::string, std::unique_ptr<Font>>& loadedFonts() {
+    static std::unordered_map<std::string, std::unique_ptr<Font>> s;
+    return s;
+}
+
+// The font in the file at path (UTF-8), read once (until textPlayerFontsChanged()); nullptr when it does not load.
 const Font* loadFontAt(const std::string& path) {
-    static std::unordered_map<std::string, std::unique_ptr<Font>> s_fonts;
+    auto& s_fonts = loadedFonts();
     const auto it = s_fonts.find(path);
     if (it != s_fonts.end())
         return it->second.get();
@@ -119,14 +166,16 @@ const Font* loadFontAt(const std::string& path) {
 }
 
 // The name table's family (ID 16, else 1) as Windows Unicode, UTF-16BE: ASCII letters only, others dropped.
-std::string familyName(const stbtt_fontinfo& info) {
+std::string familyName(const std::vector<unsigned char>& data, const stbtt_fontinfo& info) {
     for (const int nameId : {16, 1}) {
         int len = 0;
         const char* n = stbtt_GetFontNameString(&info, &len, STBTT_PLATFORM_ID_MICROSOFT, STBTT_MS_EID_UNICODE_BMP,
                                                 STBTT_MS_LANG_ENGLISH, nameId);
+        if (!n || reinterpret_cast<const unsigned char*>(n) + len > data.data() + data.size())
+            continue;
         std::string r;
-        for (int i = 0; n && i + 1 < len; i += 2)
-            if (n[i] == 0 && n[i + 1] >= 0x20 && n[i + 1] < 0x7F)
+        for (int i = 0; i + 1 < len; i += 2)
+            if (n[i] == 0 && n[i + 1] >= 0x20 && n[i + 1] < 0x7F && n[i + 1] != '{' && n[i + 1] != '}')
                 r += n[i + 1];
         if (!r.empty())
             return r;
@@ -142,9 +191,14 @@ struct FontFileInfo {
     std::string family;
 };
 
+std::map<std::string, FontFileInfo>& probedFonts() {
+    static std::map<std::string, FontFileInfo> s;
+    return s;
+}
+
 const FontFileInfo& probeFontFile(const std::string& path) {
     namespace fs = std::filesystem;
-    static std::map<std::string, FontFileInfo> s_files;
+    std::map<std::string, FontFileInfo>& s_files = probedFonts();
     const fs::path p = ::kernel::platform::dataPathFromUtf8(path.c_str());
     std::error_code e1, e2;
     const std::uintmax_t size = fs::file_size(p, e1);
@@ -158,7 +212,7 @@ const FontFileInfo& probeFontFile(const std::string& path) {
     const std::vector<unsigned char> data = readFile(path);
     stbtt_fontinfo info{};
     r.loads = initFont(data, info);
-    r.family = r.loads ? familyName(info) : std::string();
+    r.family = r.loads ? familyName(data, info) : std::string();
     if (!r.loads)
         logCannotLoad(path);
     return r;
@@ -197,8 +251,10 @@ struct CaptionSwap {
     std::uint32_t settings = ~0u;
 };
 
+CaptionSwap g_captionSwap;
+
 CaptionSwap& captionSwap() {
-    static CaptionSwap s;
+    CaptionSwap& s = g_captionSwap;
     const std::uint32_t g = ::kernel::platform::settingsGeneration();
     if (s.settings == g)
         return s;
@@ -789,6 +845,13 @@ std::vector<std::string> textPlayerFontFolders() {
     return r;
 }
 
+void textMakePlayerFontFolders() {
+    for (const std::string& dir : textPlayerFontFolders()) {
+        std::error_code ec;
+        std::filesystem::create_directory(::kernel::platform::dataPathFromUtf8(dir.c_str()), ec);
+    }
+}
+
 std::vector<TextPlayerFont> textPlayerFonts() {
     std::vector<TextPlayerFont> r;
     for (const auto& [name, path] : playerFontFiles()) {
@@ -808,6 +871,26 @@ std::vector<TextPlayerFont> textPlayerFonts() {
         return la != lb ? la < lb : lowered(a.file) < lowered(b.file);
     });
     return r;
+}
+
+bool textFontLoads(const std::vector<unsigned char>& data) {
+    stbtt_fontinfo info{};
+    return initFont(data, info);
+}
+
+void textPlayerFontsChanged() {
+    for (const std::string& dir : textPlayerFontFolders()) {
+        const std::string under =
+            ::kernel::platform::dataPathToUtf8(::kernel::platform::dataPathFromUtf8(dir.c_str()) / "");
+        for (auto it = loadedFonts().begin(); it != loadedFonts().end();)
+            it = it->first.compare(0, under.size(), under) == 0 ? loadedFonts().erase(it) : std::next(it);
+    }
+    probedFonts().clear();
+    // Decided again on the next read. The generation moves here: a new font can take the freed one's address.
+    CaptionSwap& s = g_captionSwap;
+    s.font = nullptr;
+    s.settings = ~0u;
+    ++s.generation;
 }
 
 std::string textSubtitleFontChoice() {
