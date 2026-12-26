@@ -418,8 +418,9 @@ inline void DebugUI::drawSurfaceViz() {
         std::uint16_t rx = 0, ry = 0, rw = 0, rh = 0;
         ::kernel::getGsVramBackend().presentRect(rx, ry, rw, rh);
         if (rw == 0 || rh == 0) {
-            rw = static_cast<std::uint16_t>(ImGui::GetIO().DisplaySize.x);
-            rh = static_cast<std::uint16_t>(ImGui::GetIO().DisplaySize.y);
+            const float px = ::manager::imguiBgfxPixelsPerUnit();
+            rw = static_cast<std::uint16_t>(ImGui::GetIO().DisplaySize.x * px);
+            rh = static_cast<std::uint16_t>(ImGui::GetIO().DisplaySize.y * px);
         }
         ImDrawList* dl = ImGui::GetBackgroundDrawList();  // under the tool windows
         const bool logNow = s.logLabels;
@@ -444,7 +445,8 @@ inline void DebugUI::drawSurfaceViz() {
             if (!front)
                 return;
             const ImVec2 sz = ImGui::CalcTextSize(text);
-            ImVec2 at(x - sz.x * 0.5f, y - sz.y * 0.5f);
+            const float px = ::manager::imguiBgfxPixelsPerUnit();
+            ImVec2 at(x / px - sz.x * 0.5f, y / px - sz.y * 0.5f);
             // Labels whose centroids coincide (a weak point and its hard-only twin) stack downwards.
             for (bool moved = true; moved;) {
                 moved = false;

@@ -10,6 +10,7 @@
 #include <cstring>
 #include <string>
 #include "settings_backend.h"
+#include "window_scale_backend.h"
 
 namespace kernel {
 namespace platform {
@@ -45,15 +46,30 @@ struct HostWindowBackend {
         return v != nullptr && std::strcmp(v, "fullscreen") == 0;
     }
 
-    // Where a new window ww wide goes: window_pos when its top edge lies on a display, else centred.
-    static void initialPos(int ww, int& px, int& py) {
+    // The new window's size and place. ww x wh is window_size (`saved`) or the default; the place is window_pos when
+    // the window's top edge lies on a display, else centred. An automated run takes its size as it is.
+    static void initialPlace(bool saved, int& ww, int& wh, int& px, int& py) {
         px = static_cast<int>(SDL_WINDOWPOS_CENTERED);
         py = static_cast<int>(SDL_WINDOWPOS_CENTERED);
         if (fixedWindow())
             return;
         const char* v = setting("AOM_WINDOW_POS");
         int sx = 0, sy = 0;
-        if (v == nullptr || std::sscanf(v, "%d,%d", &sx, &sy) != 2)
+        const bool hasPos = v != nullptr && std::sscanf(v, "%d,%d", &sx, &sy) == 2;
+        const auto monitors = scaledMonitors();
+        if (saved && setting("AOM_WINDOW_PIXELS") == nullptr) {
+            SDL_Rect r{sx, sy, ww, wh};
+            fromScaledUnits(monitors, r, hasPos);
+            sx = r.x;
+            sy = r.y;
+            ww = r.w;
+            wh = r.h;
+        } else if (!saved && !monitors.empty()) {
+            SDL_Rect usable{};
+            SDL_GetDisplayUsableBounds(0, &usable);
+            firstWindowSize(static_cast<double>(monitors[0].pixels.w) / monitors[0].scaled.w, usable, ww, wh);
+        }
+        if (!hasPos)
             return;
         // The strip under the title bar must show on a display: 100 pixels across (or the whole
         // width) and 16 down, so the window can still be grabbed and moved.
@@ -133,6 +149,9 @@ struct HostWindowBackend {
         };
         put("window_size", "AOM_WINDOW_SIZE", std::to_string(w) + "x" + std::to_string(h));
         put("window_pos", "AOM_WINDOW_POS", std::to_string(x) + "," + std::to_string(y));
+#ifdef _WIN32
+        put("window_pixels", "AOM_WINDOW_PIXELS", "1");
+#endif
     }
 };
 

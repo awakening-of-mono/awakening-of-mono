@@ -328,15 +328,17 @@ int main(int argc, char* argv[]) {
     const bool hiddenWindow = !headless && std::getenv("AOM_HIDDEN_WINDOW") != nullptr;
     // AOM_WINDOW_SIZE=<w>x<h>: the initial window size (default 1280x960), saved on a resize.
     int winW = kInitialWidth, winH = kInitialHeight;
+    bool savedSize = false;
     if (const char* ws = kernel::platform::setting("AOM_WINDOW_SIZE")) {
         int w = 0, h = 0;
         if (std::sscanf(ws, "%dx%d", &w, &h) == 2 && w >= 64 && h >= 64 && w <= 8192 && h <= 8192) {
             winW = w;
             winH = h;
+            savedSize = true;
         }
     }
     int winX = 0, winY = 0;
-    kernel::platform::HostWindowBackend::initialPos(winW, winX, winY);
+    kernel::platform::HostWindowBackend::initialPlace(savedSize, winW, winH, winX, winY);
 #ifdef __ANDROID__
     // Without SDL_WINDOW_VULKAN, SDL on Android adds SDL_WINDOW_OPENGL and connects its own EGL surface to the
     // window, and then neither bgfx's Vulkan swapchain nor its EGL surface can connect. Headless (the shell exe) has
