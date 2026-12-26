@@ -18,7 +18,8 @@ namespace ps2mem {
 
 // Where the regions the binary does not fix sit. Desktop: PS2 memory at its own addresses, compile-time constants.
 // Android: ART's spaces already hold parts of the first 2 GB, at places that depend on its collector and heap size, so
-// reserve() takes the first of these layouts that is free.
+// reserve() takes the first of these layouts that is free. The third is for ART since December 2024 with the older
+// collector: its heap starts at 32 MB, over the first, and at a heap size of 512 MB its JIT cache covers the second.
 // `rebase` moves the heap window, the arena and the model resources and keeps their low 28 bits.
 // AOM_PS2MEM_MOVABLE_TEST: the Android layouts on a desktop, for tests.
 struct HostLayout {
@@ -29,7 +30,8 @@ struct HostLayout {
 #if defined(__ANDROID__) || defined(AOM_PS2MEM_MOVABLE_TEST)
 #define AOM_PS2MEM_BASE inline
 inline constexpr bool kMovable = true;
-inline constexpr HostLayout kHostLayouts[] = {{0u, 0x40400000u, 0x33FF0000u}, {0x60000000u, 0x6E400000u, 0x6E800000u}};
+inline constexpr HostLayout kHostLayouts[] = {
+    {0u, 0x40400000u, 0x33FF0000u}, {0x60000000u, 0x6E400000u, 0x6E800000u}, {0x30000000u, 0x3E400000u, 0x3E800000u}};
 #else
 #define AOM_PS2MEM_BASE inline constexpr
 inline constexpr bool kMovable = false;
@@ -95,13 +97,13 @@ inline constexpr std::uint32_t HOST_REGIONS_END = kMovable ? 0x70000000u : 0x500
 // Identity when not rebased; an address outside the moved regions passes through.
 inline std::uint32_t toMasked(std::uint32_t a) {
     if (HOST_REBASE != 0)
-        return a >= HOST_REBASE && a < HOST_REGIONS_END ? a - HOST_REBASE : a;
+        return a >= HOST_REBASE && a < HOST_REBASE + 0x10000000u ? a - HOST_REBASE : a;
     else
         return a;
 }
 inline std::uint32_t fromMasked(std::uint32_t a) {
     if (HOST_REBASE != 0)
-        return a >= LOW_RAM_END && a < HOST_REGIONS_END - HOST_REBASE ? a + HOST_REBASE : a;
+        return a >= LOW_RAM_END && a < 0x10000000u ? a + HOST_REBASE : a;
     else
         return a;
 }
@@ -128,7 +130,8 @@ inline constexpr bool hostLayoutIsSound(const HostLayout& l) {
            (shadowEnd <= arena || l.lowShadow >= modelsEnd) && l.sprHost >= modelsEnd && shadowEnd <= 0x80000000u &&
            l.sprHost + SPR_SIZE <= 0x80000000u;
 }
-static_assert(hostLayoutIsSound(kHostLayouts[0]) && hostLayoutIsSound(kHostLayouts[kMovable ? 1 : 0]),
+static_assert(hostLayoutIsSound(kHostLayouts[0]) && hostLayoutIsSound(kHostLayouts[kMovable ? 1 : 0]) &&
+                  hostLayoutIsSound(kHostLayouts[kMovable ? 2 : 0]),
               "host regions overlap, or end above 2 GB where an int32 cell cannot hold them");
 
 #if defined(__ANDROID__) || defined(AOM_PS2MEM_MOVABLE_TEST)
