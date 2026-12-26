@@ -98,6 +98,7 @@ mkdir -p "$sinc"
     printf '#undef SAMPLER2D\n#define SAMPLER2D(_name, _reg) uniform highp sampler2D _name\n'
 } >"$sinc/bgfx_shader.sh"
 run essl android 300_es
+"$py" "$root/tools/check_shader_provenance.py" --fit-essl-outputs "$out/$name.essl.h"
 rm -rf "$vdef" "$sinc"
 vdef=$vdef_all
 echo "build_shader: $out/$name.{dx11,spirv,glsl,essl}.h"
