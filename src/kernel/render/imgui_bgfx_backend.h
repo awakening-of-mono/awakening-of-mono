@@ -20,7 +20,10 @@ void imguiBgfxSubmitAgain();
 // A GP pass that is not its display frame's last renders its windows but submits nothing (frame_interpolation).
 void imguiBgfxSetQuiet(bool quiet);
 bool imguiBgfxProcessEvent(const SDL_Event& event);
-// A press at this window position is ImGui's: a window is there, or an open popup closes on it.
+// Window pixels per ImGui unit: the desktop's display scaling (windowDisplayScale), so the tools' windows and the
+// overlay keep their size on a scaled display. ImGui's own coordinates, the mouse's included, are in units.
+float imguiBgfxPixelsPerUnit();
+// A press at this window position (in pixels) is ImGui's: a window is there, or an open popup closes on it.
 bool imguiBgfxWindowAt(float x, float y);
 // The performance overlay's font (kernel/platform/perf_overlay_backend.h); nullptr: use the default font.
 ImFont* imguiBgfxOverlayFont();

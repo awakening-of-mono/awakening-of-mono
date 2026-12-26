@@ -395,6 +395,9 @@ struct SettingsBackend {
          "# Empty: window."},
         {"window_pos", "AOM_WINDOW_POS",
          "Window position, X,Y on the desktop; the game saves it when the window moves. Empty: centred."},
+        {"window_pixels", "AOM_WINDOW_PIXELS",
+         "Windows: 1 when window_size and window_pos are in the screen's own pixels; the game sets it. Empty:\n"
+         "# version 1.0.0 saved them, in units of the desktop's display scaling."},
         {"options_ui", "AOM_OPTIONS_UI",
          "1: the tabbed Options menu with the PC settings. 0: the original Options menu. Empty: 1."},
         {"graphics_preset", "AOM_GRAPHICS_PRESET",

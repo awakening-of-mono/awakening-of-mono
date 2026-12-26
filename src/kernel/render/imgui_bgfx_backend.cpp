@@ -3,12 +3,14 @@
 #include "../../debug/log_channels.h"
 #endif
 #include "imgui_bgfx_backend.h"
+#include "../platform/window_backend.h"
 #include <bgfx/bgfx.h>
 #include <bgfx/embedded_shader.h>
 #include <bx/math.h>
 #include <imgui.h>
 #include <imgui_internal.h>
 
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -28,6 +30,11 @@ static bgfx::UniformHandle s_texUniform = BGFX_INVALID_HANDLE;
 static bgfx::VertexLayout s_layout;
 static bgfx::ViewId s_viewId = 255;
 static bool s_initialized = false;
+static float s_pixelsPerUnit = 1.0f;
+
+float imguiBgfxPixelsPerUnit() {
+    return s_pixelsPerUnit;
+}
 
 // Game strings (stage, motion names) are Japanese; the default ProggyClean font has no CJK
 // glyphs. Merge a system Japanese font into it when one exists; otherwise keep the default.
@@ -41,7 +48,7 @@ static bool fileExists(const std::string& path) {
     return true;
 }
 
-static void mergeJapaneseFont(ImFontAtlas& atlas) {
+static void mergeJapaneseFont(ImFontAtlas& atlas, float px) {
     std::vector<std::string> candidates;
     if (const char* env = std::getenv("AOM_IMGUI_CJK_FONT"))
         candidates.emplace_back(env);
@@ -64,7 +71,7 @@ static void mergeJapaneseFont(ImFontAtlas& atlas) {
         cfg.OversampleH = 1;
         cfg.OversampleV = 1;
         cfg.PixelSnapH = true;
-        if (atlas.AddFontFromFileTTF(path.c_str(), 13.0f, &cfg, atlas.GetGlyphRangesJapanese()))
+        if (atlas.AddFontFromFileTTF(path.c_str(), px, &cfg, atlas.GetGlyphRangesJapanese()))
             return;
     }
 }
@@ -136,8 +143,21 @@ void imguiBgfxCreate(float fontSize) {
     style.WindowRounding = 4.0f;
     style.Alpha = 0.95f;
 
-    io.Fonts->AddFontDefault();
-    mergeJapaneseFont(*io.Fonts);
+    // The default font has 13-pixel glyphs, sharp at whole multiples: baked at the next one for the display's scaling.
+    s_pixelsPerUnit = kernel::platform::windowDisplayScale(kernel::platform::HostWindowBackend::get().window);
+    const float bake = std::ceil(s_pixelsPerUnit);
+    if (bake > 1.0f) {
+        ImFontConfig cfg;
+        cfg.SizePixels = 13.0f * bake;
+        cfg.OversampleH = cfg.OversampleV = 1;
+        cfg.PixelSnapH = true;
+        ImFont* const font = io.Fonts->AddFontDefault(&cfg);
+        mergeJapaneseFont(*io.Fonts, 13.0f * bake);
+        font->Scale = 1.0f / bake;
+    } else {
+        io.Fonts->AddFontDefault();
+        mergeJapaneseFont(*io.Fonts, 13.0f);
+    }
     addOverlayFont(*io.Fonts);
     addDenseFonts(*io.Fonts);
     unsigned char* pixels;
@@ -204,7 +224,8 @@ static void noteTouch(const SDL_Event& e) {
         return;
     ImGuiIO& io = ImGui::GetIO();
     io.AddMouseSourceEvent(ImGuiMouseSource_TouchScreen);
-    io.AddMousePosEvent(float(motion ? e.motion.x : e.button.x), float(motion ? e.motion.y : e.button.y));
+    io.AddMousePosEvent(float(motion ? e.motion.x : e.button.x) / s_pixelsPerUnit,
+                        float(motion ? e.motion.y : e.button.y) / s_pixelsPerUnit);
     if (motion)
         return;
     io.AddMouseButtonEvent(0, e.type == SDL_MOUSEBUTTONDOWN);
@@ -227,7 +248,7 @@ bool imguiBgfxWindowAt(float x, float y) {
     if (GImGui->OpenPopupStack.Size > 0)
         return true;
     ImGuiWindow *window = nullptr, *under = nullptr;
-    ImGui::FindHoveredWindowEx(ImVec2(x, y), true, &window, &under);
+    ImGui::FindHoveredWindowEx(ImVec2(x / s_pixelsPerUnit, y / s_pixelsPerUnit), true, &window, &under);
     return window != nullptr;
 }
 
@@ -237,12 +258,14 @@ void imguiBgfxBeginFrame(SDL_Window* window, bgfx::ViewId viewId) {
 
     int w, h;
     SDL_GetWindowSize(window, &w, &h);
-    io.DisplaySize = ImVec2(float(w), float(h));
+    s_pixelsPerUnit = kernel::platform::windowDisplayScale(window);
+    io.DisplaySize = ImVec2(float(w) / s_pixelsPerUnit, float(h) / s_pixelsPerUnit);
+    io.DisplayFramebufferScale = ImVec2(s_pixelsPerUnit, s_pixelsPerUnit);
 
     if (!s_touch) {
         int mx, my;
         uint32_t buttons = SDL_GetMouseState(&mx, &my);
-        io.MousePos = ImVec2(float(mx), float(my));
+        io.MousePos = ImVec2(float(mx) / s_pixelsPerUnit, float(my) / s_pixelsPerUnit);
         io.MouseDown[0] = (buttons & SDL_BUTTON(SDL_BUTTON_LEFT)) != 0;
         io.MouseDown[1] = (buttons & SDL_BUTTON(SDL_BUTTON_RIGHT)) != 0;
         io.MouseDown[2] = (buttons & SDL_BUTTON(SDL_BUTTON_MIDDLE)) != 0;
@@ -319,6 +342,8 @@ static void submitDrawData() {
     if (!drawData || !drawData->Valid || drawData->TotalVtxCount == 0)
         return;
 
+    const float scale = drawData->FramebufferScale.x;
+
     // Orthographic projection
     const float L = drawData->DisplayPos.x;
     const float R = drawData->DisplayPos.x + drawData->DisplaySize.x;
@@ -328,7 +353,8 @@ static void submitDrawData() {
     bx::mtxOrtho(ortho, L, R, B, T, 0.0f, 1000.0f, 0.0f, bgfx::getCaps()->homogeneousDepth);
 
     bgfx::setViewMode(s_viewId, bgfx::ViewMode::Sequential);
-    bgfx::setViewRect(s_viewId, 0, 0, uint16_t(drawData->DisplaySize.x), uint16_t(drawData->DisplaySize.y));
+    bgfx::setViewRect(s_viewId, 0, 0, uint16_t(std::lround(drawData->DisplaySize.x * scale)),
+                      uint16_t(std::lround(drawData->DisplaySize.y * scale)));
     bgfx::setViewTransform(s_viewId, nullptr, ortho);
 
     const ImVec2 clipOff = drawData->DisplayPos;
@@ -358,8 +384,8 @@ static void submitDrawData() {
                                  BGFX_STATE_BLEND_FUNC(BGFX_STATE_BLEND_SRC_ALPHA, BGFX_STATE_BLEND_INV_SRC_ALPHA);
                 bgfx::setState(state);
 
-                ImVec2 clipMin(cmd.ClipRect.x - clipOff.x, cmd.ClipRect.y - clipOff.y);
-                ImVec2 clipMax(cmd.ClipRect.z - clipOff.x, cmd.ClipRect.w - clipOff.y);
+                ImVec2 clipMin((cmd.ClipRect.x - clipOff.x) * scale, (cmd.ClipRect.y - clipOff.y) * scale);
+                ImVec2 clipMax((cmd.ClipRect.z - clipOff.x) * scale, (cmd.ClipRect.w - clipOff.y) * scale);
                 if (clipMin.x < 0.0f)
                     clipMin.x = 0.0f;
                 if (clipMin.y < 0.0f)

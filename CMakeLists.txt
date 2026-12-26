@@ -927,7 +927,8 @@ elseif(MSVC AND NOT AOM_PGO STREQUAL "OFF")
 endif()
 if(WIN32)
     set_target_properties(awakening_of_mono PROPERTIES WIN32_EXECUTABLE FALSE)
-    target_sources(awakening_of_mono PRIVATE src/kernel/platform/app_icon_backend.rc)
+    target_sources(awakening_of_mono PRIVATE src/kernel/platform/app_icon_backend.rc
+        src/kernel/platform/windows_dpi_backend.manifest)
 else()
     # The window icon (src/kernel/platform/app_icon_backend.h): the .ico's 256 px PNG as a byte array.
     set(_aom_icon_png ${CMAKE_CURRENT_SOURCE_DIR}/tools/data/app_icon/awakening_of_mono.png)
@@ -1015,6 +1016,14 @@ add_executable(test_gif_interp tests/test_gif_interp.cpp)
 add_executable(test_menu_mouse tests/test_menu_mouse.cpp)
 target_link_libraries(test_menu_mouse PRIVATE SDL2::SDL2-static)
 target_compile_definitions(test_menu_mouse PRIVATE SDL_MAIN_HANDLED)
+
+# The window's size and place on a scaled desktop
+add_executable(test_window_scale tests/test_window_scale.cpp)
+target_link_libraries(test_window_scale PRIVATE SDL2::SDL2-static)
+target_compile_definitions(test_window_scale PRIVATE SDL_MAIN_HANDLED)
+if(WIN32)
+    target_sources(test_window_scale PRIVATE src/kernel/platform/windows_dpi_backend.manifest)
+endif()
 
 # Which SDL driver takes which pad on Windows, with the system's answers faked (no pad needed)
 if(WIN32)
