@@ -105,6 +105,7 @@ python tools/gen_mod_docs.py --check
 python tools/gen_mod_data_tables.py --check
 python tools/check_shader_provenance.py
 node --test .github/scripts/issue_reports.test.js
+node --test .github/scripts/malware_comments.test.js
 ```
 
 `check_shader_provenance.py` needs a configured build folder. Without one it exits 2, which means "not checked".

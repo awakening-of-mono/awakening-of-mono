@@ -90,6 +90,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node --test .github/scripts/issue_reports.test.js
+          node --test .github/scripts/malware_comments.test.js
           python .github/scripts/release_test.py
           python .github/scripts/update_test.py
 
