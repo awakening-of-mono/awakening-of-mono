@@ -22,6 +22,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Vulkan: fixed undrawn or missing pictures that could show as flicker, mainly on screens above 60 Hz
 - Touch and mouse: on screens faster than 60 Hz, a tap or click in a menu is no longer lost
 - The ending: Dormin's eyes show while you control it
+- Striking a fallen colossus with the sword no longer keeps Wander from collapsing and the game from going on
 
 ## [1.0.0] - 2026-12-25
 
