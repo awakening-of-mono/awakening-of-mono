@@ -1,5 +1,11 @@
 cmake_minimum_required(VERSION 3.20)
+if(CMAKE_HOST_APPLE)
+    set(CMAKE_OSX_DEPLOYMENT_TARGET 13.3 CACHE STRING "The oldest macOS the game runs on")  # std::to_chars of a double
+endif()
 project(awakening_of_mono CXX)
+if(APPLE AND NOT CMAKE_SYSTEM_PROCESSOR STREQUAL "arm64")
+    message(FATAL_ERROR "macOS: the game builds for Apple silicon only")
+endif()
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -71,9 +77,13 @@ if(AOM_LTO)
         endforeach()
     else()
         add_compile_options("$<$<AND:${_aom_lto_cfg},$<COMPILE_LANGUAGE:C,CXX>>:-flto=thin>")
-        add_link_options("$<${_aom_lto_cfg}:-flto=thin>" "$<${_aom_lto_cfg}:-fuse-ld=lld>"
-                         "$<${_aom_lto_cfg}:-Wl,-mllvm,-fp-contract=off>"
-                         "$<${_aom_lto_cfg}:-Wl,--thinlto-cache-dir=${CMAKE_BINARY_DIR}/thinlto_cache>")
+        add_link_options("$<${_aom_lto_cfg}:-flto=thin>" "$<${_aom_lto_cfg}:-Wl,-mllvm,-fp-contract=off>")
+        if(APPLE)
+            add_link_options("$<${_aom_lto_cfg}:-Wl,-cache_path_lto,${CMAKE_BINARY_DIR}/thinlto_cache>")
+        else()
+            add_link_options("$<${_aom_lto_cfg}:-fuse-ld=lld>"
+                             "$<${_aom_lto_cfg}:-Wl,--thinlto-cache-dir=${CMAKE_BINARY_DIR}/thinlto_cache>")
+        endif()
     endif()
 endif()
 
@@ -445,7 +455,9 @@ target_include_directories(monocypher PUBLIC ${CMAKE_SOURCE_DIR}/third_party/mon
 # the host fibers off Windows (src/kernel/platform/host_fiber_backend.h).
 if(NOT MSVC)
     enable_language(ASM)
-    if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)$")
+    if(APPLE)
+        set(AOM_FCONTEXT_ABI arm64_aapcs_macho_gas)
+    elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)$")
         set(AOM_FCONTEXT_ABI arm64_aapcs_elf_gas)
     else()
         set(AOM_FCONTEXT_ABI x86_64_sysv_elf_gas)
@@ -569,6 +581,10 @@ endforeach()
 # <intrin.h> off MSVC: compat/intrin.h includes msvc_compat_backend.h.
 if(NOT MSVC)
     include_directories(${CMAKE_SOURCE_DIR}/src/kernel/platform/compat)
+endif()
+# macOS: every C++ file of the targets below, the game and its tests, and none of the libraries above.
+if(APPLE)
+    add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${CMAKE_SOURCE_DIR}/src/kernel/platform/host_address_backend.h>")
 endif()
 
 # AOM_ANDROID_APK (Android only): the same sources built as libmain.so, the library SDLActivity loads
@@ -754,6 +770,23 @@ add_custom_target(aom_achievements_folder
         $<TARGET_FILE_DIR:awakening_of_mono>/assets/achievements)
 add_dependencies(awakening_of_mono aom_achievements_folder)
 
+# macOS has no Vulkan of its own: MoltenVK (Apache-2.0), the release's library, beside the exe, where bgfx's dlopen finds
+# it through the exe's rpath.
+if(APPLE)
+    FetchContent_Declare(
+        moltenvk
+        URL https://github.com/KhronosGroup/MoltenVK/releases/download/v1.4.2/MoltenVK-macos.tar
+        URL_HASH SHA256=f95765a6229cb7b915990a2890ce12ebe36a730b021545d3d52ae69ce4c4024e
+        SOURCE_SUBDIR no_cmake
+    )
+    FetchContent_MakeAvailable(moltenvk)
+    add_custom_target(aom_moltenvk_library
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            ${moltenvk_SOURCE_DIR}/MoltenVK/dynamic/dylib/macOS/libMoltenVK.dylib $<TARGET_FILE_DIR:awakening_of_mono>)
+    add_dependencies(awakening_of_mono aom_moltenvk_library)
+    target_link_options(awakening_of_mono PRIVATE "-Wl,-rpath,@executable_path")
+endif()
+
 # assets/licenses/ beside the exe: the licence text of every third-party part of this build's programs, out of the pinned
 # sources, and THIRD_PARTY_NOTICES.txt naming each with its licence and where its source is (the MPL and the GPL ask for
 # that). A part added to the link gets a line here. Refreshed on every build.
@@ -836,6 +869,9 @@ aom_licence(xbrz "xBRZ 1.9, Copyright (C) Zenju" "GPL-3.0" https://sourceforge.n
 aom_licence(monocypher "Monocypher 4.0.2" "BSD-2-Clause or CC0-1.0" https://monocypher.org
     ${CMAKE_SOURCE_DIR}/third_party/monocypher/LICENCE.md)
 aom_licence(smaa "SMAA" "MIT" ${_aom_gh}/iryoku/smaa ${CMAKE_SOURCE_DIR}/third_party/smaa/LICENSE.txt)
+if(APPLE)
+    aom_licence(moltenvk "MoltenVK 1.4.2" "Apache-2.0" ${_aom_gh}/KhronosGroup/MoltenVK ${moltenvk_SOURCE_DIR}/LICENSE)
+endif()
 if(NOT MSVC)
     aom_licence(boost_context "Boost.Context 1.86.0" "BSL-1.0" https://www.boost.org
         ${CMAKE_SOURCE_DIR}/third_party/boost_context/LICENSE_1_0.txt)
