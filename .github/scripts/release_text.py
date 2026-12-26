@@ -194,12 +194,19 @@ def shortened(body, room):
     return '\n'.join(lines) + more
 
 
+def without_mentions(text):
+    """The same to a reader, but Discord finds no mention: a zero-width space after the @. A backslash would not do, as
+    Discord looks for @everyone in the raw text."""
+    return re.sub(r'(?i)@(?=everyone|here|[!&]?\d)', '@\u200b', text)
+
+
 def discord_text(tag, version, body, api, news='is out', intro=''):
     # Plain bullets: a link would unfold into a preview, and a heading would be larger than the news itself.
     body = re.sub(r'!?\[([^\]]+)\]\([^)]+\)', r'\1', body)
     body = re.sub(r'(?m)^#+ (.+)$', r'**\1**', body)
-    body = re.sub(r'\n{3,}', '\n\n', body)
-    head = '**Awakening of Mono %s %s**\n\n%s' % (version, news, intro)
+    body = without_mentions(re.sub(r'\n{3,}', '\n\n', body))
+    # The first line notifies the whole server; announce.py allows that mention.
+    head = '@everyone\n**Awakening of Mono %s %s**\n\n%s' % (version, news, intro)
     tail = '\n\n%s\n%s\n\nDownload and full notes: %s' % (re.sub(r' \[.*', '', api), NEEDS, release_url(tag))
     return head + shortened(body, DISCORD_LIMIT - size(head) - size(tail)) + tail
 

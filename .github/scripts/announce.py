@@ -92,16 +92,17 @@ def secret_url(name, right_host):
 
 def post_discord(draft, dry):
     url = secret_url('DISCORD_WEBHOOK_URL', lambda h, p: h == 'discord.com' and p.startswith('/api/webhooks/'))
-    # No mention: the changelog must not be able to call everyone.
-    body = {'content': draft['discord']['content'], 'allowed_mentions': {'parse': []}}
+    # For the text's first line. release_text.py has made any other @everyone or @here harmless; roles and users stay off.
+    body = {'content': draft['discord']['content'], 'allowed_mentions': {'parse': ['everyone']}}
     if not body['content'].strip():
         raise NotSent('the text is empty')
     if len(body['content']) > 2000:
         raise NotSent('the text is over 2000 characters')
     if dry:
-        return body, None
+        return body, None, None
     answer = send(url.split('?')[0] + '?wait=true', body)
-    return 'message %s' % answer.get('id', '?'), None
+    silent = answer.get('mention_everyone') is False
+    return 'message %s' % answer.get('id', '?'), None, 'the post is up, but it notified nobody' if silent else None
 
 
 def post_reddit(draft, dry):
@@ -112,12 +113,12 @@ def post_reddit(draft, dry):
     if len(body['title']) > 300 or len(body['body']) > 40000:
         raise NotSent('the title is over 300 characters or the text over 40000')
     if dry:
-        return body, None
+        return body, None, None
     answer = send(url, body, {'Authorization': 'bearer ' + os.environ.get('REDDIT_ENDPOINT_TOKEN', '')})
     link = answer.get('url') or ''
     if answer.get('status') not in ('posted', 'exists'):
         raise Unknown('the Reddit app answered without a status')
-    return 'post %s' % answer['status'], link if link.startswith('https://www.reddit.com/') else None
+    return 'post %s' % answer['status'], link if link.startswith('https://www.reddit.com/') else None, None
 
 
 class Record:
@@ -195,8 +196,9 @@ def main(argv):
     except (OSError, ValueError) as e:
         say('::error::%s: could not write the record, so nothing was posted (%s)' % (o.place, type(e).__name__))
         return 1
+    warning = None
     try:
-        what, link = post(draft, False)
+        what, link, warning = post(draft, False)
         state, text = 'success', 'Posted: ' + what
     except NotSent as e:
         state, text, link = 'failure', 'Not posted. %s' % e, None
@@ -207,6 +209,8 @@ def main(argv):
     except (OSError, ValueError):
         say('::error::%s: %s. The record could not be written; it still says pending.' % (o.place, text))
         return 1
+    if warning:
+        say('::warning::%s: %s' % (o.place, warning))
     say(('%s: %s' if state == 'success' else '::error::%s: %s') % (o.place, text))
     return 0 if state == 'success' else 1
 

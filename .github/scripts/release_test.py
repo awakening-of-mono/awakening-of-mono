@@ -67,7 +67,19 @@ class Texts(unittest.TestCase):
         self.assertLessEqual(len(text), rt.DISCORD_LIMIT)
         self.assertGreater(len(text), 1800)
         self.assertIn('and more in the full notes', text)
+        self.assertTrue(text.startswith('@everyone\n**Awakening of Mono 1.1.0 is out**\n'))
         self.assertTrue(text.endswith('/releases/tag/v1.1.0'))
+
+    def test_only_the_first_line_mentions(self):
+        body = '- @everyone @here @Everyone\n- <@12> <@!12> <@&12> @[every](x)one\n- me@example.com https://e.com/@name'
+        first, rest = rt.discord_text('v1.1.0', '1.1.0', body, 'Mod API: 2.').split('\n', 1)
+        self.assertEqual(first, '@everyone')
+        self.assertNotRegex(rest, r'(?i)@(everyone|here|[!&]?\d)')
+        self.assertIn('- @everyone @here @Everyone\n- <@12> <@!12> <@&12> @everyone\n- me', rest.replace('\u200b', ''))
+        self.assertIn('- me@example.com https://e.com/@name\n', rest)
+        for n in range(1700, 1900):  # the added characters count too
+            text = rt.discord_text('v1.1.0', '1.1.0', '- @here\n' * 20 + '- ' + 'x' * (n - 160), 'Mod API: 2.')
+            self.assertLessEqual(len(text), rt.DISCORD_LIMIT)
 
     def test_no_text_is_refused(self):
         for body in ('', '### Added\n\n### Fixed', '<!-- - later -->', '### Added\n\n<!--\n- later\n-->', '<!-- - open'):
@@ -131,7 +143,10 @@ class Texts(unittest.TestCase):
             self.assertIn('Mod API: 3 (was 2).', a['discord']['content'])
             self.assertIn('blob/v1.1.0/docs_site/docs/x.md', a['reddit']['body'])
             self.assertEqual(a['reddit']['title'], 'Awakening of Mono 1.1.0 is out')
-            self.assertTrue(a['discord']['content'].startswith('**Awakening of Mono 1.1.0 is out**\n\n**Added**'))
+            self.assertTrue(a['discord']['content'].startswith('@everyone\n**Awakening of Mono 1.1.0 is out**\n\n**Added**'))
+            self.assertIn('- @\u200beveryone look', a['discord']['content'])
+            self.assertIn('- @everyone look', a['reddit']['body'])  # the changelog's own words, a mention of nobody there
+            self.assertEqual(a['reddit']['body'].count('@everyone'), 1)
             self.assertNotIn('test version', json.dumps(a))
             self.assertEqual(run('notes', '--tag', 'v1.1.0', '--out', 'n.md').returncode, 0)
 
@@ -147,6 +162,8 @@ class Texts(unittest.TestCase):
                         self.assertIn(part, text)
                     self.assertNotIn('is out', text)
                 self.assertLessEqual(len(p['discord']['content']), rt.DISCORD_LIMIT)
+                self.assertTrue(p['discord']['content'].startswith('@everyone\n**Awakening of Mono %s ' % tag[1:]))
+                self.assertNotIn('@everyone', p['reddit']['title'] + p['reddit']['body'])
                 return p['discord']['content'], p['reddit']['body']
 
             def tagged(tag, log):
@@ -202,13 +219,14 @@ class Fake(http.server.BaseHTTPRequestHandler):
         self.server.posts.append((self.path, body, self.headers.get('Authorization')))
         if code == 429:
             return self.answer(429, {}, Retry_After='0')
-        self.answer(code, {'id': '1', 'status': 'posted', 'url': 'https://www.reddit.com/r/x/1'} if code == 200 else {})
+        self.answer(code, {'id': '1', 'mention_everyone': self.server.notifies, 'status': 'posted', 'url': 'https://www.reddit.com/r/x/1'} if code == 200 else {})
 
 
 class Posting(unittest.TestCase):
     def setUp(self):
         self.s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Fake)
         self.s.statuses, self.s.posts, self.s.codes, self.s.lose = [], [], [], False
+        self.s.notifies = True
         threading.Thread(target=self.s.serve_forever, daemon=True).start()
         base = 'http://127.0.0.1:%d' % self.s.server_port
         self.old = dict(os.environ)
@@ -235,6 +253,7 @@ class Posting(unittest.TestCase):
             code = announce.main([place, self.file] + list(more))
         self.assertNotIn('SECRET', out.getvalue())
         self.assertNotIn('TOKEN', out.getvalue())
+        self.said = out.getvalue()
         return code
 
     def states(self):
@@ -243,7 +262,7 @@ class Posting(unittest.TestCase):
     def test_posts_once(self):
         self.assertEqual([self.run_it('discord'), self.run_it('discord')], [0, 0])
         self.assertEqual(len(self.s.posts), 1)
-        self.assertEqual(self.s.posts[0][1]['allowed_mentions'], {'parse': []})
+        self.assertEqual(self.s.posts[0][1]['allowed_mentions'], {'parse': ['everyone']})
         self.assertEqual(self.states(), [('announce/discord/v1.1.0', 'pending'), ('announce/discord/v1.1.0', 'success')])
 
     def test_prerelease_has_its_own_record(self):
@@ -263,6 +282,18 @@ class Posting(unittest.TestCase):
                 self.assertEqual(self.run_it('discord'), 1)
         self.assertEqual(self.s.posts, [])
         self.assertEqual({s for _, s in self.states()}, {'pending', 'failure'})
+
+    def test_notified_nobody_is_a_warning(self):
+        self.assertEqual(self.run_it('discord'), 0)
+        self.assertNotIn('::warning::', self.said)
+        self.s.statuses, self.s.notifies = [], False
+        self.assertEqual(self.run_it('discord'), 0)
+        self.assertIn('::warning::discord: the post is up, but it notified nobody', self.said)
+        self.assertEqual(self.states()[-1][1], 'success')
+        self.assertEqual(self.run_it('discord'), 0)
+        self.assertEqual(len(self.s.posts), 2)  # the rerun posted nothing
+        self.assertEqual(self.run_it('reddit'), 0)
+        self.assertNotIn('::warning::', self.said)
 
     def test_places_are_apart(self):
         self.s.codes = [404]
