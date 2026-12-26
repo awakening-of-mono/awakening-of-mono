@@ -215,7 +215,8 @@ inline std::vector<std::int32_t> headCloth(const ::manager::LayoutClass& lc, boo
                                            const std::vector<int>& bones) {
     using ::kernel::ps2mem::ps2ptr;
     std::vector<std::int32_t> out;
-    if (lc.clothWork.addr < 0x10000u)
+    // clothDefs says whether there is cloth: without it the set-up leaves clothWork as the memory was.
+    if (lc.clothDefs.addr == 0)
         return out;
     const ::manager::ClothWork* const w = lc.clothWork.get();
     if (w->chains.addr < 0x10000u || w->chainCount <= 0 || w->chainCount > 256)
