@@ -402,7 +402,7 @@
 <div class="aom-under">
   
   <div class="aom-versions">
-    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.0.0</b></span>
+    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.1.0-rc.1</b></span>
     <span class="aom-version" tabindex="0" data-tip="The mod API version the game provides; a mod's api in mod.json may not be higher.">Mod API <b>2</b></span>
   </div>
 
@@ -6753,9 +6753,9 @@ game's own textures.</p>
 <li><strong>Remove</strong>, shown while a pack is chosen, takes that pack out of the game and frees its space.</li>
 <li>A pack made for PCSX2 for SCES-53326 works out of the box: PNG or DDS pictures, named as PCSX2 names them, in any
   folders inside the <code>.zip</code>. Only those pictures are added; a texture dump packed beside <code>replacements</code> is left out.</li>
-<li>A pack can also be put in place by hand: a folder in <code>texture_packs</code>, in the data location (see
-  <a href="saves.html">Saves and settings</a>), whose name is what the option lists. Its pictures sit in that folder, in
-  <code>SCES-53326/replacements</code> or <code>replacements</code> inside it, or one folder further down.</li>
+<li>A pack can also be put in place by hand: a folder in <code>texture_packs</code>, in the folder that holds <code>game_data</code>, normally
+  the game's own (see <a href="saves.html#where-it-is">Where it is</a>). Its name is what the option lists. Its pictures sit in it,
+  in <code>SCES-53326/replacements</code> or <code>replacements</code> inside it, or one folder further down.</li>
 <li>A change applies at once, after a short pause. No preset changes it.</li>
 <li>Where the pack has no picture for a texture, Texture Upscale applies, or else the game's own texture.</li>
 <li>A pack can use up to 2048 MB of video memory, and textures past that draw as the originals. <code>texture_pack_vram</code> in
@@ -6787,7 +6787,7 @@ subtitles and hints are drawn from a font, sharp at any resolution.</p>
 </tr>
 <tr>
 <td>Subtitle Font</td>
-<td>The lettering of subtitles, Dormin's words, captions and the END at the very end: Macondo, Almendra, Lato, then each font file you add, by name</td>
+<td>The lettering of subtitles, Dormin's words, captions and the END at the very end: Macondo, Almendra, Lato, then each font you add, by name</td>
 <td>Macondo</td>
 </tr>
 </tbody>
@@ -6798,13 +6798,21 @@ game's text, in any of the six languages: see <a href="../reference/api/interfac
 <p>The European release letters its subtitles in Papyrus, a commercial font the game cannot include. <strong>Subtitle Font</strong>
 offers three free fonts in its place: Macondo, calligraphy close to the original's lettering; Almendra, another
 calligraphy; and Lato, plain and easy to read.</p>
-<p>It also lists every font you add yourself, Papyrus included. Put the font files (<code>.ttf</code>, <code>.otf</code> or <code>.ttc</code>) in a folder
-named <code>fonts</code> in the <a href="saves.html#where-it-is">data location</a>, and open Options: each is listed after Lato by the font's
-own name, with the file's name added when two share it. On Android, <code>fonts</code> in the app's shared folder,
-<code>Android/data/com.cylfox.awakeningofmono/files</code>, reachable from a computer over USB, is read as well.</p>
-<p>A file that cannot be read is not listed. If the font you chose is later missing, Options says so and the text is drawn
-in Macondo, and so is a line holding a letter the font lacks. Japanese keeps its own font. Menus, plated hints and
-alerts keep the menu font.</p>
+<p>It also lists every font you add yourself, Papyrus included, after Lato: by the font's own name, with the file's name
+added when two share it.</p>
+<ul>
+<li><strong>Add from File</strong>, in the button line once the option is open, takes a <code>.ttf</code>, <code>.otf</code> or <code>.ttc</code> file of up to 64 MB and
+  puts it in use. A file that is not a font the game can read is refused. Adding one with a file name the game already
+  has asks before it replaces the old one.</li>
+<li><strong>Remove</strong>, shown while a font of yours is chosen, deletes that font from the game and goes back to Macondo.</li>
+<li>A font can also be put in place by hand: its file in <code>fonts</code>, which the game makes when it starts, in the folder that
+  holds <code>game_data</code>, normally the game's own (see <a href="saves.html#where-it-is">Where it is</a>). It is listed the next time you
+  open Options. On Android, <code>fonts</code> in the app's shared folder, <code>Android/data/com.cylfox.awakeningofmono/files</code>,
+  reachable from a computer over USB, is read as well, and Remove deletes the font from both.</li>
+</ul>
+<p>A file put there by hand that cannot be read is not listed. If the font you chose is later missing, Options says so and
+the text is drawn in Macondo, and so is a line holding a letter the font lacks. Japanese keeps its own font, whatever
+the choice. Menus, plated hints and alerts keep the menu font.</p>
 
 
 
@@ -6914,7 +6922,7 @@ alerts keep the menu font.</p>
   <div class="aom-footer-docs">
     
   <div class="aom-versions">
-    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.0.0</b></span>
+    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.1.0-rc.1</b></span>
     <span class="aom-version" tabindex="0" data-tip="The mod API version the game provides; a mod's api in mod.json may not be higher.">Mod API <b>2</b></span>
   </div>
 

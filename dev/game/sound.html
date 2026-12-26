@@ -402,7 +402,7 @@
 <div class="aom-under">
   
   <div class="aom-versions">
-    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.0.0</b></span>
+    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.1.0-rc.1</b></span>
     <span class="aom-version" tabindex="0" data-tip="The mod API version the game provides; a mod's api in mod.json may not be higher.">Mod API <b>2</b></span>
   </div>
 
@@ -6224,17 +6224,17 @@ two processors and the speakers.</p>
     SPU --&gt; OUT(["audio device"])</code></pre>
 <p>Sound runs on two clocks:</p>
 <ul>
-<li><strong>Once a game tick</strong>, in <code>gamecoreTick</code> (see <a href="tick.html">One frame</a>): <code>sndSepTickProc</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/kernel/sound/sg2_seq.h#L3709" title="The source on GitHub" aria-label="Source"></a>
+<li><strong>Once a game tick</strong>, in <code>gamecoreTick</code> (see <a href="tick.html">One frame</a>): <code>sndSepTickProc</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/kernel/sound/sg2_seq.h#L3709" title="The source on GitHub" aria-label="Source"></a>
   starts and ends sound effects, <code>execScript</code> runs the objects that ask for sounds, then
-  <code>adpcmSchedulerTask</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/audio/adpcm_channel_control.h#L346" title="The source on GitHub" aria-label="Source"></a>
+  <code>adpcmSchedulerTask</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/manager/audio/adpcm_channel_control.h#L346" title="The source on GitHub" aria-label="Source"></a>
   runs the music and ambience and moves the streams along. <code>adpcmMgrInit</code> stores that task in a KERNEL cell
   (<code>schedAdpcmFunc</code>); the frame loop calls it there, not through the iScheduler task table.</li>
-<li><strong>Once a field</strong> (1/50 s or 1/59.94 s), on the vscheduler thread, <code>initTimingSystem</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/kernel/thread/scheduler.h#L54" title="The source on GitHub" aria-label="Source"></a>
-  calls <code>tickProcSound</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/kernel/sound/sg2_seq.h#L3857" title="The source on GitHub" aria-label="Source"></a>
-  and then <code>adpcmVolumePitchTick</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/audio/adpcm_channel_control.h#L253" title="The source on GitHub" aria-label="Source"></a>,
+<li><strong>Once a field</strong> (1/50 s or 1/59.94 s), on the vscheduler thread, <code>initTimingSystem</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/kernel/thread/scheduler.h#L54" title="The source on GitHub" aria-label="Source"></a>
+  calls <code>tickProcSound</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/kernel/sound/sg2_seq.h#L3857" title="The source on GitHub" aria-label="Source"></a>
+  and then <code>adpcmVolumePitchTick</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/manager/audio/adpcm_channel_control.h#L253" title="The source on GitHub" aria-label="Source"></a>,
   which moves each stream's volume, pan and pitch one step. <code>tickProcSound</code> runs the sound library's tick table
   (<code>Sg2CtrlTickProc</code>) in order: the players (<code>Sg2SmfpTickProc</code>, <code>Sg2SepTickProc</code>, <code>Sg2ModTickProc</code>), the voice
-  slots (<code>Sg2SlotTickProc</code>), then <code>Sg2RemoteTickProc</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/kernel/sound/sg2_remote.h#L253" title="The source on GitHub" aria-label="Source"></a>,
+  slots (<code>Sg2SlotTickProc</code>), then <code>Sg2RemoteTickProc</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/kernel/sound/sg2_remote.h#L253" title="The source on GitHub" aria-label="Source"></a>,
   which sends the commands queued since the last field to the driver in one call. While the scheduler is stopped,
   <code>tickProcSound</code> mutes the master volume and skips the tick.</li>
 </ul>
@@ -6265,11 +6265,11 @@ two processors and the speakers.</p>
 </tr>
 <tr>
 <td>The libsd library and the SPU2 chip</td>
-<td>A mixer written from the chip's public documentation <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/kernel/sound/spu2_backend.h" title="The source on GitHub" aria-label="Source"></a>: two cores of 24 voices, 2 MB of sound memory, PS2 ADPCM decoding, envelopes and reverb, 48 kHz</td>
+<td>A mixer written from the chip's public documentation <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/kernel/sound/spu2_backend.h" title="The source on GitHub" aria-label="Source"></a>: two cores of 24 voices, 2 MB of sound memory, PS2 ADPCM decoding, envelopes and reverb, 48 kHz</td>
 </tr>
 <tr>
 <td>The audio output</td>
-<td>SDL's audio device (AAudio on Android), 48 kHz stereo <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/kernel/sound/spu2_output_backend.h" title="The source on GitHub" aria-label="Source"></a></td>
+<td>SDL's audio device (AAudio on Android), 48 kHz stereo <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/kernel/sound/spu2_output_backend.h" title="The source on GitHub" aria-label="Source"></a></td>
 </tr>
 </tbody>
 </table>
@@ -6285,10 +6285,10 @@ an equal share of every channel.</p>
 <p>A stream goes through four layers, three of each:</p>
 <ol>
 <li>A <strong>record</strong> of a sound package (<code>_AdpcmOrient</code>) names the stream and when to play it.</li>
-<li>A <strong>channel</strong> (<code>bgmChannels</code>) plays one record: <code>bgmStandbyWithPriority</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/gamecore/audio/bgm.h#L108" title="The source on GitHub" aria-label="Source"></a>
-   gives it one, and <code>processAnimControlEntities</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/gamecore/animation/anim_control_entities.h#L14" title="The source on GitHub" aria-label="Source"></a>
+<li>A <strong>channel</strong> (<code>bgmChannels</code>) plays one record: <code>bgmStandbyWithPriority</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/gamecore/audio/bgm.h#L108" title="The source on GitHub" aria-label="Source"></a>
+   gives it one, and <code>processAnimControlEntities</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/gamecore/animation/anim_control_entities.h#L14" title="The source on GitHub" aria-label="Source"></a>
    runs it each tick.</li>
-<li>A <strong>slot</strong> (<code>bgmSlots</code>) opens, plays and closes the stream: <code>bgmScriptThreadEntry</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/gamecore/audio/bgm.h#L425" title="The source on GitHub" aria-label="Source"></a>
+<li>A <strong>slot</strong> (<code>bgmSlots</code>) opens, plays and closes the stream: <code>bgmScriptThreadEntry</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/gamecore/audio/bgm.h#L425" title="The source on GitHub" aria-label="Source"></a>
    runs the slots. <code>CreateBgmThread</code> stores it where <code>adpcmSchedulerTask</code> calls it first on each pass.</li>
 <li>An <strong>ADPCM stream</strong> of MANAGER (<code>_adpcmOpenReq</code>) reads the file and feeds the driver.</li>
 </ol>
@@ -6328,9 +6328,9 @@ an equal share of every channel.</p>
 </tbody>
 </table>
 <p><strong>Reading from the disc.</strong> <code>adpcmSchedulerTask</code> queues sector reads for each open stream with <code>sheetMgrAdpcmIntLoad</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/asset/sheet_mgr_requests.h#L469" title="The source on GitHub" aria-label="Source"></a>.
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/manager/asset/sheet_mgr_requests.h#L469" title="The source on GitHub" aria-label="Source"></a>.
 The sheet servicer (the same thread that loads <a href="stages.html">stages</a>) runs <code>sheetFsLoadAdpcmInt</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/asset/sheet_fs/sheet_fs_load_root_segment.h#L88" title="The source on GitHub" aria-label="Source"></a>,
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/manager/asset/sheet_fs/sheet_fs_load_root_segment.h#L88" title="The source on GitHub" aria-label="Source"></a>,
 which reads the sectors straight into the stream's ring in IOP memory. Once the first sectors are in, the stream is
 ready to start (<code>adpcmPlay</code>). The driver then refills each voice's two halves of sound memory from the ring, and the EE queues more
 reads as the driver reports what it has used.</p>
@@ -6368,13 +6368,13 @@ stopping, its fade-out is cut short instead.</p>
 </tr>
 </tbody>
 </table>
-<p><code>initAdpcmPackage</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/gamecore/audio/adpcm_package.h#L19" title="The source on GitHub" aria-label="Source"></a>
+<p><code>initAdpcmPackage</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/gamecore/audio/adpcm_package.h#L19" title="The source on GitHub" aria-label="Source"></a>
 files each package as its sheet loads with a stage, by its kind: kind 1 (one at a time) for the colossus stage, kind 2
 (up to 4) for ambient sets, kind 3 (up to 5) for events. It also files kind 0 (up to 4), but no code in the port reads
 that list.</p>
 <h2 id="ambient-sound">Ambient sound<a class="headerlink" href="#ambient-sound" title="Permanent link">&para;</a></h2>
-<p><code>bgmScriptTickProc</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/gamecore/audio/bgm_script_status.h#L48" title="The source on GitHub" aria-label="Source"></a>
-runs the channels, then <code>envBgmAttributeDispatch</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/gamecore/audio/bgm.h#L219" title="The source on GitHub" aria-label="Source"></a>,
+<p><code>bgmScriptTickProc</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/gamecore/audio/bgm_script_status.h#L48" title="The source on GitHub" aria-label="Source"></a>
+runs the channels, then <code>envBgmAttributeDispatch</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/gamecore/audio/bgm.h#L219" title="The source on GitHub" aria-label="Source"></a>,
 as long as a channel is free or one plays below priority 3. It keeps one ambient stream going:</p>
 <ul>
 <li><strong>Picking one.</strong> It takes the kind-2 packages of the area the player stands in (<code>GetStageAreaNumberByPos</code>), keeps
@@ -6435,16 +6435,16 @@ time.</p>
 <p>The game's <strong>reverb mode</strong> has two bits, and the ambience reads both:</p>
 <ul>
 <li>Bit 0: the camera is inside a light volume whose name does not start with <code>RVOFF_</code> (<code>SetCameraReverbFlag</code>
-  <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/lighting/light_col_man.h#L145" title="The source on GitHub" aria-label="Source"></a>).
+  <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/manager/lighting/light_col_man.h#L145" title="The source on GitHub" aria-label="Source"></a>).
   An ambient record is for open air, for reverb spaces, or for both. Outside a reverb space, a reverb-only stream
   stops. Inside one, an open-air stream slides its pitch down to half and stops.</li>
-<li>Bit 1: the player is under water (<code>updateUnderwaterAmbience</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/gamecore/gameflow/gameflow_phase_leaves.h#L165" title="The source on GitHub" aria-label="Source"></a>,
+<li>Bit 1: the player is under water (<code>updateUnderwaterAmbience</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/gamecore/gameflow/gameflow_phase_leaves.h#L165" title="The source on GitHub" aria-label="Source"></a>,
   which also loops the <code>SeList_in_water_muddy1</code> effect). The ambient stream stops, and none starts.</li>
 </ul>
 <h2 id="colossus-fight-music">Colossus fight music<a class="headerlink" href="#colossus-fight-music" title="Permanent link">&para;</a></h2>
 <p>The colossus's brain runs <code>updateScriptDataSystem</code> each tick (see <a href="colossus.html">A colossus</a>). When its script data
 names a boss sound script, that calls <code>bgmScriptBossTickProc</code>, which runs <code>bgmPackageTickProc</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/gamecore/audio/bgm_package_tick.h#L149" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/gamecore/audio/bgm_package_tick.h#L149" title="The source on GitHub" aria-label="Source"></a>
 on the stage's kind-1 package. The package has two lists of records: the first at priority 4, the second at 3. In the
 game's data the first holds the colossus's voices (its waking, Dormin's hints) and the second the fight's music;
 <code>music.get</code> shows them as <code>fight_voices</code> and <code>fight</code>.</p>
@@ -6457,7 +6457,7 @@ game's data the first holds the colossus's voices (its waking, Dormin's hints) a
     S -- yes --&gt; CH["bgmStandbyWithPriority&lt;br/&gt;a channel"]
     S -- "failed for longer&lt;br/&gt;than its delay" --&gt; STOP["stop it,&lt;br/&gt;try the next record"]</code></pre>
 <p>Each record carries two conditions, and <code>execConditionSlotLoop</code> and <code>execConditionSlotLoopCurrent</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/gamecore/audio/bgm_package_tick.h#L82" title="The source on GitHub" aria-label="Source"></a>
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/gamecore/audio/bgm_package_tick.h#L82" title="The source on GitHub" aria-label="Source"></a>
 test them each tick in the colossus's script context (<code>execCondition</code>). The first record whose condition holds gets a
 channel. A playing record whose condition stops holding keeps playing until the condition has failed for longer than
 the record's delay; then it stops and the next record whose condition holds takes over. This is how a fight moves
@@ -6476,7 +6476,7 @@ what starts the pinch music for a given colossus.</p>
 <li><strong>Cutscenes.</strong> <code>bgmDemoPackagePreload</code> stands by each of a cutscene's records at priority 5 and holds them until
   all are loaded. <code>bgmDemoPackagePlay</code> then releases them together. <code>bgmPlayerDemoEndTypeAllClose</code> closes the records
   that end after their first loop.</li>
-<li><strong>Events.</strong> <code>soundScriptTickProc</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/gamecore/script/script_tasks/sound_script_tick.h#L14" title="The source on GitHub" aria-label="Source"></a>
+<li><strong>Events.</strong> <code>soundScriptTickProc</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/gamecore/script/script_tasks/sound_script_tick.h#L14" title="The source on GitHub" aria-label="Source"></a>
   runs the kind-3 packages with the same two condition passes, at priority 8. A script can also start a stream
   directly (<code>SCRFuncSoundPlay</code>), and test one of 32 sound signals (<code>SCRConditionSoundSignal</code>), each set by
   <code>bgmScriptSendSoundSignal</code> and cleared when tested.</li>
@@ -6486,7 +6486,7 @@ what starts the pinch music for a given colossus.</p>
 (<code>seLoadHDFile</code>, <code>seLoadBDFile</code>) that is moved into the chip's sound memory. An effect is a short sequence that the
 sound library's sequencer plays from a bank.</p>
 <p>The game asks for one in four ways. Each claims one of 32 records with <code>sndSepReq</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/kernel/sound/sg2_seq.h#L3504" title="The source on GitHub" aria-label="Source"></a>;
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/kernel/sound/sg2_seq.h#L3504" title="The source on GitHub" aria-label="Source"></a>;
 with all 32 in use, the request makes no sound.</p>
 <table>
 <thead>
@@ -6503,7 +6503,7 @@ with all 32 in use, the request makes no sound.</p>
 <td>A plain effect</td>
 </tr>
 <tr>
-<td><code>sePlaySystemSound</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/audio/se_bd_file.h#L389" title="The source on GitHub" aria-label="Source"></a></td>
+<td><code>sePlaySystemSound</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/manager/audio/se_bd_file.h#L389" title="The source on GitHub" aria-label="Source"></a></td>
 <td>1</td>
 <td>Menus and the HUD: the cursor, pause, a full grip gauge</td>
 </tr>
@@ -6513,7 +6513,7 @@ with all 32 in use, the request makes no sound.</p>
 <td>A stage's environment sound</td>
 </tr>
 <tr>
-<td><code>sePlay3D</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/audio/se_request.h#L115" title="The source on GitHub" aria-label="Source"></a></td>
+<td><code>sePlay3D</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/manager/audio/se_request.h#L115" title="The source on GitHub" aria-label="Source"></a></td>
 <td>0</td>
 <td>An effect at a place in the world, with a tick that follows it</td>
 </tr>
@@ -6526,7 +6526,7 @@ toward their targets in steps (<code>sndSepRampParams</code>).</p>
 <p><strong>Sounds in the world.</strong> <code>sePlay3D</code> gives an effect one of three ticks, chosen by its node: <code>se3DTickOneShot</code> runs
 once as the sound starts, <code>se3DTickTrack</code> runs every tick and follows a moving source, and <code>se3DTickTrackOnce</code> runs
 every tick but reads the source's position only once. Each reads the source's position and the camera's, then
-<code>sound3DCalc</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/audio/sound_3d_calc.h#L29" title="The source on GitHub" aria-label="Source"></a>
+<code>sound3DCalc</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/manager/audio/sound_3d_calc.h#L29" title="The source on GitHub" aria-label="Source"></a>
 sets volume and pan. Three ranges from the game's effect parameter table set the volume: full close in, falling through
 a middle range, silent past an outer one. The pan is the source's direction seen from the camera. Under water an
 effect plays at 0.6 of its volume; an effect marked for under water is silent above it.</p>
@@ -6535,7 +6535,7 @@ effect plays at 0.6 of its volume; an effect marked for under water is silent ab
 <li>Game code calls these directly: the sword, the grip gauge running low, the menus.</li>
 <li>Data does the rest. An <strong>effect node</strong> (see <a href="data.html">Game data</a>) can be a sound: <code>_SeList</code>, <code>_RandomSE</code> (one of
   several at random) or <code>_SECondKind</code> (one chosen by conditions). When the node is kicked, <code>ExecEff</code> walks it and
-  <code>SequenceKickSE</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/manager/animation/anime_table_walker.h#L64" title="The source on GitHub" aria-label="Source"></a>
+  <code>SequenceKickSE</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/manager/animation/anime_table_walker.h#L64" title="The source on GitHub" aria-label="Source"></a>
   plays the sound with <code>sePlay3D</code> at the node's place. It ties the sound to a small object made there
   (<code>CreateSubLinkObjByGeometryPointer</code>): the object is deleted when the sound ends, and deleting the object stops a
   looping sound. Nodes are kicked by an
@@ -6543,10 +6543,10 @@ effect plays at 0.6 of its volume; an effect marked for under water is silent ab
   by the player's own moves.</li>
 </ul>
 <p><strong>Reverb.</strong> A note an effect plays goes to the reverb when its sound asks for it and the reverb mode (above) is set.
-<code>initSound</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/kernel/sound/init_sound.h#L41" title="The source on GitHub" aria-label="Source"></a>
+<code>initSound</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/kernel/sound/init_sound.h#L41" title="The source on GitHub" aria-label="Source"></a>
 sets up the reverb of both cores at start.</p>
 <h2 id="pause">Pause<a class="headerlink" href="#pause" title="Permanent link">&para;</a></h2>
-<p>The pause menu, <code>st_menupause</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/gamecore/ui/pause_menu.h#L407" title="The source on GitHub" aria-label="Source"></a>,
+<p>The pause menu, <code>st_menupause</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/gamecore/ui/pause_menu.h#L407" title="The source on GitHub" aria-label="Source"></a>,
 calls <code>adpcmGamePause(1)</code> and <code>sndSepPauseAll(1)</code>, then plays <code>SeList_pause</code>. The Time Attack menu
 (<code>timeAttackMenuStartThread</code>) does the same.</p>
 <p>While paused:</p>
@@ -6560,13 +6560,13 @@ calls <code>adpcmGamePause(1)</code> and <code>sndSepPauseAll(1)</code>, then pl
 <p>The <a href="../play/options.html#audio">Audio options</a> are Master, Music, Ambience, Effects and Reverb volume, and Sound
 (Stereo or Mono).</p>
 <p><strong>Stereo or Mono</strong> is the game's own option. <code>setOptionSoundMode</code> calls <code>setSoundMode</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/kernel/sound/sg2_voice.h#L2185" title="The source on GitHub" aria-label="Source"></a>,
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/kernel/sound/sg2_voice.h#L2185" title="The source on GitHub" aria-label="Source"></a>,
 which sets the effects' output mode. The streams read it when they start (<code>adpcmPlay</code>) and on each pass of the ADPCM
 task, so a stream already playing switches too.</p>
 <p><strong>The five volumes</strong> are a PC addition. They act only in the host mixer, so at 100% the game's own mix is
 unchanged:</p>
 <ul>
-<li>When the driver starts a voice, the mixer gives it a category (<code>classifyVoice</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/e15c4b10945f25723715ea8d49be62d0e472ec0c/src/kernel/sound/spu2_output_backend.h" title="The source on GitHub" aria-label="Source"></a>).
+<li>When the driver starts a voice, the mixer gives it a category (<code>classifyVoice</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/90065bc36c761514158112ce54792526758a126d/src/kernel/sound/spu2_output_backend.h" title="The source on GitHub" aria-label="Source"></a>).
   A stream voice of the ambient channel is Ambience. Any other stream voice is Music, voices and cutscene streams
   included. Every other voice is Effects.</li>
 <li>Each voice is scaled by its category's volume before it reaches the dry mix and the reverb. A movie's sound comes in
@@ -6711,7 +6711,7 @@ can also be <a href="../tutorials/hooks.html">hooked</a>.</p>
   <div class="aom-footer-docs">
     
   <div class="aom-versions">
-    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.0.0</b></span>
+    <span class="aom-version" tabindex="0" data-tip="The game version these pages describe; a mod's min_game_version is compared with it.">Game <b>1.1.0-rc.1</b></span>
     <span class="aom-version" tabindex="0" data-tip="The mod API version the game provides; a mod's api in mod.json may not be higher.">Mod API <b>2</b></span>
   </div>
 
