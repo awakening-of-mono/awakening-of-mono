@@ -1035,7 +1035,8 @@ void run() {
     manifest(dir, "loop");
     writeText(dir / "loop" / "main.lua", kLoopMain);
     manifest(dir, "ver_ok", ", \"min_game_version\": \"0.0.0\", \"description\": \"short\"");
-    const std::string pre = ", \"min_game_version\": \"" + modsGameVersion() + "-rc.1\"";
+    const std::string game = modsGameVersion();
+    const std::string pre = ", \"min_game_version\": \"" + game.substr(0, game.find('-')) + "-0\"";
     manifest(dir, "ver_pre", pre.c_str());
     manifest(dir, "ver_new", ", \"min_game_version\": \"999.0.0\"");
     manifest(dir, "ver_bad", ", \"min_game_version\": \"1.2\"");
