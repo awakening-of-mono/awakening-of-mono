@@ -1619,8 +1619,7 @@ namespace kernel {
 uint32_t MakeStrHashValue(const char* str);
 
 // ISys link node — the standard PS2 group-chain fields below match the 24-byte layout;
-// two more fields (deleteAllNext, pendingDeletePrev) were added for isysDeleteAllGroup's own
-// separate +0x12/+0x16 PS2 fields, see their comments below — host struct is 28 bytes.
+// pendingDeletePrev and addSeq stand for the PS2 fields +0x16 and +0x12/+0x14 -- host struct is 32 bytes.
 struct IsysLinkNode {
     int32_t objDataPtr = 0;  // +0x00
     int16_t prevLink = 0;    // +0x04
@@ -1633,13 +1632,12 @@ struct IsysLinkNode {
     uint16_t nextLink = 0;           // +0x0E
     int32_t linkParam = 0;           // (PS2 node+0x08)
     int32_t unused_14 = 0;           // no reader or writer; PS2 node+0x14 is the object-chain link (addSeq)
-    uint16_t deleteAllNext = 0;      // (PS2 node+0x12) -- next index for isysDeleteAllGroup's walk
     uint16_t pendingDeletePrev = 0;  // (PS2 node+0x16)
     // Host order of the object's chain (obj+0x0C..0x0E, node+0x12/+0x14): the binary appends every
     // new node to it, so the oldest live node of an object comes first.
     uint32_t addSeq = 0;
 };
-static_assert(sizeof(IsysLinkNode) == 32, "IsysLinkNode grew for isysDeleteAllGroup's +0x12/+0x16 fields "
+static_assert(sizeof(IsysLinkNode) == 32, "IsysLinkNode grew for isysDeleteAllGroup's +0x16 field "
                                           "and the object-chain order (see comments above)");
 
 inline uint8_t& isysObjRefCount(int32_t objPtr) {

@@ -39,9 +39,19 @@ inline int32_t _isysCreateObj(int32_t partition, int32_t type, int32_t baseSize,
 inline void isysDeleteAllGroup(int32_t objPtr, int32_t (*predicateFn)(int32_t)) {
     AOM_MOD_HOOK(isysDeleteAllGroup, objPtr, predicateFn);
     auto& mgr = getIsysManager();
-    IsysObj* ownerBase = ::kernel::ps2mem::ps2ptr<IsysObj>(static_cast<uint32_t>(objPtr));
-    uint16_t idx = ownerBase->firstLink;  // lhu v0,12(s3)
-    while (idx != 0 && idx < ISYS_MAX_NODES) {
+    // The binary walks the OBJECT's own chain (obj+0x0C, node+0x12), which isysAddGroupWithLinkParam appends to
+    // (retail 0x40019F10). The host pool keeps no such chain: addSeq gives the same nodes in the same order.
+    const auto nextOfObj = [&mgr, objPtr](uint32_t afterSeq) {
+        uint16_t best = 0;
+        for (int i = 1; i < ISYS_MAX_NODES; ++i) {
+            const IsysLinkNode& n = mgr.nodes[i];
+            if (n.objDataPtr == objPtr && n.addSeq > afterSeq && (best == 0 || n.addSeq < mgr.nodes[best].addSeq))
+                best = static_cast<uint16_t>(i);
+        }
+        return best;
+    };
+    uint16_t idx = objPtr != 0 ? nextOfObj(0) : 0;  // lhu v0,12(s3)
+    while (idx != 0) {
         auto& node = mgr.nodes[idx];
         const bool shouldDelete = (predicateFn == nullptr) || (predicateFn(node.linkParam) != 0);
         if (shouldDelete && node.deleteFlag != 1) {
@@ -49,7 +59,7 @@ inline void isysDeleteAllGroup(int32_t objPtr, int32_t (*predicateFn)(int32_t)) 
             node.pendingDeletePrev = static_cast<uint16_t>(mgr.pendingDeleteHead);  // sh v0,22(s0)
             mgr.pendingDeleteHead = idx;                                            // sw s0,13508(v1)
         }
-        idx = node.deleteAllNext;  // lhu v0,18(s0)
+        idx = nextOfObj(node.addSeq);  // lhu v0,18(s0)
     }
 }
 
