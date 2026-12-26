@@ -5,8 +5,9 @@ settings file, and the records of the extras. Back that place up and you have ke
 
 ## Where it is
 
-The data location is beside the game itself, where the game can write there. Where it cannot, the game uses the
-system's own place for an app's data instead:
+The data location is normally the game's own folder: the one that holds the game's program and, once your copy of the
+game is imported, `game_data`. It is not a folder called `data` inside it, and there is none to make. Only where the
+game cannot write in its own folder does it use the system's place for an app's data instead:
 
 | System | Data location when the game cannot write beside itself |
 |---|---|
@@ -31,7 +32,7 @@ Once the game data has been imported in one of the two, the game keeps using tha
 | `module_data.bin` | A part of that data the game prepared for itself; made again when it is missing |
 | `characters` | Mono, built from that data |
 | `texture_packs` | Texture packs (see [Options](options.md#texture-enhancements)) |
-| `fonts` | Fonts of your own for the subtitles, each listed by name under Subtitle Font (see [Subtitle font](enhancements.md#subtitle-font)); you make this folder |
+| `fonts` | Fonts of your own for the subtitles, each listed by name under Subtitle Font (see [Subtitle font](enhancements.md#subtitle-font)); the game makes this folder when it starts |
 | `mods` | Installed [mods](mods.md), and beside it `mod_state.txt`, their load order |
 
 ## Editing the settings file

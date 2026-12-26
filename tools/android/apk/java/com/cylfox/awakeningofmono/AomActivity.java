@@ -37,7 +37,7 @@ import org.libsdl.app.SDLActivity;
 // does for the desktop exe: `am start --es AOM_X value` is a setenv before SDL_main, and the extra "args" (split on
 // spaces) is argv. The game's assets/ ship inside the APK and are copied once per install into the app's storage,
 // its working directory. pickDocument is the system picker of the first-start import and of Add from File on the Mods
-// page and for texture packs (file_picker_backend.cpp).
+// page, for texture packs and for fonts (file_picker_backend.cpp).
 public class AomActivity extends SDLActivity {
     private static final String TAG = "aom";
     private static final int PICK_REQUEST = 0x414f;

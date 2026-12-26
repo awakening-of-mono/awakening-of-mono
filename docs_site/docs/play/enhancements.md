@@ -342,9 +342,9 @@ game's own textures.
 - **Remove**, shown while a pack is chosen, takes that pack out of the game and frees its space.
 - A pack made for PCSX2 for SCES-53326 works out of the box: PNG or DDS pictures, named as PCSX2 names them, in any
   folders inside the `.zip`. Only those pictures are added; a texture dump packed beside `replacements` is left out.
-- A pack can also be put in place by hand: a folder in `texture_packs`, in the data location (see
-  [Saves and settings](saves.md)), whose name is what the option lists. Its pictures sit in that folder, in
-  `SCES-53326/replacements` or `replacements` inside it, or one folder further down.
+- A pack can also be put in place by hand: a folder in `texture_packs`, in the folder that holds `game_data`, normally
+  the game's own (see [Where it is](saves.md#where-it-is)). Its name is what the option lists. Its pictures sit in it,
+  in `SCES-53326/replacements` or `replacements` inside it, or one folder further down.
 - A change applies at once, after a short pause. No preset changes it.
 - Where the pack has no picture for a texture, Texture Upscale applies, or else the game's own texture.
 - A pack can use up to 2048 MB of video memory, and textures past that draw as the originals. `texture_pack_vram` in
@@ -362,7 +362,7 @@ subtitles and hints are drawn from a font, sharp at any resolution.
 |---|---|---|
 | Subtitle Size | Subtitles and Dormin's words, 40% to 150% of the original text | 90% |
 | Hint Size | Hints, tutorials and item captions, 40% to 150% of the original text | 100% |
-| Subtitle Font | The lettering of subtitles, Dormin's words, captions and the END at the very end: Macondo, Almendra, Lato, then each font file you add, by name | Macondo |
+| Subtitle Font | The lettering of subtitles, Dormin's words, captions and the END at the very end: Macondo, Almendra, Lato, then each font you add, by name | Macondo |
 
 Each language is a text pack with its own font, in `assets/text` beside the game. Mods can rewrite any line of the
 game's text, in any of the six languages: see [text.set](../reference/api/interface.md#text-set).
@@ -373,11 +373,18 @@ The European release letters its subtitles in Papyrus, a commercial font the gam
 offers three free fonts in its place: Macondo, calligraphy close to the original's lettering; Almendra, another
 calligraphy; and Lato, plain and easy to read.
 
-It also lists every font you add yourself, Papyrus included. Put the font files (`.ttf`, `.otf` or `.ttc`) in a folder
-named `fonts` in the [data location](saves.md#where-it-is), and open Options: each is listed after Lato by the font's
-own name, with the file's name added when two share it. On Android, `fonts` in the app's shared folder,
-`Android/data/com.cylfox.awakeningofmono/files`, reachable from a computer over USB, is read as well.
+It also lists every font you add yourself, Papyrus included, after Lato: by the font's own name, with the file's name
+added when two share it.
 
-A file that cannot be read is not listed. If the font you chose is later missing, Options says so and the text is drawn
-in Macondo, and so is a line holding a letter the font lacks. Japanese keeps its own font. Menus, plated hints and
-alerts keep the menu font.
+- **Add from File**, in the button line once the option is open, takes a `.ttf`, `.otf` or `.ttc` file of up to 64 MB and
+  puts it in use. A file that is not a font the game can read is refused. Adding one with a file name the game already
+  has asks before it replaces the old one.
+- **Remove**, shown while a font of yours is chosen, deletes that font from the game and goes back to Macondo.
+- A font can also be put in place by hand: its file in `fonts`, which the game makes when it starts, in the folder that
+  holds `game_data`, normally the game's own (see [Where it is](saves.md#where-it-is)). It is listed the next time you
+  open Options. On Android, `fonts` in the app's shared folder, `Android/data/com.cylfox.awakeningofmono/files`,
+  reachable from a computer over USB, is read as well, and Remove deletes the font from both.
+
+A file put there by hand that cannot be read is not listed. If the font you chose is later missing, Options says so and
+the text is drawn in Macondo, and so is a line holding a letter the font lacks. Japanese keeps its own font, whatever
+the choice. Menus, plated hints and alerts keep the menu font.

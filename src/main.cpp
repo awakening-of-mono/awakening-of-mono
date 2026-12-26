@@ -212,6 +212,7 @@ int main(int argc, char* argv[]) {
         return 0;
     }
     kernel::platform::update::boot();
+    manager::textMakePlayerFontFolders();
     gamecore::crashUi::scriptedRun() = exitFrames != 0 || screenshotPath || startStage || skipBoot || bossArg ||
                                        warpArg || cutsceneFast || cutsceneSnap;
     kernel::debug::crashReportsPeekLastRun();

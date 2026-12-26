@@ -28,6 +28,7 @@
 #include <unistd.h>
 #endif
 
+#include "../../kernel/platform/added_file_backend.h"
 #include "../../kernel/platform/data_location_backend.h"
 #include "../../kernel/platform/zip_unpack_backend.h"
 #include "texture_pack_key_backend.h"
@@ -37,6 +38,9 @@ namespace texinstall {
 
 namespace fs = std::filesystem;
 namespace kp = ::kernel::platform;
+using kp::addedfile::lower;
+using kp::addedfile::moveInto;
+using kp::addedfile::safePart;
 
 // In it: new (being unpacked), old/<name> (the pack being replaced), gone/<name> (a removed pack), copy.zip.
 inline constexpr const char* kWorkFolder = ".adding";
@@ -70,47 +74,7 @@ inline std::mutex& workMutex() {
     return m;
 }
 
-inline std::string lower(std::string s) {
-    for (char& c : s)
-        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    return s;
-}
-
 // ---- names -------------------------------------------------------------------------------------
-
-// One part of a path that every platform stores as given: valid UTF-8, none of the characters Windows refuses, no
-// device name, no dot or space at its end. {} go too, for the menu reads them as a button's picture.
-inline std::string safePart(const std::string& s, std::size_t maxChars) {
-    std::string out;
-    std::size_t chars = 0;
-    for (std::size_t i = 0; i < s.size() && chars < maxChars; ++chars) {
-        const unsigned char c = static_cast<unsigned char>(s[i]);
-        const std::size_t n = c < 0x80 ? 1 : c >= 0xC2 && c < 0xE0 ? 2 : c >= 0xE0 && c < 0xF0 ? 3 : c < 0xF5 ? 4 : 0;
-        bool good = n == 1 ? c >= 0x20 && c != 0x7F && std::string("<>:\"/\\|?*{}").find(s[i]) == std::string::npos
-                           : n != 0 && c >= 0xC2 && i + n <= s.size();
-        for (std::size_t k = 1; good && k < n; ++k)
-            good = (static_cast<unsigned char>(s[i + k]) & 0xC0) == 0x80;
-        if (good && n == 3) {  // no surrogates and no overlong forms, which a path conversion throws on
-            const unsigned char d = static_cast<unsigned char>(s[i + 1]);
-            good = !(c == 0xE0 && d < 0xA0) && !(c == 0xED && d >= 0xA0);
-        } else if (good && n == 4) {
-            const unsigned char d = static_cast<unsigned char>(s[i + 1]);
-            good = !(c == 0xF0 && d < 0x90) && !(c == 0xF4 && d >= 0x90);
-        }
-        if (good)
-            out.append(s, i, n);
-        else
-            out += '_';
-        i += good ? n : 1;
-    }
-    out.erase(out.find_last_not_of(". ") + 1);
-    const std::string stem = lower(out.substr(0, out.find('.')));
-    const bool numbered = stem.size() == 4 && stem[3] >= '0' && stem[3] <= '9';
-    if (stem == "con" || stem == "prn" || stem == "aux" || stem == "nul" ||
-        (numbered && (stem.compare(0, 3, "com") == 0 || stem.compare(0, 3, "lpt") == 0)))
-        out.insert(0, "_");
-    return out;
-}
 
 // A name that says nothing about the pack: empty, a number, a disc's serial, or what the format calls its folders.
 inline bool plainName(const std::string& name) {
@@ -141,12 +105,7 @@ inline std::string packName(const std::string& fileName, const std::string& topF
     std::string stem = fileName.substr(fileName.find_last_of("/\\") + 1);
     if (stem.size() >= 4 && lower(stem.substr(stem.size() - 4)) == ".zip")
         stem.erase(stem.size() - 4);
-    if (const std::size_t open = stem.rfind(" ("); open != std::string::npos && open > 0 && stem.back() == ')') {
-        const std::string n = stem.substr(open + 2, stem.size() - open - 3);
-        if (!n.empty() && n.size() <= 2 && n.find_first_not_of("0123456789") == std::string::npos)
-            stem.erase(open);
-    }
-    const std::string own = clean(stem), top = clean(topFolder);
+    const std::string own = clean(kp::addedfile::withoutCopyNumber(stem)), top = clean(topFolder);
     if (plainName(own) && !plainName(top))
         return top;
     return own.empty() ? "Texture Pack" : own;
@@ -247,23 +206,6 @@ inline std::uint64_t packBytes(const fs::path& pack) {
                 n += size;
     }
     return n;
-}
-
-// Windows refuses to move a folder while a file in it is open: the pack in force may be loading one, and a virus
-// scanner reads what was just written.
-inline bool moveFolder(const fs::path& from, const fs::path& to) {
-    std::error_code ec;
-    for (int k = 0; k < 30; ++k) {
-        ec.clear();
-        fs::rename(from, to, ec);
-        if (!ec)
-            return true;
-        if (ec == std::errc::no_such_file_or_directory)
-            break;
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
-    }
-    std::fprintf(stderr, "[texpack] cannot move %s: %s\n", kp::dataPathToUtf8(from).c_str(), ec.message().c_str());
-    return false;
 }
 
 // A run that ended between a replace's two renames: the old pack goes back.
@@ -592,10 +534,10 @@ inline void unpack(Job& j, const fs::path& packs) {
         if (!j.installed.empty()) {
             const fs::path old = packs / kp::dataPathFromUtf8(j.installed.c_str());
             fs::create_directories(work / "old", ec);
-            if (!moveFolder(old, work / "old" / old.filename()))
+            if (!moveInto(old, work / "old" / old.filename()))
                 return Why::Store;
         }
-        return moveFolder(fresh, to) ? Why::None : Why::Store;
+        return moveInto(fresh, to) ? Why::None : Why::Store;
     }();
     letGo(j);
     if (j.why == Why::None) {
@@ -620,7 +562,7 @@ inline void removePack(const fs::path& packs, const std::string& name, const std
     bool ok = removable(packs, name);
     if (ok) {
         fs::create_directories(gone, ec);
-        ok = !ec && moveFolder(packs / kp::dataPathFromUtf8(name.c_str()), gone / "pack");
+        ok = !ec && moveInto(packs / kp::dataPathFromUtf8(name.c_str()), gone / "pack");
     }
     std::fprintf(stderr, "[texpack] pack \"%s\" %s\n", name.c_str(), ok ? "removed" : "could not be removed");
     answered(ok);

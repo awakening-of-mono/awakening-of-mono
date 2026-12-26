@@ -44,7 +44,7 @@ static std::shared_ptr<std::FILE> sharedFile(std::FILE* f) {
             }};
 }
 
-PickResult openTexturePack(const std::string& path) {
+PickResult openPickedFile(const std::string& path) {
     PickResult r;
     const std::filesystem::path p = dataPathFromUtf8(path.c_str());
     r.file = sharedFile(dataOpen(p, "rb"));
@@ -98,7 +98,12 @@ PickResult pickModFile(const char* title, void* owner) {
 
 PickResult pickTexturePack(const char* title, void* owner) {
     const PickResult r = pickWin(title, owner, L"*.zip\0*.zip\0*.*\0*.*\0");
-    return r.kind == PickKind::Picked ? openTexturePack(r.path) : r;
+    return r.kind == PickKind::Picked ? openPickedFile(r.path) : r;
+}
+
+PickResult pickFontFile(const char* title, void* owner) {
+    const PickResult r = pickWin(title, owner, L"*.ttf; *.otf; *.ttc\0*.ttf;*.otf;*.ttc\0*.*\0*.*\0");
+    return r.kind == PickKind::Picked ? openPickedFile(r.path) : r;
 }
 
 #elif defined(__ANDROID__) && AOM_ANDROID_APK
@@ -245,7 +250,7 @@ PickResult pickModFile(const char*, void*) {
 }
 
 // The document's name and size, "<size>/<name>" from AomActivity.pickedInfo; the size 0 where its provider tells none.
-PickResult pickTexturePack(const char*, void*) {
+static PickResult pickNamedDocument() {
     bool unreadable = false;
     PickResult r = pickAndroid(&unreadable);
     if (unreadable)
@@ -275,6 +280,14 @@ PickResult pickTexturePack(const char*, void*) {
     env->DeleteLocalRef(cls);
     env->DeleteLocalRef(activity);
     return r;
+}
+
+PickResult pickTexturePack(const char*, void*) {
+    return pickNamedDocument();
+}
+
+PickResult pickFontFile(const char*, void*) {
+    return pickNamedDocument();
 }
 
 #elif defined(__linux__)
@@ -335,7 +348,12 @@ PickResult pickModFile(const char* title, void*) {
 
 PickResult pickTexturePack(const char* title, void*) {
     const PickResult r = pickLinux(title, "*.zip");
-    return r.kind == PickKind::Picked ? openTexturePack(r.path) : r;
+    return r.kind == PickKind::Picked ? openPickedFile(r.path) : r;
+}
+
+PickResult pickFontFile(const char* title, void*) {
+    const PickResult r = pickLinux(title, "*.ttf *.otf *.ttc *.TTF *.OTF *.TTC");
+    return r.kind == PickKind::Picked ? openPickedFile(r.path) : r;
 }
 
 #else
@@ -349,6 +367,10 @@ PickResult pickModFile(const char*, void*) {
 }
 
 PickResult pickTexturePack(const char*, void*) {
+    return {PickKind::TypePath, {}};
+}
+
+PickResult pickFontFile(const char*, void*) {
     return {PickKind::TypePath, {}};
 }
 

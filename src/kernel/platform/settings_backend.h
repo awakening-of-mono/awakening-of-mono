@@ -290,7 +290,7 @@ struct SettingsBackend {
          "# captions, 40..150. Empty: 100."},
         {"subtitle_font", "AOM_SUBTITLE_FONT",
          "Font of the font-drawn subtitles, captions and the END: macondo, almendra, lato, or the name of a\n"
-         "# .ttf, .otf or .ttc file in the fonts folder of the data location (own: the first by name that\n"
+         "# .ttf, .otf or .ttc file in the fonts folder beside this file (own: the first by name that\n"
          "# loads); Macondo when that file is missing or does not load. Empty: macondo."},
         {"menu_fade", "AOM_MENU_FADE",
          "1: the title menu's lists and the Options screen fade out and in as you enter and leave them.\n"
