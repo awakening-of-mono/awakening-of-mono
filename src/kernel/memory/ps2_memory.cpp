@@ -15,6 +15,9 @@
 #include <cerrno>
 #include <sys/mman.h>
 #include <unistd.h>
+#ifndef MAP_FIXED_NOREPLACE
+#define MAP_FIXED_NOREPLACE 0  // macOS: the address is a hint, and reserve() tests the one it gets
+#endif
 #endif
 
 namespace kernel {
@@ -130,7 +133,8 @@ struct HostMapping {
     std::uintptr_t lo, hi;
     bool exec;
 };
-// /proc/self/maps, read on the first query (the guard runs inside reserve()).
+// /proc/self/maps, read on the first query (the guard runs inside reserve()). macOS has none, and nothing to list: only
+// reserve() maps the window PS2 addresses reach (host_address_backend.h), and none of it is executable.
 const std::vector<HostMapping>& hostMappings() {
     static const std::vector<HostMapping> maps = [] {
         std::vector<HostMapping> v;

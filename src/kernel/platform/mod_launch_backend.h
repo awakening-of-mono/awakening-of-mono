@@ -14,6 +14,9 @@
 #include <windows.h>
 #else
 #include <unistd.h>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#endif
 #endif
 
 #include "android_shell_backend.h"
@@ -117,10 +120,16 @@ inline int modsRestart([[maybe_unused]] char** argv) {
     modsRestartPadScript();
     ::kernel::debug::noteRunEnded();
     char self[4096];
+#ifdef __APPLE__
+    std::uint32_t size = sizeof self;
+    if (_NSGetExecutablePath(self, &size) != 0)
+        return 1;
+#else
     const ssize_t n = readlink("/proc/self/exe", self, sizeof self - 1);
     if (n <= 0)
         return 1;
     self[n] = 0;
+#endif
     std::fprintf(stderr, "[mods] restarting\n");
     std::fflush(stderr);
     execv(self, argv);

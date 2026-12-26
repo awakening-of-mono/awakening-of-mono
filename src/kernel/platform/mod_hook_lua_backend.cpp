@@ -30,6 +30,10 @@
 #else
 #include <sys/uio.h>
 #include <unistd.h>
+#ifdef __APPLE__
+#include <mach/mach.h>
+#include <mach/mach_vm.h>
+#endif
 #endif
 #endif
 
@@ -337,6 +341,20 @@ std::size_t hostAccessible(std::uintptr_t p, std::size_t n, bool write) {
             (write && process_vm_writev(getpid(), &local, 1, &remote, 1, 0) != 1))
             break;
         ok = std::min<std::size_t>(n, ok + page);
+    }
+#elif defined(__APPLE__)
+    while (ok < n) {
+        const mach_vm_address_t want = hostaddr::real(reinterpret_cast<const void*>(p)) + ok;
+        mach_vm_address_t at = want;
+        mach_vm_size_t size = 0;
+        vm_region_basic_info_data_64_t info{};
+        mach_msg_type_number_t count = VM_REGION_BASIC_INFO_COUNT_64;
+        mach_port_t object = MACH_PORT_NULL;
+        if (mach_vm_region(mach_task_self(), &at, &size, VM_REGION_BASIC_INFO_64,
+                           reinterpret_cast<vm_region_info_t>(&info), &count, &object) != KERN_SUCCESS ||
+            at > want || (info.protection & (write ? VM_PROT_WRITE : VM_PROT_READ)) == 0)
+            break;
+        ok = std::min<std::size_t>(n, ok + static_cast<std::size_t>(at + size - want));
     }
 #endif
     return ok;
@@ -1125,8 +1143,13 @@ const Registration* const* regEnd() {
     return &kRegEnd;
 }
 #else
+#ifdef __APPLE__
+extern "C" const Registration* const __start_aomhk[] __asm("section$start$__DATA$aomhk");
+extern "C" const Registration* const __stop_aomhk[] __asm("section$end$__DATA$aomhk");
+#else
 extern "C" const Registration* const __start_aomhk[];
 extern "C" const Registration* const __stop_aomhk[];
+#endif
 const Registration* const* regBegin() {
     return __start_aomhk;
 }

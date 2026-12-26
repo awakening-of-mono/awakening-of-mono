@@ -3,8 +3,8 @@
 ## What you need
 
 - Windows with Visual Studio 2022 (the C++ workload, which brings CMake). This page is about the Windows build unless it
-  says otherwise; [Linux](#linux) and [Android](#android) have their own scripts. Host code stays portable to all three
-  (Win32 calls only inside `#ifdef _WIN32`, with a real `#else`).
+  says otherwise; [Linux](#linux) and [Android](#android) have their own scripts, and [macOS](#macos) its own commands.
+  Host code stays portable to all four (Win32 calls only inside `#ifdef _WIN32`, with a real `#else`).
 - Python 3, for the tools in `tools/`. The build itself does not need it.
 - Git. The first configure clones the dependencies: SDL2, bgfx, Dear ImGui, Lua 5.4 and sol2, each pinned in
   `CMakeLists.txt`.
@@ -29,7 +29,7 @@ cmake --build build --config RelWithDebInfo --target awakening_of_mono
 | `AOM_BUILD_KIND` | auto | The version shown: `release`, `dev`, or `auto` (`release` when HEAD is at a `v*` tag). Only an explicit `-DAOM_BUILD_KIND=release` also compiles in the ways to GitHub: **Report**, **See on GitHub** and **Report a Problem** (see [Crash reports](../play/crash-reports.md)). An official release is built with it, through the scripts' `--release` (see [Release builds](#release-builds)): off a tag, a bare `release` shows the last tag's version |
 | `AOM_MOD_HOOKS` | ON | The lines that let a mod hook the game's functions. OFF is only for measuring what they cost: mods then load without hooks or `game.call`, and the packaging scripts refuse the build |
 | `AOM_TRIM_PATHS` | OFF | Keeps the build machine's folder paths out of the programs. The packaging scripts turn it on |
-| `AOM_LTO` | ON (OFF on Android) | Link-time optimization in Release and RelWithDebInfo: MSVC `/GL` + `/LTCG`, Clang ThinLTO with lld. The game runs the same, its main thread faster; a change to a `.cpp` other than `main.cpp` then relinks for minutes |
+| `AOM_LTO` | ON (OFF on Android) | Link-time optimization in Release and RelWithDebInfo: MSVC `/GL` + `/LTCG`, Clang ThinLTO with lld (Apple's linker on macOS). The game runs the same, its main thread faster; a change to a `.cpp` other than `main.cpp` then relinks for minutes |
 
 Debug builds with `/RTC1`, which catches stack overruns that a release build hides. RelWithDebInfo is 3-5 times
 faster and keeps a PDB, so a crash stack still names functions.
@@ -135,6 +135,23 @@ bash tools/android/apk/run.sh install <output folder>/aom.apk
   with another key, and uninstalling that app deletes its game data and saves.
 
 The app needs Android 10 and a 64-bit ARM device with 6 GB of memory. It has run on one device, a Retroid Pocket 6.
+
+## macOS
+
+Apple silicon only, macOS 13.3 or newer. It needs Xcode, CMake and Ninja; there is no package yet.
+
+```
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+cmake --build build --target awakening_of_mono
+```
+
+- The game draws with Vulkan through MoltenVK, which the configure step downloads and the build puts beside the program.
+- macOS maps nothing below 4 GB, where the game's 32-bit addresses point. `host_address_backend.h`, included first into
+  every C++ file, makes `reinterpret_cast` move an address into the place its memory has. Between an address and a
+  pointer use only `reinterpret_cast`: a C-style cast, a union or a `memcpy` compiles, then crashes on macOS.
+- The game does not update itself there.
+
+It has run on one computer (M3 Pro), and only for minutes: no colossus and no save yet.
 
 ## Running
 

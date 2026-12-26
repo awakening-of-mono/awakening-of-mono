@@ -22,8 +22,14 @@ extern "C" IMAGE_DOS_HEADER __ImageBase;
 #else
 #include <cxxabi.h>
 #include <dlfcn.h>
-#include <link.h>
+#include <signal.h>
 #include <unwind.h>
+#ifdef __APPLE__
+#include <mach-o/loader.h>
+#else
+#include <link.h>
+#include <ucontext.h>
+#endif
 #endif
 
 namespace kernel {
@@ -179,6 +185,23 @@ inline void findOwnImage() {
     if (dladdr(reinterpret_cast<void*>(&findOwnImage), &self) == 0)
         return;
     g_ownImage.base = reinterpret_cast<std::uintptr_t>(self.dli_fbase);
+#ifdef __APPLE__
+    const auto* const header = static_cast<const mach_header_64*>(self.dli_fbase);
+    const auto* at = reinterpret_cast<const std::uint8_t*>(header + 1);
+    std::uint64_t text = 0, last = 0;
+    for (std::uint32_t i = 0; i < header->ncmds; ++i) {
+        const auto* const command = reinterpret_cast<const load_command*>(at);
+        if (command->cmd == LC_SEGMENT_64) {
+            const auto* const segment = reinterpret_cast<const segment_command_64*>(at);
+            if (std::strcmp(segment->segname, SEG_TEXT) == 0)
+                text = segment->vmaddr;
+            if (segment->vmaddr + segment->vmsize > last)
+                last = segment->vmaddr + segment->vmsize;
+        }
+        at += command->cmdsize;
+    }
+    g_ownImage.end = g_ownImage.base + static_cast<std::uintptr_t>(last - text);
+#else
     dl_iterate_phdr(
         [](dl_phdr_info* info, std::size_t, void*) {
             std::uintptr_t lo = ~std::uintptr_t{0}, hi = 0;
@@ -193,6 +216,7 @@ inline void findOwnImage() {
             return 0;
         },
         nullptr);
+#endif
 }
 
 struct UnwindTo {

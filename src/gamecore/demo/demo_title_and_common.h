@@ -26,7 +26,7 @@ inline void demo_title() {
     using ::kernel::ps2mem::ps2ptr;
     constexpr uint32_t kTitleWaitTime = cell::gamecore::titleWaitTime;
     constexpr uint32_t kTitleDemoFinishFlag = cell::gamecore::titleDemoFinishFlag;
-    auto starterId = [] { return *(int32_t*)(static_cast<uintptr_t>(g_demoStarterTitle) + 8); };
+    auto starterId = [] { return *reinterpret_cast<int32_t*>(static_cast<uintptr_t>(g_demoStarterTitle) + 8); };
 
     const int demoId = starterId();
     uint64_t ctx =

@@ -191,6 +191,11 @@ template <class T> inline T* ps2ptr(std::uintptr_t addr) {
     }
     return addr < LOWRAM_SHADOW_SIZE ? ps2lowp<T>(static_cast<std::uint32_t>(addr)) : reinterpret_cast<T*>(addr);
 }
+#ifdef __APPLE__  // uint64_t is not uintptr_t there
+template <class T> inline T* ps2ptr(std::uint64_t addr) {
+    return ps2ptr<T>(static_cast<std::uintptr_t>(addr));
+}
+#endif
 template <class T> T* ps2ptr(std::int32_t) = delete;  // cast to uint32_t first
 template <class T> T* ps2ptr(std::int64_t) = delete;
 

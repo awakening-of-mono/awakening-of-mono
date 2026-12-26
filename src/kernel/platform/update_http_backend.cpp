@@ -381,9 +381,19 @@ struct Connection {
         if (!found)
             return cancel ? HttpResult::Cancelled : HttpResult::Offline;
         for (const addrinfo* a = found->list; a && fd < 0; a = a->ai_next) {
+#ifdef __APPLE__
+            fd = socket(a->ai_family, a->ai_socktype, a->ai_protocol);
+            if (fd < 0)
+                continue;
+            fcntl(fd, F_SETFL, O_NONBLOCK);
+            fcntl(fd, F_SETFD, FD_CLOEXEC);
+            const int on = 1;
+            setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &on, sizeof on);
+#else
             fd = socket(a->ai_family, a->ai_socktype | SOCK_NONBLOCK | SOCK_CLOEXEC, a->ai_protocol);
             if (fd < 0)
                 continue;
+#endif
             int error = connect(fd, a->ai_addr, a->ai_addrlen) == 0 ? 0 : errno;
             // A dead address (IPv6 without a route) must not use up the time of the one after it.
             if (error == EINPROGRESS && ready(POLLOUT, a->ai_next ? kConnectMs / 3 : kConnectMs)) {
@@ -417,7 +427,12 @@ struct Connection {
     }
 
     static int sendSome(void* self, const unsigned char* data, std::size_t n) {
-        const ssize_t r = send(static_cast<Connection*>(self)->fd, data, n, MSG_NOSIGNAL);
+#ifdef __APPLE__
+        constexpr int flags = 0;  // dial() set SO_NOSIGPIPE
+#else
+        constexpr int flags = MSG_NOSIGNAL;
+#endif
+        const ssize_t r = send(static_cast<Connection*>(self)->fd, data, n, flags);
         if (r >= 0)
             return static_cast<int>(r);
         return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR ? MBEDTLS_ERR_SSL_WANT_WRITE

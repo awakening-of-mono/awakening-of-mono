@@ -47,6 +47,8 @@ inline const char* driverName(const SDL_JoystickGUID& g) {
         return "DirectInput";
 #elif defined(__ANDROID__)
         return "Android";
+#elif defined(__APPLE__)
+        return "IOKit";
 #else
         return "evdev";
 #endif

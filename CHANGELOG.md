@@ -11,6 +11,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Updates from inside the game: the title menu says when there is a new version, shows what's new, and downloads and installs it when you choose to. The game asks GitHub once at each start; **Check for Updates** in Options turns that off. [What it sends](PRIVACY.md)
 - Back on the title screen's main list asks whether to exit the game
 - Subtitle Font: add your own font with **Add from File**, and take it out again with **Remove**
+- The game builds on Macs with Apple silicon; there is no package yet. [How to build it](docs_site/docs/contributing/building.md#macos)
 
 ### Fixes
 

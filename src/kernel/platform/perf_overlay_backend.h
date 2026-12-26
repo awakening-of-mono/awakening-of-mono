@@ -41,6 +41,10 @@
 #include <dxgi1_4.h>
 #undef near
 #undef far
+#elif defined(__APPLE__)
+#include <mach/mach.h>
+#include <sys/resource.h>
+#include <sys/sysctl.h>
 #elif defined(__linux__)
 #include <unistd.h>
 #endif
@@ -142,6 +146,22 @@ inline bool readCpuTimes(std::uint64_t& game, std::uint64_t& busy, std::uint64_t
         total += x;
     busy = total - v[3] - v[4];  // idle and iowait
     return true;
+#elif defined(__APPLE__)
+    rusage use{};
+    host_cpu_load_info_data_t load{};
+    mach_msg_type_number_t n = HOST_CPU_LOAD_INFO_COUNT;
+    if (getrusage(RUSAGE_SELF, &use) != 0 ||
+        host_statistics(mach_host_self(), HOST_CPU_LOAD_INFO, reinterpret_cast<host_info_t>(&load), &n) != KERN_SUCCESS)
+        return false;
+    const auto ticks = [](const timeval& t) {
+        return std::uint64_t(t.tv_sec) * 100 + std::uint64_t(t.tv_usec) / 10000;
+    };
+    game = ticks(use.ru_utime) + ticks(use.ru_stime);  // hundredths of a second, as the system's counts
+    total = 0;
+    for (const natural_t t : load.cpu_ticks)
+        total += t;
+    busy = total - load.cpu_ticks[CPU_STATE_IDLE];
+    return true;
 #else
     (void)game, (void)busy, (void)total;
     return false;
@@ -181,6 +201,21 @@ inline void sampleMemory(Metrics& m) {
             m.ramTotalMb = totalKb >> 10;
             m.ramAllMb = (totalKb - availKb) >> 10;
         }
+    }
+#elif defined(__APPLE__)
+    task_vm_info_data_t task{};
+    mach_msg_type_number_t n = TASK_VM_INFO_COUNT;
+    if (task_info(mach_task_self(), TASK_VM_INFO, reinterpret_cast<task_info_t>(&task), &n) == KERN_SUCCESS)
+        m.ramGameMb = std::int64_t(task.phys_footprint >> 20);
+    std::uint64_t installed = 0;
+    std::size_t size = sizeof installed;
+    vm_statistics64_data_t vm{};
+    n = HOST_VM_INFO64_COUNT;
+    if (sysctlbyname("hw.memsize", &installed, &size, nullptr, 0) == 0 &&
+        host_statistics64(mach_host_self(), HOST_VM_INFO64, reinterpret_cast<host_info64_t>(&vm), &n) == KERN_SUCCESS) {
+        const std::uint64_t available = (std::uint64_t(vm.free_count) + vm.inactive_count) * vm_kernel_page_size;
+        m.ramTotalMb = std::int64_t(installed >> 20);
+        m.ramAllMb = std::int64_t((installed - available) >> 20);
     }
 #else
     (void)m;

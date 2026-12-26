@@ -953,7 +953,7 @@ struct ThreadingState {
         const std::uint32_t tid = static_cast<std::uint32_t>(GetCurrentThreadId());
         void* cur = GetCurrentFiber();
 #else
-        const std::uint32_t tid = static_cast<std::uint32_t>(gettid());
+        const std::uint32_t tid = hostThreadId();
         void* cur = hostFiberCurrent();
 #endif
         if (tid == mainOwnerTid && cur != mainFiber)
@@ -982,7 +982,7 @@ struct ThreadingState {
         if (!fiberMode) {
             mainFiber = hostFiberThreadInit();
             fiberMode = true;
-            mainOwnerTid = static_cast<std::uint32_t>(gettid());
+            mainOwnerTid = hostThreadId();
             s_instance = this;
             fibLog("convertToFiber mainFiber=%p ownerTid=%u", mainFiber, mainOwnerTid);
         }

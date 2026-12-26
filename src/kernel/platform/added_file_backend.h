@@ -1,6 +1,7 @@
 #pragma once
 // What the texture packs and the fonts a player adds from inside the game share (PC upgrade, no PS2 equivalent): names
-// that come from outside made safe to store, and the rename that puts a finished file or folder in place.
+// that come from outside made safe to store, the wait for a picked pipe's data, and the rename that puts a finished file
+// or folder in place.
 #include <cctype>
 #include <chrono>
 #include <cstddef>
@@ -9,6 +10,11 @@
 #include <string>
 #include <system_error>
 #include <thread>
+#ifdef __APPLE__
+#include <sys/select.h>
+#elif !defined(_WIN32)
+#include <poll.h>
+#endif
 
 #include "data_location_backend.h"
 
@@ -65,6 +71,22 @@ inline std::string withoutCopyNumber(std::string stem) {
     }
     return stem;
 }
+
+#ifndef _WIN32
+// As poll(): above 0 when fd can be read, 0 after ms without data, -1 with errno.
+inline int waitForData(int fd, int ms) {
+#ifdef __APPLE__  // poll() misses the data of a macOS FIFO
+    fd_set one;
+    FD_ZERO(&one);
+    FD_SET(fd, &one);
+    timeval wait = {ms / 1000, ms % 1000 * 1000};
+    return select(fd + 1, &one, nullptr, nullptr, &wait);
+#else
+    pollfd p = {fd, POLLIN, 0};
+    return poll(&p, 1, ms);
+#endif
+}
+#endif
 
 // Renames a file (over one of that name) or a folder. Windows refuses to move a folder while a file in it is open: the
 // pack in force may be loading one, and a virus scanner reads what was just written.

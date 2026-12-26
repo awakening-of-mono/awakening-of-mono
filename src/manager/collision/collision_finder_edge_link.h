@@ -580,7 +580,7 @@ inline void GetCollisionCameraAttributeShareArray(uint64_t outAttr, uint64_t geo
     const ::manager::CollisionDbHeader* const dbHeader =
         ::kernel::ps2mem::ps2ptr<::manager::LayoutCollisionData>(layoutCls->collisionData.addr)->header20.get();
 
-    uint64_t* out = (uint64_t*)outAttr;
+    uint64_t* out = reinterpret_cast<uint64_t*>(static_cast<std::uintptr_t>(outAttr));
 
     if (!((dbHeader->version <= 4) || (dbHeader->cameraAttributeShareArrayNumber == 0))) {
         // Decode material ID from cellDesc[1]

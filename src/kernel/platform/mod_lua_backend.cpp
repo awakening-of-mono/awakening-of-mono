@@ -582,9 +582,16 @@ private:
             }
         }
         double d = 0.0;
+#ifdef __APPLE__  // from_chars reads no double before macOS 26
+        errno = 0;
+        d = strtod_l(std::string(first, last).c_str(), nullptr, nullptr);
+        if (errno == ERANGE)
+            return fail("number out of range");
+#else
         const auto r = std::from_chars(first, last, d);
         if (r.ec != std::errc() || r.ptr != last || !std::isfinite(d))
             return fail("number out of range");
+#endif
         v.type = Json::Num;
         v.n = d;
         return true;

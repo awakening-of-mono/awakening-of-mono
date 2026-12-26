@@ -13,7 +13,10 @@
 #ifndef _WIN32
 #include <pthread.h>
 #include <signal.h>
-#include <ucontext.h>
+#endif
+#ifdef __APPLE__
+#include <sys/sysctl.h>
+#include <unistd.h>
 #endif
 
 namespace kernel {
@@ -120,7 +123,9 @@ std::atomic<bool> g_sampled{false};
 
 void sampleHandler(int, siginfo_t*, void* ucv) {
     std::uintptr_t pc = 0;
-#if defined(__x86_64__)
+#if defined(__APPLE__)
+    pc = static_cast<std::uintptr_t>(static_cast<ucontext_t*>(ucv)->uc_mcontext->__ss.__pc);
+#elif defined(__x86_64__)
     pc = static_cast<std::uintptr_t>(static_cast<ucontext_t*>(ucv)->uc_mcontext.gregs[REG_RIP]);
 #elif defined(__aarch64__)
     pc = static_cast<std::uintptr_t>(static_cast<ucontext_t*>(ucv)->uc_mcontext.pc);
@@ -142,6 +147,12 @@ bool sampleThread(ReportStack& out) {
 }
 
 bool debuggerAttached() {
+#ifdef __APPLE__
+    int name[] = {CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid()};
+    kinfo_proc self = {};
+    std::size_t n = sizeof self;
+    return sysctl(name, 4, &self, &n, nullptr, 0) == 0 && (self.kp_proc.p_flag & P_TRACED) != 0;
+#else
     bool traced = false;
     if (std::FILE* f = std::fopen("/proc/self/status", "r")) {
         char line[256];
@@ -151,6 +162,7 @@ bool debuggerAttached() {
         std::fclose(f);
     }
     return traced;
+#endif
 }
 
 #endif
