@@ -1,6 +1,7 @@
 #pragma once
 // Host renderer choice (no PS2 equivalent), setting renderer: auto, vulkan, d3d11 (Windows only) or opengl,
-// read once at start. auto is Direct3D 11 on Windows, OpenGL ES then Vulkan on Android, else Vulkan then
+// read once at start. auto is Direct3D 11 on Windows, OpenGL ES then Vulkan on Android, Vulkan alone on macOS (its
+// OpenGL ends at 4.1; the shaders need 4.4), else Vulkan then
 // OpenGL. A renderer that does not start falls back to auto's order, then to bgfx's own pick, and the start
 // logs what was asked for and what started. On Linux a renderer whose start raises a bgfx fatal (EGL context creation, which bgfx cannot
 // return from) restarts the game once with AOM_RENDERER_FAILED naming it, and the restart skips it.
@@ -31,6 +32,13 @@ inline constexpr bool kHasDirect3D11 =
     false;
 #endif
 
+inline constexpr bool kHasOpenGL =
+#ifdef __APPLE__
+    false;
+#else
+    true;
+#endif
+
 // opengl is OpenGL ES on Android.
 inline constexpr bgfx::RendererType::Enum kOpenGLType =
 #ifdef __ANDROID__
@@ -39,11 +47,12 @@ inline constexpr bgfx::RendererType::Enum kOpenGLType =
     bgfx::RendererType::OpenGL;
 #endif
 
-// The menu's choices in order; Direct3D 11 only where it exists.
+// The menu's choices in order; Direct3D 11 and OpenGL only where they exist.
 inline const std::vector<Choice>& choices() {
     static const std::vector<Choice> v =
         kHasDirect3D11 ? std::vector<Choice>{Choice::Auto, Choice::Vulkan, Choice::Direct3D11, Choice::OpenGL}
-                       : std::vector<Choice>{Choice::Auto, Choice::Vulkan, Choice::OpenGL};
+        : kHasOpenGL   ? std::vector<Choice>{Choice::Auto, Choice::Vulkan, Choice::OpenGL}
+                       : std::vector<Choice>{Choice::Auto, Choice::Vulkan};
     return v;
 }
 
@@ -60,14 +69,14 @@ inline const char* iniValue(Choice c) {
     }
 }
 
-// The saved choice (AOM_RENDERER wins over the file); an unknown value, or d3d11 without Direct3D 11, is auto.
+// The saved choice (AOM_RENDERER wins over the file); an unknown value, or a renderer this system lacks, is auto.
 inline Choice saved() {
     const char* v = setting("AOM_RENDERER");
     if (!v)
         return Choice::Auto;
     if (SDL_strcasecmp(v, "vulkan") == 0)
         return Choice::Vulkan;
-    if (SDL_strcasecmp(v, "opengl") == 0)
+    if (kHasOpenGL && SDL_strcasecmp(v, "opengl") == 0)
         return Choice::OpenGL;
     if (kHasDirect3D11 && SDL_strcasecmp(v, "d3d11") == 0)
         return Choice::Direct3D11;
@@ -127,10 +136,10 @@ inline const char* iniValueOf(bgfx::RendererType::Enum t) {
 
 // Called from the bgfx fatal callback before it aborts. A fatal while a renderer is starting, in a run that has
 // not restarted yet, restarts the game with the same command line and that renderer named in AOM_RENDERER_FAILED;
-// it returns only when that cannot happen (Windows, Android, after init, already restarted, exec failed). An Android
-// app's /proc/self/exe is app_process, not the game.
+// it returns only when that cannot happen (Windows, Android, macOS, after init, already restarted, exec failed). An
+// Android app's /proc/self/exe is app_process, not the game.
 inline void onFatal([[maybe_unused]] bgfx::Fatal::Enum code) {
-#if !defined(_WIN32) && !defined(__ANDROID__)
+#if !defined(_WIN32) && !defined(__ANDROID__) && !defined(__APPLE__)
     const int t = starting.load();
     if (code != bgfx::Fatal::UnableToInitialize || t == bgfx::RendererType::Count)
         return;
@@ -187,7 +196,8 @@ inline bool init(bgfx::Init& init) {
         order.push_back(bgfx::RendererType::Vulkan);
 #else
         order.push_back(bgfx::RendererType::Vulkan);
-        order.push_back(kOpenGLType);
+        if (kHasOpenGL)
+            order.push_back(kOpenGLType);
 #endif
     }
 
@@ -226,7 +236,8 @@ inline bool init(bgfx::Init& init) {
         if (ok)
             break;
     }
-    if (!ok && failed == bgfx::RendererType::Count) {
+    // On macOS bgfx's own pick would be Metal, which the game has no shaders for.
+    if (!ok && kHasOpenGL && failed == bgfx::RendererType::Count) {
         init.type = bgfx::RendererType::Count;
         init.fallback = true;
         ok = bgfx::init(init);

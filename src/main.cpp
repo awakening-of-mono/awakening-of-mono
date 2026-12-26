@@ -119,7 +119,8 @@ bgfx::PlatformData getPlatformData(SDL_Window* window) {
     pd.ndt = wmi.info.x11.display;
     pd.nwh = reinterpret_cast<void*>(static_cast<uintptr_t>(wmi.info.x11.window));
 #elif defined(__APPLE__)
-    pd.nwh = wmi.info.cocoa.window;
+    // Made here, on the main thread: given the window, bgfx would make the layer on its render thread.
+    pd.nwh = SDL_Metal_GetLayer(SDL_Metal_CreateView(window));
 #endif
     return pd;
 }

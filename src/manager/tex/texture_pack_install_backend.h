@@ -24,7 +24,6 @@
 #include <vector>
 #ifndef _WIN32
 #include <fcntl.h>
-#include <poll.h>
 #include <unistd.h>
 #endif
 
@@ -376,8 +375,7 @@ inline Why copyArchive([[maybe_unused]] Job& j, [[maybe_unused]] const fs::path&
     for (int waited = 0;;) {
         if (j.cancel.load())
             return Why::Cancelled;
-        pollfd p = {fd, POLLIN, 0};
-        const int ready = poll(&p, 1, 200);
+        const int ready = kp::addedfile::waitForData(fd, 200);
         if (ready == 0) {
             if ((waited += 200) >= kStallMs)
                 return Why::Unreadable;
@@ -520,7 +518,9 @@ inline void unpack(Job& j, const fs::path& packs) {
                 return st == kp::ZipStatus::Stopped && error == ENOSPC ? Why::NoSpace : whyOf(st);
             }
         }
-#ifndef _WIN32
+#ifdef __APPLE__
+        sync_volume_np(fresh.c_str(), SYNC_VOLUME_FULLSYNC | SYNC_VOLUME_WAIT);
+#elif !defined(_WIN32)
         // The files' own data before the folder's new name, so a power cut cannot leave a pack of empty files.
         if (const int fd = ::open(fresh.c_str(), O_RDONLY | O_DIRECTORY); fd >= 0) {
             syncfs(fd);

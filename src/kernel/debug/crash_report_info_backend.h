@@ -32,6 +32,8 @@
 #include <unistd.h>
 #if defined(__ANDROID__)
 #include <sys/system_properties.h>
+#elif defined(__APPLE__)
+#include <sys/sysctl.h>
 #endif
 #endif
 
@@ -105,6 +107,14 @@ inline std::string systemLine(const char* path, const char* key) {
 }
 #endif
 
+#ifdef __APPLE__
+inline std::string sysctlText(const char* name) {
+    char text[256] = {};
+    std::size_t n = sizeof text - 1;
+    return sysctlbyname(name, text, &n, nullptr, 0) == 0 ? std::string(text) : std::string();
+}
+#endif
+
 inline std::string osText() {
 #if defined(_WIN32)
     const char* const key = "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion";
@@ -118,6 +128,8 @@ inline std::string osText() {
     __system_property_get("ro.build.version.release", release);
     __system_property_get("ro.product.model", model);
     return std::string("Android ") + release + " (" + model + ")";
+#elif defined(__APPLE__)
+    return "macOS " + sysctlText("kern.osproductversion") + " (build " + sysctlText("kern.osversion") + ")";
 #else
     const std::string name = systemLine("/etc/os-release", "PRETTY_NAME=");
     utsname u{};
@@ -143,6 +155,8 @@ inline std::string cpuText() {
     char soc[PROP_VALUE_MAX] = {};
     __system_property_get("ro.soc.model", soc);
     s = soc;
+#elif defined(__APPLE__)
+    s = sysctlText("machdep.cpu.brand_string");
 #elif !defined(_WIN32)
     s = systemLine("/proc/cpuinfo", "model name");
 #endif
@@ -161,6 +175,8 @@ inline const char* vendorText(std::uint16_t id) {
         return "Intel";
     case BGFX_PCI_ID_ARM:
         return "Arm Mali";
+    case BGFX_PCI_ID_APPLE:
+        return "Apple";
     case 0x5143:
         return "Qualcomm Adreno";
     default:

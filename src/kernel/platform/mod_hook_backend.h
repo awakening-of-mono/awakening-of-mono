@@ -276,6 +276,8 @@ template <auto F> constexpr Typed typedOf() {
 #pragma section(".aomhk$m", read)
 #pragma section(".aomhk$z", read)
 #define AOM_MOD_REG_SECTION __declspec(allocate(".aomhk$m"))
+#elif defined(__APPLE__)
+#define AOM_MOD_REG_SECTION __attribute__((section("__DATA,aomhk")))
 #else
 #define AOM_MOD_REG_SECTION __attribute__((section("aomhk")))
 #endif

@@ -438,7 +438,6 @@ void installCrashHandler() {
 #include <exception>
 #include <new>
 #include <typeinfo>
-#include <ucontext.h>
 #include <unwind.h>
 #include "../platform/host_fiber_backend.h"
 
@@ -497,7 +496,10 @@ _Unwind_Reason_Code printFrame(_Unwind_Context* uc, void* arg) {
 // (ulimit -c unlimited / coredumpctl).
 void handler(int sig, siginfo_t* si, void* ucv) {
     std::uintptr_t pc = 0, sp = 0;
-#if defined(__x86_64__)
+#if defined(__APPLE__)
+    pc = static_cast<std::uintptr_t>(static_cast<ucontext_t*>(ucv)->uc_mcontext->__ss.__pc);
+    sp = static_cast<std::uintptr_t>(static_cast<ucontext_t*>(ucv)->uc_mcontext->__ss.__sp);
+#elif defined(__x86_64__)
     pc = static_cast<std::uintptr_t>(static_cast<ucontext_t*>(ucv)->uc_mcontext.gregs[REG_RIP]);
     sp = static_cast<std::uintptr_t>(static_cast<ucontext_t*>(ucv)->uc_mcontext.gregs[REG_RSP]);
 #elif defined(__aarch64__)

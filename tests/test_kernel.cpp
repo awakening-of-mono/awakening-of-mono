@@ -1755,6 +1755,7 @@ void run() {
         close(fds[0]);
         dup2(fds[1], 2);
         namespace kp = kernel::platform;
+        kp::hostFiberInstallAltStack();  // macOS: a forked child has none
         kp::hostFiberThreadInit();
         kp::hostFiberSwitch(kp::hostFiberCreate(64 * 1024, overflowEntry, reinterpret_cast<void*>(std::intptr_t{7})));
         _exit(0);

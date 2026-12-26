@@ -28,7 +28,7 @@
 #include <cstring>
 #include "mod_lua_backend.h"
 #endif
-#if defined(__linux__) && !defined(__ANDROID__)
+#if (defined(__linux__) && !defined(__ANDROID__)) || defined(__APPLE__)
 #include <unistd.h>
 #include <cerrno>
 #endif
@@ -290,12 +290,7 @@ PickResult pickFontFile(const char*, void*) {
     return pickNamedDocument();
 }
 
-#elif defined(__linux__)
-
-static bool commandAvailable(const char* name) {
-    const std::string test = std::string("command -v ") + name + " >/dev/null 2>&1";
-    return std::system(test.c_str()) == 0;
-}
+#elif defined(__linux__) || defined(__APPLE__)
 
 static std::string shellQuoted(const char* title) {
     std::string out = "'";
@@ -308,17 +303,8 @@ static std::string shellQuoted(const char* title) {
     return out + "'";
 }
 
-// filter: the zenity --file-filter and kdialog filter text, such as "*.iso".
-static PickResult pickLinux(const char* title, const char* filter) {
-    std::string command;
-    if (commandAvailable("zenity"))
-        command = "zenity --file-selection --title=" + shellQuoted(title) + " --file-filter=" + shellQuoted(filter) +
-                  " --file-filter='*' 2>/dev/null";
-    else if (commandAvailable("kdialog"))
-        command =
-            "kdialog --title " + shellQuoted(title) + " --getopenfilename . " + shellQuoted(filter) + " 2>/dev/null";
-    else
-        return {PickKind::TypePath, {}};
+// The path a dialog's command prints; nothing when it is cancelled.
+static PickResult pickByCommand(const std::string& command) {
     PickResult r;
     if (std::FILE* p = popen(command.c_str(), "r")) {
         std::string path;
@@ -338,6 +324,55 @@ static PickResult pickLinux(const char* title, const char* filter) {
     return r;
 }
 
+#ifdef __APPLE__
+
+// types: an AppleScript list of file extensions. The title goes in as an argument, so none of it is read as script.
+static PickResult pickMac(const char* title, const char* types) {
+    const std::string script = std::string("on run a\nactivate\nreturn POSIX path of (choose file with prompt "
+                                           "(item 1 of a) of type ") +
+                               types + ")\nend run";
+    return pickByCommand("osascript -e " + shellQuoted(script.c_str()) + " " + shellQuoted(title) + " 2>/dev/null");
+}
+
+PickResult pickGameImage(const char* title, void*) {
+    return pickMac(title, "{\"iso\"}");
+}
+
+PickResult pickModFile(const char* title, void*) {
+    return pickMac(title, "{\"zip\", \"json\"}");
+}
+
+PickResult pickTexturePack(const char* title, void*) {
+    const PickResult r = pickMac(title, "{\"zip\"}");
+    return r.kind == PickKind::Picked ? openPickedFile(r.path) : r;
+}
+
+PickResult pickFontFile(const char* title, void*) {
+    const PickResult r = pickMac(title, "{\"ttf\", \"otf\", \"ttc\"}");
+    return r.kind == PickKind::Picked ? openPickedFile(r.path) : r;
+}
+
+#else
+
+static bool commandAvailable(const char* name) {
+    const std::string test = std::string("command -v ") + name + " >/dev/null 2>&1";
+    return std::system(test.c_str()) == 0;
+}
+
+// filter: the zenity --file-filter and kdialog filter text, such as "*.iso".
+static PickResult pickLinux(const char* title, const char* filter) {
+    std::string command;
+    if (commandAvailable("zenity"))
+        command = "zenity --file-selection --title=" + shellQuoted(title) + " --file-filter=" + shellQuoted(filter) +
+                  " --file-filter='*' 2>/dev/null";
+    else if (commandAvailable("kdialog"))
+        command =
+            "kdialog --title " + shellQuoted(title) + " --getopenfilename . " + shellQuoted(filter) + " 2>/dev/null";
+    else
+        return {PickKind::TypePath, {}};
+    return pickByCommand(command);
+}
+
 PickResult pickGameImage(const char* title, void*) {
     return pickLinux(title, "*.iso");
 }
@@ -355,6 +390,8 @@ PickResult pickFontFile(const char* title, void*) {
     const PickResult r = pickLinux(title, "*.ttf *.otf *.ttc *.TTF *.OTF *.TTC");
     return r.kind == PickKind::Picked ? openPickedFile(r.path) : r;
 }
+
+#endif
 
 #else
 

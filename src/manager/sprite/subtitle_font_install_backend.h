@@ -21,7 +21,6 @@
 #ifdef _WIN32
 #include <io.h>
 #else
-#include <poll.h>
 #include <unistd.h>
 #endif
 
@@ -143,8 +142,7 @@ inline Why readAll(Job& j) {
         const int fd = fileno(j.file.get());
         ssize_t n = -1;
         for (int waited = 0; n < 0;) {
-            pollfd p = {fd, POLLIN, 0};
-            const int ready = poll(&p, 1, 200);
+            const int ready = af::waitForData(fd, 200);
             if (j.cancel.load())
                 return Why::Cancelled;
             if (ready == 0 && (waited += 200) >= kStallMs)
@@ -219,6 +217,10 @@ inline void store(Job& j) {
                 std::error_code e;
                 if (fs::exists(old, e) && !fs::equivalent(old, to, e))
                     deleteFile(old);
+#ifdef __APPLE__
+                else  // a rename over the same name in other letters kept the old letters
+                    fs::rename(old, to, e);
+#endif
             }
         j.why = Why::None;
     } else {

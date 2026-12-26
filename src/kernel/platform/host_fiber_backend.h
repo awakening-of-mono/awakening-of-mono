@@ -15,6 +15,10 @@
 #include <signal.h>
 #include <sys/mman.h>
 #include <unistd.h>
+#ifdef __APPLE__
+#include <pthread.h>
+#define MAP_STACK 0
+#endif
 
 extern "C" {
 typedef void* fcontext_t;
@@ -93,6 +97,15 @@ inline void hostFiberHighWaterScan(const HostFiber* f) {
 }
 
 inline void hostFiberHighWaterReport();
+
+// GetCurrentThreadId.
+inline std::uint32_t hostThreadId() {
+#ifdef __APPLE__
+    return pthread_mach_thread_np(pthread_self());
+#else
+    return static_cast<std::uint32_t>(gettid());
+#endif
+}
 
 // One signal stack per OS thread that runs fibers, so a guard-page fault still reaches the handler.
 inline void hostFiberInstallAltStack() {
