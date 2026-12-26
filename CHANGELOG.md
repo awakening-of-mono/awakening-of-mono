@@ -16,7 +16,11 @@ Each release has one section here. Its text becomes the release notes. Versions 
 
 - Android: fixed the black screen after choosing the game file or returning to the game, and a valid copy refused on newer Android versions
 - Android: the game stays in landscape when the phone is held upright
+<<<<<<< HEAD
 - Android: the game now starts on phones where it always said that system memory was in the way
+=======
+- Android: the system bars no longer stay on screen after coming back from another app
+>>>>>>> android-nav-bar
 - Controllers in XInput mode (ROG Ally, GameSir, 8BitDo and others) work on Windows, and a button that Steam also sends as a key counts once in menus
 - Trees no longer flicker between the original and the replaced leaves with a texture pack
 - Vulkan: fixed undrawn or missing pictures that could show as flicker, mainly on screens above 60 Hz

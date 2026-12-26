@@ -1,7 +1,7 @@
 #pragma once
 // Host window (no PS2 equivalent): display_mode (a window, or fullscreen at the desktop's
 // resolution), and the window's size and position kept in window_size / window_pos between runs.
-// Automated runs (AOM_HEADLESS, AOM_HIDDEN_WINDOW) neither apply nor save the window's state.
+// Automated runs (AOM_HEADLESS, AOM_HIDDEN_WINDOW) and Android neither apply nor save the window's state.
 #include <SDL.h>
 #include <algorithm>
 #include <cstdint>
@@ -31,8 +31,13 @@ struct HostWindowBackend {
         return b;
     }
 
-    static bool automatedRun() {
+    // Android has one window, the whole screen; AomActivity hides the system bars.
+    static bool fixedWindow() {
+#ifdef __ANDROID__
+        return true;
+#else
         return std::getenv("AOM_HEADLESS") != nullptr || std::getenv("AOM_HIDDEN_WINDOW") != nullptr;
+#endif
     }
 
     static bool fullscreenSetting() {
@@ -44,7 +49,7 @@ struct HostWindowBackend {
     static void initialPos(int ww, int& px, int& py) {
         px = static_cast<int>(SDL_WINDOWPOS_CENTERED);
         py = static_cast<int>(SDL_WINDOWPOS_CENTERED);
-        if (automatedRun())
+        if (fixedWindow())
             return;
         const char* v = setting("AOM_WINDOW_POS");
         int sx = 0, sy = 0;
@@ -69,7 +74,7 @@ struct HostWindowBackend {
     // main: the new window. Applies display_mode, and returns the window's size after it.
     void attach(SDL_Window* win, int& ww, int& wh) {
         window = win;
-        if (automatedRun()) {
+        if (fixedWindow()) {
             full = false;
             return;
         }
@@ -85,7 +90,7 @@ struct HostWindowBackend {
 
     // The menu's Display Mode, F11 and the double-click. Saved as display_mode.
     void setFullscreen(bool on) {
-        if (window != nullptr && !automatedRun()) {
+        if (window != nullptr && !fixedWindow()) {
             if (SDL_SetWindowFullscreen(window, on ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0) != 0)
                 return;
         }
@@ -96,7 +101,7 @@ struct HostWindowBackend {
 
     // main's SDL_WINDOWEVENT: notes a plain window's new size or position.
     void onWindowEvent(const SDL_WindowEvent& e) {
-        if (window == nullptr || automatedRun())
+        if (window == nullptr || fixedWindow())
             return;
         if (e.event != SDL_WINDOWEVENT_MOVED && e.event != SDL_WINDOWEVENT_SIZE_CHANGED)
             return;
@@ -119,7 +124,7 @@ struct HostWindowBackend {
     // At exit, and from tick().
     void saveGeometry() {
         dirtyAt = 0;
-        if (!seen || automatedRun() || w < 64 || h < 64)
+        if (!seen || fixedWindow() || w < 64 || h < 64)
             return;
         auto put = [](const char* key, const char* env, const std::string& v) {
             const char* cur = setting(env);

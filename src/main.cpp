@@ -340,10 +340,10 @@ int main(int argc, char* argv[]) {
 #ifdef __ANDROID__
     // Without SDL_WINDOW_VULKAN, SDL on Android adds SDL_WINDOW_OPENGL and connects its own EGL surface to the
     // window, and then neither bgfx's Vulkan swapchain nor its EGL surface can connect. Headless (the shell exe) has
-    // SDL's dummy video, which refuses a Vulkan window.
-    SDL_Window* window =
-        SDL_CreateWindow(AOM_VERSION_STRING, winX, winY, winW, winH,
-                         headless ? 0u : (SDL_WINDOW_VULKAN | SDL_WINDOW_FULLSCREEN | SDL_WINDOW_RESIZABLE));
+    // SDL's dummy video, which refuses a Vulkan window. Not SDL_WINDOW_FULLSCREEN: SDL leaves fullscreen when the app
+    // goes to the background, and the system bars could then stay on screen after the return.
+    SDL_Window* window = SDL_CreateWindow(AOM_VERSION_STRING, winX, winY, winW, winH,
+                                          headless ? 0u : (SDL_WINDOW_VULKAN | SDL_WINDOW_RESIZABLE));
 #else
     SDL_Window* window =
         SDL_CreateWindow(AOM_VERSION_STRING, winX, winY, winW, winH,
