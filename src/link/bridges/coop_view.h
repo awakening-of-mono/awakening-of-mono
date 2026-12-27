@@ -278,6 +278,9 @@ inline void aom_coopOtherViewDisp() {
     namespace C = ::kernel::platform::coop;
     if (!C::view().full)
         return;
+    // reflectionBegin bakes the root DC's clear colour into the frame's packet, and that DC still holds the colour the
+    // last frame, the other player's, gave it.
+    C::FogPackets::takeLiveSet();
     const int other = 1 - C::view().player;
     const C::OtherViewScope view(other);
     const C::OtherAreaScope area(other);
