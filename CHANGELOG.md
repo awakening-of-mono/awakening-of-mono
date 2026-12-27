@@ -25,6 +25,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Vulkan: fixed undrawn or missing pictures that could show as flicker, mainly on screens above 60 Hz
 - Fixed a crash in the final cutscenes with the big head on
 - Touch and mouse: on screens faster than 60 Hz, a tap or click in a menu is no longer lost
+- Time Attack: the HUD no longer jumps toward the middle of a wide screen when a colossus is hit
 - The ending: Dormin's eyes show while you control it
 - Striking a fallen colossus with the sword no longer keeps Wander from collapsing and the game from going on
 

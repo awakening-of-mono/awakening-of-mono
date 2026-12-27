@@ -135,11 +135,13 @@ struct SpriteBackend {
     // holds a full-width textured quad, so its other quads reach the window's sides too.
     struct HudGroup {
         std::vector<std::array<float, 4>> rects;
+        std::vector<int> gauges;  // aom_hudElementNow for each quad
         bool image = false;
         bool done = false;
         std::vector<float> shifts;
         // The PS2 pixels quad `i` moves by. Quads whose boxes come within kHudGap of each other form
-        // one element; when every element of the layer is a corner element (cornerShift) each
+        // one element, unless they belong to two gauges: the colossus's life bar flashes to within kHudGap of
+        // the Time Attack countdown. When every element of the layer is a corner element (cornerShift) each
         // moves to its own side, otherwise the whole layer stays.
         float shift(size_t i, float w, float h, float e) {
             if (!done) {
@@ -155,7 +157,8 @@ struct SpriteBackend {
                 };
                 for (size_t a = 0; a < n; ++a)
                     for (size_t b = a + 1; b < n; ++b)
-                        if (rects[a][0] <= rects[b][1] + kHudGap && rects[b][0] <= rects[a][1] + kHudGap &&
+                        if ((gauges[a] == gauges[b] || gauges[a] < 0 || gauges[b] < 0) &&
+                            rects[a][0] <= rects[b][1] + kHudGap && rects[b][0] <= rects[a][1] + kHudGap &&
                             rects[a][2] <= rects[b][3] + kHudGap && rects[b][2] <= rects[a][3] + kHudGap)
                             root[find(a)] = find(b);
                 std::vector<std::array<float, 4>> box(n, {1e30f, -1e30f, 1e30f, -1e30f});
@@ -516,6 +519,7 @@ struct SpriteBackend {
                 if (autofitExempt == 0) {
                     group = hudGroup(::kernel::iosDlGetLayer());
                     groupIdx = group->rects.size();
+                    group->gauges.push_back(hudKey);
                     group->rects.push_back({x0 + orgX, x1 + orgX,
                                             std::min(std::min(py[0], py[1]), std::min(py[2], py[3])) + orgY,
                                             std::max(std::max(py[0], py[1]), std::max(py[2], py[3])) + orgY});
@@ -542,6 +546,7 @@ struct SpriteBackend {
             if (x1 - x0 < fbW - 1.0f && autofitExempt == 0) {
                 group = hudGroup(::kernel::iosDlGetLayer());
                 groupIdx = group->rects.size();
+                group->gauges.push_back(hudKey);
                 group->rects.push_back({x0 + orgX, x1 + orgX,
                                         std::min(std::min(py[0], py[1]), std::min(py[2], py[3])) + orgY,
                                         std::max(std::max(py[0], py[1]), std::max(py[2], py[3])) + orgY});
