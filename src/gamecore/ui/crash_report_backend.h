@@ -709,6 +709,46 @@ inline void crashReportAtStart() {
         kp::modsTurnOffForStart();
 }
 
+#if defined(__ANDROID__) && AOM_ANDROID_APK
+// main, after ps2mem::reserve() failed: why the game cannot start, and what a report needs from this device.
+// Name invented: not in the binary
+inline void memoryRefusedAtStart() {
+    namespace cu = crashUi;
+    namespace kd = ::kernel::debug;
+    using optionsUi::tr;
+    const ::kernel::ps2mem::HostRefusal& r = ::kernel::ps2mem::reserveRefusal();
+    kd::setReportField(kd::ReportField::Hardware,
+                       kd::reportFieldText(kd::ReportField::Hardware) + "Memory: " + r.facts + "\n");
+    if (cu::unattended())
+        return;
+    optionsUi::curLang() = ::kernel::disc_import::screenLanguage();
+    const std::string body =
+        tr(r.sameAtEveryStart ? "memory_never" : "memory_retry") + "\n\n" + tr("memory_help") + "\n" + r.facts;
+    const std::string report = tr("crash_report"), ok = tr("popup_ok");
+    const SDL_MessageBoxButtonData buttons[2] = {{SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 0, ok.c_str()},
+                                                 {0, 1, report.c_str()}};
+    SDL_MessageBoxData box = {};
+    box.flags = SDL_MESSAGEBOX_ERROR | SDL_MESSAGEBOX_BUTTONS_LEFT_TO_RIGHT;
+    box.title = "Awakening of Mono";
+    box.message = body.c_str();
+    box.numbuttons = cu::github() ? 2 : 1;
+    box.buttons = buttons;
+    int id = 0;
+    while (SDL_ShowMessageBox(&box, &id) == 0 && id == 1) {
+        cu::openPage(
+            [](std::size_t limit) { return cu::ku::report(cu::ku::Form::Bug, kd::currentSystemFields(), limit); });
+        ::kernel::platform::open_url::tick();
+        bool opened = false;
+        ::kernel::platform::open_url::take(opened);
+        if (opened)
+            break;
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Awakening of Mono", tr("crash_browser_failed").c_str(),
+                                 nullptr);
+        id = 0;
+    }
+}
+#endif
+
 // options_ui_backend.h's way to the picker.
 // Name invented: not in the binary
 inline bool problemReportOn() {

@@ -300,7 +300,7 @@ int main(int argc, char* argv[]) {
     if (!kernel::ps2mem::reserve()) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "FATAL: PS2 memory-map reservation failed (low-4GB base occupied).");
 #if defined(__ANDROID__) && AOM_ANDROID_APK
-        kernel::platform::androidReportReserveFailure();
+        gamecore::memoryRefusedAtStart();
 #endif
         return 1;
     }

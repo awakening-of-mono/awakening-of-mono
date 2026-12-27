@@ -11,6 +11,7 @@
 #include "../src/kernel/kernel.h"
 #include "../src/kernel/memory/module_data_backend.h"
 #include "../src/kernel/memory/ps2_memory.h"
+#include "../src/kernel/memory/host_map_backend.h"
 #include "../src/kernel/math/quat.h"
 #include "../src/kernel/math/mat.h"
 #include "../src/kernel/math/vec.h"
@@ -856,6 +857,46 @@ bool placeModuleData() {
            kernel::ps2mem::placeModuleData(std::move(image));
 }
 static bool s_moduleData = false;
+
+void test_host_map() {
+    printf("\n=== Android memory map ===\n");
+    namespace hm = kernel::ps2mem::hostmap;
+    const auto maps = [](const char* main, const char* large, const char* jit) {
+        return hm::parse(std::string(main) + " rw-p 00000000 00:00 0    [anon:dalvik-main space]\n" + large +
+                         " rw-p 00000000 00:00 0    [anon:dalvik-free list large object space]\n" + jit +
+                         " r-xs 00000000 00:01 7    /memfd:jit-cache (deleted)\n"
+                         "7f0000000000-7f0000001000 r--p 00000000 00:00 0\n");
+    };
+    constexpr std::uint64_t MB = 1u << 20;
+    const std::vector<hm::Need> globals = {{0x40000000u, 0x40400000u}}, window = {{0x60400000u, 0x64000000u}};
+
+    TEST("maps are read, joined and cut at 2 GB");
+    auto spans = maps("12c00000-22c00000", "32c00000-42c00000", "52c00000-54c00000");
+    CHECK(spans.size() == 3 && hm::isMainSpace(spans[0]) && hm::isLargeObjectSpace(spans[1]) &&
+              hm::isJitCache(spans[2]) && spans[1].lo == 0x32C00000u && spans[1].hi == 0x42C00000u,
+          "wrong spans");
+    CHECK(hm::parse("10000-20000 rw-p 0 00:00 0 [a]\n20000-30000 r--p 0 00:00 0 [a]\n").size() == 1, "not joined");
+    CHECK(hm::heapBytes("512m") == 512 * MB && hm::heapBytes("") == 0, "heap size");
+
+    TEST("a large-object space over the globals at every start");
+    CHECK(hm::sameAtEveryStart(spans, {globals}, 512 * MB), "512/256 before the heap moved to 32 MB");
+    CHECK(
+        !hm::sameAtEveryStart(maps("02000000-12000000", "32c00000-42c00000", "52c00000-54c00000"), {globals}, 512 * MB),
+        "512/256 after it: the draw decides");
+    CHECK(
+        !hm::sameAtEveryStart(maps("12c00000-22c00000", "3ff00000-4ff00000", "5ff00000-61f00000"), {globals}, 512 * MB),
+        "a draw close under the globals");
+
+    TEST("a JIT cache placed by the draw may move");
+    CHECK(
+        !hm::sameAtEveryStart(maps("12c00000-22c00000", "3f000000-4f000000", "5f000000-61000000"), {window}, 512 * MB),
+        "the draw decides");
+
+    TEST("the older collector's spaces never move");
+    spans = hm::parse("12c00000-42c00000 rw-p 00000000 00:00 0    [anon:dalvik-main space (region space)]\n");
+    CHECK(hm::sameAtEveryStart(spans, {globals, globals}, 512 * MB), "512/384");
+    CHECK(!hm::sameAtEveryStart(spans, {globals, window}, 512 * MB), "one layout is free");
+}
 
 void test_boot() {
     printf("\n=== Boot Sequence ===\n");
@@ -1792,6 +1833,7 @@ int main(int, char**) {   // SDL_main.h renames this to SDL_main(int, char**)
     printf("  KERNEL Subsystem Tests\n");
     printf("========================================\n");
 
+    test_host_map();
     test_boot();
     test_trig();
     test_matrix();

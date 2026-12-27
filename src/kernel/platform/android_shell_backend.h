@@ -65,15 +65,6 @@ inline bool androidRestartApp() {
     return started;
 }
 
-inline void androidReportReserveFailure() {
-    SDL_ShowSimpleMessageBox(
-        SDL_MESSAGEBOX_ERROR, "Awakening of Mono",
-        "Android has placed system memory where the game needs its own memory. Android picks a new "
-        "place each time the device starts: restart the device and open the game again. It can "
-        "take more than one restart.",
-        nullptr);
-}
-
 [[noreturn]] inline void androidRunOnGameThread(int (*entry)(int, char**), int argc, char** argv) {
     struct Call {
         int (*entry)(int, char**);

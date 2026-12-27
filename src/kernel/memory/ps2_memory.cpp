@@ -16,6 +16,8 @@
 #include <sys/mman.h>
 #include <unistd.h>
 #endif
+#include "host_map_backend.h"
+#include "../platform/android_java_heap_backend.h"
 
 namespace kernel {
 namespace ps2mem {
@@ -76,6 +78,8 @@ struct Partition {
 struct State {
     bool reserved = false;
     bool mapped[kRegionCount] = {};
+    bool globalsBorrowed = false;  // they lie in memory of the system's Java runtime, never to be unmapped here
+    HostRefusal refusal;
     std::uintptr_t arenaCursor = ARENA_BASE;
     std::vector<Partition> partitions;
 };
@@ -272,7 +276,78 @@ std::size_t checkFnPtrCellInvariants(bool verbose) {
     return bad;
 }
 
+#if defined(__ANDROID__) && AOM_ANDROID_APK
+// After release(): what is in the way of each layout, and whether it will be there after a restart of the device.
+HostRefusal explainRefusal(bool globalsBorrowed) {
+    const std::vector<hostmap::Span> spans = hostmap::read();
+    std::vector<std::vector<hostmap::Need>> layouts;
+    std::vector<const hostmap::Span*> inTheWay;
+    for (const HostLayout& l : kHostLayouts) {
+        useHostLayout(l);
+        std::vector<hostmap::Need> needs;
+        for (std::size_t i = globalsBorrowed ? 1 : 0; i < kRegionCount; ++i) {
+            if (kRegions[i].optional)
+                continue;
+            needs.push_back({kRegions[i].base, kRegions[i].base + kRegions[i].size});
+            for (const hostmap::Span& s : spans)
+                if (s.lo < needs.back().hi && s.hi > needs.back().lo &&
+                    std::find(inTheWay.begin(), inTheWay.end(), &s) == inTheWay.end())
+                    inTheWay.push_back(&s);
+        }
+        layouts.push_back(std::move(needs));
+    }
+    HostRefusal r;
+    r.sameAtEveryStart = hostmap::sameAtEveryStart(
+        spans, layouts, hostmap::heapBytes(::kernel::platform::javaheap::property("dalvik.vm.heapsize").c_str()));
+    r.facts =
+        ::kernel::platform::javaheap::factsText(spans) + "; " +
+        (hostmap::find(spans, 0x40000000u, 0x40400000u) != nullptr && !globalsBorrowed ? "fixed part" : "every place") +
+        " taken:";
+    std::sort(inTheWay.begin(), inTheWay.end(),
+              [](const hostmap::Span* a, const hostmap::Span* b) { return a->lo < b->lo; });
+    // Neighbours of one kind joined, the first large ones named: it must fit a message box. The log has them all.
+    struct Part {
+        const char* kind;
+        std::uintptr_t lo, hi;
+    };
+    std::vector<Part> parts;
+    for (const hostmap::Span* s : inTheWay) {
+        const char* const kind = hostmap::isMainSpace(*s)          ? "main"
+                                 : hostmap::isLargeObjectSpace(*s) ? "large"
+                                 : hostmap::isJitCache(*s)         ? "jit"
+                                                                   : "other";
+        if (!parts.empty() && parts.back().kind == std::string(kind) && s->lo - parts.back().hi <= 0x02000000u)
+            parts.back().hi = s->hi;
+        else
+            parts.push_back({kind, s->lo, s->hi});
+    }
+    std::size_t named = 0;
+    for (const Part& p : parts) {
+        if (named == 3 || p.hi - p.lo < 0x00100000u)
+            continue;
+        ++named;
+        char part[64];
+        std::snprintf(part, sizeof part, " %s %08zX-%08zX", p.kind, static_cast<std::size_t>(p.lo),
+                      static_cast<std::size_t>(p.hi));
+        r.facts += part;
+    }
+    if (parts.size() > named)
+        r.facts += " +" + std::to_string(parts.size() - named);
+    std::fprintf(stderr, "ps2mem: refused: %s; %s\n", r.facts.c_str(),
+                 r.sameAtEveryStart ? "the same at every start of the device"
+                                    : "another start of the device may differ");
+    for (const hostmap::Span& s : spans)
+        std::fprintf(stderr, "ps2mem: held %08zx-%08zx %s\n", static_cast<std::size_t>(s.lo),
+                     static_cast<std::size_t>(s.hi), s.name.substr(s.name.rfind('/') + 1).c_str());
+    return r;
+}
+#endif
+
 }  // anonymous
+
+const HostRefusal& reserveRefusal() {
+    return st().refusal;
+}
 
 bool reserve() {
     State& s = st();
@@ -281,8 +356,8 @@ bool reserve() {
     bool ok = false;
     // A failed call releases what it mapped, so a retry in the same process starts clean.
     bool mapped[kRegionCount] = {};
-    auto release = [&mapped] {
-        for (std::size_t i = 0; i < kRegionCount; ++i)
+    auto release = [&mapped, &s] {
+        for (std::size_t i = s.globalsBorrowed ? 1 : 0; i < kRegionCount; ++i)
             if (mapped[i]) {
 #ifdef _WIN32
                 VirtualFree(reinterpret_cast<void*>(kRegions[i].base), 0, MEM_RELEASE);
@@ -314,6 +389,18 @@ bool reserve() {
     // Kernels before 4.17 take MAP_FIXED_NOREPLACE as a hint, so the returned address is the test.
     const long page = sysconf(_SC_PAGESIZE);
 #endif
+#if defined(__ANDROID__) && AOM_ANDROID_APK
+    // No layout moves the globals. Where ART's large-object space covers them, it gives them up.
+    if (!s.globalsBorrowed) {
+        const std::vector<hostmap::Span> spans = hostmap::read();
+        const Region& g = kRegions[0];
+        if (hostmap::find(spans, g.base, g.base + g.size) != nullptr) {
+            s.globalsBorrowed = ::kernel::platform::javaheap::borrow(g.base, g.size);
+            std::fprintf(stderr, "ps2mem: the system's Java runtime covers the globals; %s\n",
+                         s.globalsBorrowed ? "taken from it" : "it did not give them up");
+        }
+    }
+#endif
     // Movable builds, a test on any device: AOM_DIAG_PS2MEM_LAYOUT=<index> tries that layout only.
     const char* const only = kMovable ? std::getenv("AOM_DIAG_PS2MEM_LAYOUT") : nullptr;
     for (const HostLayout& layout : kHostLayouts) {
@@ -325,6 +412,10 @@ bool reserve() {
 #ifndef _WIN32
         for (std::size_t i = 0; i < kRegionCount; ++i) {
             const Region& r = kRegions[i];
+            if (i == 0 && s.globalsBorrowed) {
+                mapped[i] = true;
+                continue;
+            }
             if (page <= 0 || r.base % static_cast<std::uintptr_t>(page) != 0 ||
                 r.size % static_cast<std::size_t>(page) != 0) {
                 std::fprintf(stderr,
@@ -365,8 +456,12 @@ bool reserve() {
         if (kMovable)
             std::fprintf(stderr, "ps2mem: host layout %d is not free\n", static_cast<int>(&layout - kHostLayouts));
     }
-    if (!ok)
+    if (!ok) {
         release();
+#if defined(__ANDROID__) && AOM_ANDROID_APK
+        s.refusal = explainRefusal(s.globalsBorrowed);
+#endif
+    }
     s.reserved = ok;
     s.arenaCursor = ARENA_BASE;
     if (ok) {

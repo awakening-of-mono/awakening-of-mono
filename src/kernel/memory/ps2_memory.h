@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <cstddef>
+#include <string>
 #ifndef NDEBUG
 #include <cstdio>
 #include <cstdlib>
@@ -20,34 +21,42 @@ namespace ps2mem {
 // Android: ART's spaces already hold parts of the first 2 GB, at places that depend on its collector and heap size, so
 // reserve() takes the first of these layouts that is free. The third is for ART since December 2024 with the older
 // collector: its heap starts at 32 MB, over the first, and at a heap size of 512 MB its JIT cache covers the second.
-// `rebase` moves the heap window, the arena and the model resources and keeps their low 28 bits.
+// The last three are for the userfaultfd collector, whose large-object space and JIT cache move with each device start.
+// `rebase` moves the heap window, `arenaRebase` the arena and the model resources; both keep the low 28 bits, which lie
+// below 0x08000000 for the window alone, so a masked address tells which of the two it needs.
 // AOM_PS2MEM_MOVABLE_TEST: the Android layouts on a desktop, for tests.
 struct HostLayout {
     std::uint32_t rebase;
+    std::uint32_t arenaRebase;
     std::uint32_t sprHost;
     std::uint32_t lowShadow;
 };
 #if defined(__ANDROID__) || defined(AOM_PS2MEM_MOVABLE_TEST)
 #define AOM_PS2MEM_BASE inline
 inline constexpr bool kMovable = true;
-inline constexpr HostLayout kHostLayouts[] = {
-    {0u, 0x40400000u, 0x33FF0000u}, {0x60000000u, 0x6E400000u, 0x6E800000u}, {0x30000000u, 0x3E400000u, 0x3E800000u}};
+inline constexpr HostLayout kHostLayouts[] = {{0u, 0u, 0x40400000u, 0x33FF0000u},
+                                              {0x60000000u, 0x60000000u, 0x6E400000u, 0x6E800000u},
+                                              {0x30000000u, 0x30000000u, 0x3E400000u, 0x3E800000u},
+                                              {0x30000000u, 0x60000000u, 0x6E400000u, 0x6E800000u},
+                                              {0x50000000u, 0x50000000u, 0x5E400000u, 0x5E800000u},
+                                              {0x50000000u, 0x60000000u, 0x6E400000u, 0x6E800000u}};
 #else
 #define AOM_PS2MEM_BASE inline constexpr
 inline constexpr bool kMovable = false;
-inline constexpr HostLayout kHostLayouts[] = {{0u, 0x70000000u, 0x30000000u}};
+inline constexpr HostLayout kHostLayouts[] = {{0u, 0u, 0x70000000u, 0x30000000u}};
 #endif
 AOM_PS2MEM_BASE std::uint32_t HOST_REBASE = kHostLayouts[0].rebase;
+AOM_PS2MEM_BASE std::uint32_t ARENA_REBASE = kHostLayouts[0].arenaRebase;
 
 inline constexpr std::uint32_t ARENA_DESKTOP_BASE = 0x38000000u;
 inline constexpr std::uint32_t MODEL_RES_DESKTOP_BASE = 0x3C000000u;
 inline constexpr std::uintptr_t rebasedHostRegion(std::uint32_t desktop, std::uint32_t rebase) {
     return rebase != 0 ? rebase + (desktop & 0x0FFFFFFFu) : desktop;
 }
-AOM_PS2MEM_BASE std::uintptr_t ARENA_BASE = rebasedHostRegion(ARENA_DESKTOP_BASE, kHostLayouts[0].rebase);
+AOM_PS2MEM_BASE std::uintptr_t ARENA_BASE = rebasedHostRegion(ARENA_DESKTOP_BASE, kHostLayouts[0].arenaRebase);
 inline constexpr std::size_t ARENA_SIZE = 0x04000000ULL;  // 64 MB (PS2 EE RAM is 32 MB; ample)
 
-AOM_PS2MEM_BASE std::uintptr_t MODEL_RES_BASE = rebasedHostRegion(MODEL_RES_DESKTOP_BASE, kHostLayouts[0].rebase);
+AOM_PS2MEM_BASE std::uintptr_t MODEL_RES_BASE = rebasedHostRegion(MODEL_RES_DESKTOP_BASE, kHostLayouts[0].arenaRebase);
 inline constexpr std::size_t MODEL_RES_SIZE = 0x02400000ULL;  // 36 MB
 
 // Host layout: the PS2's info area is 0x01D46F94 bytes; the host gives it everything from 4 MB up to infoAreaEnd().
@@ -96,16 +105,22 @@ inline constexpr std::uint32_t HOST_REGIONS_END = kMovable ? 0x70000000u : 0x500
 // The `& 0x0FFFFFFF` form of a region address, as the game stores it in a DMA tag or beside flag bits, and back.
 // Identity when not rebased; an address outside the moved regions passes through.
 inline std::uint32_t toMasked(std::uint32_t a) {
-    if (HOST_REBASE != 0)
-        return a >= HOST_REBASE && a < HOST_REBASE + 0x10000000u ? a - HOST_REBASE : a;
-    else
+    if (HOST_REBASE != 0) {
+        if (a >= HOST_REBASE && a < HOST_REBASE + 0x08000000u)
+            return a - HOST_REBASE;
+        return a >= ARENA_REBASE + 0x08000000u && a < ARENA_REBASE + 0x10000000u ? a - ARENA_REBASE : a;
+    } else {
         return a;
+    }
 }
 inline std::uint32_t fromMasked(std::uint32_t a) {
-    if (HOST_REBASE != 0)
-        return a >= LOW_RAM_END && a < 0x10000000u ? a + HOST_REBASE : a;
-    else
+    if (HOST_REBASE != 0) {
+        if (a < LOW_RAM_END || a >= 0x10000000u)
+            return a;
+        return a + (a < 0x08000000u ? HOST_REBASE : ARENA_REBASE);
+    } else {
         return a;
+    }
 }
 
 // A host choice.
@@ -121,24 +136,30 @@ AOM_PS2MEM_BASE std::uintptr_t SPR_HOST_BASE = kHostLayouts[0].sprHost;
 
 inline constexpr bool hostLayoutIsSound(const HostLayout& l) {
     const std::uintptr_t window = l.rebase + 0x08000000u;
-    const std::uintptr_t arena = rebasedHostRegion(ARENA_DESKTOP_BASE, l.rebase);
-    const std::uintptr_t models = rebasedHostRegion(MODEL_RES_DESKTOP_BASE, l.rebase);
+    const std::uintptr_t arena = rebasedHostRegion(ARENA_DESKTOP_BASE, l.arenaRebase);
+    const std::uintptr_t models = rebasedHostRegion(MODEL_RES_DESKTOP_BASE, l.arenaRebase);
     const std::uintptr_t modelsEnd = models + MODEL_RES_SIZE;
     const std::uintptr_t shadowEnd = l.lowShadow + LOWRAM_SHADOW_SIZE;
-    return (l.rebase & 0x0FFFFFFFu) == 0 && window <= arena && arena + ARENA_SIZE <= models &&
+    return (l.rebase & 0x0FFFFFFFu) == 0 && (l.arenaRebase & 0x0FFFFFFFu) == 0 &&
+           (l.rebase == 0) == (l.arenaRebase == 0) && window <= arena && arena + ARENA_SIZE <= models &&
            l.lowShadow % LOWRAM_SHADOW_SIZE == 0 && l.sprHost % SPR_SIZE == 0 &&
            (shadowEnd <= arena || l.lowShadow >= modelsEnd) && l.sprHost >= modelsEnd && shadowEnd <= 0x80000000u &&
            l.sprHost + SPR_SIZE <= 0x80000000u;
 }
-static_assert(hostLayoutIsSound(kHostLayouts[0]) && hostLayoutIsSound(kHostLayouts[kMovable ? 1 : 0]) &&
-                  hostLayoutIsSound(kHostLayouts[kMovable ? 2 : 0]),
-              "host regions overlap, or end above 2 GB where an int32 cell cannot hold them");
+inline constexpr bool hostLayoutsAreSound() {
+    for (const HostLayout& l : kHostLayouts)
+        if (!hostLayoutIsSound(l))
+            return false;
+    return true;
+}
+static_assert(hostLayoutsAreSound(), "host regions overlap, or end above 2 GB where an int32 cell cannot hold them");
 
 #if defined(__ANDROID__) || defined(AOM_PS2MEM_MOVABLE_TEST)
 inline void setHostLayout(const HostLayout& l) {
     HOST_REBASE = l.rebase;
-    ARENA_BASE = rebasedHostRegion(ARENA_DESKTOP_BASE, l.rebase);
-    MODEL_RES_BASE = rebasedHostRegion(MODEL_RES_DESKTOP_BASE, l.rebase);
+    ARENA_REBASE = l.arenaRebase;
+    ARENA_BASE = rebasedHostRegion(ARENA_DESKTOP_BASE, l.arenaRebase);
+    MODEL_RES_BASE = rebasedHostRegion(MODEL_RES_DESKTOP_BASE, l.arenaRebase);
     INFO_AREA_BASE = HEAP_WINDOW_BASE = l.rebase + LOW_RAM_END;
     MAIN_RAM_LIMIT = HEAP_WINDOW_END = l.rebase + 0x08000000u;
     MAIN_RAM_CAPPED_END = mainRamEnd = l.rebase + 0x04000000u;
@@ -195,6 +216,14 @@ template <class T> T* ps2ptr(std::int32_t) = delete;  // cast to uint32_t first
 template <class T> T* ps2ptr(std::int64_t) = delete;
 
 bool reserve();
+
+// Android, after a reserve() that failed: whether a restart of the device leads to the same, and what a report needs
+// (heap settings, collector, versions, the ranges in the way; nothing about the player).
+struct HostRefusal {
+    bool sameAtEveryStart = false;
+    std::string facts;
+};
+const HostRefusal& reserveRefusal();
 
 // The modules' .data/.rodata (module_data_backend.h) into the globals window, once, after reserve() and before anything
 // reads or writes a module cell. False: not reserved, or an image that does not fit.
