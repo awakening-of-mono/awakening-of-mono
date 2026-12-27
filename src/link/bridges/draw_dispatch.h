@@ -91,9 +91,14 @@ extern "C" void aom_dispWithTorchBlur(int64_t ctx, int64_t obj) {
     ::DispWithTorchBlur(ctx, obj);
 }
 
-// Host glue, not a port: resolveDrawSlot's target for the arrow's +0xd4 pre-draw hook (v0 unread).
+// Host glue, not a port: resolveDrawSlot's target for the arrow's +0xd4 pre-draw hook (v0 unread). The trail takes the
+// request the arrow's update made for this frame; full split: the other half's pass leaves it for the frame's own.
 extern "C" void aom_renderProjectileTrail(int32_t ctx, int32_t obj, uint32_t node) {
+    std::int16_t& request = ::kernel::ps2mem::ps2ptr<::gamecore::ArrowNode>(node)->trailDisp;
+    const std::int16_t asked = request;
     ::gamecore::renderProjectileTrail(ctx, obj, node);
+    if (::kernel::platform::coop::view().otherView)
+        request = asked;
 }
 
 // Host glue, not a port: resolveDrawSlot's +0xd8 slot target. The one body,
