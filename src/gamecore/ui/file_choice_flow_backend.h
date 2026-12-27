@@ -54,6 +54,18 @@ public:
     virtual void update(const mui::MenuInput& in) = 0;
     virtual void draw(const mui::DrawCtx& c, std::uint32_t ink, float bottom) = 0;
 
+    static std::string shown(const std::string& name) { return shortName(name, 330.0f, mui::kPopupBodyLine); }
+
+    // Confirm, Back or a click on the only row, Cancel.
+    static bool cancelPressed(const mui::MenuInput& in, const mui::PopupLaid& laid) {
+        if (in.mousePressed && !laid.rows.empty()) {
+            const mui::PopupLaid::Rect& r = laid.rows[0];
+            if (in.mouseX >= r.x0 && in.mouseX < r.x1 && in.mouseY >= r.y0 && in.mouseY < r.y1)
+                return true;
+        }
+        return in.confirm || in.back;
+    }
+
 protected:
     struct Pick {
         ::kernel::platform::PickResult result;
@@ -83,18 +95,6 @@ protected:
             pick->done = true;
         }).detach();
         return pick;
-    }
-
-    static std::string shown(const std::string& name) { return shortName(name, 330.0f, mui::kPopupBodyLine); }
-
-    // Confirm, Back or a click on the only row, Cancel.
-    static bool cancelPressed(const mui::MenuInput& in, const mui::PopupLaid& laid) {
-        if (in.mousePressed && !laid.rows.empty()) {
-            const mui::PopupLaid::Rect& r = laid.rows[0];
-            if (in.mouseX >= r.x0 && in.mouseX < r.x1 && in.mouseY >= r.y0 && in.mouseY < r.y1)
-                return true;
-        }
-        return in.confirm || in.back;
     }
 
 private:

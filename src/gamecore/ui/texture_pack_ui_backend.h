@@ -17,6 +17,7 @@
 #include "../../manager/sprite/menu_widgets_backend.h"
 #include "../../manager/tex/texture_enhance_backend.h"
 #include "file_choice_flow_backend.h"
+#include "texture_pack_prepare_backend.h"
 
 namespace gamecore {
 namespace optionsUi {
@@ -30,12 +31,13 @@ class TexturePackFlow : public FileChoiceFlow {
 public:
     ~TexturePackFlow() override {
         if (job_)
-            job_->cancel = true;
+            job_->cancel = levels_->cancel = true;
     }
 
-    bool active() const override { return step_ != Step::Idle; }
+    bool active() const override { return step_ != Step::Idle || tx::packRequested(); }
     bool answerable() const override {
-        return step_ == Step::Unpacking || step_ == Step::Asking || step_ == Step::Telling || addingShown();
+        return step_ == Step::Unpacking || step_ == Step::Asking || step_ == Step::Telling || addingShown() ||
+               (step_ == Step::Preparing && prepare_.shown());
     }
 
     bool canRemove() const override { return ti::removable(tx::packsDir(), tx::packChoice()); }
@@ -75,6 +77,16 @@ public:
             if (job_->finished)
                 unpacked();
             return;
+        case Step::Preparing:
+            prepare_.update(in);
+            if (!prepare_.isOpen())
+                step_ = Step::Idle;
+            return;
+        case Step::Entering:
+            // Its textures are made in the first frames with it, which take long: the full bar stays over them.
+            if (!tx::packRequested() && ++frames_ > kFullFrames)
+                tell(fill(tr("texpack_added"), "name", label_));
+            return;
         case Step::Asking:
             question_.update(in);
             return;
@@ -91,7 +103,9 @@ public:
             if (removal_->done)
                 removed();
             return;
-        default:
+        case Step::Idle:  // a pack was chosen in the list
+            if (tx::packRequested())
+                prepare();
             return;
         }
     }
@@ -99,8 +113,10 @@ public:
     void draw(const mui::DrawCtx& c, std::uint32_t ink, float bottom) override {
         if (step_ == Step::Picking || (step_ == Step::Inspecting && !addingShown()))
             mui::drawPopup(tr("mods_picking"), {}, -1, ink, c, bottom);
-        else if (step_ == Step::Inspecting || step_ == Step::Unpacking)
+        else if (step_ == Step::Inspecting || step_ == Step::Unpacking || step_ == Step::Entering)
             drawAdding(c, ink, bottom);
+        else if (step_ == Step::Preparing)
+            prepare_.draw(c, ink, bottom);
         else if (step_ == Step::Asking)
             question_.draw(c, ink, bottom);
         else if (step_ == Step::Telling)
@@ -108,26 +124,15 @@ public:
     }
 
 private:
-    enum class Step { Idle, Picking, Inspecting, Asking, Unpacking, Telling, Measuring, Removing };
+    using Levels = ::manager::texprep::Preparation;
+    static constexpr int kFullFrames = 20;
+    enum class Step { Idle, Picking, Inspecting, Asking, Unpacking, Entering, Preparing, Telling, Measuring, Removing };
     struct Removal {
         std::string name;
         std::uint64_t bytes = 0;
         bool ok = false;
         std::atomic<bool> done{false};
     };
-
-    // Decimal units, as a phone's or a store's sizes; a size asked for is rounded up.
-    static std::string sizeText(std::uint64_t bytes, bool up) {
-        const bool gb = bytes >= 999500000ull;
-        const std::uint64_t unit = gb ? 100000000ull : 1000000ull;  // tenths of a GB, or MB
-        const std::uint64_t n = std::max<std::uint64_t>(1, (bytes + (up ? unit - 1 : unit / 2)) / unit);
-        std::string s = std::to_string(gb ? n / 10 : n);
-        if (gb && n % 10 != 0) {
-            const std::string lang = mui::menuTextLanguage();
-            s += (lang == "en" || lang == "ja" ? "." : ",") + std::to_string(n % 10);
-        }
-        return fill(tr(gb ? "size_gb" : "size_mb"), "n", s);
-    }
 
     bool addingShown() const { return step_ == Step::Inspecting && SDL_GetTicks() - since_ >= kQuietMs; }
 
@@ -153,12 +158,15 @@ private:
             job_->file = std::move(r.file);
             job_->fileName = r.name;
             job_->fileSize = r.size;
+            levels_ = std::make_shared<Levels>();
             label_ = shown(ti::packName(r.name, {}));
             since_ = SDL_GetTicks();
             laid_ = {};
             step_ = Step::Inspecting;
             std::thread([j = job_, packs = tx::packsDir()] {
-                ti::inspect(*j, packs);
+                ti::inspect(*j, packs, [](const ti::Job& job) -> std::uint64_t {
+                    return tx::drawsBlocks() ? ::manager::texprep::copiesOf(job) : 0;
+                });
                 j->finished = true;
             }).detach();
         }
@@ -169,10 +177,12 @@ private:
     bool cancelled(const mui::MenuInput& in) {
         if (!cancelPressed(in, laid_) || job_->finished || job_->cancel.exchange(true))
             return false;
+        levels_->cancel = true;
         mui::playSound("SeList_cancel");
-        std::fprintf(stderr, "[texpack-ui] cancelled at %d%%\n", job_->permille.load() / 10);
+        std::fprintf(stderr, "[texpack-ui] cancelled at step %d, %d%%\n", job_->unpacked ? 1 + levels_->step.load() : 1,
+                     (job_->unpacked ? levels_->permille : job_->permille).load() / 10);
         job_.reset();
-        step_ = Step::Idle;
+        tell(fill(tr("texpack_not_added"), "name", label_));
         return true;
     }
 
@@ -189,7 +199,7 @@ private:
         case ti::Why::NoTextures:
             return tr("texpack_why_no_textures");
         case ti::Why::NoSpace:
-            return fill(tr("texpack_why_no_space"), "size", sizeText(job_->need, true));
+            return fill(tr("texpack_why_no_space"), "size", packSizeText(job_->need, true));
         default:
             return tr("texpack_why_store");
         }
@@ -226,8 +236,8 @@ private:
         laid_ = {};
         job_->finished = false;
         job_->cancel = false;
-        std::thread([j = job_, packs = tx::packsDir()] {
-            ti::unpack(*j, packs);
+        std::thread([j = job_, p = levels_, packs = tx::packsDir()] {
+            ::manager::texprep::addPack(*j, *p, packs, tx::packItems);
             j->finished = true;
         }).detach();
     }
@@ -236,16 +246,22 @@ private:
         if (job_->why == ti::Why::None) {
             tx::setPack(job_->name);
             refreshTexturePacks();
-            tell(fill(tr("texpack_added"), "name", label_));
+            step_ = Step::Entering;
+            frames_ = 0;
         } else {
             refuse(whyText());
         }
         job_.reset();
     }
 
+    void prepare() {
+        step_ = Step::Preparing;
+        prepare_.open(shown(tx::u8s(tx::u8p(tx::packChoice()).filename())), "texpack_not_prepared");
+    }
+
     void measured() {
         step_ = Step::Asking;
-        const std::string size = sizeText(removal_->bytes, false);
+        const std::string size = packSizeText(removal_->bytes, false);
         std::fprintf(stderr, "[texpack-ui] asking to remove \"%s\" (%s)\n", removal_->name.c_str(), size.c_str());
         question_.open(fill(fill(tr("texpack_remove_q"), "size", size), "name", shown(removal_->name)), tr("popup_yes"),
                        tr("popup_no"), [this](bool yes) {
@@ -277,21 +293,13 @@ private:
     }
 
     void drawAdding(const mui::DrawCtx& c, std::uint32_t ink, float bottom) {
-        constexpr float kLine = ::manager::textRoleLine(::manager::TextRole::Option);
-        constexpr float kBarW = 203.0f, kGap = 8.0f, kH = 17.0f;
-        const float numW = mui::textWidth("100%", kLine);
-        const int permille = std::clamp(job_->permille.load(), 0, 1000);
-        mui::PopupContent content;
-        content.w = kBarW + kGap + numW;
-        content.h = kH;
-        laid_ = mui::drawPopup(fill(tr("texpack_adding"), "name", label_), {mui::PopupRow{tr("mods_cancel")}}, 0, ink,
-                               c, bottom, content);
-        const float x = (laid_.content.x0 + laid_.content.x1 - content.w) * 0.5f;
-        const float y = (laid_.content.y0 + laid_.content.y1) * 0.5f;
-        mui::drawFill(x, y - 1.25f, x + kBarW, y + 1.25f, ink, 0.25f, c);
-        mui::drawFill(x, y - 1.9f, x + kBarW * static_cast<float>(permille) / 1000.0f, y + 1.9f, ink, 0.9f, c);
-        mui::drawText(fill(tr("fmt_percent"), "n", std::to_string(permille / 10)), x + content.w, y, kLine, ink,
-                      mui::Align::Right, 1.0f, c);
+        if (step_ == Step::Entering || job_->unpacked) {
+            laid_ = drawPackPreparation("texpack_adding", label_, 1, levels_.get(), ink, c, bottom);
+            return;
+        }
+        laid_ = drawPackProgress(fill(tr("texpack_adding"), "name", label_) + "\n" + tr("texpack_once"), job_->permille,
+                                 packStepText(1, 1 + ::manager::texprep::Preparation::kSteps, "texpack_step_unpack"),
+                                 {}, ink, c, bottom);
     }
 
     Step step_ = Step::Idle;
@@ -303,6 +311,9 @@ private:
     mui::YesNoPopup question_;
     mui::ChoicePopup message_;
     mui::PopupLaid laid_;
+    PackPreparePopup prepare_;
+    std::shared_ptr<Levels> levels_;  // of the pack being added; made with job_
+    int frames_ = 0;
 };
 
 }  // namespace optionsUi

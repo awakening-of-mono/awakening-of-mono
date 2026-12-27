@@ -1,8 +1,9 @@
 #pragma once
 // Texture packs added from a .zip and removed from inside the game (PC upgrade, no PS2 equivalent): the work behind
 // the Texture Pack option (gamecore/ui/texture_pack_ui_backend.h), on threads of its own. A pack is unpacked into
-// kWorkFolder inside texture_packs, so on the same volume, and renamed into place at the end: a cancel, a failure or a
-// killed run never leaves half a pack, and a pack being replaced stays whole until then. Only the files the pack loader
+// kWorkFolder inside texture_packs, so on the same volume, prepared there (texture_pack_levels_backend.h), and renamed
+// into place at the end: a cancel, a failure or a killed run never leaves half a pack, and a pack being replaced stays
+// whole until then. Only the files the pack loader
 // reads are unpacked (texpack::replacementFile), so the readmes and texture dumps of an archive are left out.
 #include <algorithm>
 #include <atomic>
@@ -16,6 +17,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <shared_mutex>
 #include <string>
 #include <system_error>
 #include <thread>
@@ -44,6 +46,8 @@ using kp::addedfile::safePart;
 
 // In it: new (being unpacked), old/<name> (the pack being replaced), gone/<name> (a removed pack), copy.zip.
 inline constexpr const char* kWorkFolder = ".adding";
+// In a pack: what the game made for it (texture_pack_levels_backend.h).
+inline constexpr const char* kPreparedFolder = ".prepared";
 constexpr std::uint64_t kSpareBytes = 64ull << 20;  // left free on the volume beside the pack itself
 
 enum class Why { None, Cancelled, NotZip, Damaged, Unreadable, NotAllowed, NoTextures, NoSpace, Store };
@@ -66,12 +70,21 @@ struct Job {
     std::vector<kp::ZipEntry> files;
     std::vector<std::string> targets;  // each file's path in the pack
     std::uint64_t bytes = 0;
+    std::uint64_t stored = 0;           // the room they take
+    std::atomic<bool> unpacked{false};  // unpack() is at its `then`
 };
 
 // One piece of work on texture_packs at a time.
 inline std::mutex& workMutex() {
     static std::mutex m;
     return m;
+}
+
+// Held shared while a preparation has a file of a pack open, and alone while a pack is moved: Windows refuses to move
+// a folder while a file in it is open (moveFolder).
+inline std::shared_mutex& packFiles() {
+    static auto* const m = new std::shared_mutex;  // never freed: a thread may hold it at exit
+    return *m;
 }
 
 // ---- names -------------------------------------------------------------------------------------
@@ -206,6 +219,12 @@ inline std::uint64_t packBytes(const fs::path& pack) {
                 n += size;
     }
     return n;
+}
+
+// moveInto, once no preparation has a file of a pack open.
+inline bool moveFolder(const fs::path& from, const fs::path& to) {
+    const std::unique_lock<std::shared_mutex> lock(packFiles());
+    return moveInto(from, to);
 }
 
 // A run that ended between a replace's two renames: the old pack goes back.
@@ -411,9 +430,10 @@ inline void letGo(Job& j) {
 }
 
 // Reads the archive's directory: the files to unpack, the pack's name, whether it is installed already and whether it
-// fits. j.why says why not; then nothing is left behind.
-inline void inspect(Job& j, const fs::path& packs) {
+// fits, with the `more` bytes unpack()'s `then` will write. j.why says why not; then nothing is left behind.
+inline void inspect(Job& j, const fs::path& packs, const std::function<std::uint64_t(const Job&)>& more = {}) {
     const std::lock_guard<std::mutex> lock(workMutex());
+    const auto t0 = std::chrono::steady_clock::now();
     std::error_code ec;
     clearWork(packs);
     const fs::path work = packs / kWorkFolder;
@@ -449,12 +469,14 @@ inline void inspect(Job& j, const fs::path& packs) {
             return Why::NoTextures;
         j.name = packName(j.fileName, top);
         j.installed = installedAs(packs, j.name);
-        std::uint64_t stored = 0;
         for (const kp::ZipEntry& e : j.files) {
             j.bytes += e.unpacked;
-            stored += (e.unpacked + 4095) & ~4095ull;
+            j.stored += (e.unpacked + 4095) & ~4095ull;
         }
-        if (!roomFor(j, packs, stored))
+        const std::uint64_t made = more ? more(j) : 0;
+        if (j.cancel.load())
+            return Why::Cancelled;
+        if (!roomFor(j, packs, j.stored + made))
             return Why::NoSpace;
         return j.cancel.exchange(true) ? Why::Cancelled : Why::None;  // as unpack()'s: a later cancel finds it taken
     }();
@@ -463,8 +485,10 @@ inline void inspect(Job& j, const fs::path& packs) {
         clearWork(packs);
         std::fprintf(stderr, "[texpack] %s not added: %s\n", j.fileName.c_str(), whyText(j.why));
     } else {
-        std::fprintf(stderr, "[texpack] %s: pack \"%s\", %zu files, %llu bytes%s%s\n", j.fileName.c_str(),
-                     j.name.c_str(), j.files.size(), static_cast<unsigned long long>(j.bytes),
+        const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0);
+        std::fprintf(stderr, "[texpack] %s: pack \"%s\", %zu files, %llu bytes, takes %llu, after %lld ms%s%s\n",
+                     j.fileName.c_str(), j.name.c_str(), j.files.size(), static_cast<unsigned long long>(j.bytes),
+                     static_cast<unsigned long long>(j.need - kSpareBytes), static_cast<long long>(ms.count()),
                      j.copied ? ", copied first" : "", j.installed.empty() ? "" : ", installed already");
     }
 }
@@ -476,8 +500,9 @@ inline void discard(Job& j, const fs::path& packs) {
     clearWork(packs);
 }
 
-// Unpacks what inspect() found and puts it in texture_packs as j.name, over j.installed when there is one.
-inline void unpack(Job& j, const fs::path& packs) {
+// Unpacks what inspect() found, lets `then` finish the pack in the folder it is given, and puts it in texture_packs as
+// j.name, over j.installed when there is one. Unless all of it goes well, nothing is left and nothing has changed.
+inline void unpack(Job& j, const fs::path& packs, const std::function<Why(const fs::path& pack)>& then = {}) {
     const std::lock_guard<std::mutex> lock(workMutex());
     const auto t0 = std::chrono::steady_clock::now();
     const fs::path work = packs / kWorkFolder, fresh = work / "new";
@@ -520,6 +545,11 @@ inline void unpack(Job& j, const fs::path& packs) {
                 return st == kp::ZipStatus::Stopped && error == ENOSPC ? Why::NoSpace : whyOf(st);
             }
         }
+        if (then) {
+            j.unpacked = true;
+            if (const Why w = then(fresh); w != Why::None)
+                return j.cancel.load() ? Why::Cancelled : w;
+        }
 #ifndef _WIN32
         // The files' own data before the folder's new name, so a power cut cannot leave a pack of empty files.
         if (const int fd = ::open(fresh.c_str(), O_RDONLY | O_DIRECTORY); fd >= 0) {
@@ -534,10 +564,10 @@ inline void unpack(Job& j, const fs::path& packs) {
         if (!j.installed.empty()) {
             const fs::path old = packs / kp::dataPathFromUtf8(j.installed.c_str());
             fs::create_directories(work / "old", ec);
-            if (!moveInto(old, work / "old" / old.filename()))
+            if (!moveFolder(old, work / "old" / old.filename()))
                 return Why::Store;
         }
-        return moveInto(fresh, to) ? Why::None : Why::Store;
+        return moveFolder(fresh, to) ? Why::None : Why::Store;
     }();
     letGo(j);
     if (j.why == Why::None) {
@@ -562,7 +592,7 @@ inline void removePack(const fs::path& packs, const std::string& name, const std
     bool ok = removable(packs, name);
     if (ok) {
         fs::create_directories(gone, ec);
-        ok = !ec && moveInto(packs / kp::dataPathFromUtf8(name.c_str()), gone / "pack");
+        ok = !ec && moveFolder(packs / kp::dataPathFromUtf8(name.c_str()), gone / "pack");
     }
     std::fprintf(stderr, "[texpack] pack \"%s\" %s\n", name.c_str(), ok ? "removed" : "could not be removed");
     answered(ok);

@@ -338,7 +338,8 @@ game's own textures.
 
 - **Add from File**, in the button line once the option is open, takes a pack as a `.zip` of any size and puts it in
   use. The pack gets the archive's name. Adding one with a name the game already has asks before it replaces the old
-  one, which stays until the new one is complete.
+  one, which stays until the new one is complete. **Cancel**, at any step, adds nothing: the pack in use before stays in
+  use, and one that was to be replaced is still there. The same holds when there is not enough free space.
 - **Remove**, shown while a pack is chosen, takes that pack out of the game and frees its space.
 - A pack made for PCSX2 for SCES-53326 works out of the box: PNG or DDS pictures, named as PCSX2 names them, in any
   folders inside the `.zip`. Only those pictures are added; a texture dump packed beside `replacements` is left out.
@@ -346,6 +347,16 @@ game's own textures.
   the game's own (see [Where it is](saves.md#where-it-is)). Its name is what the option lists. Its pictures sit in it,
   in `SCES-53326/replacements` or `replacements` inside it, or one folder further down.
 - A change applies at once, after a short pause. No preset changes it.
+- A pack is prepared once, before you play with it: the game makes smaller copies of its compressed DDS pictures for
+  surfaces seen from afar, which keep a large pack fast and distant surfaces calm. A popup shows the step, a bar and the
+  count: over Options when you choose or add the pack, or over the title menu for a pack that is new or has changed
+  since. It takes a minute or so on most computers, longer on a phone. DDS pictures that hold their own mipmaps, down
+  to about 32 pixels or less, are used as they are: a pack of only those has nothing to prepare.
+- **Cancel** leaves the pack out of use: from Options the game goes back to the pack in use before, and from the title
+  menu Texture Pack is turned off. The pack itself stays, without the copies made so far; choose it again to prepare it
+  from the beginning. Without the free space for the copies the pack is in use all the same, but the game may run slower.
+- The copies stay in the pack's folder, in `.prepared`, take up to about a third of the size of those pictures and go
+  when the pack is removed; the pack's own files are never changed.
 - Where the pack has no picture for a texture, Texture Upscale applies, or else the game's own texture.
 - A pack can use up to 2048 MB of video memory, and textures past that draw as the originals. `texture_pack_vram` in
   the settings file changes the amount.

@@ -142,7 +142,8 @@ static std::string tex(int i, const char* ext = ".png") {
 struct Bench {
     fs::path root, packs;
 
-    std::shared_ptr<ti::Job> job(const Bytes& zip, const std::string& name) {
+    std::shared_ptr<ti::Job> job(const Bytes& zip, const std::string& name,
+                                 const std::function<std::uint64_t(const ti::Job&)>& more = {}) {
         const fs::path p = root / "in.zip";
         std::FILE* f = kp::dataOpen(p, "wb");
         std::fwrite(zip.data(), 1, zip.size(), f);
@@ -150,7 +151,7 @@ struct Bench {
         auto j = std::make_shared<ti::Job>();
         j->file.reset(kp::dataOpen(p, "rb"), [](std::FILE* q) { std::fclose(q); });
         j->fileName = name;
-        ti::inspect(*j, packs);
+        ti::inspect(*j, packs, more);
         return j;
     }
     static void go(ti::Job& j, const fs::path& packs) {

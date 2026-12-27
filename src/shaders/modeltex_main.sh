@@ -20,7 +20,8 @@ SAMPLER2D(s_texColor, 0);
 uniform vec4 u_fogColor;  // xyz=fog color (0-1), w=unused
 uniform vec4 u_fogParams; // x=factor0, y=factor1, z=FGE, w=fixed F (<0: per vertex)
 // GS TEX1 with LCM 0: x = 1 to select the level here, y = K / 16, z = 2^L, w = MXL. x >= 2 (PC
-// texture_anisotropy): the same level with at most x taps.
+// texture_anisotropy): the same level with at most x taps, or with z = 0 (PC, texenh::packLod) the level x taps need
+// to cover the pixel's footprint, at most w.
 uniform vec4 u_gsLod;
 // NOTE: u_alphaRef is a bgfx BUILT-IN (defined as u_alphaRef4.x in bgfx_shader.sh, fed from the
 // draw's BGFX_STATE_ALPHA_REF) — do NOT declare it. We set it to GS TEST_1 AREF/255 on cutout
@@ -92,6 +93,8 @@ void main()
         float lx = length(gx * sz);
         float ly = length(gy * sz);
         vec2 major = lx >= ly ? gx : gy;
+        if (u_gsLod.z < 0.5)
+            lod = clamp(log2(max(max(min(lx, ly), max(lx, ly) / floor(u_gsLod.x)), 1.0)), 0.0, u_gsLod.w);
         float n = clamp(ceil(max(lx, ly) / exp2(lod)), 1.0, floor(u_gsLod.x));
         color = vec4_splat(0.0);
 #if MODELTEX_ANISO == 2

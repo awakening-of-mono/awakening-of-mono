@@ -92,7 +92,8 @@ sharp everywhere. This is not in Options: it is set in the settings file (see [S
 
 With **Texture Pack** open, **Add from File** picks a `.zip` with a pack in it, adds the pack and puts it in use.
 **Remove** takes the chosen pack out of the game and frees its space. One pack is in use at a time (see
-[Texture packs](enhancements.md#texture-packs)). A change to either option applies at once, after a short pause.
+[Texture packs](enhancements.md#texture-packs)). A change to either option applies at once, after a short pause; a pack
+new to the game is prepared first, once, which can take a few minutes.
 
 ## Display
 

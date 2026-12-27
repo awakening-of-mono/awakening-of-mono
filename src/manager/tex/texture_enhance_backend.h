@@ -37,6 +37,7 @@
 #include "../debug/loaded_textures.h"
 #include "texture_pack_install_backend.h"
 #include "texture_pack_key_backend.h"
+#include "texture_pack_levels_backend.h"
 #include "../asset/nto_half_backend.h"
 #include "texture_upscale_backend.h"
 
@@ -56,6 +57,7 @@ struct Image {
     bgfx::TextureFormat::Enum fmt = bgfx::TextureFormat::RGBA8;
     uint32_t w = 0, h = 0;
     bool mips = false;
+    bool plain = false;  // a compressed file with its first level alone
     std::vector<uint8_t> data;
 };
 
@@ -247,9 +249,11 @@ inline bool compressedOk(bgfx::TextureFormat::Enum f) {
 }
 
 // Reads a PNG or DDS replacement (GSTextureReplacementLoaders.cpp's formats). A BC1/BC2/BC3/BC7 DDS the
-// renderer can sample stays compressed, with its own mips only when it has the whole chain (PCSX2
-// generates none for a compressed file); everything else becomes RGBA8 with generated mips.
-inline std::shared_ptr<Image> loadImage(const std::string& path, std::string& why) {
+// renderer can sample stays compressed, with its own mips; the ones it lacks are made here when they are few,
+// and else are those the game keeps for it in `prepared` (texprep; empty: no folder). Until those are there it
+// has its first level alone. Everything else becomes RGBA8 with generated mips.
+inline std::shared_ptr<Image> loadImage(const std::string& path, std::string& why,
+                                        const std::filesystem::path& prepared) {
     std::ifstream f(u8p(path), std::ios::binary | std::ios::ate);
     if (!f) {
         why = "unreadable";
@@ -284,23 +288,29 @@ inline std::shared_ptr<Image> loadImage(const std::string& path, std::string& wh
         const auto fmt = static_cast<bgfx::TextureFormat::Enum>(ic.m_format);
         const bool sampled = caps && (caps->formats[fmt] & BGFX_CAPS_FORMAT_TEXTURE_2D) != 0;
         if (compressedOk(fmt) && sampled && img->w % 4 == 0 && img->h % 4 == 0) {
-            const uint8_t full = static_cast<uint8_t>(1 + std::log2(static_cast<double>(std::max(img->w, img->h))));
-            const uint8_t levels = ic.m_numMips == full ? full : 1;
-            for (uint8_t lod = 0; lod < levels; ++lod) {
-                bimg::ImageMip mip;
-                if (!bimg::imageGetRawData(ic, 0, lod, bytes.data(), static_cast<uint32_t>(bytes.size()), mip)) {
-                    why = "DDS level missing";
-                    return nullptr;
-                }
-                img->data.insert(img->data.end(), mip.m_data, mip.m_data + mip.m_size);
+            texprep::Source s;
+            uint32_t at = 0;
+            if (!texprep::blockSource(bytes.data(), bytes.size(), bytes.size(), s, at)) {
+                why = "DDS level missing";
+                return nullptr;
             }
+            const uint8_t* const first = bytes.data() + at;
+            img->data.assign(first, first + texprep::ownBytes(s));
             img->fmt = fmt;
-            img->mips = levels > 1;
+            img->mips = true;
             alphaBlocks(*img);
+            const std::vector<uint8_t> rest = texprep::restOf(s, bytes, at, prepared, u8p(path));
+            img->data.insert(img->data.end(), rest.begin(), rest.end());
+            if (rest.size() != texprep::lowerBytes(s)) {
+                img->data.resize(texprep::levelBytes(s, 0));
+                img->mips = false;
+                img->plain = !prepared.empty();
+            }
             return img;
         }
         bimg::ImageMip mip;
-        if (!bimg::imageGetRawData(ic, 0, 0, bytes.data(), static_cast<uint32_t>(bytes.size()), mip)) {
+        if (!bimg::imageGetRawData(ic, 0, 0, bytes.data(), static_cast<uint32_t>(bytes.size()), mip) ||
+            ic.m_offset > bytes.size() || mip.m_size > bytes.size() - ic.m_offset) {
             why = "DDS level missing";
             return nullptr;
         }
@@ -431,6 +441,8 @@ inline void scanReplacements(const std::filesystem::path& dir, KeyFiles& into, u
               [&](const fs::directory_entry& a, const fs::directory_entry& b) { return upper(a) < upper(b); });
     for (const fs::directory_entry& e : entries) {
         if (e.is_directory(ec)) {
+            if (e.path().filename() == texinstall::kPreparedFolder)
+                continue;
             scanReplacements(e.path(), into, files, dups, other);
             continue;
         }
@@ -533,6 +545,36 @@ inline void reapDoomed() {
 
 // ---- the pack ----------------------------------------------------------------------------------
 
+// Of each texture handle a pack made, how many levels lie above the PS2 texture's level 0 (Pack::Use::lodShift), or
+// kPlain for a compressed one with its first level alone. 0: neither. Main thread.
+inline constexpr float kPlain = -1.0f;
+inline std::array<float, 65536>& packLevels() {
+    static std::array<float, 65536> s{};
+    return s;
+}
+
+// The renderer takes block-compressed textures, so a pack's are worth preparing.
+inline bool drawsBlocks() {
+    const bgfx::Caps* const caps = bgfx::getCaps();
+    return caps && ((caps->formats[bgfx::TextureFormat::BC7] | caps->formats[bgfx::TextureFormat::BC3]) &
+                    BGFX_CAPS_FORMAT_TEXTURE_2D);
+}
+
+// The files to prepare of a pack that is not in the game yet, as Pack::preparationItems. Any thread.
+inline std::vector<texprep::Item> packItems(const std::filesystem::path& folder) {
+    std::vector<texprep::Item> items;
+    if (!drawsBlocks())
+        return items;
+    KeyFiles files;
+    uint32_t n = 0, dups = 0, other = 0;
+    const std::filesystem::path root = replacementsRoot(folder);
+    scanReplacements(root, files, n, dups, other);
+    for (const auto& f : files)
+        if (const std::filesystem::path p = u8p(f.second); texinstall::lower(u8s(p.extension())) == ".dds")
+            items.push_back({p, root / texinstall::kPreparedFolder});
+    return items;
+}
+
 class Pack {
 public:
     struct Use {
@@ -548,23 +590,24 @@ public:
         m_files = modTextureFiles();
         if (!m_files.empty())
             SDL_Log("[texpack] %zu keys from mods", m_files.size());
-        if (v.empty())
-            return;
-        namespace fs = std::filesystem;
-        const fs::path root = replacementsRoot(packFolder(v));
-        std::error_code ec;
-        if (!fs::is_directory(root, ec)) {
-            SDL_Log("[texpack] texture_pack: no folder %s", u8s(root).c_str());
-            return;
-        }
-        m_root = root;
-        uint32_t files = 0, dups = 0, other = 0;
-        const size_t mods = m_files.size();
-        scanReplacements(root, m_files, files, dups, other);
-        SDL_Log("[texpack] %s: %u replacement files, %zu keys (%u duplicates dropped, %u other files), "
-                "budget %zu MB",
-                u8s(root).c_str(), files, m_files.size() - mods, dups, other, m_budget >> 20);
+        if (!v.empty())
+            addPack(v);
     }
+    // Main thread, with the renderer up; the first call starts the preparation of the pack's files. `go`: its go.
+    void prepareLevels(bool go) {
+        if (m_asked)
+            return;
+        m_asked = true;
+        if (std::vector<texprep::Item> items = preparationItems(); !items.empty())
+            m_preparation = texprep::startPreparation(std::move(items), go);
+    }
+    // None is started, and an ended one is done with.
+    void skipPreparation() {
+        m_asked = true;
+        m_preparation.reset();
+    }
+    // Null when the pack has no file that may need one.
+    const std::shared_ptr<texprep::Preparation>& preparation() const { return m_preparation; }
     uint32_t gen() const { return m_gen; }
     bool on() const { return !m_files.empty(); }
     const std::string* file(const texpack::Key& k) const {
@@ -588,7 +631,7 @@ public:
                 return nullptr;
         }
         std::string why;
-        std::shared_ptr<Image> img = loadImage(*path, why);
+        std::shared_ptr<Image> img = loadImage(*path, why, preparedFolder(*path));
         if (!img) {
             std::lock_guard<std::mutex> lock(m_mutex);
             if (m_failed.insert(k).second)
@@ -636,6 +679,7 @@ public:
         const float sx = static_cast<float>(img->w) / std::max(1u, ps2W),
                     sy = static_cast<float>(img->h) / std::max(1u, ps2H);
         u.lodShift = img->mips ? std::max(0.0f, std::log2(std::max(sx, sy))) : 0.0f;
+        packLevels()[u.h.idx] = img->plain ? kPlain : u.lodShift;
         std::lock_guard<std::mutex> lock(m_mutex);
         m_gpu[slot] = Resident{u.h, bytes, 1, ++m_clock, u.lodShift};
         m_byHandle[u.h.idx] = slot;
@@ -668,6 +712,8 @@ public:
     // Main thread, once another pack is in force: frees the textures nothing draws now, and each
     // other one as it is let go. True when none is left.
     bool retire() {
+        if (m_preparation)
+            m_preparation->cancel = true;
         std::lock_guard<std::mutex> lock(m_mutex);
         m_retired = true;
         for (auto it = m_gpu.begin(); it != m_gpu.end();)
@@ -708,6 +754,41 @@ private:
         float lodShift;
     };
 
+    void addPack(const std::string& v) {
+        namespace fs = std::filesystem;
+        const fs::path root = replacementsRoot(packFolder(v));
+        std::error_code ec;
+        if (!fs::is_directory(root, ec)) {
+            SDL_Log("[texpack] texture_pack: no folder %s", u8s(root).c_str());
+            return;
+        }
+        m_root = root;
+        uint32_t files = 0, dups = 0, other = 0;
+        const size_t mods = m_files.size();
+        scanReplacements(root, m_files, files, dups, other);
+        SDL_Log("[texpack] %s: %u replacement files, %zu keys (%u duplicates dropped, %u other files), "
+                "budget %zu MB",
+                u8s(root).c_str(), files, m_files.size() - mods, dups, other, m_budget >> 20);
+    }
+
+    // Where the smaller levels of `file` are kept. Empty for a mod's texture: a mod's folder is its author's.
+    std::filesystem::path preparedFolder(const std::string& file) const {
+        const std::string root = u8s(m_root);
+        return root.empty() || file.compare(0, root.size(), root) != 0 ? std::filesystem::path()
+                                                                       : m_root / texinstall::kPreparedFolder;
+    }
+    std::vector<texprep::Item> preparationItems() const {
+        std::vector<texprep::Item> items;
+        if (!drawsBlocks())
+            return items;
+        for (const auto& f : m_files) {
+            const std::filesystem::path p = u8p(f.second), to = preparedFolder(f.second);
+            if (!to.empty() && texinstall::lower(u8s(p.extension())) == ".dds")
+                items.push_back({p, to});
+        }
+        return items;
+    }
+
     std::string relPath(const texpack::Key& k) const {
         const std::string* p = file(k);
         if (!p)
@@ -740,12 +821,15 @@ private:
         unregisterLoadedTexture(it->second.h);
         ntohalf::forget(it->second.h);
         doom(it->second.h);
+        packLevels()[it->second.h.idx] = 0.0f;
         m_byHandle.erase(it->second.h.idx);
         m_used -= it->second.bytes;
         return m_gpu.erase(it);
     }
 
     std::filesystem::path m_root;
+    std::shared_ptr<texprep::Preparation> m_preparation;
+    bool m_asked = false;
     std::unordered_map<texpack::Key, std::string, texpack::KeyHash> m_files;
     std::mutex m_mutex;
     std::unordered_map<Slot, Resident, SlotHash> m_gpu;
@@ -1230,6 +1314,9 @@ struct PackState {
     std::atomic<bool> on{false}, anyRetired{false};
     std::string request;  // main thread
     bool requested = false, upRequested = false, mipRequested = false;
+    std::shared_ptr<Pack> next;                   // main thread: chosen, and in force once its preparation has ended
+    std::string inForce;                          // main thread: the choice `cur` was made from
+    std::shared_ptr<texprep::Preparation> ended;  // main thread: the last one that ended, since the last choice
     PackState() {
         packStateMade() = true;
         texinstall::cleanAtStart(packsDir());
@@ -1238,7 +1325,8 @@ struct PackState {
             list += (list.empty() ? "" : ", ") + n;
         if (!list.empty() || !packChoice().empty())
             SDL_Log("[texpack] packs: %s", list.empty() ? "(none)" : list.c_str());
-        cur = std::make_shared<Pack>(packChoice(), 0);
+        inForce = packChoice();
+        cur = std::make_shared<Pack>(inForce, 0);
         up = std::make_shared<Upscaler>(parseUpMode(upscaleChoice()), upscaleSpritesChoice(), 0);
         if (up->mode.on())
             SDL_Log("[texupscale] texture_upscale %s, sprites %s", upModeName(up->mode).c_str(),
@@ -1269,10 +1357,12 @@ inline uint32_t generation() {
            s.mipGen.load(std::memory_order_acquire);
 }
 
-// Main thread, between frames: puts the pack `v` names (empty: none) in force.
-inline void switchPack(const std::string& v) {
+// Main thread, between frames: puts `next`, made from the choice `v`, in force.
+inline void putInForce(std::shared_ptr<Pack> next, const std::string& v) {
     PackState& s = packState();
-    auto next = std::make_shared<Pack>(v, s.gen.load() + 1);
+    if (s.next && s.next != next && s.next->preparation())
+        s.next->preparation()->cancel = true;
+    s.next.reset();
     {
         std::lock_guard<std::mutex> lock(s.m);
         if (!s.cur->retire())
@@ -1280,9 +1370,78 @@ inline void switchPack(const std::string& v) {
         s.cur = next;
         s.anyRetired = !s.retired.empty() || !s.retiredUp.empty();
     }
+    s.inForce = v;
     s.on = next->on() || s.up->mode.on() || !dumpDir().empty();
     s.gen.store(next->gen(), std::memory_order_release);
     SDL_Log("[texpack] texture_pack now %s (switch %u)", v.empty() ? "off" : v.c_str(), next->gen());
+}
+
+// Main thread, between frames: puts the pack `v` names (empty: none) in force.
+inline void switchPack(const std::string& v) {
+    putInForce(std::make_shared<Pack>(v, packState().gen.load() + 1), v);
+}
+
+inline void savePackChoice(const std::string& v) {
+    packChoice() = v;
+    ::kernel::platform::SettingsBackend::get().save("texture_pack", v);
+}
+
+// Main thread, between frames. A pack chosen in a menu is prepared before it is put in force, and the one before it is
+// drawn meanwhile; the player's Cancel goes back to that one. The pack in force at the start is drawn unprepared until
+// the title menu lets its preparation go (gamecore/ui/texture_pack_prepare_backend.h); its textures are then made
+// again, or on a Cancel it is turned off.
+inline void stepPreparation() {
+    const auto givenUp = [](const texprep::Preparation& p) { return p.discard && p.why == texinstall::Why::Cancelled; };
+    PackState& s = packState();
+    if (s.requested) {
+        s.requested = false;
+        s.ended.reset();
+        if (s.next && s.next->preparation())
+            s.next->preparation()->cancel = true;
+        s.next = std::make_shared<Pack>(s.request, s.gen.load() + 1);
+        s.next->prepareLevels(true);
+    }
+    if (s.next) {
+        const auto p = s.next->preparation();
+        if (!p || p->finished) {
+            s.ended = p;
+            s.next->skipPreparation();
+            if (p && givenUp(*p)) {
+                s.next.reset();
+                savePackChoice(s.inForce);
+                SDL_Log("[texpack] texture_pack stays %s", s.inForce.empty() ? "off" : s.inForce.c_str());
+            } else {
+                putInForce(s.next, packChoice());
+            }
+        }
+        return;
+    }
+    s.cur->prepareLevels(false);
+    if (const auto p = s.cur->preparation(); p && p->finished) {
+        s.ended = p;
+        s.cur->skipPreparation();
+        if (givenUp(*p))
+            savePackChoice("");
+        else if (p->made == 0)
+            return;
+        auto again = std::make_shared<Pack>(packChoice(), s.gen.load() + 1);
+        again->skipPreparation();
+        putInForce(std::move(again), packChoice());
+    }
+}
+
+// Main thread: the preparation of the pack chosen, until it has ended; else null. packRequested: a choice of setPack is
+// not in force yet. endedPreparation: the last one that ended since then; may be null.
+inline std::shared_ptr<texprep::Preparation> endedPreparation() {
+    return packState().ended;
+}
+inline std::shared_ptr<texprep::Preparation> packPreparation() {
+    PackState& s = packState();
+    const auto p = s.requested ? nullptr : s.next ? s.next->preparation() : s.cur->preparation();
+    return p && !p->finished ? p : nullptr;
+}
+inline bool packRequested() {
+    return packState().requested || packState().next;
 }
 
 // Main thread, between frames: puts the upscale mode `v` names in force, sprites or not.
@@ -1486,8 +1645,7 @@ inline bool release(bgfx::TextureHandle h) {
 // packNames() lists the choices and packChoice() is the one in force (empty: Off). setPack saves a
 // choice; it applies at the end of the frame, and every texture drawn after that is from it.
 inline void setPack(const std::string& v) {
-    packChoice() = v;
-    ::kernel::platform::SettingsBackend::get().save("texture_pack", v);
+    savePackChoice(v);
     PackState& s = packState();
     s.request = v;
     s.requested = true;
@@ -1559,10 +1717,7 @@ inline void applyRequestedPack(uint32_t frame) {
             switchUpscale(d.second, upscaleSpritesChoice());
         }
     PackState& s = packState();
-    if (s.requested) {
-        s.requested = false;
-        switchPack(s.request);
-    }
+    stepPreparation();
     if (s.upRequested) {
         s.upRequested = false;
         switchUpscale(upscaleChoice(), upscaleSpritesChoice());
@@ -1590,6 +1745,24 @@ inline void shiftLod(float lod[4], float shift) {
     }
 }
 
+// u_gsLod of a surface drawn with the pack texture `h`, `lod` being shiftLod's. The GS picks a level by distance alone,
+// or level 0 at any distance (MXL 0); the replacement is many times larger, so it takes the level kPackTaps taps along
+// the pixel's footprint ask for (fs_modeltex, z 0), never one smaller than the PS2 texture's smallest. Against a 4K
+// picture that is sharper and calmer than any bias of the level. Without smaller levels one tap has to do: more of them
+// read all over a large level 0.
+inline constexpr float kPackTaps = 4.0f;
+inline void packLod(bgfx::TextureHandle h, float lod[4]) {
+    const float n = bgfx::isValid(h) ? packLevels()[h.idx] : 0.0f;
+    if (n == kPlain) {
+        lod[0] = std::min(lod[0], 1.0f);
+    } else if (n > 0.0f) {
+        lod[0] = std::max(lod[0], kPackTaps);
+        lod[1] = 0.0f;
+        lod[2] = 0.0f;
+        lod[3] = std::max(lod[3], n);
+    }
+}
+
 // u_gsLod of a surface drawn with `h`: an upscaled texture holds the PS2 chain from level n down, n the
 // levels the upscale added, so K and MXL move by n, a texture with one level included. Outside TEX1:
 // MXL + n can pass its 3 bits.
@@ -1603,11 +1776,11 @@ inline void upscaleLod(bgfx::TextureHandle h, float lod[4]) {
 
 // samplerFlagsLod for `h` with `tex1`. The host sampler magnifies only below level 0, where the GS does
 // below the PS2 level 0. For a one-level PS2 texture the off path always magnifies (LOD clamped to 0),
-// so its upscale minifies, and blends levels, with MMAG's filter. With mips the levels keep MMIN's
+// so its upscale, or a pack's texture, minifies, and blends levels, with MMAG's filter. With mips the levels keep MMIN's
 // filter, so the PS2's own levels sample as they do with the setting off; the levels added above them
 // take it too (a choice: the hardware has one minification filter per draw).
 inline uint32_t upscaleSampler(bgfx::TextureHandle h, uint64_t tex1, uint32_t flags) {
-    if (!bgfx::isValid(h) || !upLevels()[h.idx] || ((tex1 >> 2) & 7) != 0)
+    if (!bgfx::isValid(h) || (!upLevels()[h.idx] && packLevels()[h.idx] <= 0.0f) || ((tex1 >> 2) & 7) != 0)
         return flags;
     flags &= ~static_cast<uint32_t>(BGFX_SAMPLER_MIN_MASK | BGFX_SAMPLER_MIP_MASK);
     if (((tex1 >> 5) & 1) == 0)

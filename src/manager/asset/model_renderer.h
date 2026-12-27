@@ -2246,12 +2246,14 @@ public:
     void surfaceLod(size_t i, float out[4]) const {
         ::kernel::GsVramBackend::lodParams(ntolive::tex1K(m_surfaces[i].gsTex1, m_surfaces[i].nto), out);
         texenh::shiftLod(out, shiftOf(m_surfaces[i].live, m_surfaces[i].lodShift));
+        texenh::packLod(shownOf(m_surfaces[i].live, m_surfaces[i].texh), out);
         texenh::upscaleLod(shownOf(m_surfaces[i].live, m_surfaces[i].texh), out);
         texenh::genMipsLod(m_surfaces[i].gsTex1, m_surfaces[i].gsTest, out);
     }
     void surfaceLod2(size_t i, float out[4]) const {
         ::kernel::GsVramBackend::lodParams(ntolive::tex1K(m_surfaces[i].gsTex1_2, m_surfaces[i].nto2), out);
         texenh::shiftLod(out, shiftOf(m_surfaces[i].live2, m_surfaces[i].lodShift2));
+        texenh::packLod(shownOf(m_surfaces[i].live2, m_surfaces[i].texh2), out);
         texenh::upscaleLod(shownOf(m_surfaces[i].live2, m_surfaces[i].texh2), out);
         texenh::genMipsLod(m_surfaces[i].gsTex1_2, m_surfaces[i].gsTest2, out);
     }

@@ -504,6 +504,7 @@ struct ClothMeshBackend {
                     float lod[4];
                     ::kernel::GsVramBackend::lodParams(clothTex1, lod);
                     texenh::shiftLod(lod, clothShift);
+                    texenh::packLod(clothTex, lod);
                     texenh::upscaleLod(clothTex, lod);
                     texenh::genMipsLod(clothTex1, gsTest, lod);
                     if (gs.setDrawLod)

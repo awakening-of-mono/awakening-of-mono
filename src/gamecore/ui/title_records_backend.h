@@ -33,6 +33,7 @@
 #include "skins_window_backend.h"
 #include "title_character_backend.h"
 #include "title_coop_backend.h"
+#include "title_prepare_backend.h"
 #include "update_ui_backend.h"
 
 namespace manager {
@@ -512,6 +513,7 @@ inline void titleRecordsBegin(std::uint32_t self) {
     }
     aom_bossRushAtTitle();
     skinsWindowAtTitle();
+    titlePrepareBegin();
     titleUpdateBegin();
     ::kernel::platform::modsBootSettled();
     if (!s.notice && ::kernel::platform::modsTakeRecoveryNotice()) {
@@ -549,10 +551,10 @@ inline bool titleRecordsOpen() {
            s.self != 0 && pauseSaveUi::W(titleRecords::kBonusState) == 1;
 }
 
-// A finished Boss Rush's result, the mods notice or the updater's window is over the title list: the list takes no pad.
+// A finished Boss Rush's result, the mods notice, a pack's preparation or the updater's window is over the title list: the list takes no pad.
 // Name invented: not in the binary
 inline bool titleBossRushResultOpen() {
-    return titleRecords::state().result || titleRecords::state().notice || titleUpdateOpen();
+    return titleRecords::state().result || titleRecords::state().notice || titlePrepareOpen() || titleUpdateOpen();
 }
 
 // titlemenu, after the list's POST: the result's input (any decide or Back closes it) and its fade.
@@ -560,6 +562,10 @@ inline bool titleBossRushResultOpen() {
 inline void titleBossRushResultInput() {
     using namespace titleRecords;
     State& s = state();
+    if (titlePrepareOpen()) {
+        titlePrepareInput();
+        return;
+    }
     if (titleUpdateOpen()) {
         titleUpdateInput();
         return;
@@ -870,6 +876,7 @@ inline void titleRecordsDraw(std::uint32_t cls) {
         ps2ptr<::manager::SpriteMenuPartsParam>(s.fadeEntry)->fade = s.fadeWas;
     const std::uint32_t layer = layerOf(cls);
     titleAchievementsPopup(cls);
+    titlePrepareDraw(s.self, cls, titleListFree(cls) && achievements::popup().id < 0);
     titleUpdateDraw(s.self, cls, titleListFree(cls) && achievements::popup().id < 0);
     const std::uint32_t topLayer = clsObj->layers.addr + W(cell::gamecore::titleMenuLayer) * 0x44u;
     auto topInk = [&] {
