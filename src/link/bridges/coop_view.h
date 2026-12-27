@@ -3,6 +3,7 @@
 #pragma once
 #include "../../gamecore/boot/gc_global_var_struct.h"
 #include "../../gamecore/camera/game_camera_struct.h"
+#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <utility>
@@ -200,6 +201,74 @@ inline std::vector<std::pair<::manager::DispModelClass*, std::uint32_t>>& otherV
     return v;
 }
 
+inline void aom_photoParticleCamera();  // photo_view.h
+
+// Full split: what the particle simulation and its frame init made of the frame's camera, made again from the live
+// camera context for the other half's draw pass, and put back after it: the matrices that turn the cards to the
+// camera, the packet matrices (ptclmanFrameInit), and each emitter's distance, depth, distance fade and LOD step.
+struct OtherParticleCamera {
+    struct EmitterKeep {
+        ::manager::ParticleEmitter* emitter;
+        float cameraDistance, cameraDepth, distanceFade, alphaScale;
+        std::int32_t effectIndex;
+    };
+    ::manager::GlobalXformBlock xform;
+    std::uint32_t frameToggle, frameBuffer;
+
+    static std::uint32_t& cell(std::uint32_t addr) { return *::kernel::ps2mem::ps2ptr<std::uint32_t>(addr); }
+    static std::vector<EmitterKeep>& emitters() {
+        static std::vector<EmitterKeep> v;
+        return v;
+    }
+    OtherParticleCamera() {
+        std::memcpy(&xform, ::globalXformMatrix(), sizeof(xform));
+        frameToggle = cell(::cell::manager::ptclmanFrameToggleCell);
+        frameBuffer = cell(::cell::manager::ptclmanFrameBufferCell);
+        aom_photoParticleCamera();
+        ::manager::ptclmanFrameInit();
+
+        emitters().clear();
+        const ::manager::CameraContext* const ctx = ::manager::iosgluGetCameraContext();
+        std::int32_t last = 0;
+        for (std::int32_t o = ::kernel::isysGroupForFirst(::cell::manager::particleGeodispGroup); o != 0;
+             o = ::kernel::isysGroupForNext(o)) {
+            last = o;
+            ::kernel::ps2mem::Ptr32<::manager::ParticleEmitterList> e{
+                cell(static_cast<std::uint32_t>(::manager::get_top_emitter_list_from_particle_geodisp(o)))};
+            for (; e; e = e->next) {
+                ::manager::ParticleEmitter& em = e->emitter;
+                emitters().push_back(
+                    {&em, em.cameraDistance, em.cameraDepth, em.distanceFade, em.alphaScale, em.effectIndex});
+                const float d[3] = {em.position[0] - ctx->position[0], em.position[1] - ctx->position[1],
+                                    em.position[2] - ctx->position[2]};
+                em.cameraDistance = std::sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+                em.cameraDepth =
+                    std::fabs(d[0] * ctx->direction[0] + d[1] * ctx->direction[1] + d[2] * ctx->direction[2]);
+                const std::int32_t emitter = static_cast<std::int32_t>(reinterpret_cast<std::uintptr_t>(&em));
+                const std::int32_t lod = static_cast<std::int32_t>(e->effectSheet->mainLod.addr);
+                ::manager::emitterLodFade(emitter, lod);
+                ::manager::emitterLodSelect(emitter, lod);
+            }
+        }
+        if (last != 0)
+            ::kernel::isysGroupForExit(last);
+    }
+    ~OtherParticleCamera() {
+        for (const EmitterKeep& k : emitters()) {
+            k.emitter->cameraDistance = k.cameraDistance;
+            k.emitter->cameraDepth = k.cameraDepth;
+            k.emitter->distanceFade = k.distanceFade;
+            k.emitter->alphaScale = k.alphaScale;
+            k.emitter->effectIndex = k.effectIndex;
+        }
+        cell(::cell::manager::ptclmanFrameToggleCell) = frameToggle;
+        cell(::cell::manager::ptclmanFrameBufferCell) = frameBuffer;
+        std::memcpy(::globalXformMatrix(), &xform, sizeof(xform));
+    }
+    OtherParticleCamera(const OtherParticleCamera&) = delete;
+    OtherParticleCamera& operator=(const OtherParticleCamera&) = delete;
+};
+
 // st_disp, before this frame's DispDispObjGroupModel: the other player's scene, from that player's camera, in that
 // player's area set. Nothing the pass advances once a frame advances here (the frame delta reads 0, the reflection
 // phase and the particle display matrix come back), and effectSet keeps that player's last effect state. Each
@@ -212,6 +281,7 @@ inline void aom_coopOtherViewDisp() {
     const int other = 1 - C::view().player;
     const C::OtherViewScope view(other);
     const C::OtherAreaScope area(other);
+    const OtherParticleCamera particles;
     float* const delta = &::graphFrameDelta();
     float* const phase = &::reflectionPhase();
     std::uint8_t* const pdm = ::kernel::ps2mem::ps2ptr<std::uint8_t>(cell::manager::particleDispMatrix);

@@ -8,6 +8,9 @@
 #include <cstdlib>
 #include <cstring>
 #include <SDL.h>
+#include "../kernel_cells_scalar.h"
+#include "../render/gs_hw_fields.h"
+#include "../render/ios_dc_struct.h"
 #include "coop_view_backend.h"
 #include "coop_postfx_backend.h"
 
@@ -31,6 +34,9 @@ inline constexpr AreaCell kAreaCells[] = {
     {cell::manager::fogInterpTimer, 4},
     {cell::manager::debugUtilityDeltaTime + 0x648u, 4},
     {cell::manager::fogColMan + 0x40u, 0x40},
+    // graphSetFogParam's colour, factors and offset, iosSetClearColor's components
+    {cell::manager::genv + 0x0Cu, 0x18},
+    {cell::kernel::screenClearColor, 12},
     // fsEffectApply's outputs
     {cell::manager::bossEffectBlurLevel, 4},
     {cell::manager::bossEffectColorR, 12},
@@ -115,10 +121,13 @@ inline void areaLeave() {
 
 // Full split: the shadow-effect handshake is per player. A frame's shadow-effect surfaces set shadowEffectFlag,
 // bossDeathEffectEnd turns it into bossEffectFlags bit 1 and the next frame draws that layer and its blur by it; run
-// for both players in one frame, each pass read the other's. Bit 0 (the boss death effect) stays shared.
+// for both players in one frame, each pass read the other's. Bit 0 (the boss death effect) stays shared. shadowGate is
+// one too: shadowReset sets it, shadowDraw blends the cast shadows while it is set and clears it, and the other half's
+// post passes run after this frame's own.
 struct ViewFlags {
     std::uint32_t boss[kMaxPlayers] = {};
     std::uint32_t shadow[kMaxPlayers] = {};
+    std::uint32_t gate[kMaxPlayers] = {};
     int live = 0;
 };
 inline ViewFlags& viewFlags() {
@@ -133,18 +142,89 @@ inline void viewFlagsUse(int player) {
         *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(cell::manager::bossEffectFlags));
     std::uint32_t& shadow =
         *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(cell::manager::shadowEffectFlag));
+    std::uint32_t& gate = *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(cell::manager::shadowGate));
     f.boss[f.live] = boss & ~1u;
     f.shadow[f.live] = shadow;
+    f.gate[f.live] = gate;
     boss = (boss & 1u) | f.boss[player];
     shadow = f.shadow[player];
+    gate = f.gate[player];
     f.live = player;
 }
 
-// Full split: the other player's area set is live for a draw pass run for that player (OtherViewScope); what the
-// pass leaves in it is kept as that player's, and the frame's set comes back.
+// The packets a replay reads from game memory that hold the area's fog colour: FOGCOL in each work buffer's layer
+// init packet (graphSetFogParam) and each screen DC's clear colour (iosSetClearColor), which reflectionBegin clears
+// its target with too.
+struct FogPackets {
+    static constexpr std::uint32_t kBuffers = 2, kLayerPacketStride = 0xB0u, kDcStride = 400u;
+    std::uint64_t fogCol[kBuffers] = {};
+    std::uint64_t clearRgbaq[kBuffers] = {};
+    std::uint8_t clearRgb[kBuffers][3] = {};
+
+    static std::uint64_t& fogColReg(std::uint32_t buf) {
+        return *reinterpret_cast<std::uint64_t*>(
+            static_cast<std::uintptr_t>(cell::manager::graphLayerFogColorReg + buf * kLayerPacketStride));
+    }
+    // Null while the DC has no clear sprite.
+    static IosDC* clearingDc(std::uint32_t buf) {
+        const std::uint32_t base = static_cast<std::uint32_t>(screenDCArray());
+        if (base == 0)
+            return nullptr;
+        IosDC* const dc = ps2mem::ps2ptr<IosDC>(base + buf * kDcStride);
+        return (dc->flagsLo & 1) != 0 ? dc : nullptr;
+    }
+    void save() {
+        for (std::uint32_t b = 0; b < kBuffers; ++b) {
+            fogCol[b] = fogColReg(b);
+            if (const IosDC* const dc = clearingDc(b)) {
+                clearRgbaq[b] = dc->clearRgbaq;
+                clearRgb[b][0] = dc->clearR;
+                clearRgb[b][1] = dc->clearG;
+                clearRgb[b][2] = dc->clearB;
+            }
+        }
+    }
+    void restore() const {
+        for (std::uint32_t b = 0; b < kBuffers; ++b) {
+            fogColReg(b) = fogCol[b];
+            if (IosDC* const dc = clearingDc(b)) {
+                dc->clearRgbaq = clearRgbaq[b];
+                dc->clearR = clearRgb[b][0];
+                dc->clearG = clearRgb[b][1];
+                dc->clearB = clearRgb[b][2];
+            }
+        }
+    }
+    // Both buffers take the live area set's colours: the queued chains name the buffer of their own tick.
+    static void takeLiveSet() {
+        const std::uint32_t* const fog =
+            reinterpret_cast<const std::uint32_t*>(static_cast<std::uintptr_t>(cell::manager::genv + 0x0Cu));
+        const std::uint32_t* const clear =
+            reinterpret_cast<const std::uint32_t*>(static_cast<std::uintptr_t>(cell::kernel::screenClearColor));
+        const std::uint64_t fogRgb = static_cast<std::uint64_t>(fog[0]) | (static_cast<std::uint64_t>(fog[1]) << 8) |
+                                     (static_cast<std::uint64_t>(fog[2]) << 16);
+        const std::uint64_t clearColor = static_cast<std::uint64_t>(clear[0] & 0xFFu) |
+                                         (static_cast<std::uint64_t>(clear[1] & 0xFFu) << gsp1::RGBAQ_G_SHIFT) |
+                                         (static_cast<std::uint64_t>(clear[2] & 0xFFu) << gsp1::RGBAQ_B_SHIFT);
+        for (std::uint32_t b = 0; b < kBuffers; ++b) {
+            fogColReg(b) = fogRgb;
+            if (IosDC* const dc = clearingDc(b)) {
+                dc->clearRgbaq = (dc->clearRgbaq & ~0xFFFFFFull) | clearColor;
+                dc->clearR = static_cast<std::uint8_t>(clear[0]);
+                dc->clearG = static_cast<std::uint8_t>(clear[1]);
+                dc->clearB = static_cast<std::uint8_t>(clear[2]);
+            }
+        }
+    }
+};
+
+// Full split: the other player's area set is live for a draw pass run for that player (OtherViewScope) or for the
+// replay of that player's half, which reads the fog colour and factors only then; what the scope leaves in it is kept
+// as that player's, and the frame's set comes back.
 struct OtherAreaScope {
     int other, flagsWere = 0;
     bool active = false;
+    FogPackets packets;
     std::uint8_t keep[kAreaBytes];
     explicit OtherAreaScope(int o) : other(o) {
         AreaState& s = areaState();
@@ -159,6 +239,8 @@ struct OtherAreaScope {
             areaCellsLoad(s.p1);
         else if (s.p2Valid)
             areaCellsLoad(s.p2);
+        packets.save();
+        FogPackets::takeLiveSet();
         active = true;
     }
     ~OtherAreaScope() {
@@ -174,6 +256,7 @@ struct OtherAreaScope {
             s.p2Valid = true;
         }
         areaCellsLoad(keep);
+        packets.restore();
     }
     OtherAreaScope(const OtherAreaScope&) = delete;
     OtherAreaScope& operator=(const OtherAreaScope&) = delete;

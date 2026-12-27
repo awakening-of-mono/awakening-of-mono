@@ -1755,6 +1755,7 @@ inline void submitHalf(int half, bool last) {
     auto& ci = kernel::cameraInterp();
     selectHalf(half);
     const HalfCameraScope cam(half);
+    const kernel::platform::coop::OtherAreaScope area(half);
     if (uint8_t* ctx = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(manager::g_cameraContextArray[0]))) {
         float proj[16];
         kernel::GsPath1Backend::hostProjOfClip(reinterpret_cast<const ::manager::CameraContext*>(ctx)->clipMatrix,
@@ -1810,6 +1811,7 @@ template <typename Replay> inline void replayHalves(Replay&& replayOne) {
         selectHalf(half);
         kernel::cameraInterp().heldView = half;
         const HalfCameraScope cam(half);
+        const kernel::platform::coop::OtherAreaScope area(half);
         kernel::getGsVramBackend().quiet = quietPass() || half == 0;
         replayOne(half);
         if (half == 0) {
