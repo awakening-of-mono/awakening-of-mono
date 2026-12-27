@@ -3,6 +3,8 @@
 #include <cstdint>
 
 #include "../../kernel/isys/xff_import_backend.h"
+#include "../ai/ai_util/animal_work_struct.h"
+#include "../ai/small_manager_work_struct.h"
 #include "achievements_backend.h"
 
 namespace gamecore {
@@ -254,6 +256,37 @@ inline void aom_achievementsPollLizards() {
     s_prev = set;
 }
 
+// Bullseye: a lizard whose tail an arrow took gets up and dashes off. The tail-shot states end in Dash once the tail is
+// off, or in Death when the lizard is killed first.
+// Name invented: not in the binary
+inline void aom_achievementsPollTailShot() {
+    namespace H = achievements::hard;
+    constexpr int kNodes = 20;
+    static std::uint32_t s_shot[2][kNodes] = {};  // the lizard seen in a tail-shot state, by pool and node
+    if (achievements::earned(achievements::kBullseye))
+        return;
+    const std::uint32_t pools[2] = {cell::gamecore::smallObjPoolA, cell::gamecore::smallObjPoolB};
+    for (int p = 0; p < 2; ++p) {
+        const SmallManager* const mgr = H::ps2ptr<SmallManager>(pools[p]);
+        for (int i = 0; i < kNodes; ++i) {
+            const std::uint32_t was = s_shot[p][i];
+            s_shot[p][i] = 0;
+            const std::uint32_t obj = i < mgr->nodeCount ? static_cast<std::uint32_t>(mgr->nodes250[i].obj) : 0u;
+            if (!H::objOk(obj))
+                continue;
+            const std::uint32_t work = ::manager::GetScriptCharacterClass(H::ps2ptr<std::uint8_t>(obj))->aiWork.addr;
+            if (!H::objOk(work) || H::ps2ptr<AnimalWork>(work)->type != kAnimalLizard)
+                continue;
+            const GexWork* const gex = H::ps2ptr<GexWork>(work);
+            if (gex->state == kGexStateTailShot || gex->state == kGexStateTailShotSlope)
+                s_shot[p][i] = obj;
+            else if (was == obj && gex->state == kGexStateDash && gex->gexCommon.tailDetached != 0 &&
+                     gex->deathStarted == 0)
+                achievements::unlock(achievements::kBullseye);
+        }
+    }
+}
+
 // runtime::frameBegin, after aom_achievementsTick.
 // Name invented: not in the binary
 inline void aom_achievementsHardTick() {
@@ -264,6 +297,7 @@ inline void aom_achievementsHardTick() {
     aom_achievementsPollGarden();
     aom_achievementsPollStunts();
     aom_achievementsPollLizards();
+    aom_achievementsPollTailShot();
 }
 
 }  // namespace gamecore

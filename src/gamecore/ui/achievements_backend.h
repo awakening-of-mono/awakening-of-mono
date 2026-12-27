@@ -71,6 +71,7 @@ enum Id : int {
     kEatMe,
     kDrinkMe,
     kTravellersDiary,
+    kBullseye,
     kCount
 };
 
@@ -127,6 +128,7 @@ inline constexpr Def kTable[kCount] = {
     {"eat_me", kBronze, true},
     {"drink_me", kBronze, true},
     {"travellers_diary", kSilver, true},
+    {"bullseye", kBronze, true},
 };
 
 // Ritual Complete: the 30 other entries from the PS3 list.

@@ -37,9 +37,9 @@ The thirty-one of the PlayStation 3 release:
 | Iron Grip | Gold | Raising the grip gauge to its limit |
 | Two more | | Secret |
 
-Sixteen new ones, all secret until earned:
+Seventeen new ones, all secret until earned:
 
-- **Fourteen** for co-op, Mono, the skins, photo mode, Boss Rush and more.
+- **Fifteen** for co-op, Mono, the skins, photo mode, Boss Rush and more.
 - **Two** for [a secret](../extras.md#a-secret).
 
 ## What stops them
