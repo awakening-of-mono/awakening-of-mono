@@ -144,6 +144,10 @@ inline void aom_recordsTick();           // ui/colossus_records_backend.h
 inline void aom_bossRushTick();          // ui/boss_rush_backend.h
 inline void aom_achievementsTick();      // ui/achievements_ui_backend.h
 inline void aom_achievementsHardTick();  // ui/achievements_hard_backend.h
+inline void aom_statsTick();             // ui/stats_triggers_backend.h
+namespace stats {
+inline void flush();  // ui/stats_backend.h
+}
 inline void aom_skinsTick();             // ui/skins_record_backend.h
 inline void restoredItemsTick();         // omake/restored_items_backend.h
 inline void aom_coopDemoHideTick();      // link/bridges/coop_second_pair.h
@@ -1106,6 +1110,7 @@ inline void frameBegin() {
         gamecore::aom_bossRushTick();
         gamecore::aom_achievementsTick();
         gamecore::aom_achievementsHardTick();
+        gamecore::aom_statsTick();
         gamecore::aom_skinsTick();
         gamecore::restoredItemsTick();
         gamecore::aom_coopDemoHideTick();
@@ -3382,6 +3387,7 @@ inline void applyVsyncSetting() {
 
 inline void shutdown() {
     auto& s = state();
+    gamecore::stats::flush();
 
     // PC debug UI — no PS2 equivalent, stays here
     aom::dbg::uiShutdown();

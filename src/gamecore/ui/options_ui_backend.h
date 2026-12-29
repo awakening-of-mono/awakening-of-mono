@@ -765,7 +765,7 @@ inline std::vector<Entry>& entries() {
         {
             Entry e;
             e.name = "title_skip_intro_logo";
-            e.tab = 0, e.col = 1, e.row = 0;
+            e.tab = 0, e.col = 0, e.row = kRowsPerPage + 4;
             e.labels = offOn;
             e.values = zeroOne;
             e.key = "skip_intro_logo";
@@ -798,8 +798,9 @@ inline std::vector<Entry>& entries() {
             e.choiceDesc = {lineOff, lineOn};
             add(e);
         };
-        pcExtra("title_colossus_records", "colossus_records", 1, 1, "desc_colossus_records",
+        pcExtra("title_colossus_records", "colossus_records", 1, 0, "desc_colossus_records",
                 "line_colossus_records_off", "line_colossus_records_on");
+        pcExtra("title_stats", "stats", 1, 1, "desc_stats", "line_stats_off", "line_stats_on");
         pcExtra("title_boss_rush", "boss_rush", 1, 3, "desc_boss_rush", "line_boss_rush_off", "line_boss_rush_on");
         pcExtra("title_achievements", "achievements", 1, 2, "desc_achievements", "line_achievements_off",
                 "line_achievements_on");

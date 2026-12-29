@@ -24,6 +24,7 @@ Once the game data has been imported in one of the two, the game keeps using tha
 | `aom_settings.ini` | Every option, one per line, each with a line describing it. Options writes it; some settings, such as `mouse_look` and some of co-op's, are set only here |
 | `saves` | The saves. The save and load screens show ten saves a page, on ten pages; co-op keeps its own saves in `saves/coop` |
 | `aom_records.ini` | The [Records page](extras/records.md) and Boss Rush times, across every save; `aom_records_modded.ini` the times made with mods on |
+| `aom_stats.ini` | The [Stats](extras/stats.md) counts, across every save; `aom_stats_modded.ini` those made with mods on |
 | `aom_achievements.ini` | Each [achievement](extras/achievements.md) earned, and when |
 | `aom_skins.dat` | The [skins](extras/skins.md) earned, shared by every save |
 | `aom_unlocks.ini` | The [restored items](extras/restored-items.md) unlocked |

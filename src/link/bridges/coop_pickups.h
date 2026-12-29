@@ -177,6 +177,8 @@ inline std::int32_t vblanksPerSecond() {
 // flag of an extra lizard while co-op is on, its bit in `bit`; null for every other flag, which stays the image's.
 inline std::uint8_t* aom_coopPickupFlag(int table, int op, std::int32_t a, std::int32_t b, int& bit) {
     namespace P = coop_pickups;
+    if (table == 1 && op == 1 && ::kernel::platform::coop::activePlayer() == 0)  // a tail eaten (handleFruitTailReward)
+        stats::count(&stats::Store::tails);
     if (!::kernel::platform::coopOn())
         return nullptr;
     std::uint8_t* at = nullptr;
@@ -203,6 +205,8 @@ inline std::uint8_t* aom_coopPickupFlag(int table, int op, std::int32_t a, std::
 // tree grows it back after coop_fruit_regrow_minutes of play, counted from the last fruit eaten on that tree.
 inline void aom_coopFruitEaten(std::uint32_t tree, std::uint32_t fruit) {
     namespace P = coop_pickups;
+    if (::kernel::platform::coop::activePlayer() == 0)
+        stats::count(&stats::Store::fruit);
     if (!::kernel::platform::coopOn() || tree >= static_cast<std::uint32_t>(P::kTrees) || fruit >= 32)
         return;
     char line[160];

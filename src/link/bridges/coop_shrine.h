@@ -151,6 +151,8 @@ inline int coopSaveMenuBegin(std::uint32_t self) {
     return saver;
 }
 
+inline void aom_statsSaveMenuEnd(int saver);  // gamecore/ui/stats_triggers_backend.h
+
 // memoryCardSaveScript, after its loop: the character changes chosen in it.
 // Name invented: not in the binary
 inline void coopSaveMenuEnd(std::uint32_t self, int saver) {
@@ -160,6 +162,7 @@ inline void coopSaveMenuEnd(std::uint32_t self, int saver) {
     coop::hints().saver = -1;
     D::State s = D::state();
     D::state() = D::State{};
+    aom_statsSaveMenuEnd(saver);
     if (saver < 0)
         return;
     if (s.p1Reload) {

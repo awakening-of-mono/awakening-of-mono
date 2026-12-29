@@ -69,10 +69,12 @@ void sheetMgrLoadSegmentIndex(int, int, int*);          // link/bridges/gamecore
 void sheetMgrUnloadSegmentIndex(int, int, int*);        // link/bridges/gamecore_forwarders.h
 inline std::uint32_t* gcGetStageData(int stageNumber);  // stage/stage_manager.h
 inline void recordsPauseFrame();                        // ui/colossus_records_backend.h
+inline void statsPauseFrame();                          // ui/stats_ui_backend.h
 inline void achievementsPauseFrame();                   // ui/achievements_ui_backend.h
 inline void skinsWindowPauseFrame();                    // ui/skins_window_backend.h
 inline void photoAlbumPauseFrame();                     // ui/colossus_records_backend.h
 inline bool recordsPauseOpen();                         // ui/colossus_records_backend.h
+inline bool statsPauseOpen();                           // ui/stats_ui_backend.h
 inline bool achievementsPauseOpen();                    // ui/achievements_ui_backend.h
 inline bool skinsWindowOffered();
 inline bool skinsWindowIsOpen();
@@ -1335,21 +1337,21 @@ inline void pauseLoadAtTitle() {
 
 namespace pauseSaveUi {
 
-// The pause list's items in display order, the host rows (Records, Achievements, Skins, Photos, Load) included before
-// Quit Game (menu id 2, the id pauseMenuMainSelect ends the game on). id -1 is Load, -2 Records, -3 Achievements,
-// -4 Skins, -5 Photos.
+// The pause list's items in display order, the host rows (Records, Stats, Achievements, Skins, Photos, Load) included
+// before Quit Game (menu id 2, the id pauseMenuMainSelect ends the game on). id -1 is Load, -2 Records, -3 Achievements,
+// -4 Skins, -5 Photos, -6 Stats.
 struct PauseItems {
     int n = 0;
-    int id[10] = {};
-    std::uint32_t entry[10] = {};
-    float y[10] = {};
+    int id[11] = {};
+    std::uint32_t entry[11] = {};
+    float y[11] = {};
     float left = 0.0f, pitch = 0.0f, lineH = 14.0f, right = 0.0f;
-    int loadAt = -1, recordsAt = -1, achievementsAt = -1, skinsAt = -1, photosAt = -1;
+    int loadAt = -1, recordsAt = -1, statsAt = -1, achievementsAt = -1, skinsAt = -1, photosAt = -1;
     int quitAt = -1;  // Quit Game's row when there are host rows
     int hostN = 0;
 };
 
-inline PauseItems pauseItems(std::uint32_t layer, bool withLoad, bool withRecords = false,
+inline PauseItems pauseItems(std::uint32_t layer, bool withLoad, bool withRecords = false, bool withStats = false,
                              bool withAchievements = false, bool withSkins = false, bool withPhotos = false) {
     PauseItems it;
     if (layer == 0)
@@ -1392,7 +1394,7 @@ inline PauseItems pauseItems(std::uint32_t layer, bool withLoad, bool withRecord
     if (it.pitch == 0.0f)
         it.pitch = it.lineH + 3.0f;
     for (int k = 0; k < n; ++k) {
-        if ((withLoad || withRecords || withAchievements || withSkins || withPhotos) && raw[k].id == 2 &&
+        if ((withLoad || withRecords || withStats || withAchievements || withSkins || withPhotos) && raw[k].id == 2 &&
             it.quitAt < 0) {
             auto host = [&](int id, int& at) {
                 at = it.n;
@@ -1404,6 +1406,8 @@ inline PauseItems pauseItems(std::uint32_t layer, bool withLoad, bool withRecord
             };
             if (withRecords)
                 host(-2, it.recordsAt);
+            if (withStats)
+                host(-6, it.statsAt);
             if (withAchievements)
                 host(-3, it.achievementsAt);
             if (withSkins)
@@ -1428,12 +1432,12 @@ using mui::rowAnimStep;
 
 struct PauseList {
     int sel = 0;
-    bool loadSelected = false, recordsSelected = false, achievementsSelected = false, skinsSelected = false,
-         photosSelected = false;
+    bool loadSelected = false, recordsSelected = false, statsSelected = false, achievementsSelected = false,
+         skinsSelected = false, photosSelected = false;
     mui::MenuInputReader reader;
     // The host rows' and Quit Game's (the menu's own selection is Quit Game's id while on a host row, so its
     // part anim would pulse there): run apart from the menu's, from Quit Game's part when the list opens.
-    RowAnim load, quit, records, achievements, skins, photos;
+    RowAnim load, quit, records, stats, achievements, skins, photos;
     bool animsSet = false;
 };
 inline PauseList& pauseList() {
@@ -1475,7 +1479,12 @@ inline bool pauseRecordsOffered() {
     return ::kernel::platform::colossusRecords();
 }
 
-// achievements: an Achievements row after Records.
+// stats: a Stats row after Records.
+inline bool pauseStatsOffered() {
+    return ::kernel::platform::stats();
+}
+
+// achievements: an Achievements row after Stats.
 inline bool pauseAchievementsOffered() {
     return ::kernel::platform::achievements();
 }
@@ -1492,8 +1501,8 @@ inline bool pausePhotosOffered() {
 
 // The host list (its cursor, rows and window) runs while any host row is offered.
 inline bool pauseHostListOn() {
-    return optionsUiEnabled() || pauseRecordsOffered() || pauseAchievementsOffered() || pauseSkinsOffered() ||
-           pausePhotosOffered();
+    return optionsUiEnabled() || pauseRecordsOffered() || pauseStatsOffered() || pauseAchievementsOffered() ||
+           pauseSkinsOffered() || pausePhotosOffered();
 }
 
 // The pause list's rows for the mouse: Load included, each the band of its pitch across the items.
@@ -1512,8 +1521,8 @@ inline bool pauseListMouseRows(std::uint32_t obj, std::uint32_t cls, std::uint32
     }
     if (layer != pauseListLayer(obj, cls))
         return false;
-    const PauseItems it = pauseItems(layer, pauseLoadOffered(), pauseRecordsOffered(), pauseAchievementsOffered(),
-                                     pauseSkinsOffered(), pausePhotosOffered());
+    const PauseItems it = pauseItems(layer, pauseLoadOffered(), pauseRecordsOffered(), pauseStatsOffered(),
+                                     pauseAchievementsOffered(), pauseSkinsOffered(), pausePhotosOffered());
     if (it.n == 0)
         return false;
     const float ox = ps2ptr<MenuLayerRec>(layer)->posX,
@@ -1719,8 +1728,8 @@ inline void pauseListHostRows(std::uint32_t layer, std::vector<::manager::menuui
     using namespace pauseSaveUi;
     if (!pauseHostListOn())
         return;
-    const PauseItems it = pauseItems(layer, pauseLoadOffered(), pauseRecordsOffered(), pauseAchievementsOffered(),
-                                     pauseSkinsOffered(), pausePhotosOffered());
+    const PauseItems it = pauseItems(layer, pauseLoadOffered(), pauseRecordsOffered(), pauseStatsOffered(),
+                                     pauseAchievementsOffered(), pauseSkinsOffered(), pausePhotosOffered());
     if (it.quitAt < 0)
         return;
     const auto& l = pauseList();
@@ -1738,11 +1747,13 @@ inline void pauseListHostRows(std::uint32_t layer, std::vector<::manager::menuui
         if (it.id[k] < 0) {
             mui::PopupRow r{it.id[k] == -1   ? pauseLoadLabel(lang)
                             : it.id[k] == -2 ? pauseSaveText::text("records_title")
+                            : it.id[k] == -6 ? pauseSaveText::text("title_stats")
                             : it.id[k] == -4 ? pauseSaveText::text("skins_title")
                             : it.id[k] == -5 ? pauseSaveText::text("pause_photos")
                                              : pauseSaveText::text("ach_title")};
             r.gameFade = (l.animsSet ? (it.id[k] == -1   ? l.load.fade
                                         : it.id[k] == -2 ? l.records.fade
+                                        : it.id[k] == -6 ? l.stats.fade
                                         : it.id[k] == -4 ? l.skins.fade
                                         : it.id[k] == -5 ? l.photos.fade
                                                          : l.achievements.fade)
@@ -1774,6 +1785,7 @@ inline void pauseListOpen() {
     l.sel = 0;
     l.loadSelected = false;
     l.recordsSelected = false;
+    l.statsSelected = false;
     l.achievementsSelected = false;
     l.skinsSelected = false;
     l.photosSelected = false;
@@ -1793,6 +1805,7 @@ inline void pauseListAfterPost(std::uint32_t obj, std::uint32_t cls, std::uint32
     l.reader.poll(false);
     l.loadSelected = false;
     l.recordsSelected = false;
+    l.statsSelected = false;
     l.achievementsSelected = false;
     l.skinsSelected = false;
     l.photosSelected = false;
@@ -1802,8 +1815,8 @@ inline void pauseListAfterPost(std::uint32_t obj, std::uint32_t cls, std::uint32
     if (static_cast<std::int32_t>(layerNo) < 0)
         return;
     const std::uint32_t layer = clsObj->layers.addr + layerNo * 0x44u;
-    const PauseItems it = pauseItems(layer, pauseLoadOffered(), pauseRecordsOffered(), pauseAchievementsOffered(),
-                                     pauseSkinsOffered(), pausePhotosOffered());
+    const PauseItems it = pauseItems(layer, pauseLoadOffered(), pauseRecordsOffered(), pauseStatsOffered(),
+                                     pauseAchievementsOffered(), pauseSkinsOffered(), pausePhotosOffered());
     if (it.n == 0)
         return;
     if (static_cast<std::uint32_t>(clsObj->selectLayer) == layerNo) {
@@ -1822,6 +1835,7 @@ inline void pauseListAfterPost(std::uint32_t obj, std::uint32_t cls, std::uint32
             ((static_cast<std::uint32_t>(id) & ::manager::kSpriteSelectIdMask) << ::manager::kSpriteSelectIdShift);
         l.loadSelected = it.id[l.sel] == -1;
         l.recordsSelected = it.id[l.sel] == -2;
+        l.statsSelected = it.id[l.sel] == -6;
         l.achievementsSelected = it.id[l.sel] == -3;
         l.skinsSelected = it.id[l.sel] == -4;
         l.photosSelected = it.id[l.sel] == -5;
@@ -1833,6 +1847,8 @@ inline void pauseListAfterPost(std::uint32_t obj, std::uint32_t cls, std::uint32
         rowAnimCopy(l.load, quit);
         rowAnimCopy(l.quit, quit);
         rowAnimCopy(l.records, quit);
+        if (l.stats.node != 0)
+            rowAnimCopy(l.stats, quit);
         rowAnimCopy(l.achievements, quit);
         rowAnimCopy(l.skins, quit);
         rowAnimCopy(l.photos, quit);
@@ -1844,6 +1860,12 @@ inline void pauseListAfterPost(std::uint32_t obj, std::uint32_t cls, std::uint32
                               (ps2ptr<MenuLayerRec>(layer)->selectFlags & ::manager::kSpriteSelectModeMask) == 0;
     rowAnimStep(l.load, listSelected && l.loadSelected, dt);
     rowAnimStep(l.records, listSelected && l.recordsSelected, dt);
+    if (l.stats.node == 0 && pauseStatsOffered()) {  // off, no node: the arena stays as it is without the row
+        l.stats.node = static_cast<std::uint32_t>(::kernel::ps2mem::createPartition(0x20, 0x10));
+        rowAnimCopy(l.stats, quit);
+    }
+    if (l.stats.node != 0)
+        rowAnimStep(l.stats, listSelected && l.statsSelected, dt);
     rowAnimStep(l.achievements, listSelected && l.achievementsSelected, dt);
     rowAnimStep(l.skins, listSelected && l.skinsSelected, dt);
     rowAnimStep(l.photos, listSelected && l.photosSelected, dt);
@@ -1856,12 +1878,13 @@ inline bool pauseListLoadSelected() {
     return optionsUiEnabled() && pauseSaveUi::pauseList().loadSelected;
 }
 
-// ... on Records, Achievements, Skins or Photos: pauseMenuMainSelect's branch for a host page; recordsOpenPause opens
-// the right one.
+// ... on Records, Stats, Achievements, Skins or Photos: pauseMenuMainSelect's branch for a host page; recordsOpenPause
+// opens the right one.
 // Name invented: not in the binary
 inline bool pauseListRecordsSelected() {
     const auto& l = pauseSaveUi::pauseList();
     return (pauseSaveUi::pauseRecordsOffered() && l.recordsSelected) ||
+           (pauseSaveUi::pauseStatsOffered() && l.statsSelected) ||
            (pauseSaveUi::pauseAchievementsOffered() && l.achievementsSelected) ||
            (pauseSaveUi::pauseSkinsOffered() && l.skinsSelected) ||
            (pauseSaveUi::pausePhotosOffered() && l.photosSelected);
@@ -1877,6 +1900,12 @@ inline bool pauseListPhotosSelected() {
 // Name invented: not in the binary
 inline bool pauseListSkinsSelected() {
     return pauseSaveUi::pauseSkinsOffered() && pauseSaveUi::pauseList().skinsSelected;
+}
+
+// ... on Stats.
+// Name invented: not in the binary
+inline bool pauseListStatsSelected() {
+    return pauseSaveUi::pauseStatsOffered() && pauseSaveUi::pauseList().statsSelected;
 }
 
 // ... on Achievements.
@@ -1905,8 +1934,9 @@ struct PauseListLayout {
     std::uint32_t hiddenFlags[kMaxHidden] = {};
     std::string loadLabel, loadLang;
     float loadLineH = 0.0f, loadY = 0.0f, loadX = 0.0f;  // the label's line height, centre y and left x (layer)
-    std::string recordsLabel, achievementsLabel, skinsLabel, photosLabel;
+    std::string recordsLabel, statsLabel, achievementsLabel, skinsLabel, photosLabel;
     float recordsLineH = 0.0f, recordsY = 0.0f, recordsX = 0.0f;
+    float statsLineH = 0.0f, statsY = 0.0f, statsX = 0.0f;
     float achievementsLineH = 0.0f, achievementsY = 0.0f, achievementsX = 0.0f;
     float skinsLineH = 0.0f, skinsY = 0.0f, skinsX = 0.0f;
     float photosLineH = 0.0f, photosY = 0.0f, photosX = 0.0f;
@@ -1928,8 +1958,8 @@ inline PauseListLayout pauseListLayoutBegin(std::uint32_t obj, std::uint32_t cls
     l.redrawn = mui::alertExtent(cls, l.layer, redrawnBox);
     if (!l.redrawn && !pauseHostListOn())
         return PauseListLayout{};
-    l.items = pauseItems(l.layer, pauseLoadOffered(), pauseRecordsOffered(), pauseAchievementsOffered(),
-                         pauseSkinsOffered(), pausePhotosOffered());
+    l.items = pauseItems(l.layer, pauseLoadOffered(), pauseRecordsOffered(), pauseStatsOffered(),
+                         pauseAchievementsOffered(), pauseSkinsOffered(), pausePhotosOffered());
     l.cursor = cursorEntry(l.layer);
     l.popup = popupExtent(cls, l.layer, l.popupBox);
     if (l.redrawn)
@@ -1981,8 +2011,8 @@ inline PauseListLayout pauseListLayoutBegin(std::uint32_t obj, std::uint32_t cls
             hide(r);
     }
     ::kernel::iosFree(spr);
-    if ((pauseList().loadSelected || pauseList().recordsSelected || pauseList().achievementsSelected ||
-         pauseList().skinsSelected || pauseList().photosSelected) &&
+    if ((pauseList().loadSelected || pauseList().recordsSelected || pauseList().statsSelected ||
+         pauseList().achievementsSelected || pauseList().skinsSelected || pauseList().photosSelected) &&
         l.cursor != 0)
         hide(W(l.cursor));
     // The window (a nine-part frame around the items) grows to wrap the host rows: their rows taller (its
@@ -2008,6 +2038,10 @@ inline PauseListLayout pauseListLayoutBegin(std::uint32_t obj, std::uint32_t cls
         if (l.items.recordsAt >= 0) {
             l.recordsLabel = pauseSaveText::text("records_title");
             style(l.items.recordsAt, l.recordsLineH, l.recordsY, l.recordsX);
+        }
+        if (l.items.statsAt >= 0) {
+            l.statsLabel = pauseSaveText::text("title_stats");
+            style(l.items.statsAt, l.statsLineH, l.statsY, l.statsX);
         }
         if (l.items.achievementsAt >= 0) {
             l.achievementsLabel = pauseSaveText::text("ach_title");
@@ -2054,17 +2088,19 @@ inline PauseListLayout pauseListLayoutBegin(std::uint32_t obj, std::uint32_t cls
             }
         }
         const float labelW = std::max(
-            l.items.loadAt >= 0 ? mui::textWidth(l.loadLabel, l.loadLineH, l.loadLang) : 0.0f,
-            std::max(
-                l.items.recordsAt >= 0 ? mui::textWidth(l.recordsLabel, l.recordsLineH, l.loadLang) : 0.0f,
-                std::max(l.items.achievementsAt >= 0
-                             ? mui::textWidth(l.achievementsLabel, l.achievementsLineH, l.loadLang)
-                             : 0.0f,
-                         std::max(l.items.skinsAt >= 0 ? mui::textWidth(l.skinsLabel, l.skinsLineH, l.loadLang) : 0.0f,
-                                  l.items.photosAt >= 0 ? mui::textWidth(l.photosLabel, l.photosLineH, l.loadLang)
-                                                        : 0.0f))));
+            {l.items.loadAt >= 0 ? mui::textWidth(l.loadLabel, l.loadLineH, l.loadLang) : 0.0f,
+             l.items.statsAt >= 0 ? mui::textWidth(l.statsLabel, l.statsLineH, l.loadLang) : 0.0f,
+             std::max(
+                 l.items.recordsAt >= 0 ? mui::textWidth(l.recordsLabel, l.recordsLineH, l.loadLang) : 0.0f,
+                 std::max(l.items.achievementsAt >= 0
+                              ? mui::textWidth(l.achievementsLabel, l.achievementsLineH, l.loadLang)
+                              : 0.0f,
+                          std::max(l.items.skinsAt >= 0 ? mui::textWidth(l.skinsLabel, l.skinsLineH, l.loadLang) : 0.0f,
+                                   l.items.photosAt >= 0 ? mui::textWidth(l.photosLabel, l.photosLineH, l.loadLang)
+                                                         : 0.0f)))});
         const float labelX = l.items.loadAt >= 0           ? l.loadX
                              : l.items.recordsAt >= 0      ? l.recordsX
+                             : l.items.statsAt >= 0        ? l.statsX
                              : l.items.achievementsAt >= 0 ? l.achievementsX
                              : l.items.skinsAt >= 0        ? l.skinsX
                                                            : l.photosX;
@@ -2104,7 +2140,7 @@ inline PauseListLayout pauseListLayoutBegin(std::uint32_t obj, std::uint32_t cls
 }
 
 // The host rows' labels and the cursor beside the selected one, and the legend line (not while a page with its own
-// is over the list: the Item page, the load screen, Skins, Records, Achievements, the photo album).
+// is over the list: the Item page, the load screen, Skins, Records, Stats, Achievements, the photo album).
 // Name invented: not in the binary
 inline void pauseListRowsDraw(const PauseListLayout& l) {
     using namespace pauseSaveUi;
@@ -2172,6 +2208,8 @@ inline void pauseListRowsDraw(const PauseListLayout& l) {
         row(l.items.loadAt, l.loadLabel, l.loadLineH, l.loadY, l.loadX, pauseList().load, pauseList().loadSelected);
         row(l.items.recordsAt, l.recordsLabel, l.recordsLineH, l.recordsY, l.recordsX, pauseList().records,
             pauseList().recordsSelected);
+        row(l.items.statsAt, l.statsLabel, l.statsLineH, l.statsY, l.statsX, pauseList().stats,
+            pauseList().statsSelected);
         row(l.items.achievementsAt, l.achievementsLabel, l.achievementsLineH, l.achievementsY, l.achievementsX,
             pauseList().achievements, pauseList().achievementsSelected);
         row(l.items.skinsAt, l.skinsLabel, l.skinsLineH, l.skinsY, l.skinsX, pauseList().skins,
@@ -2209,7 +2247,7 @@ inline void pauseListRowsDraw(const PauseListLayout& l) {
     }
     const float listAlpha = fade * (1.0f - popupFade(overLayer));
     if (listAlpha > 0.0f && !itemMenuPauseOpen() && !pauseLoadMode() && !skinsWindowIsOpen() && !recordsPauseOpen() &&
-        !achievementsPauseOpen())
+        !statsPauseOpen() && !achievementsPauseOpen())
         mui::drawLegend(items, kLegendY, ink, ctxFor(l.layer, listAlpha, l.cursor));
 }
 
@@ -2218,6 +2256,7 @@ inline void pauseListRowsDraw(const PauseListLayout& l) {
 // Name invented: not in the binary
 inline void pauseListDraw(const PauseListLayout& l) {
     recordsPauseFrame();
+    statsPauseFrame();
     achievementsPauseFrame();
     photoAlbumPauseFrame();
     pauseListRowsDraw(l);

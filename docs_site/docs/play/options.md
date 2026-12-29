@@ -141,7 +141,7 @@ One setting is not in Options, only in the settings file (see [Saves and setting
 | Subtitle Font | Macondo, Almendra, Lato, then each font you add with **Add from File**, by name (see [Subtitle font](enhancements.md#subtitle-font)) | Macondo |
 | Interface Style | HD draws buttons, windows and gauges sharp; Original uses the game's own pictures | HD |
 | Skip Intro Logo | Leaves out the publisher screen at start | Off |
-| Records, Boss Rush, Achievements | Turn each [extra](extras.md) on or off: [Records](extras/records.md), [Boss Rush](extras/boss-rush.md), [Achievements](extras/achievements.md) | On |
+| Records, Stats, Achievements, Boss Rush | Turn each [extra](extras.md) on or off: [Records](extras/records.md), [Stats](extras/stats.md), [Achievements](extras/achievements.md), [Boss Rush](extras/boss-rush.md) | On |
 | Menu Fades | Lists on the title menu and in Options fade out and in | On |
 | Grouped Item Menu | The pause Item menu sorts items into groups, one mask and one cloak worn at a time, each with a description | On |
 | Button Legends | The line of buttons, and what they do, at the bottom of menus and popups. Off hides it everywhere; the buttons work the same | On |

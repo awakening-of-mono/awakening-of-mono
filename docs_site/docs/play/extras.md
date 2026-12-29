@@ -33,6 +33,11 @@ Once the game has been cleared: the sixteen colossi in order, one after another,
 Each colossus's Time Attack bests and story fight times, and the Boss Rush runs, kept across every save. See
 [Records](extras/records.md).
 
+## Stats
+
+What you do, counted across every save: distances, climbs, arrows, falls, and how often each colossus fell. See
+[Stats](extras/stats.md).
+
 ## Photo mode
 
 Stop the game during play, move the camera freely, and save a photo; the photos are kept in an album. See

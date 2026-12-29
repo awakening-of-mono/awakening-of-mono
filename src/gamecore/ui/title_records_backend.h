@@ -1,6 +1,6 @@
 #pragma once
 // The host rows under Bonus Material's list (PC upgrades): Records (setting colossus_records),
-// Achievements, Mods while the title's main list has no Mods
+// Stats (setting stats), Achievements, Mods while the title's main list has no Mods
 // row and, once the game has been cleared, Boss Rush (setting boss_rush).
 // Skins is in the pause list only. A start that turned every mod off after a failed one shows its notice here, and the
 // updater its windows (ui/update_ui_backend.h).
@@ -31,6 +31,7 @@
 #include "mods_page_backend.h"
 #include "pause_save_ui_backend.h"
 #include "skins_window_backend.h"
+#include "stats_ui_backend.h"
 #include "title_character_backend.h"
 #include "title_coop_backend.h"
 #include "title_prepare_backend.h"
@@ -54,8 +55,8 @@ using Rows = titleCoop::Rows;
 
 constexpr std::uint32_t kBonusState = cell::gamecore::titleBonusState;
 
-enum class Host { Records, Achievements, Mods, BossRush };
-constexpr int kMaxHost = 4;
+enum class Host { Records, Stats, Achievements, Mods, BossRush };
+constexpr int kMaxHost = 5;
 
 struct State {
     std::uint32_t self = 0, cls = 0;
@@ -91,7 +92,7 @@ struct State {
 };
 inline State& state() {
     static State s;
-    // The first three rows' and Gallery's nodes at the title, as before the Mods row; the fourth row's in Bonus
+    // The first three rows' and Gallery's nodes at the title, as before the Mods row; the later rows' in Bonus
     // Material (rowNodes), so the title's arena use is unchanged.
     if (s.proxy.node == 0) {
         const std::uintptr_t nodes = ::kernel::ps2mem::createPartition(0x20 * 4, 0x10);
@@ -101,12 +102,6 @@ inline State& state() {
     }
     return s;
 }
-inline void rowNodes(State& s) {
-    for (int k = 3; k < kMaxHost; ++k)
-        if (s.rec[k].node == 0)
-            s.rec[k].node = static_cast<std::uint32_t>(::kernel::ps2mem::createPartition(0x20, 0x10));
-}
-
 // The host rows offered, in drawn order.
 struct HostRows {
     int n = 0;
@@ -116,6 +111,8 @@ inline HostRows hostRows() {
     HostRows h;
     if (::kernel::platform::colossusRecords())
         h.kind[h.n++] = Host::Records;
+    if (::kernel::platform::stats())
+        h.kind[h.n++] = Host::Stats;
     if (::kernel::platform::achievements())
         h.kind[h.n++] = Host::Achievements;
     if (!titleCoop::state().modsRow)  // else the title's main list holds it (ui/title_coop_backend.h)
@@ -127,8 +124,18 @@ inline HostRows hostRows() {
 inline bool offered() {
     return hostRows().n > 0;
 }
+// The fifth row's node only once there are five rows: with Stats off the arena stays as it was.
+inline void rowNodes(State& s) {
+    const int n = std::max(hostRows().n, 4);
+    for (int k = 3; k < n; ++k)
+        if (s.rec[k].node == 0) {
+            s.rec[k].node = static_cast<std::uint32_t>(::kernel::ps2mem::createPartition(0x20, 0x10));
+            s.animsFor = 0;
+        }
+}
 inline const char* labelOf(Host k) {
     return k == Host::Records        ? "records_title"
+           : k == Host::Stats        ? "title_stats"
            : k == Host::Achievements ? "ach_title"
            : k == Host::Mods         ? "mods_title"
                                      : "records_boss_rush";
@@ -203,7 +210,7 @@ inline bool mouseRows(std::uint32_t obj, std::uint32_t cls, std::uint32_t layer,
                       int& cur) {
     const State& s = state();
     if (!offered() || obj != s.self || layer != layerOf(cls) || W(kBonusState) != 1 || recordsIsOpen() ||
-        achievementsIsOpen() || modsPageIsOpen() || s.chooser || s.rushPopup) {
+        statsIsOpen() || achievementsIsOpen() || modsPageIsOpen() || s.chooser || s.rushPopup) {
         const ::manager::menuui::MouseRowsFn next = chainedRows();
         return next != nullptr && next(obj, cls, layer, rows, cur);
     }
@@ -546,7 +553,7 @@ inline void titleRecordsBegin(std::uint32_t self) {
 inline bool titleRecordsOpen() {
     const auto& s = titleRecords::state();
     namespace pa = ::kernel::platform::photoAlbumEntry;
-    return (recordsIsOpen() || achievementsIsOpen() || modsPageIsOpen() || s.chooser || s.rushPopup ||
+    return (recordsIsOpen() || statsIsOpen() || achievementsIsOpen() || modsPageIsOpen() || s.chooser || s.rushPopup ||
             pa::albumOpenFrom(pa::AlbumReturn::BonusMaterial)) &&
            s.self != 0 && pauseSaveUi::W(titleRecords::kBonusState) == 1;
 }
@@ -635,6 +642,9 @@ inline bool titleRecordsDecide(std::uint32_t obj) {
     if (h.kind[k] == Host::Records) {
         showLogo(0);
         recordsOpen(&recordsClosed);
+    } else if (h.kind[k] == Host::Stats) {
+        showLogo(0);
+        statsOpen(&recordsClosed);
     } else if (h.kind[k] == Host::Achievements) {
         showLogo(0);
         achievementsOpen(&recordsClosed);
@@ -702,7 +712,9 @@ inline void titleRecordsAfterPost(std::uint32_t /*self*/, std::uint32_t cls, flo
         } else if (s.rushPopup) {
             if (!titleCharacterPopupStep() && s.rushPopup && !titleCharacterPopupOpen())
                 s.rushPopup = false;
-        } else if (achievementsIsOpen())
+        } else if (statsIsOpen())
+            statsInput();
+        else if (achievementsIsOpen())
             achievementsInput();
         else if (modsPageIsOpen())
             modsPageInput();
@@ -742,7 +754,8 @@ inline void titleRecordsAfterPost(std::uint32_t /*self*/, std::uint32_t cls, flo
     const std::uint32_t last = r.entry[r.loadAt];
     if (s.animsFor != layer && W(last + 4) != 0) {
         for (int k = 0; k < kMaxHost; ++k)
-            pauseSaveUi::rowAnimCopy(s.rec[k], last);
+            if (s.rec[k].node != 0)
+                pauseSaveUi::rowAnimCopy(s.rec[k], last);
         pauseSaveUi::rowAnimCopy(s.proxy, last);
         for (int k = 0; k < r.n; ++k)
             if (k != titleCoop::menuRow(r, layer)) {
@@ -757,7 +770,8 @@ inline void titleRecordsAfterPost(std::uint32_t /*self*/, std::uint32_t cls, flo
     const bool on = listSelected(cls);
     const int at = hostAt(r, h);
     for (int k = 0; k < kMaxHost; ++k)
-        pauseSaveUi::rowAnimStep(s.rec[k], on && s.selected && at == k, dt);
+        if (s.rec[k].node != 0)
+            pauseSaveUi::rowAnimStep(s.rec[k], on && s.selected && at == k, dt);
     pauseSaveUi::rowAnimStep(s.proxy, on && !s.selected && r.id[r.loadAt] == titleCoop::selectedId(layer), dt);
 }
 
@@ -834,8 +848,8 @@ inline bool titleListFree(std::uint32_t cls) {
            F(layer + 12) >= 0.99f && W(cell::gamecore::titlePadOn) == 1 &&
            W(cell::gamecore::titleDemoFinishFlag) == 0 && W(cell::gamecore::titleLoadBusy) == 0 &&
            W(cell::gamecore::titleLoadFileDoneFlag) == 0 && getFadeValue() == 0.0f && !titleCharacterOpen() &&
-           !titleBossRushResultOpen() && !recordsIsOpen() && !achievementsIsOpen() && !modsPageIsOpen() &&
-           !state().chooser && !state().rushPopup;
+           !titleBossRushResultOpen() && !recordsIsOpen() && !statsIsOpen() && !achievementsIsOpen() &&
+           !modsPageIsOpen() && !state().chooser && !state().rushPopup;
 }
 
 // titleRecordsDraw: the Achievements popup over the title's own list, in the title menu's window; the queue waits for
@@ -965,6 +979,9 @@ inline void titleRecordsDraw(std::uint32_t cls) {
             chooserDraw(pauseSaveUi::ctxFor(layer, records::popMotion(s.chooserT, s.chooserClose).alpha,
                                             pauseSaveUi::cursorEntry(layer)),
                         mui::windowParts(cls), topInk());
+        else if (statsIsOpen())
+            statsDraw(pauseSaveUi::ctxFor(layer, 1.0f, pauseSaveUi::cursorEntry(layer)), mui::windowParts(cls),
+                      topInk());
         else if (achievementsIsOpen())
             achievementsDraw(pauseSaveUi::ctxFor(layer, 1.0f, pauseSaveUi::cursorEntry(layer)), mui::windowParts(cls),
                              topInk());

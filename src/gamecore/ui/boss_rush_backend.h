@@ -72,6 +72,8 @@ inline void title_newfile_hard();                                    // same
 void setNowLoadingMessageDisplayFlag(int flag);                      // effects/now_loading_effect.h
 inline void aom_achievementsColossusKilled();                        // ui/achievements_triggers_backend.h
 inline void aom_achievementsNewGame();                               // same
+inline void aom_statsColossusKilled();                               // ui/stats_triggers_backend.h
+inline void aom_statsNewPlay();                                      // same
 inline void aom_skinsColossusKilled();                               // ui/skins_record_backend.h
 inline float getFadeValue();                                         // player/set_default_player_control_button.h
 inline void aom_bossRushResultDraw(float alpha, bool overGameOver);  // ui/title_records_backend.h
@@ -649,6 +651,7 @@ inline bool (*&aom_hostSkipOpeningFn())() {
 inline bool aom_bossRushSkipOpening() {
     using namespace bossRush;
     aom_achievementsNewGame();
+    aom_statsNewPlay();
     ::kernel::platform::modStateReplace({}, "new game");
     if (aom_hostSkipOpeningFn() != nullptr && aom_hostSkipOpeningFn()())
         return true;
@@ -682,6 +685,7 @@ inline void aom_bossRushArenaLoaded() {
 inline bool aom_bossRushAfterKill(std::int32_t next) {
     using namespace bossRush;
     aom_achievementsColossusKilled();
+    aom_statsColossusKilled();
     aom_skinsColossusKilled();
     Run& r = run();
     if (r.phase != Phase::Killed && r.phase != Phase::Fight)
@@ -900,6 +904,9 @@ inline void aom_bossRushAtTitle() {
 
 }  // namespace gamecore
 
+#include "stats_backend.h"
 #include "achievements_ui_backend.h"
+#include "stats_ui_backend.h"
 #include "achievements_hard_backend.h"
 #include "skins_record_backend.h"
+#include "stats_triggers_backend.h"

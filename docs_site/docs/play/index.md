@@ -15,8 +15,8 @@ There is no published release yet. Until there is, the game is built from source
 
 - [Your copy of the game](first-start.md): what the game needs, and the first start.
 - [Options](options.md): the options worth knowing, and what each starts at.
-- [Extras](extras.md): playing as Mono, co-op, achievements, restored items, Boss Rush, Records, photo mode, skins,
-  and a secret or two.
+- [Extras](extras.md): playing as Mono, co-op, achievements, restored items, Boss Rush, Records, Stats, photo mode,
+  skins, and a secret or two.
 - [Enhancements](enhancements.md): frame rate, controls and controllers, widescreen, a sharper picture, draw distance,
   shadows, texture packs and languages.
 - [Touch controls](touch-controls.md): playing on a phone or tablet without a controller.

@@ -739,6 +739,7 @@ inline void debugPoke(int player) {
 // is: a downed player's bleed-out and the partner's revive.
 inline void aom_coopDownTick(std::uint32_t obj, std::uint32_t work) {
     ::gamecore::PlayerWork* const workObj = ::kernel::ps2mem::ps2ptr<::gamecore::PlayerWork>(work);
+    aom_statsAfterDamage(obj);
     namespace cd = coopDown;
     namespace coop = ::kernel::platform::coop;
     if (!::kernel::platform::coopOn())
@@ -816,6 +817,10 @@ inline void aom_coopDownTick(std::uint32_t obj, std::uint32_t work) {
         SDL_Log("[coop-down] player %d revived by player %d: HP %.1f of %.1f, control mode 0x%08x", p + 1, q + 1,
                 getPlayerHp(), getPlayerMaxHp(), static_cast<unsigned>(cd::controlMode(obj)));
         ::gamecore::achievements::unlock(::gamecore::achievements::kNotYet);
+        if (p == 0)
+            stats::count(&stats::Store::timesRevived);
+        else if (q == 0)
+            stats::count(&stats::Store::partnerRevived);
         d = {};
         cd::refreshPartnerNear();
         return;
@@ -860,6 +865,8 @@ inline bool aom_coopPlayerDown(std::uint32_t obj) {
             cd::columnLower(k, "game over");
         return false;
     }
+    if (p == 0)
+        stats::count(&stats::Store::timesDowned);
     cd::columnRaise(p, obj);
     return true;
 }

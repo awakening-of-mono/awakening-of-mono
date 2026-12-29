@@ -627,6 +627,10 @@ translator review.
 | `desc_ta_any_difficulty` | Whether praying at an idol in the shrine offers its Time Attack before the game has been cleared, on the difficulty you are playing. | Indique si prier devant une idole du temple propose son Contre-la-montre avant que le jeu soit terminé, dans la difficulté en cours. | Ob das Beten vor einem Idol im Schrein dessen Zeitangriff schon vor dem Durchspielen anbietet, auf der gespielten Schwierigkeitsstufe. | Indica se pregare davanti a un idolo del santuario offre la sua Corsa a tempo prima di aver finito il gioco, alla difficoltà in corso. | Indica si rezar ante un ídolo del santuario ofrece su Contrarreloj antes de terminar el juego, en la dificultad que juegas. | 神殿の像に祈ると、クリア前でもプレイ中の難易度でタイムアタックに挑めるかどうか。 | NEW (FR-JA machine translation, for review) |
 | `line_ta_any_difficulty_off` | Time Attack only in a game that has been cleared. (original) | Contre-la-montre seulement dans une partie terminée. (original) | Zeitangriff nur in einem durchgespielten Spiel. (Original) | Corsa a tempo solo in una partita finita. (originale) | Contrarreloj solo en una partida terminada. (original) | タイムアタックはクリア済みのゲームでのみ挑めます。（オリジナル） | NEW (FR-JA machine translation, for review) |
 | `line_ta_any_difficulty_on` | Time Attack in any game, Normal or Hard, from the start. | Contre-la-montre dans toute partie, Normal ou Difficile, dès le début. | Zeitangriff in jedem Spiel, Normal oder Schwer, von Anfang an. | Corsa a tempo in ogni partita, Normale o Difficile, fin dall'inizio. | Contrarreloj en cualquier partida, Normal o Difícil, desde el principio. | ノーマルでもハードでも、最初からどのゲームでもタイムアタックに挑めます。 | NEW (FR-JA machine translation, for review) |
+| `title_stats` | Stats | Statistiques | Statistik | Statistiche | Estadísticas | 統計 | NEW |
+| `desc_stats` | Whether your play is counted and shown on a Stats page under Extras and in the pause menu. | Indique si vos parties sont comptées et présentées sur une page Statistiques dans les Extras et le menu de pause. | Ob dein Spiel gezählt und auf einer Statistikseite in den Extras und im Pausenmenü gezeigt wird. | Indica se le tue partite vengono contate e mostrate in una pagina Statistiche negli Extra e nel menu di pausa. | Indica si tus partidas se cuentan y se muestran en una página de estadísticas en Extras y en el menú de pausa. | プレイ内容を記録し、エクストラとポーズメニューの統計ページに表示するかどうか。 | NEW |
+| `line_stats_off` | No Stats page, and nothing is counted. | Pas de page Statistiques, et rien n'est compté. | Keine Statistikseite, und nichts wird gezählt. | Nessuna pagina Statistiche, e nulla viene contato. | Sin página de estadísticas, y no se cuenta nada. | 統計ページを表示せず、何も記録しません。 | NEW |
+| `line_stats_on` | A Stats page under Extras and in the pause menu, counted across every save. | Une page Statistiques dans les Extras et le menu de pause, comptée sur toutes les sauvegardes. | Eine Statistikseite in den Extras und im Pausenmenü, gezählt über alle Spielstände. | Una pagina Statistiche negli Extra e nel menu di pausa, contata su tutti i salvataggi. | Una página de estadísticas en Extras y en el menú de pausa, contada entre todas las partidas guardadas. | エクストラとポーズメニューに、全セーブデータを通した統計ページを表示します。 | NEW |
 | `title_achievements` | Achievements | Succès | Erfolge | Obiettivi | Logros | 実績 | NEW |
 | `desc_achievements` | Whether achievements are earned in play and listed under Extras and in the pause menu. | Indique si les succès s'obtiennent en jeu et sont listés dans les Extras et le menu de pause. | Ob beim Spielen Erfolge freigeschaltet und in den Extras und im Pausenmenü aufgeführt werden. | Indica se gli obiettivi si ottengono giocando e compaiono negli Extra e nel menu di pausa. | Indica si los logros se consiguen al jugar y aparecen en Extras y en el menú de pausa. | プレイ中に実績を獲得し、エクストラとポーズメニューに一覧を表示するかどうか。 | NEW |
 | `line_achievements_off` | No achievements. | Pas de succès. | Keine Erfolge. | Nessun obiettivo. | Sin logros. | 実績を表示しません。 | NEW |
@@ -775,6 +779,74 @@ Own wording, platform-neutral. Generated into `options_ui_strings.h` like the re
 | `ach_name_every_skin` | Chameleon | Caméléon | Chamäleon | Camaleonte | Camaleón | カメレオン | NEW |
 | `ach_desc_every_skin` | Earn every skin. | Obtenir toutes les apparences. | Alle Aussehen freischalten. | Ottieni tutti gli aspetti. | Consigue todos los aspectos. | すべての見た目を手に入れる | NEW |
 | `ach_desc_awakening_of_mono` | Earn all twelve extra achievements. | Obtenir les douze succès supplémentaires. | Alle zwölf zusätzlichen Erfolge erhalten. | Ottieni i dodici obiettivi aggiuntivi. | Consigue los doce logros adicionales. | 追加の実績12個をすべて獲得する | NEW |
+
+## Stats
+
+The Stats window under Extras and in the pause list (`src/gamecore/ui/stats_ui_backend.h`). Its row and title are
+`title_stats`; the modes, Colossi, Total and Modded are the Records window's. `{n}` is a number.
+
+| key | EN | FR | DE | IT | ES | JA | origin |
+|---|---|---|---|---|---|---|---|
+| `stats_journey` | Journey | Voyage | Reise | Viaggio | Viaje | 旅 | NEW (FR-JA machine translation, for review) |
+| `stats_world` | World | Monde | Welt | Mondo | Mundo | 世界 | NEW (FR-JA machine translation, for review) |
+| `stats_combat` | Combat | Combat | Kampf | Lotta | Combate | 戦闘 | NEW (FR-JA machine translation, for review) |
+| `stats_play_time` | Play Time | Temps de jeu | Spielzeit | Tempo di gioco | Tiempo de juego | プレイ時間 | NEW (FR-JA machine translation, for review) |
+| `stats_fastest` | Fastest Playthrough | Partie la plus rapide | Schnellster Durchgang | Partita più veloce | Partida más rápida | 最速クリア | NEW (FR-JA machine translation, for review) |
+| `stats_distance` | Distance | Distance | Strecke | Distanza | Distancia | 移動距離 | NEW (FR-JA machine translation, for review) |
+| `stats_on_foot` | On Foot | À pied | Zu Fuß | A piedi | A pie | 徒歩 | NEW (FR-JA machine translation, for review) |
+| `stats_on_agro` | On Agro | Sur Agro | Auf Agro | Su Agro | Sobre Agro | アグロに騎乗 | NEW (FR-JA machine translation, for review) |
+| `stats_swimming` | Swimming | À la nage | Schwimmend | A nuoto | A nado | 泳ぎ | NEW (FR-JA machine translation, for review) |
+| `stats_survival` | Survival | Survie | Überleben | Sopravvivenza | Supervivencia | 生存 | NEW (FR-JA machine translation, for review) |
+| `stats_highest_fall` | Highest Survived Fall | Plus haute chute survécue | Höchster überlebter Sturz | Caduta più alta superata | Caída más alta superada | 生還した最高落下 | NEW (FR-JA machine translation, for review) |
+| `stats_damage_taken` | Damage Taken | Dégâts subis | Erlittener Schaden | Danni subiti | Daño recibido | 受けたダメージ | NEW (FR-JA machine translation, for review) |
+| `stats_times_died` | Times Died | Morts | Tode | Morti | Muertes | 死亡回数 | NEW (FR-JA machine translation, for review) |
+| `stats_exploration` | Exploration | Exploration | Erkundung | Esplorazione | Exploración | 探索 | NEW (FR-JA machine translation, for review) |
+| `stats_shrines` | Shrines Visited | Sanctuaires visités | Besuchte Schreine | Sacrari visitati | Templos visitados | 訪れた祠 | NEW (FR-JA machine translation, for review) |
+| `stats_prayers` | Prayers at Shrines | Prières aux sanctuaires | Gebete an Schreinen | Preghiere ai sacrari | Rezos en templos | 祠での祈り | NEW (FR-JA machine translation, for review) |
+| `stats_fruit` | Fruit Eaten | Fruits mangés | Gegessene Früchte | Frutti mangiati | Frutas comidas | 食べた果実 | NEW (FR-JA machine translation, for review) |
+| `stats_tails` | Lizard Tails Collected | Queues de lézard | Echsenschwänze | Code di lucertola | Colas de lagarto | 集めたトカゲの尻尾 | NEW (FR-JA machine translation, for review) |
+| `stats_special_items` | Special Items Collected | Objets spéciaux | Besondere Gegenstände | Oggetti speciali | Objetos especiales | 特別なアイテム | NEW (FR-JA machine translation, for review) |
+| `stats_photos` | Photos Taken | Photos prises | Aufgenommene Fotos | Foto scattate | Fotos hechas | 撮った写真 | NEW (FR-JA machine translation, for review) |
+| `stats_agro` | Agro | Agro | Agro | Agro | Agro | アグロ | NEW (FR-JA machine translation, for review) |
+| `stats_agro_calls` | Times Called | Appels | Gerufen | Richiami | Llamadas | 呼んだ回数 | NEW (FR-JA machine translation, for review) |
+| `stats_agro_stunts` | Agro Stunts | Cascades sur Agro | Stunts auf Agro | Acrobazie su Agro | Acrobacias en Agro | アグロでのスタント | NEW (FR-JA machine translation, for review) |
+| `stats_agro_falls` | Falls from Agro | Chutes d'Agro | Stürze von Agro | Cadute da Agro | Caídas de Agro | 落馬 | NEW (FR-JA machine translation, for review) |
+| `stats_time_spent` | Time Spent | Temps passé | Verbrachte Zeit | Tempo trascorso | Tiempo dedicado | 過ごした時間 | NEW (FR-JA machine translation, for review) |
+| `stats_hawks` | Riding Hawks | Avec les faucons | An Falken | Con i falchi | Con halcones | 鷹につかまった | NEW (FR-JA machine translation, for review) |
+| `stats_fish` | Riding Fish | Avec les poissons | An Fischen | Con i pesci | Con peces | 魚につかまった | NEW (FR-JA machine translation, for review) |
+| `stats_underwater` | Underwater | Sous l'eau | Unter Wasser | Sott'acqua | Bajo el agua | 水中 | NEW (FR-JA machine translation, for review) |
+| `stats_resisting` | Resisting the Light | Face à la lumière | Gegen das Licht | Contro la luce | Contra la luz | 光への抵抗 | NEW (FR-JA machine translation, for review) |
+| `stats_attacks` | Attacks | Attaques | Angriffe | Attacchi | Ataques | 攻撃 | NEW (FR-JA machine translation, for review) |
+| `stats_stabs` | Sword Stabs | Coups d'épée | Schwertstiche | Colpi di spada | Estocadas | 剣で刺した回数 | NEW (FR-JA machine translation, for review) |
+| `stats_strongest_stab` | Strongest Stab | Coup le plus fort | Stärkster Stich | Colpo più forte | Estocada más fuerte | 最大の一撃 | NEW (FR-JA machine translation, for review) |
+| `stats_weak_points` | Weak Points Destroyed | Points faibles détruits | Zerstörte Schwachpunkte | Punti deboli distrutti | Puntos débiles destruidos | 破壊した弱点 | NEW (FR-JA machine translation, for review) |
+| `stats_arrows_fired` | Arrows Fired | Flèches tirées | Abgeschossene Pfeile | Frecce scoccate | Flechas lanzadas | 放った矢 | NEW (FR-JA machine translation, for review) |
+| `stats_arrows_hit` | Arrows Hit | Flèches au but | Treffer mit Pfeilen | Frecce a segno | Flechas acertadas | 命中した矢 | NEW (FR-JA machine translation, for review) |
+| `stats_harpoons` | Harpoons Thrown | Harpons lancés | Geworfene Harpunen | Arpioni lanciati | Arpones lanzados | 放った銛 | NEW (FR-JA machine translation, for review) |
+| `stats_accuracy` | Accuracy | Précision | Genauigkeit | Precisione | Precisión | 命中率 | NEW (FR-JA machine translation, for review) |
+| `stats_climbing` | Climbing | Escalade | Klettern | Scalata | Escalada | しがみつき | NEW (FR-JA machine translation, for review) |
+| `stats_time_climbing` | Time Climbing | Temps d'escalade | Kletterzeit | Tempo di scalata | Tiempo de escalada | しがみついた時間 | NEW (FR-JA machine translation, for review) |
+| `stats_longest_climb` | Longest Climb | Plus longue escalade | Längste Kletterei | Scalata più lunga | Escalada más larga | 最長のしがみつき | NEW (FR-JA machine translation, for review) |
+| `stats_thrown_off` | Times Thrown Off | Chutes provoquées | Abgeworfen | Sbalzato via | Derribos | 振り落とされた回数 | NEW (FR-JA machine translation, for review) |
+| `stats_highlights` | Highlights | Temps forts | Höhepunkte | Momenti salienti | Momentos destacados | ハイライト | NEW (FR-JA machine translation, for review) |
+| `stats_most_defeated` | Most Defeated | Le plus vaincu | Am häufigsten besiegt | Il più sconfitto | El más derrotado | 最も倒した巨像 | NEW (FR-JA machine translation, for review) |
+| `stats_deadliest` | Deadliest | Le plus meurtrier | Am tödlichsten | Il più letale | El más letal | 最も手ごわい巨像 | NEW (FR-JA machine translation, for review) |
+| `stats_closest_win` | Closest Win | Victoire la plus juste | Knappster Sieg | Vittoria più sofferta | Victoria más justa | 最も際どい勝利 | NEW (FR-JA machine translation, for review) |
+| `stats_health` | {n}% Health | {n} % de vie | {n} % Leben | {n}% di vita | {n} % de vida | 体力{n}% | NEW (FR-JA machine translation, for review) |
+| `stats_percent` | {n}% | {n} % | {n} % | {n}% | {n} % | {n}% | NEW (FR-JA machine translation, for review) |
+| `stats_km` | {n} km | {n} km | {n} km | {n} km | {n} km | {n} km | NEW (FR-JA machine translation, for review) |
+| `stats_m` | {n} m | {n} m | {n} m | {n} m | {n} m | {n} m | NEW (FR-JA machine translation, for review) |
+| `stats_defeated` | Defeated | Vaincus | Besiegt | Sconfitti | Derrotados | 撃破 | NEW (FR-JA machine translation, for review) |
+| `stats_deaths` | Deaths | Morts | Tode | Morti | Muertes | 死亡 | NEW (FR-JA machine translation, for review) |
+| `stats_together` | Together | Ensemble | Gemeinsam | Insieme | Juntos | 二人で | NEW (FR-JA machine translation, for review) |
+| `stats_time_played` | Time Played | Temps de jeu | Spielzeit | Tempo di gioco | Tiempo de juego | プレイ時間 | NEW (FR-JA machine translation, for review) |
+| `stats_colossi_defeated` | Colossi Defeated | Colosses vaincus | Besiegte Kolosse | Colossi sconfitti | Colosos derrotados | 倒した巨像 | NEW (FR-JA machine translation, for review) |
+| `stats_revives` | Revives | Réanimations | Wiederbelebungen | Rianimazioni | Reanimaciones | 蘇生 | NEW (FR-JA machine translation, for review) |
+| `stats_partner_revived` | Partner Revived | Partenaire réanimé | Partner wiederbelebt | Compagno rianimato | Compañero reanimado | 相棒を蘇生した回数 | NEW (FR-JA machine translation, for review) |
+| `stats_times_revived` | Times Revived | Fois réanimé | Selbst wiederbelebt | Volte rianimato | Veces reanimado | 蘇生された回数 | NEW (FR-JA machine translation, for review) |
+| `stats_times_downed` | Times Downed | Fois à terre | Zu Boden gegangen | Volte a terra | Veces caído | ダウンした回数 | NEW (FR-JA machine translation, for review) |
+| `stats_reminiscence` | Reminiscence | Réminiscence | Erinnerung | Ricordo | Recuerdo | 回想 | ORIGINAL rm.begin_q (the game's own word, without Mode) |
+| `stats_time_attack` | Time Attack | Chrono | Zeitangriff | A tempo | Crono | タイムアタック | NEW (short, for the Colossi columns) |
 
 ## Key and mouse names
 

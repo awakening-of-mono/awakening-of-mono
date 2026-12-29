@@ -11,10 +11,13 @@
 namespace gamecore {
 
 inline void resetAttackPower();
+inline void aom_statsStrike(int kind, float hit, float after, float pointLife, bool sigil,
+                            float bossLife);  // ui/stats_triggers_backend.h
 // Exact port of updateAttackPowerDecay (RETAIL GAMECORE 0x4013D110)
 // Name invented: not in the binary
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x40137ED8 -- 0x58-byte weak points; kinds 1/2/4 cap the hit at the life floor, kinds 0/5 reset the attack power and a pending kill (+0x48) takes the whole point
 // UPGRADED: coop -- in Co-op Hard each strike is divided by coop_colossus_hp
+// UPGRADED: stats -- counts the player's strike, its damage settled
 // UPGRADED: mods -- updateAttackPowerDecay is hookable
 inline float updateAttackPowerDecay(uint64_t damageObj, int bossWorkAddr, uint64_t partAddr, float* savedDamage) {
     AOM_MOD_HOOK(updateAttackPowerDecay, damageObj, bossWorkAddr, partAddr, savedDamage);
@@ -76,6 +79,10 @@ inline float updateAttackPowerDecay(uint64_t damageObj, int bossWorkAddr, uint64
                 savedDamage[0] = ps2ptr<::gamecore::BossPartsDamage>(part)->maxLife;
             }
         }
+
+        aom_statsStrike(kind, savedDamage[1], savedDamage[0], pointLife,
+                        (ps2ptr<::gamecore::BossPartsDamage>(part)->weakAttr & ::manager::kCollisionAttrWeakMask) != 0,
+                        maxLife);
 
         float sum = 0.0f;
         const int32_t count = ps2ptr<::gamecore::BossWork>(work)->partCount;

@@ -423,6 +423,9 @@ struct SettingsBackend {
         {"achievements", "AOM_ACHIEVEMENTS",
          "1: Achievements: earned in play, shown once by a popup and listed on a page under Extras and in the\n"
          "# pause menu (kept in aom_achievements.ini beside this file). 0: off. Empty: 1."},
+        {"stats", "AOM_STATS",
+         "1: Stats: counts of all play across every save, listed on a page under Extras and in the pause menu\n"
+         "# (kept in aom_stats.ini beside this file, AOM_STATS_FILE another). 0: off. Empty: 1."},
         {"item_menu", "AOM_ITEM_MENU",
          "1: the pause Item list is grouped, with one-at-a-time masks and cloaks and a description of each item.\n"
          "# 0: the original list. Empty: 1."},
@@ -1849,6 +1852,12 @@ inline bool taAnyDifficulty() {
 // achievements: on unless set to 0. Read on every use.
 inline bool achievements() {
     const char* v = setting("AOM_ACHIEVEMENTS");
+    return !(v && std::strcmp(v, "0") == 0);
+}
+
+// stats: on unless set to 0. Read on every use.
+inline bool stats() {
+    const char* v = setting("AOM_STATS");
     return !(v && std::strcmp(v, "0") == 0);
 }
 

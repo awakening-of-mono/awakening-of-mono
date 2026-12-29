@@ -51,6 +51,7 @@ All 10,686 functions on the project's list are ported or accounted for.
 - **Restored items** that the original never gives
 - **Boss Rush**: the sixteen colossi in one run
 - **Records** of your best times
+- **Stats** of everything you do, counted across every save
 - **Photo mode**, with an album
 - **Skins** for Agro and the rider
 - **[Mod support](#mods)** (written in Lua)

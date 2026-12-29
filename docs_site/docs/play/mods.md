@@ -45,7 +45,7 @@ the title screen offers to restart at once.
 A save remembers the mods that were on when it was made. In the load list, **Mods** (Square) shows them. A save says
 **Mods missing** when one of its mods is not on now, or is there in a different version; it can still be loaded, and
 the game names the missing mods and asks first. With any mod on, the [Records page](extras/records.md) keeps its times apart and
-says **Modded**; turning the last mod off brings the other records back.
+says **Modded**, and so does [Stats](extras/stats.md) with its counts; turning the last mod off brings the others back.
 
 [Installing a mod](../getting-started/installing.md), in the pages for mod makers, has every detail: the buttons,
 installing by hand, and the files the game keeps.

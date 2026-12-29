@@ -64,6 +64,65 @@ inline std::uint32_t horseObj(int p) {
                   : ::kernel::platform::coop::state().horseObj[1];
 }
 
+// Stuntman's stunts begun since the last look, one bit each: 0..7 from the player and horse control modes, 8 (quick
+// start) from the horse's motion, 9 (pet Agro) from the player's.
+struct StuntEyes {
+    std::uint32_t player = 0, playerMode = 0, playerMotion = 0;
+    std::uint32_t horse = 0, horseMode = 0, horseMotion = 0;
+};
+inline int stunts(StuntEyes& s, std::uint32_t player, std::uint32_t horse) {
+    static Mode s_player[] = {
+        {"ControlMode_PLAYER_JUMP_HORSE"},         {"ControlMode_PLAYER_RIDING_HANG"},
+        {"ControlMode_PLAYER_RIDING_HANG_DOWN_L"}, {"ControlMode_PLAYER_RIDING_HANG_DOWN_R"},
+        {"ControlMode_PLAYER_RIDING_STAND"},
+    };
+    static Mode s_horse[] = {
+        {"ControlMode_HORSE_RUN_STOP"},
+        {"ControlMode_HORSE_QUICK_TURN"},
+        {"ControlMode_HORSE_JUMP"},
+    };
+    constexpr int kFirstHorseBit = 5, kQuickStartBit = 8, kPetBit = 9;
+    constexpr std::uint32_t kPetRow = 579;  // SH_PHMotionKindPLAYER: Circle with no weapon, mounted and standing
+    // SH_PHMotionKindHORSE: the SCRHorseDash start (motion-orient key 146), stick pulled back with the accelerate press
+    constexpr std::uint32_t kQuickStartRow = 45;
+    int seen = 0;
+    if (objOk(player)) {
+        const std::uint32_t mode = static_cast<std::uint32_t>(charaOf(player)->controlMode);
+        const std::uint32_t motion =
+            static_cast<std::uint32_t>(::manager::GAMEUTIL_get_motion_kind(static_cast<int>(player)));
+        if (player == s.player && mode != s.playerMode)
+            for (int i = 0; i < 5; ++i)
+                if (modeIs(s_player[i], mode))
+                    seen |= 1 << i;
+        if (player == s.player && motion != s.playerMotion && motion != 0) {
+            const std::uint32_t rows = sheetRows("SH_PHMotionKindPLAYER");
+            if (rows != 0 && motion == rows + kPetRow * 0xDCu)
+                seen |= 1 << kPetBit;
+        }
+        s.playerMode = mode;
+        s.playerMotion = motion;
+    }
+    s.player = objOk(player) ? player : 0u;
+    if (objOk(horse)) {
+        const std::uint32_t mode = static_cast<std::uint32_t>(charaOf(horse)->controlMode);
+        const std::uint32_t motion =
+            static_cast<std::uint32_t>(::manager::GAMEUTIL_get_motion_kind(static_cast<int>(horse)));
+        if (horse == s.horse && mode != s.horseMode)
+            for (int i = 0; i < 3; ++i)
+                if (modeIs(s_horse[i], mode))
+                    seen |= 1 << (kFirstHorseBit + i);
+        if (horse == s.horse && motion != s.horseMotion && motion != 0) {
+            const std::uint32_t rows = sheetRows("SH_PHMotionKindHORSE");
+            if (rows != 0 && motion == rows + kQuickStartRow * 0xDCu)
+                seen |= 1 << kQuickStartBit;
+        }
+        s.horseMode = mode;
+        s.horseMotion = motion;
+    }
+    s.horse = objOk(horse) ? horse : 0u;
+    return seen;
+}
+
 }  // namespace hard
 }  // namespace achievements
 
@@ -164,68 +223,15 @@ inline void aom_achievementsPollGarden() {
     }
 }
 
-// Stuntman's stunts 0..7 from the player and horse control modes, 8 (quick start) from the horse's motion, 9 (pet Agro)
-// from the player's.
 // Name invented: not in the binary
 inline void aom_achievementsPollStunts() {
     namespace H = achievements::hard;
-    static H::Mode s_player[] = {
-        {"ControlMode_PLAYER_JUMP_HORSE"},         {"ControlMode_PLAYER_RIDING_HANG"},
-        {"ControlMode_PLAYER_RIDING_HANG_DOWN_L"}, {"ControlMode_PLAYER_RIDING_HANG_DOWN_R"},
-        {"ControlMode_PLAYER_RIDING_STAND"},
-    };
-    static H::Mode s_horse[] = {
-        {"ControlMode_HORSE_RUN_STOP"},
-        {"ControlMode_HORSE_QUICK_TURN"},
-        {"ControlMode_HORSE_JUMP"},
-    };
-    constexpr int kFirstHorseBit = 5, kQuickStartBit = 8, kPetBit = 9;
-    constexpr std::uint32_t kPetRow = 579;  // SH_PHMotionKindPLAYER: Circle with no weapon, mounted and standing
-    // SH_PHMotionKindHORSE: the SCRHorseDash start (motion-orient key 146), stick pulled back with the accelerate press
-    constexpr std::uint32_t kQuickStartRow = 45;
-    static std::uint32_t s_prevPlayer[H::kPlayers] = {}, s_prevHorse[H::kPlayers] = {};
-    static std::uint32_t s_objPlayer[H::kPlayers] = {}, s_objHorse[H::kPlayers] = {};
-    static std::uint32_t s_prevMotion[H::kPlayers] = {}, s_prevHorseMotion[H::kPlayers] = {};
-    for (int p = 0; p < H::kPlayers; ++p) {
-        if (const std::uint32_t obj = H::playerObj(p); H::objOk(obj)) {
-            const std::uint32_t mode = static_cast<std::uint32_t>(H::charaOf(obj)->controlMode);
-            if (obj == s_objPlayer[p] && mode != s_prevPlayer[p])
-                for (int i = 0; i < 5; ++i)
-                    if (H::modeIs(s_player[i], mode))
-                        achievements::noteStunt(i);
-            const std::uint32_t motion =
-                static_cast<std::uint32_t>(::manager::GAMEUTIL_get_motion_kind(static_cast<int>(obj)));
-            if (obj == s_objPlayer[p] && motion != s_prevMotion[p] && motion != 0) {
-                const std::uint32_t rows = H::sheetRows("SH_PHMotionKindPLAYER");
-                if (rows != 0 && motion == rows + kPetRow * 0xDCu)
-                    achievements::noteStunt(kPetBit);
-            }
-            s_objPlayer[p] = obj;
-            s_prevPlayer[p] = mode;
-            s_prevMotion[p] = motion;
-        } else {
-            s_objPlayer[p] = 0;
-        }
-        if (const std::uint32_t obj = H::horseObj(p); H::objOk(obj)) {
-            const std::uint32_t mode = static_cast<std::uint32_t>(H::charaOf(obj)->controlMode);
-            if (obj == s_objHorse[p] && mode != s_prevHorse[p])
-                for (int i = 0; i < 3; ++i)
-                    if (H::modeIs(s_horse[i], mode))
-                        achievements::noteStunt(kFirstHorseBit + i);
-            const std::uint32_t motion =
-                static_cast<std::uint32_t>(::manager::GAMEUTIL_get_motion_kind(static_cast<int>(obj)));
-            if (obj == s_objHorse[p] && motion != s_prevHorseMotion[p] && motion != 0) {
-                const std::uint32_t rows = H::sheetRows("SH_PHMotionKindHORSE");
-                if (rows != 0 && motion == rows + kQuickStartRow * 0xDCu)
-                    achievements::noteStunt(kQuickStartBit);
-            }
-            s_objHorse[p] = obj;
-            s_prevHorse[p] = mode;
-            s_prevHorseMotion[p] = motion;
-        } else {
-            s_objHorse[p] = 0;
-        }
-    }
+    static H::StuntEyes s_eyes[H::kPlayers];
+    for (int p = 0; p < H::kPlayers; ++p)
+        if (const int seen = H::stunts(s_eyes[p], H::playerObj(p), H::horseObj(p)); seen != 0)
+            for (int i = 0; i < 10; ++i)
+                if ((seen >> i & 1) != 0)
+                    achievements::noteStunt(i);
 }
 
 // White Tail Hunter: the last listed lizard killed in play. A load replaces the whole table, so only one bit

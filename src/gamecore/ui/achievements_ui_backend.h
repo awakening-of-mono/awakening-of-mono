@@ -401,13 +401,13 @@ inline void drawCell(int id, float x0, float y0, bool sel, std::uint32_t ink, co
 // Name invented: not in the binary
 inline void aom_achievementsTick() {
     namespace ach = achievements;
-    if (!ach::recording())
-        return;
     static std::int32_t was = 0;
     const std::int32_t now = vschedGameTime();
     if (now < was && now < 5 * 60 && !aom_bossRushRunning())
-        ach::clearTaint();
+        ach::clearTaint();  // with the setting off too: the stats read the taint
     was = now;
+    if (!ach::recording())
+        return;
     ach::clearTick();
     ach::pollTick();
 }

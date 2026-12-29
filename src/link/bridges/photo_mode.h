@@ -154,6 +154,7 @@ inline void aom_photoPanelDraw() {
     if (::kernel::photo_save::capture(kPanelView)) {
         ::manager::photo_shutter::play();
         aom_photoTrophyCheck();
+        stats::count(&stats::Store::photos);
     }
     const ::kernel::GsVramBackend& gv = ::kernel::getGsVramBackend();
     float identity[16];

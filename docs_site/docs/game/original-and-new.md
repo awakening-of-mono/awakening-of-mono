@@ -169,6 +169,7 @@ Options.
 | `player_character` | The character asked at New Game | [Playing as Mono](../play/extras.md#playing-as-mono) |
 | `boss_rush` | General: Boss Rush | [Boss Rush](../play/extras.md#boss-rush) |
 | `colossus_records` | General: Records | The [Records](../play/extras.md#records) page |
+| `stats` | General: Stats | The [Stats](../play/extras.md#stats) window |
 | `restored_items` | General: Restored Items | The [restored items](../play/extras.md#restored-items) and stronger masks |
 | `skins` | Settings file only | The [Skins](../play/extras.md#skins) row in the pause menu |
 | `photo_album` | Settings file only | The photo album in the Gallery, and Photos in the pause menu |

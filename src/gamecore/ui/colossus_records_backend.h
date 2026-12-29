@@ -61,6 +61,7 @@ extern std::int32_t _gameWorkChk(int index);
 inline bool aom_bossRushRunning();  // ui/boss_rush_backend.h: a Boss Rush's fights are not story fights
 inline void achievementsOpenPause(std::uint32_t obj, std::uint32_t cls,
                                   std::uintptr_t done);  // ui/achievements_ui_backend.h
+inline void statsOpenPause(std::uint32_t obj, std::uint32_t cls, std::uintptr_t done);  // ui/stats_ui_backend.h
 inline void skinsWindowOpenPause(std::uint32_t obj, std::uint32_t cls,
                                  std::uintptr_t done);  // ui/skins_window_backend.h
 
@@ -507,7 +508,9 @@ constexpr const char* kTabKeys[kTabs] = {"records_mode_normal", "records_mode_ha
 
 constexpr int kPerPage = 8, kPages = kColossi / kPerPage;
 
+// The Records page's state, and the Stats window's (ui/stats_ui_backend.h).
 struct Page {
+    const char* tag = "records";  // in the diagnostics
     bool open = false;
     int category = kNormal;
     int pageNo = 0;
@@ -582,10 +585,11 @@ constexpr float colX(int g, int c) {
     return groupX(g) + (c == 0 ? -kColOff : kColOff);
 }
 
-// "Modded" after a title at kTitleX, while the records shown are the modded runs'. Where the title's row ends.
-inline float drawModdedMark(const std::string& title, std::uint32_t ink, const mui::DrawCtx& ctx) {
+// "Modded" after a title at kTitleX, while what is shown is the modded runs'. Where the title's row ends.
+inline float drawModdedMark(const std::string& title, std::uint32_t ink, const mui::DrawCtx& ctx,
+                            bool modded = store().modded) {
     const float end = kTitleX + std::max(0.0f, mui::textWidth(title, titleLine()));
-    if (!store().modded)
+    if (!modded)
         return end;
     const std::string mark = text("records_modded");
     mui::drawText(mark, end + 10.0f, kTitleY + 1.0f, headLine(), ink, mui::Align::Left, 0.75f, ctx);
@@ -607,24 +611,32 @@ inline std::string fillCount(const char* key, int n) {
 // The tabs in a row ending at the page's right edge, in order, the shown one lit and the others dimmed, as the Options
 // page's tabs; where they are goes into p for a click. Where they would reach the title, which ends at titleEnd, they
 // stand closer, then shrink.
-inline void drawTabs(const mui::DrawCtx& ctx, std::uint32_t ink, int cat, float titleEnd, Page& p) {
-    const int n = tabCount();
+inline void drawTabRow(const std::vector<std::string>& names, const mui::DrawCtx& ctx, std::uint32_t ink, int cat,
+                       float titleEnd, Page& p) {
+    const int n = static_cast<int>(names.size());
     const float gaps = static_cast<float>(n - 1);
     float words = 0.0f;
-    for (int k = 0; k < n; ++k)
-        words += std::max(0.0f, mui::textWidth(text(kTabKeys[k]), kGroupLine));
+    for (const std::string& t : names)
+        words += std::max(0.0f, mui::textWidth(t, kGroupLine));
     const float room = kTabsRight - kTabGap - titleEnd;
     const float step = std::clamp((room - words) / gaps, kTabGapMin, kTabGap);
     const float line = kGroupLine * std::min(1.0f, (room - step * gaps) / std::max(1.0f, words));
     float x = kTabsRight;
     for (int k = n - 1; k >= 0; --k) {
-        const std::string t = text(kTabKeys[k]);
+        const std::string& t = names[static_cast<std::size_t>(k)];
         p.tabX1[k] = x;
         x -= std::max(0.0f, mui::textWidth(t, line));
         p.tabX0[k] = x;
         mui::drawText(t, x, kTitleY, line, ink, mui::Align::Left, k == cat ? 1.0f : 0.45f, ctx);
         x -= step;
     }
+}
+
+inline void drawTabs(const mui::DrawCtx& ctx, std::uint32_t ink, int cat, float titleEnd, Page& p) {
+    std::vector<std::string> names;
+    for (int k = 0; k < tabCount(); ++k)
+        names.push_back(text(kTabKeys[k]));
+    drawTabRow(names, ctx, ink, cat, titleEnd, p);
 }
 
 // ---- the page arrows ----
@@ -685,6 +697,13 @@ inline void drawPageArrow(int d, float cy, float alpha, const mui::DrawCtx& ctx,
     const float cx = static_cast<float>(d) * kArrowX;
     const float hw = kArrowTexW * 0.5f * u, hh = kArrowTexH * 0.5f * u;
     mui::drawTexture(tex, cx - hw, cy - hh, cx + hw, cy + hh, alpha * a, ctx, d < 0);
+}
+
+inline void drawPageArrows(const Page& p, const mui::DrawCtx& ctx) {
+    if (p.pageNo > 0)
+        drawPageArrow(-1, kPageArrowY, 1.0f, ctx, p.hoverArrow < 0);
+    if (p.pageNo + 1 < kPages)
+        drawPageArrow(1, kPageArrowY, 1.0f, ctx, p.hoverArrow > 0);
 }
 
 // The Boss Rush category: each colossus's fight time in the best complete run of each mode (Normal, Hard, Co-op,
@@ -752,13 +771,13 @@ inline void turnPage(Page& p, int dir) {
     const int to = p.pageNo + dir;
     if (to < 0 || to >= kPages) {
         if (diag())
-            std::fprintf(stderr, "[records] page %d is the %s\n", p.pageNo + 1, dir < 0 ? "first" : "last");
+            std::fprintf(stderr, "[%s] page %d is the %s\n", p.tag, p.pageNo + 1, dir < 0 ? "first" : "last");
         return;
     }
     p.pageNo = to;
     mui::playSound("SeList_cursor");
     if (diag())
-        std::fprintf(stderr, "[records] page %d\n", p.pageNo + 1);
+        std::fprintf(stderr, "[%s] page %d\n", p.tag, p.pageNo + 1);
 }
 
 inline void beginClose(Page& p) {
@@ -767,51 +786,45 @@ inline void beginClose(Page& p) {
     mui::playSound("SeList_cancel");
     p.closeAt = p.t;
     if (diag())
-        std::fprintf(stderr, "[records] page closing at %.2f s\n", p.t);
+        std::fprintf(stderr, "[%s] page closing at %.2f s\n", p.tag, p.t);
 }
 
-// The mouse: a page arrow, a tab or a legend item clicked, and the wheel.
-inline void mouseInput(Page& p, const mui::MenuInput& in) {
-    for (int k = 0; k < tabCount(); ++k)
+// The mouse: a page arrow, a tab or a legend item clicked, and the wheel. show changes the tab; paged: the shown tab
+// has pages.
+inline void mouseInput(Page& p, const mui::MenuInput& in, int tabs, bool paged, void (*show)(Page&, int)) {
+    for (int k = 0; k < tabs; ++k)
         ::kernel::touchpad::menuItem(p.tabX0[k] - 4.0f, kTitleY - kGroupLine * 0.5f - 2.0f, p.tabX1[k] + 4.0f,
                                      kTitleY + kGroupLine * 0.5f + 2.0f);
-    if (in.mouseValid) {
+    if (in.mouseValid && paged) {
         const int edge = pageArrowAt(in.mouseX, in.mouseY, kPageArrowY);
         p.hoverArrow = (edge < 0 && p.pageNo > 0) || (edge > 0 && p.pageNo + 1 < kPages) ? edge : 0;
     }
     if (in.mousePressed) {
-        const int tabs = tabCount();
         if (p.hoverArrow != 0)
             turnPage(p, p.hoverArrow);
         for (int k = 0; k < tabs; ++k)
             if (in.mouseX >= p.tabX0[k] - 4.0f && in.mouseX <= p.tabX1[k] + 4.0f &&
                 std::abs(in.mouseY - kTitleY) <= kGroupLine * 0.5f + 2.0f)
-                showTab(p, k);
+                show(p, k);
         for (const mui::LegendHit& h : p.legend)
             if (in.mouseX >= h.x0 && in.mouseX <= h.x1 && in.mouseY >= h.y0 && in.mouseY <= h.y1) {
                 if (h.action == mui::LegendAction::Back)
                     beginClose(p);
                 else if (h.action == mui::LegendAction::Tabs)
-                    showTab(p, (p.category + 1) % tabs);
+                    show(p, (p.category + 1) % tabs);
                 else
                     turnPage(p, 1);
             }
     }
     auto& m = ::kernel::platform::hostMenuMouse();
     if (m.wheel != 0) {
-        turnPage(p, m.wheel > 0 ? -1 : 1);
+        if (paged)
+            turnPage(p, m.wheel > 0 ? -1 : 1);
         m.wheel = 0;
     }
 }
 
-}  // namespace records
-
-// Opens the page; `closed` runs when it is left.
-// Name invented: not in the binary
-inline void recordsOpen(void (*closed)()) {
-    using namespace records;
-    load();
-    Page& p = page();
+inline void openPage(Page& p, void (*closed)()) {
     p.open = true;
     p.closed = closed;
     p.t = 0.0f;
@@ -821,7 +834,46 @@ inline void recordsOpen(void (*closed)()) {
     p.reader.poll(true);
     mui::playSound("SeList_decide");
     if (diag())
-        std::fprintf(stderr, "[records] page opened\n");
+        std::fprintf(stderr, "[%s] page opened\n", p.tag);
+}
+
+// One frame of the open page's motion, and its end when the close has played; whether the page takes this frame's
+// input. A press while it opens lands it at once.
+inline bool stepPage(Page& p, const mui::MenuInput& in) {
+    p.t += frameStep();
+    if (p.closeAt >= 0.0f) {
+        if (p.t - p.closeAt < kPopOut)
+            return false;
+        if (diag())
+            std::fprintf(stderr, "[%s] page closed at %.2f s\n", p.tag, p.t);
+        p.open = false;
+        if (p.closed != nullptr)
+            p.closed();
+        return false;
+    }
+    if (p.ready)
+        return true;
+    if (in.back || in.confirm || in.left || in.right || in.tabPrev || in.tabNext) {
+        p.t = std::max(p.t, kPopIn);
+        p.ready = true;
+        if (diag())
+            std::fprintf(stderr, "[%s] page opening skipped\n", p.tag);
+    } else if (p.t >= kPopIn) {
+        p.ready = true;
+        if (diag())
+            std::fprintf(stderr, "[%s] page open at %.2f s (frame step %.4f)\n", p.tag, p.t, frameStep());
+    }
+    return false;
+}
+
+}  // namespace records
+
+// Opens the page; `closed` runs when it is left.
+// Name invented: not in the binary
+inline void recordsOpen(void (*closed)()) {
+    using namespace records;
+    load();
+    openPage(page(), closed);
 }
 
 // Name invented: not in the binary
@@ -837,8 +889,7 @@ inline bool recordsReady() {
 }
 
 // One frame of the open page: its motion; once it has opened, the tab buttons change the tab, Left / Right turn the
-// page and Back (or decide) closes it, and it is left when the close has played. A press while it opens lands it at
-// once.
+// page and Back (or decide) closes it.
 // Name invented: not in the binary
 inline void recordsInput() {
     using namespace records;
@@ -846,37 +897,15 @@ inline void recordsInput() {
     if (!p.open)
         return;
     const mui::MenuInput in = p.reader.poll(false);
-    p.t += frameStep();
-    if (p.closeAt >= 0.0f) {
-        if (p.t - p.closeAt < kPopOut)
-            return;
-        if (diag())
-            std::fprintf(stderr, "[records] page closed at %.2f s\n", p.t);
-        p.open = false;
-        if (p.closed != nullptr)
-            p.closed();
+    if (!stepPage(p, in))
         return;
-    }
-    if (!p.ready) {
-        if (in.back || in.confirm || in.left || in.right || in.tabPrev || in.tabNext) {
-            p.t = std::max(p.t, kPopIn);
-            p.ready = true;
-            if (diag())
-                std::fprintf(stderr, "[records] page opening skipped\n");
-        } else if (p.t >= kPopIn) {
-            p.ready = true;
-            if (diag())
-                std::fprintf(stderr, "[records] page open at %.2f s (frame step %.4f)\n", p.t, frameStep());
-        }
-        return;
-    }
     const int tabs = tabCount();
     p.category = std::clamp(p.category, 0, tabs - 1);
     if (in.tabPrev || in.tabNext)
         showTab(p, (p.category + (in.tabPrev ? tabs - 1 : 1)) % tabs);
     else if (in.left || in.right)
         turnPage(p, in.left ? -1 : 1);
-    mouseInput(p, in);
+    mouseInput(p, in, tabs, true, &showTab);
     if (in.back || in.confirm)
         beginClose(p);
 }
@@ -901,10 +930,7 @@ inline void recordsDraw(const ::manager::menuui::DrawCtx& base, const ::manager:
     const float titleEnd = drawModdedMark(text("records_title"), ink, ctx);
     const int cat = std::clamp(p.category, 0, tabCount() - 1);
     drawTabs(ctx, ink, cat, titleEnd, p);
-    if (p.pageNo > 0)
-        drawPageArrow(-1, kPageArrowY, 1.0f, ctx, p.hoverArrow < 0);
-    if (p.pageNo + 1 < kPages)
-        drawPageArrow(1, kPageArrowY, 1.0f, ctx, p.hoverArrow > 0);
+    drawPageArrows(p, ctx);
     p.legend =
         mui::drawLegend({tabsItem(), ngPopup::directionItem(text("ach_page"), false, false), pauseSaveUi::backItem()},
                         pauseSaveUi::kLegendY, ink, ctx);
@@ -979,6 +1005,10 @@ inline void photoAlbumPauseFrame() {
 inline void recordsOpenPause(std::uint32_t obj, std::uint32_t cls, std::uintptr_t done) {
     if (pauseListPhotosSelected()) {
         photosOpenPause(done);
+        return;
+    }
+    if (pauseListStatsSelected()) {
+        statsOpenPause(obj, cls, done);
         return;
     }
     if (pauseListAchievementsSelected()) {

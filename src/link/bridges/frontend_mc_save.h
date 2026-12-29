@@ -10,6 +10,10 @@ inline void saveCharacterLoaded(std::int32_t slot);  // same
 inline void aom_recordsSaveLoaded();                 // ui/colossus_records_backend.h
 inline void aom_achievementsSaved();                 // ui/achievements_triggers_backend.h
 inline void aom_achievementsLoaded();                // same
+inline void aom_statsNewPlay();                      // ui/stats_triggers_backend.h
+namespace stats {
+inline void flush();  // ui/stats_backend.h
+}
 namespace achievements {
 inline void clearTaint();  // ui/achievements_backend.h
 }
@@ -44,6 +48,7 @@ inline int32_t kernel::mcHostCallHandler(std::uint32_t handler, int32_t work) {
             ::gamecore::aom_coopSaveRecordWrite(slot);
             ::gamecore::saveCharacterWrite(slot);
             ::gamecore::aom_achievementsSaved();
+            ::gamecore::stats::flush();
         }
         return r;
     }
@@ -58,6 +63,7 @@ inline int32_t kernel::mcHostCallHandler(std::uint32_t handler, int32_t work) {
             ::gamecore::aom_coopSaveRecordRead(slot);
             ::gamecore::aom_recordsSaveLoaded();
             ::gamecore::saveCharacterLoaded(slot);
+            ::gamecore::aom_statsNewPlay();
             ::gamecore::achievements::clearTaint();
             ::gamecore::aom_achievementsLoaded();
         }

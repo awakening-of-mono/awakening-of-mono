@@ -14,6 +14,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Subtitle Font: add your own font with **Add from File**, and take it out again with **Remove**
 - Android: your saves, settings, records, photos, fonts, texture packs and mods can be copied in and out with the system's Files app
 - A new secret achievement
+- Stats: a new window under Bonus Material and in the pause menu counts what you do across every save: distances, climbs, arrows, deaths and how often each colossus fell. Counting starts with this version; **Stats** in Options turns it off
 - For mod makers: each release now has the [Blender add-on](docs_site/docs/authoring-blender.md) and a [VS Code extension](docs_site/docs/getting-started/vscode.md) to download next to the game
 
 ### Fixes
