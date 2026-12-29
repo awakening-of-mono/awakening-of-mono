@@ -2371,6 +2371,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Set up">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#by-hand" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        By hand
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -5983,6 +6000,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Set up">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#by-hand" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        By hand
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -6025,19 +6059,31 @@
 
 
 <h1 id="vs-code">VS Code<a class="headerlink" href="#vs-code" title="Permanent link">&para;</a></h1>
-<p>The game's repository has definition files for the Lua language server (LuaLS) in <code>mods_sdk/annotations</code>. With them
-VS Code completes and checks the mod API: every global, <code>game.call.&lt;name&gt;</code> with its argument names and types, the
-hookable function names in <code>hook.add</code>, <code>hook.rule</code> and <code>hook.observe</code>, cell names, struct views and their fields. A
-misspelt name, a wrong argument type or an unknown hook name is underlined.</p>
+<p>The <strong>Awakening of Mono Mods</strong> extension gives VS Code the mod API's definition files. With them VS Code completes and
+checks the mod API: every global, <code>game.call.&lt;name&gt;</code> with its argument names and types, the hookable function names in
+<code>hook.add</code>, <code>hook.rule</code> and <code>hook.observe</code>, cell names, struct views and their fields. A misspelt name, a wrong argument
+type or an unknown hook name is underlined.</p>
 <p>The editor does not run the mod, and proves nothing about what it does in the game.</p>
 <h2 id="set-up">Set up<a class="headerlink" href="#set-up" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Install the VS Code extension <strong>Lua</strong> by sumneko (<code>sumneko.lua</code>).</li>
-<li>Copy <code>mods_sdk/template/.luarc.json</code> into the mod's folder, beside <code>mod.json</code>, and open that folder in VS Code.</li>
-<li>Its <code>workspace.library</code> points at <code>../../mods_sdk/annotations</code>: right for a mod in <code>mods/&lt;id&gt;/</code> with
-   <code>mods_sdk</code> beside <code>mods</code>. If the annotations are elsewhere, put their folder's path there, absolute or relative
-   to the mod's folder.</li>
+<li>Download <code>awakening_of_mono-&lt;version&gt;-vscode.vsix</code> from the
+   <a href="https://github.com/awakening-of-mono/awakening-of-mono/releases">Releases page</a>: the version of the game you make
+   the mod for.</li>
+<li>In VS Code open the <strong>Extensions</strong> view, then <strong>...</strong> &gt; <strong>Install from VSIX...</strong>, and choose the file. It installs the
+   <strong>Lua</strong> extension by sumneko (<code>sumneko.lua</code>) too, if you do not have it.</li>
+<li>Open your mod's folder, the one with <code>mod.json</code>, or the folder that holds your mods. If VS Code asks, trust it.</li>
+<li>Choose <strong>Set Up</strong> when the extension asks.</li>
 </ol>
+<p>The settings go into <code>.vscode/settings.json</code> in that folder; settings you already have there stay as they are. If the
+question does not come up, for example because you have just made the <code>mod.json</code>, open the Command Palette and run
+<strong>Awakening of Mono: Set Up Lua for This Mod</strong>.</p>
+<p>For a new version of the game, install its <code>.vsix</code> over the old one. Your mods use the new definitions the next time you
+open them.</p>
+<h3 id="by-hand">By hand<a class="headerlink" href="#by-hand" title="Permanent link">&para;</a></h3>
+<p>In a checkout of the game's repository, or for another editor that runs the Lua language server (LuaLS), the definition
+files are in the repository's <code>mods_sdk/annotations</code>. Copy <code>mods_sdk/template/.luarc.json</code> into the mod's folder, beside <code>mod.json</code>. Its
+<code>workspace.library</code> points at <code>../../mods_sdk/annotations</code>: right for a mod in <code>mods/&lt;id&gt;/</code> with <code>mods_sdk</code> beside
+<code>mods</code>. If the annotations are elsewhere, put their folder's path there, absolute or relative to the mod's folder.</p>
 <div class="language-json highlight"><pre><span></span><code><span class="p">{</span>
 <span class="w">    </span><span class="nt">"$schema"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json"</span><span class="p">,</span>
 <span class="w">    </span><span class="nt">"runtime.version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Lua 5.4"</span><span class="p">,</span>
@@ -6055,6 +6101,8 @@ misspelt name, a wrong argument type or an unknown hook name is underlined.</p>
 </code></pre></div>
 <p>It also sets Lua 5.4 and turns off <code>io</code>, <code>os</code>, <code>package</code> and <code>debug</code>, which a mod does not have; the annotations
 add back the three <code>os</code> functions and the <code>require</code> a mod does have.</p>
+<p>The <code>workspace.library</code> of a <code>.luarc.json</code> wins over the extension. To go over to the extension, delete the file and run
+the command above.</p>
 <p>The sample mods in the repository's <code>mods_examples</code> folder are set up already: open <code>mods_examples</code> itself.</p>
 <h2 id="what-the-types-mean">What the types mean<a class="headerlink" href="#what-the-types-mean" title="Permanent link">&para;</a></h2>
 <table>

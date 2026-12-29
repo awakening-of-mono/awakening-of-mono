@@ -6458,52 +6458,30 @@ the import run from the command line.</p>
 <p><strong>Blender 5.3 or later.</strong> The add-on is a Blender extension; it is tested on Blender 5.3.0, the newest release when
 it was made (its Python is 3.13).</p>
 <ol>
-<li><strong>Package it.</strong> In the repository: <code>python tools/package_blender_addon.py</code> writes <code>dist/aom_colossus-&lt;version&gt;.zip</code>,
-   with the Python tools it runs inside it (no checkout is needed to use it).</li>
-<li><strong>Install it.</strong> Blender, Edit, Preferences, Get Extensions, the menu at the top right, <strong>Install from Disk</strong>, the
-   zip. It appears as <em>Awakening of Mono Colossus</em>.</li>
-<li>
-<p><strong>Point it at your game.</strong> The first time Blender opens with the add-on (and whenever something is missing) a
+<li><strong>Download it.</strong> Get <code>awakening_of_mono-&lt;version&gt;-blender-addon.zip</code> from the
+   <a href="https://github.com/awakening-of-mono/awakening-of-mono/releases">Releases page</a>, and do not unpack it. The Python
+   tools it runs are inside.</li>
+</ol>
+<p>To pack it from a checkout instead: <code>python tools/package_blender_addon.py</code> writes <code>dist/aom_colossus-&lt;version&gt;.zip</code>.
+2. <strong>Install it.</strong> Blender, Edit, Preferences, Get Extensions, the menu at the top right, <strong>Install from Disk</strong>, the
+   zip. It appears as <em>Awakening of Mono Colossus</em>.
+3. <strong>Point it at your game.</strong> The first time Blender opens with the add-on (and whenever something is missing) a
    setup window opens by itself: pick your <code>NICO.DAT</code> (or the game's folder holding it), check the folders it writes
    to, and it installs Pillow and xxhash at once, showing the progress. <strong>Done</strong> closes it; <strong>Cancel</strong> leaves it for
    later, once a session, and the sidebar's <strong>Set up</strong> button opens it again. The same settings are in the
    preferences; each field has a folder or file picker and says at once whether the path is right:</p>
-<table>
-<thead>
-<tr>
-<th>Setting</th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Tools folder (developers)</td>
-<td>optional: a checkout's <code>tools</code> folder to run instead of the tools bundled with the add-on; picking the checkout's root fills in its <code>tools</code> folder</td>
-</tr>
-<tr>
-<td>NICO.DAT</td>
-<td><code>NICO.DAT</code> from your own copy of the game</td>
-</tr>
-<tr>
-<td>Work folder</td>
-<td>where the template made from your game goes (default <code>aom_colossus</code> in your home folder)</td>
-</tr>
-<tr>
-<td>Game textures</td>
-<td>where the game's textures are exported for the preview (default <code>aom_game_textures</code> in your home folder)</td>
-</tr>
-<tr>
-<td>Game assets</td>
-<td>where <strong>Import from game</strong> reads the game's models to (default <code>aom_game_assets</code> in your home folder)</td>
-</tr>
-</tbody>
-</table>
-</li>
-<li>
-<p><strong>Pillow and xxhash.</strong> The tools run with Blender's own Python, which has numpy but not Pillow (the textures) or
+<div class="language-text highlight"><pre><span></span><code>| Setting | |
+|---|---|
+| Tools folder (developers) | optional: a checkout's `tools` folder to run instead of the tools bundled with the add-on; picking the checkout's root fills in its `tools` folder |
+| NICO.DAT | `NICO.DAT` from your own copy of the game |
+| Work folder | where the template made from your game goes (default `aom_colossus` in your home folder) |
+| Game textures | where the game's textures are exported for the preview (default `aom_game_textures` in your home folder) |
+| Game assets | where **Import from game** reads the game's models to (default `aom_game_assets` in your home folder) |
+</code></pre></div>
+<ol>
+<li><strong>Pillow and xxhash.</strong> The tools run with Blender's own Python, which has numpy but not Pillow (the textures) or
    xxhash (the texture export). The setup window installs them once, from the internet, into a folder of the add-on's
-   own; the preferences' <strong>Install Pillow and xxhash</strong> does the same and <strong>Check</strong> says what is there.</p>
-</li>
+   own; the preferences' <strong>Install Pillow and xxhash</strong> does the same and <strong>Check</strong> says what is there.</li>
 <li><strong>Make the template.</strong> Every colossus takes the place of Dormin's giant form (its group 136, the game object
    <code>DORMIN_P</code>): its skeleton, motion slots and collision groups. The <strong>Make the template from the game</strong> button in the
    3D view's sidebar (the <em>Colossus</em> tab) extracts it from your <code>NICO.DAT</code> into the work folder. It stays on your
