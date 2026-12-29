@@ -127,10 +127,10 @@ inline void doit_expression(::gamecore::ExpressionWork* expression, float param1
     float val3 = ::manager::GAMEUTIL_get_interp_value_interp_value_cntrl(ctrl_0x90);  // 4014c4d0, result f23
     float val4 = ::manager::GAMEUTIL_get_interp_value_interp_value_cntrl(ctrl_0x44);  // 4014c4dc, result f22
     float val5 = ::manager::GAMEUTIL_get_interp_value_interp_value_cntrl(ctrl_0x50);  // 4014c4e8, result f21
-    float val6 = ::manager::GAMEUTIL_get_interp_value_interp_value_cntrl(ctrl_0x5c);  // 4014c4f4, result f20 then f0
+    float val6 = ::manager::GAMEUTIL_get_interp_value_interp_value_cntrl(ctrl_0x5c);  // 4014c4f4, result f0
 
-    ::gamecore::_setRootXYZHPB(val1, val2, val3, val4, val5, 0.0f,  // 4014c51c: f17 = 0.0f (f0 moved to f17)
-                               cc_boneInfo, cc_quatBase, &charClass->rootQuaternion[0],
+    ::gamecore::_setRootXYZHPB(val1, val2, val3, val4, val5, val6, cc_boneInfo, cc_quatBase,
+                               &charClass->rootQuaternion[0],
                                &charClass->layout.rootPos[0],  // 4014c528: addiu a3,s6,64
                                &charClass->layout.scale[0]     // 4014c520: addiu t0,s6,144 -> stack arg
     );

@@ -38,19 +38,8 @@ inline void _setNodeHPB(float heading, float pitch, float bank, int32_t boneIdx,
     parentConjugate[2] = -savedParent[2];
     parentConjugate[3] = savedParent[3];
 
-    // Apply conjugate to bone quaternion: tempQuat = parentConjugate * boneQuat
     alignas(16) float tempQuat[4];
-    vec4f q1 = load(parentConjugate);
-    vec4f q2 = load(boneQuat);
-    float s1 = q1.w, s2 = q2.w;
-    float i1 = q1.x, j1 = q1.y, k1 = q1.z;
-    float i2 = q2.x, j2 = q2.y, k2 = q2.z;
-    vec4f result;
-    result.x = s1 * i2 + i1 * s2 + j1 * k2 - k1 * j2;
-    result.y = s1 * j2 + j1 * s2 + k1 * i2 - i1 * k2;
-    result.z = s1 * k2 + k1 * s2 + i1 * j2 - j1 * i2;
-    result.w = s1 * s2 - i1 * i2 - j1 * j2 - k1 * k2;
-    store(tempQuat, result);
+    store(tempQuat, quat_mul(load(boneQuat), load(parentConjugate)));  // 401432b8: vopmula vf12 (bone), vf11 (parent)
 
     // Convert quaternion to Euler YXZ angles
     // The callee writes a whole quadword (Y, X, Z, w) into one 16-byte stack slot.
@@ -69,22 +58,7 @@ inline void _setNodeHPB(float heading, float pitch, float bank, int32_t boneIdx,
 
     ::kernel::GetQuaternionByEulerYXZ(tempQuat, eulerY, eulerX, eulerZ);
 
-    // Multiply with saved parent: boneQuat = savedParent * tempQuat
-    q1 = load(savedParent);
-    q2 = load(tempQuat);
-    s1 = q1.w;
-    s2 = q2.w;
-    i1 = q1.x;
-    j1 = q1.y;
-    k1 = q1.z;
-    i2 = q2.x;
-    j2 = q2.y;
-    k2 = q2.z;
-    result.x = s1 * i2 + i1 * s2 + j1 * k2 - k1 * j2;
-    result.y = s1 * j2 + j1 * s2 + k1 * i2 - i1 * k2;
-    result.z = s1 * k2 + k1 * s2 + i1 * j2 - j1 * i2;
-    result.w = s1 * s2 - i1 * i2 - j1 * j2 - k1 * k2;
-    store(boneQuat, result);
+    store(boneQuat, quat_mul(load(tempQuat), load(savedParent)));
 
     // Normalize quaternion
     vec4f qn = load(boneQuat);
