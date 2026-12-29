@@ -44,5 +44,17 @@
             android:launchMode="singleInstance"
             android:screenOrientation="sensorLandscape" />
         <receiver android:name=".Updater$Receiver" android:exported="false" />
+        <!-- The player's own files (saves, settings, photos, mods) in the system's Files app. build.sh renames the
+             authority with the package: two installed apps cannot share one. -->
+        <provider android:name=".SaveProvider"
+            android:authorities="com.cylfox.awakeningofmono.files"
+            android:process=":files"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
     </application>
 </manifest>

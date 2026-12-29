@@ -13,7 +13,7 @@ game cannot write in its own folder does it use the system's place for an app's 
 |---|---|
 | Windows | `%APPDATA%\AwakeningOfMono\data` |
 | Linux | `~/.local/share/AwakeningOfMono/data` |
-| Android | The app's own storage |
+| Android | The app's own storage, which the [Files app](#on-android) opens |
 
 Once the game data has been imported in one of the two, the game keeps using that one.
 
@@ -34,6 +34,25 @@ Once the game data has been imported in one of the two, the game keeps using tha
 | `texture_packs` | Texture packs (see [Options](options.md#texture-enhancements)) |
 | `fonts` | Fonts of your own for the subtitles, each listed by name under Subtitle Font (see [Subtitle font](enhancements.md#subtitle-font)); the game makes this folder when it starts |
 | `mods` | Installed [mods](mods.md), and beside it `mod_state.txt`, their load order |
+
+## On Android
+
+Open the system's **Files** app and choose **Awakening of Mono** in its side menu (☰). It shows your saves, settings,
+records, photos, fonts, texture packs, mods and crash reports. Other file managers can open the same place where they
+have an option to add a location through the system's file picker. The imported game data is not shown.
+
+- **To copy saves out**, copy the `saves` folder, or one page of it such as `saves/page01`, to any other folder. This
+  works at any time. Uninstalling the game deletes everything in its storage, so do this first.
+- **To copy saves in**, close the game, then copy a `saves` folder to the top of **Awakening of Mono**, or a page's
+  folder into `saves`. Files with the same name take the place of the old ones; other saves stay. Saves made on
+  Windows and Linux work on Android, and the other way round. Copy a whole page, not single files out of it.
+- Settings and records files work the same way.
+
+While the game is running, in the background too, nothing here can be changed: the game would write its own settings and
+records over yours. Files then says so. Exit the game from its title screen, or swipe it away from the recent apps.
+
+The save, settings or records file that a copy replaced is kept in the `replaced` folder, by date. To go back, copy it
+to where it was. You can delete that folder's contents at any time.
 
 ## Editing the settings file
 
