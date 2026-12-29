@@ -3261,11 +3261,15 @@ inline void dlSwap() {
     noteFrameSubmitted(bgfxFrameNo, !dropDraws);
     {
         // With the pacing off, bgfx::frame() may wait for the vblank too; the GPU's part is read from its timer.
-        const std::int64_t end =
-            displayPaced ? static_cast<std::int64_t>(SDL_GetPerformanceCounter()) : passTime().waitBegin;
-        kernel::platform::catchUp().notePass(static_cast<float>(static_cast<double>(end - passTime().begin) * 1000.0 /
-                                                                static_cast<double>(SDL_GetPerformanceFrequency())),
-                                             !quietPass());
+        const auto ms = [](std::int64_t from, std::int64_t to) {
+            return static_cast<float>(static_cast<double>(to - from) * 1000.0 /
+                                      static_cast<double>(SDL_GetPerformanceFrequency()));
+        };
+        const PassTime& pt = passTime();
+        kernel::platform::catchUp().notePass(
+            ms(pt.begin, pt.waitBegin),
+            displayPaced ? ms(pt.waitBegin, static_cast<std::int64_t>(SDL_GetPerformanceCounter())) : 0.0f,
+            !quietPass(), !dropDraws);
     }
 #if defined(__ANDROID__) && AOM_ANDROID_APK
     ::kernel::platform::androidPerfFrameDone(!quietPass(), displayPaced && s_refreshHz > 0

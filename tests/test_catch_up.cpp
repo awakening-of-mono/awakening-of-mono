@@ -30,8 +30,8 @@ static float play(CatchUp& c, float ms, float shown, float unseen, float gpu, in
         const int due = on ? 1 : std::max(1, std::min(4, static_cast<int>(behind / kField)));
         since = shown + unseen * static_cast<float>(due - 1);
         for (int i = 1; i < due; ++i)
-            c.notePass(unseen, false);
-        c.notePass(shown, true);
+            c.notePass(unseen, 0.0f, false, true);
+        c.notePass(shown, 0.0f, true, true);
         since = std::max(since, kField * static_cast<float>(due));
         behind = on ? 0.0f : std::max(0.0f, std::min(behind, 4.0f * kField) + since - static_cast<float>(due) * kField);
         t += since;
@@ -72,8 +72,8 @@ int main() {
         // A load is not a slow machine.
         CatchUp c;
         for (int i = 0; i < 20; ++i) {
-            c.notePass(100.0f, false);
-            c.notePass(900.0f, true);
+            c.notePass(100.0f, 0.0f, false, true);
+            c.notePass(900.0f, 0.0f, true, true);
             CHECK(!c.update(3000.0f, kField, 8.0f));
         }
     }
@@ -81,6 +81,24 @@ int main() {
         // Four passes a picture that take over a second together are one.
         CatchUp c;
         CHECK(play(c, 20000.0f, 350.0f, 340.0f, 60.0f) > 2.5f && c.on);
+    }
+    {
+        // Only the graphics card is too slow: 18 to 20 ms a picture, a pass of 5 ms, every fifth or eighth one unseen. As
+        // it was, unless the unseen passes draw too (split screen) and so cost the card a picture each.
+        for (const int every : {5, 8}) {
+            CatchUp c, split;
+            for (int i = 0; i < 4000; ++i) {
+                const bool late = i % every == 0;
+                for (CatchUp* p : {&c, &split}) {
+                    if (late)
+                        p->notePass(4.0f, 14.0f, false, p == &split);
+                    p->notePass(5.0f, 14.0f, true, true);
+                    p->update(late ? 37.0f : 19.0f, kField, 18.0f);
+                }
+                CHECK(!c.on);
+            }
+            CHECK(split.on || every == 8);
+        }
     }
     std::printf(failed == 0 ? "ok\n" : "%d failed\n", failed);
     return failed == 0 ? 0 : 1;

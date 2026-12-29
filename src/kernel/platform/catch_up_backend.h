@@ -20,8 +20,10 @@ struct CatchUp {
 
     bool on = false;  // the loop runs as 60
 
-    // After each GP pass: its time on the main thread without the waits for a deadline.
-    void notePass(float ms, bool shown) {
+    // After each GP pass: its time on the main thread, and its wait in bgfx::frame(). A pass without draws waits there
+    // only for the pictures before it, so the wait is not its own: a GPU at its limit alone never turns this on.
+    void notePass(float workMs, float presentMs, bool shown, bool drew) {
+        const float ms = workMs + (drew ? presentMs : 0.0f);
         busyMs += ms;
         unseenMs += shown ? 0.0f : ms;
         ++passes;
