@@ -32,6 +32,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Time Attack: the HUD no longer jumps toward the middle of a wide screen when a colossus is hit
 - The ending: Dormin's eyes show while you control it
 - Striking a fallen colossus with the sword no longer keeps Wander from collapsing and the game from going on
+- Mods: a mod that still has to be built from your copy of the game says so on the Mods page, instead of showing errors
 
 ## [1.0.0] - 2026-12-25
 

@@ -58,6 +58,23 @@ The [Mods window](developer-mode.md) shows the folder in use on its second line.
 A mod can also be installed by hand: put its folder inside `mods`, so that its `mod.json` is at
 `mods/<id>/mod.json`. The folder's name must be the mod's id. File names are case-sensitive on Linux.
 
+## A mod that has to be built first { #build-first }
+
+A mod may not hold files of the game, so one that changes them, or adds models made from them, can come without its
+asset groups: each player builds them once from their own copy of the game. Until then the Mods page says "It has to be
+built first", and the mod can't be turned on.
+
+1. Read the mod's readme: it names the script to run, such as `build_assets.py` or `make_mod.py`, and what it needs.
+   Most need [Python](https://www.python.org/downloads/) 3.8 or newer.
+2. Run the script in the mod's folder inside `mods` (the [Mods window](developer-mode.md) shows where that is). If it
+   can't find the game's files, give it the path of your `game_data` folder, the way the readme says.
+3. Start the game again and turn the mod on.
+4. Answer **Restart Now**, or start the game again yourself: the mod's models and ground come in with the next start.
+
+On Android the script can't run, and nothing else can open the game's storage: build the mod on a computer, pack its
+folder as a `.zip` with the `groups` folder in it, and use Add from file. That `.zip` holds files made from your copy
+of the game: keep it to yourself.
+
 ## Turning a mod on
 
 A new mod starts off. Turn it on on the Mods page, in the [Mods window](developer-mode.md) (F12 in developer mode),

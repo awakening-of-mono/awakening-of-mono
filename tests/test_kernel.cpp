@@ -1082,8 +1082,21 @@ void run() {
     manifest(dir, "ver_new", ", \"min_game_version\": \"999.0.0\"");
     manifest(dir, "ver_bad", ", \"min_game_version\": \"1.2\"");
     manifest(dir, "repl_ok", ", \"replace_groups\": {\"102\": \"mantle\", \"0\": \"root\"}");
+    writeText(dir / "repl_ok" / "groups" / "mantle" / "group.json", "{}");
+    writeText(dir / "repl_ok" / "groups" / "root" / "group.json", "{}");
     manifest(dir, "repl_bad", ", \"replace_groups\": {\"0102\": \"mantle\"}");
     manifest(dir, "tex_ok", ", \"replace_tex_groups\": {\"114\": \"menu\", \"3.5\": \"logo\"}");
+    writeText(dir / "tex_ok" / "groups" / "menu" / "group.json", "{}");
+    writeText(dir / "tex_ok" / "groups" / "logo" / "group.json", "{}");
+    manifest(dir, "unbuilt", ", \"groups\": [\"rope\"]");
+    writeText(dir / "unbuilt" / "main.lua", "error('it ran')\n");
+    manifest(dir, "unbuilt_defs", ", \"groups\": [\"rope\"]");
+    writeText(dir / "unbuilt_defs" / "groups" / "rope" / "group.json",
+              "{\"format\": 1, \"entries\": [{\"def\": \"defs/a.xff2\"}]}");
+    manifest(dir, "built", ", \"groups\": [\"rope\"]");
+    writeText(dir / "built" / "groups" / "rope" / "group.json",
+              "{\"format\": 1, \"entries\": [{\"def\": \"defs/a.xff2\"}]}");
+    writeText(dir / "built" / "groups" / "rope" / "defs" / "a.xff2", "x");
     manifest(dir, "tex_bad", ", \"replace_tex_groups\": {\"114.6\": \"menu\"}");
     manifest(dir, "tex_overlap", ", \"replace_tex_groups\": {\"114\": \"menu\", \"114.2\": \"menu_fr\"}");
     writeText(dir / "desc_long" / "mod.json",
@@ -1095,7 +1108,7 @@ void run() {
     TEST("mods: found, none enabled -> no Lua state");
     modsStart(dir, {}, false);
     modsTick();
-    CHECK(modsLiveStates() == 0 && modsStatus().size() == 20 && statusOf("sample_mod").state == "disabled",
+    CHECK(modsLiveStates() == 0 && modsStatus().size() == 23 && statusOf("sample_mod").state == "disabled",
           "a state was created or a mod is missing");
 
     TEST("mods: newer API refused by name");
@@ -1129,6 +1142,16 @@ void run() {
     CHECK(statusOf("ver_bad").state == "refused" &&
               statusOf("ver_bad").reason.find("'min_game_version' must be") != std::string::npos,
           statusOf("ver_bad").reason.c_str());
+    TEST("mods: a mod whose asset groups are not built is refused, and does not run");
+    CHECK(statusOf("unbuilt").state == "refused" && statusOf("unbuilt").reasonKey == "mods_why_build" &&
+              statusOf("unbuilt").reason.find("groups/rope/group.json") != std::string::npos &&
+              statusOf("unbuilt_defs").reason.find("groups/rope/defs/a.xff2") != std::string::npos &&
+              statusOf("built").state == "disabled",
+          (statusOf("unbuilt").reason + " | " + statusOf("unbuilt_defs").reason + " | " + statusOf("built").reason)
+              .c_str());
+    CHECK(modsSetEnabled("unbuilt", true) && statusOf("unbuilt").state == "refused" &&
+              statusOf("unbuilt").errors.empty() && !statusOf("unbuilt").hasState && modsSetEnabled("unbuilt", false),
+          "an unbuilt mod ran");
     TEST("mods: replace_groups accepted; a malformed group number refused");
     CHECK(statusOf("repl_ok").state == "disabled" && statusOf("repl_bad").state == "refused" &&
               statusOf("repl_bad").reason.find("'replace_groups' must map") != std::string::npos,

@@ -403,6 +403,11 @@ inline bool waitsForRestart(const Page& p, const mp::ModStatus& m) {
     return m.hasAssets && m.enabled != (p.enabledAtStart.count(m.id) != 0);
 }
 
+// Until that start its Lua runs without its asset groups, so what fails then says nothing about the mod.
+inline bool showsErrors(const Page& p, const mp::ModStatus& m) {
+    return !m.errors.empty() && !waitsForRestart(p, m);
+}
+
 inline void say(Page& p, const std::string& line) {
     p.flash = line;
     p.flashT = 4.0f;
@@ -779,7 +784,7 @@ inline std::string metaLine(const Page& p, const mp::ModStatus& m) {
         s.clear();
     if (refused(m) || (m.enabled && (m.state == "refused" || m.state == "errored")))
         add(text("mods_refused"));
-    if (!m.errors.empty())
+    if (showsErrors(p, m))
         add(fill(text("mods_errors"), "n", std::to_string(m.errors.size())));
     if (!m.conflicts.empty())
         add(fill(text("mods_conflicts"), "n", std::to_string(m.conflicts.size())));
@@ -793,9 +798,9 @@ inline std::string metaLine(const Page& p, const mp::ModStatus& m) {
 }
 
 // The line under the description: why it is refused or stopped, what it needs, or the older API it was made for.
-inline std::string noteLine(const mp::ModStatus& m) {
+inline std::string noteLine(const Page& p, const mp::ModStatus& m) {
     std::string why = !m.reasonKey.empty() ? playerReason(m.reasonKey, m.reasonArg)
-                      : !m.errors.empty()  ? text("mods_why_error")
+                      : showsErrors(p, m)  ? text("mods_why_error")
                                            : std::string();
     if (why.empty() && !m.dependencies.empty()) {
         std::string list;
@@ -865,7 +870,7 @@ inline void modsPageOpen(void (*closed)(), bool askRestart) {
                  p.turnedOff.size());
     for (std::size_t i = 0; i < p.mods.size(); ++i) {
         const mp::ModStatus& m = p.mods[i];
-        const std::string shown = noteLine(m);
+        const std::string shown = noteLine(p, m);
         std::fprintf(stderr, "[mods-page]   %zu. %s %s (%s%s)%s%s\n", i + 1, m.id.c_str(), m.version.c_str(),
                      m.enabled ? "on, " : "off, ", m.state.c_str(), shown.empty() ? "" : ": ", shown.c_str());
     }
@@ -970,7 +975,7 @@ inline void modsPageDraw(const ::manager::menuui::DrawCtx& base, const ::manager
         mui::drawText(state, kRightX, y0 + kNameDy, nameLine, ink, R, sel ? 1.0f : m.enabled ? 0.85f : 0.45f, ctx);
         const std::string meta = metaLine(p, m);
         const bool warn =
-            refused(m) || !m.errors.empty() || !m.conflicts.empty() || (!m.enabled && turnedOffAtStart(p, m.id));
+            refused(m) || showsErrors(p, m) || !m.conflicts.empty() || (!m.enabled && turnedOffAtStart(p, m.id));
         drawFitted(meta, kListX, y0 + kMetaDy, small, kRightX - kListX, warn ? kWarnInk : ink, L, metaA, ctx);
         if (sel && ctx.cursor)
             ctx.cursor(kCursorX, y0 + kNameDy, 1.0f, false, 1.0f);
@@ -996,8 +1001,8 @@ inline void modsPageDraw(const ::manager::menuui::DrawCtx& base, const ::manager
                 mui::drawText(fit->lines[i], rec::kX0 + 20.0f, y, fit->lineH, ink, L, 0.85f, ctx);
             fit->shown = std::min<std::size_t>(fit->shown + 1, 3);
         }
-        const bool warned = !m.reasonKey.empty() || !m.errors.empty();
-        const std::string why = noteLine(m);
+        const bool warned = !m.reasonKey.empty() || showsErrors(p, m);
+        const std::string why = noteLine(p, m);
         if (!why.empty())
             drawFitted(why, rec::kX0 + 20.0f, rec::kY1 - 12.0f, small, kDescW, warned ? kWarnInk : ink, L, 0.9f, ctx);
     }

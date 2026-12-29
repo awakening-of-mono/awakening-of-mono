@@ -672,6 +672,7 @@ struct Mod {
     std::vector<TexReplace> replaceTex;  // "replace_tex_groups": a language texture group, groups/<name>/
     std::vector<ModSetting> settings;    // "settings"; their values live in mod_settings.txt (settingValue)
     std::string refusal;                 // mod.json, or the API version
+    std::string unbuilt;                 // the first file of a listed asset group that is missing
     std::string blocked;                 // a dependency that is not loaded
     std::string loadError;
     // The player's text for refusal and blocked: a string key (options_ui_strings.h) and its {arg}.
@@ -690,6 +691,7 @@ struct Mod {
     int loads = 0;
 
     const std::string& key() const { return manifestOk ? id : dirName; }
+    bool usable() const { return manifestOk && unbuilt.empty(); }
 };
 
 struct Host {
@@ -1984,6 +1986,39 @@ void parseManifestFields(Mod& m) {
     m.manifestOk = true;
 }
 
+// An asset group's files are made on the player's side from their own copy of the game, so a mod can be installed without
+// them. A group made only in part is found by its first entry: tools write every def of a group together.
+std::string missingGroupFile(const Mod& m) {
+    std::vector<std::string> names = m.groups;
+    for (const auto& r : m.replaceGroups)
+        names.push_back(r.second);
+    for (const Mod::TexReplace& r : m.replaceTex)
+        names.push_back(r.name);
+    std::error_code ec;
+    for (const std::string& name : names) {
+        const fs::path dir = m.folder / "groups" / fs::u8path(name);
+        if (!fs::is_regular_file(dir / "group.json", ec))
+            return "groups/" + name + "/group.json";
+        if (fs::is_directory(dir / "defs", ec))
+            continue;
+        std::string text, err;
+        Json j;
+        if (!readWholeFile(dir / "group.json", text, err) || !JsonReader(text).parse(j, err) || j.type != Json::Obj)
+            continue;  // packAssetGroup says what is wrong with it
+        const auto entries = std::find_if(j.o.begin(), j.o.end(), [](const auto& kv) { return kv.first == "entries"; });
+        if (entries == j.o.end() || entries->second.a.empty())
+            continue;
+        for (const auto& [key, def] : entries->second.a[0].o)
+            if (key == "def" && def.type == Json::Str && !fs::is_regular_file(dir / fs::u8path(def.s), ec))
+                return "groups/" + name + "/" + def.s;
+    }
+    return {};
+}
+
+std::string unbuiltReason(const Mod& m) {
+    return "it has to be built first: it has no " + m.unbuilt;
+}
+
 // Any mod.json mistake without a key of its own reads to the player as one its author must fix.
 void parseManifest(Mod& m) {
     m.refusalKey.clear();
@@ -1991,6 +2026,7 @@ void parseManifest(Mod& m) {
     parseManifestFields(m);
     if (!m.manifestOk && m.refusalKey.empty())
         m.refusalKey = "mods_why_mistake";
+    m.unbuilt = m.manifestOk ? missingGroupFile(m) : std::string();
 }
 
 void dropState(Mod& m) {
@@ -2075,7 +2111,7 @@ void loadEnabled() {
         progress = false;
         for (auto& mp : h.mods) {
             Mod& m = *mp;
-            if (!m.enabled || !m.manifestOk || loaded(m) || !m.loadError.empty())
+            if (!m.enabled || !m.usable() || loaded(m) || !m.loadError.empty())
                 continue;
             bool ready = true;
             for (const std::string& d : m.deps) {
@@ -2093,7 +2129,7 @@ void loadEnabled() {
         m.blocked.clear();
         m.blockedKey.clear();
         m.blockedArg.clear();
-        if (!m.enabled || !m.manifestOk || loaded(m) || !m.loadError.empty())
+        if (!m.enabled || !m.usable() || loaded(m) || !m.loadError.empty())
             continue;
         for (const std::string& d : m.deps) {
             const Mod* dep = findMod(d);
@@ -2348,7 +2384,7 @@ bool hasAssets(const Mod& m) {
 std::string assetSignature() {
     std::string s;
     for (const auto& m : host().mods)
-        if (m->enabled && m->manifestOk && hasAssets(*m))
+        if (m->enabled && m->usable() && hasAssets(*m))
             s += m->key() + ";";
     return s;
 }
@@ -2389,6 +2425,8 @@ void scanAndLoad(const std::vector<std::string>& enabledIds) {
         ++enabled;
         if (!m->manifestOk)
             std::fprintf(stderr, "[mods] %s refused: %s\n", m->key().c_str(), m->refusal.c_str());
+        else if (!m->unbuilt.empty())
+            std::fprintf(stderr, "[mods] %s not loaded: %s\n", m->key().c_str(), unbuiltReason(*m).c_str());
     }
     if (enabled == 0)
         return;
@@ -2405,6 +2443,10 @@ std::string stateOf(const Mod& m, std::string* reason, std::string* key = nullpt
         r = m.refusal;
         k = m.refusalKey;
         a = m.refusalArg;
+    } else if (!m.unbuilt.empty()) {
+        s = "refused";
+        r = unbuiltReason(m);
+        k = "mods_why_build";
     } else if (!m.enabled) {
         s = "disabled";
     } else if (loaded(m)) {
@@ -3001,7 +3043,7 @@ static std::vector<std::unique_ptr<Mod>> assetLoadOrder() {
         if (!fs::is_directory(m->folder, ec))
             continue;
         parseManifest(*m);
-        if (m->manifestOk)
+        if (m->usable())
             all.push_back(std::move(m));
     }
     sortLoadOrder(all, readPageState(dataRoot()).order);
@@ -3463,7 +3505,7 @@ void modsBootSettled() {
 
 bool modsInForce() {
     for (const auto& m : host().mods)
-        if (m->enabled && m->manifestOk)
+        if (m->enabled && m->usable())
             return true;
     return false;
 }
@@ -3471,7 +3513,7 @@ bool modsInForce() {
 std::vector<std::string> modsInForceList() {
     std::vector<std::string> out;
     for (const auto& m : host().mods)
-        if (m->enabled && m->manifestOk)
+        if (m->enabled && m->usable())
             out.push_back(m->id + " " + m->version);
     return out;
 }

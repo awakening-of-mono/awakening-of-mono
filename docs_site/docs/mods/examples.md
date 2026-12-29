@@ -6,7 +6,8 @@ The repository's `mods_examples` folder holds working mods to read, run and copy
 
 An example marked **build first** has files made from your own copy of the game, which the repository does not hold.
 Unless its line names another tool, run its `make_mod.py` once, with `--nico` naming your `NICO.DAT` (with the
-disc's `XAB` to `XAE` beside it), before you copy it.
+disc's `XAB` to `XAE` beside it), before you copy it. An unbuilt one can't be turned on: the Mods page says it
+[has to be built first](../getting-started/installing.md#build-first).
 
 ## Buttons, the screen and pictures
 

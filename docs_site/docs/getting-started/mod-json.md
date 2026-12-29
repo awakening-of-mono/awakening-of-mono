@@ -26,6 +26,10 @@ The sample colossus mod's:
 | `min_game_version` | string | no | The oldest game version the mod runs on, as `major.minor.patch` with an optional `-pre.release` part (`"0.2.0"`, `"0.2.0-beta.1"`), never a `+build` part. A malformed value refuses the mod; a game older than it refuses the mod, naming both versions |
 | `settings` | list of objects | no | At most 32 settings the player changes on the Mods page, even while the mod is off; see [Settings](#settings) |
 
+The game loads a mod only when every folder that `groups`, `replace_groups` and `replace_tex_groups` name is there, with
+its `group.json` and the first file that lists. If not, the mod does not run, and the Mods page says it
+[has to be built first](installing.md#build-first): a mod can be shared without the files made from the game.
+
 ## Settings
 
 Each setting is an object with an `id` (`a-z`, `0-9` and `_`, different from the mod's other settings), a `type`

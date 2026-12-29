@@ -597,14 +597,12 @@ def load_check(ctx):
                   (ln.startswith("[mod-groups]") and bad_group.search(ln.split(": ", 1)[-1]))]
         allow = re.compile(e.man.get("load_allow", r"^$"))
         errors = [ln for ln in errors if not allow.search(ln)]
-        # A group built by hand and not here: the mod's Lua still loads; say so instead of failing it.
-        def unbuilt_group(ln):
-            m = re.search(r"(?:%s/|Group )(\S+?):? (?:not added: )?group\.json cannot be read" % re.escape(e.id), ln)
-            return m.group(1) if m and not os.path.isdir(os.path.join(mods_dir, e.id, "groups", m.group(1))) else None
-        unbuilt = sorted({unbuilt_group(ln) for ln in errors} - {None})
-        errors = [ln for ln in errors if unbuilt_group(ln) is None]
-        if unbuilt and "load_note" not in e.man:
-            e.man["load_note"] = "group %s not built here (%s)" % (", ".join(unbuilt), e.man.get("skip", "built by hand"))
+        # A group built by hand and not here: the game refuses the mod as unbuilt; say so instead of failing it.
+        m = re.search(r" not loaded: it has to be built first: it has no groups/([^/]+)/", refused or "")
+        if m and want != "refused" and not os.path.isdir(os.path.join(mods_dir, e.id, "groups", m.group(1))):
+            rows.append((e.name, "PASS", "refused as unbuilt: group %s not built here (%s)" % (
+                m.group(1), e.man.get("skip", "built by hand"))))
+            continue
         need = [rx for rx in e.man.get("load_lines", []) if not any(re.search(rx, ln) for ln in lines)]
         # Two mods that want the one slot (Agro's mount, the player's motion graft): whichever asks second gives way
         # with a warning naming the first; that is the expected conflict, an error or a crash is not.
