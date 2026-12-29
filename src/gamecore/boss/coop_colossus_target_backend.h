@@ -6,6 +6,7 @@
 #include "../../kernel/platform/coop_down_backend.h"
 #include "../player/coop_player_backend.h"
 #include "../../manager/geometry/layout_class_struct.h"
+#include "../gamecore_cells_scalar.h"
 #include "boss_chara_work_struct.h"
 
 namespace manager {
@@ -49,7 +50,7 @@ inline void coopReleaseColossi() {
 }
 
 // updateScriptDataSystem's target for colossus `obj`: the player who hit it last, else the nearest; a downed
-// player is never the target while the partner is up. The
+// player is never the target while the partner is up, and a jump to the fight waits on player 1. The
 // colossus is tagged to that player, so from its next wake its thread runs in that player's context and
 // every SCRGetFirstObj(player group) on it answers the same object. `faithful` is returned unchanged with
 // coop off, player 2 unregistered, or for anything not in the boss group.
@@ -74,7 +75,12 @@ inline std::uint32_t coopColossusTarget(std::uint32_t obj, std::uint32_t faithfu
 
     int chosen = coop::lastColossusHitter();
     const char* why = "hit it last";
-    if (chosen < 0 || chosen >= coop::kMaxPlayers || players[chosen] == 0 || coop::isDown(chosen)) {
+    if (gameflowBootBossWait() != 0) {
+        // The jump to a fight stays black until the colossus's script boots it, on conditions that hold where the jump
+        // puts player 1 and need not hold beside.
+        chosen = 0;
+        why = "jumped to the fight";
+    } else if (chosen < 0 || chosen >= coop::kMaxPlayers || players[chosen] == 0 || coop::isDown(chosen)) {
         why = "nearest";
         chosen = 0;
         float bp[3], pp[3];
