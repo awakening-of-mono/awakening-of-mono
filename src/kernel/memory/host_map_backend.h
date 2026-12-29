@@ -26,6 +26,10 @@ inline constexpr std::uintptr_t kLowEnd = 0x80000000u;
 inline bool isMainSpace(const Span& s) {
     return s.name.find("main space") != std::string::npos || s.name.find("Bump pointer space 1") != std::string::npos;
 }
+// The older collector's main space.
+inline bool isRegionSpace(const Span& s) {
+    return isMainSpace(s) && s.name.find("region space") != std::string::npos;
+}
 inline bool isLargeObjectSpace(const Span& s) {
     return s.name.find("large object space") != std::string::npos;
 }
@@ -92,8 +96,8 @@ inline bool sameAtEveryStart(const std::vector<Span>& spans, const std::vector<s
     const auto main = std::find_if(spans.begin(), spans.end(), isMainSpace);
     if (main == spans.end() || heapSize == 0 || (main->lo != 0x02000000u && main->lo != 0x12C00000u))
         return false;
-    // The older collector's main space, a "region space", reserves the heap size twice.
-    const std::uint64_t reserved = main->name.find("region space") != std::string::npos ? 2 * heapSize : heapSize;
+    // The region space reserves the heap size twice.
+    const std::uint64_t reserved = isRegionSpace(*main) ? 2 * heapSize : heapSize;
     const std::uint64_t behindMain = main->lo + reserved;
     const auto fixed = [&](const Span& s, const Need& n) {
         if (&s == &*main)

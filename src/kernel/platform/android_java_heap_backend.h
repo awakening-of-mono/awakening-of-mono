@@ -1,12 +1,15 @@
 #pragma once
-// The APK: memory the game needs at a fixed address, taken from ART's large-object space where that space covers it.
-// ART never moves an array in that space, so a live byte array laid over the range owns it for the whole run.
+// The APK: memory the game needs at a fixed address, taken from ART where one of its spaces covers it. In the large-object
+// space a live byte array laid over the range owns it for the whole run, since ART never moves one there. In the older
+// collector's region space the range is taken only where ART cannot get to in practice (takeUnused).
 #if defined(__ANDROID__) && AOM_ANDROID_APK
 #include <SDL.h>
+#include <fcntl.h>
 #include <jni.h>
 #include <sys/mman.h>
 #include <sys/system_properties.h>
 #include <sys/utsname.h>
+#include <unistd.h>
 #include <cstdint>
 #include <cstdio>
 #include <string>
@@ -127,14 +130,50 @@ inline bool take(JNIEnv* env, const ::kernel::ps2mem::hostmap::Span& space, std:
     return false;
 }
 
-// The whole [base, base + size): from the large-object space as far as it reaches, the rest mapped.
+// Takes [lo, end) out of the region space [space.lo, space.hi). ART fills it from the bottom, always the lowest free
+// regions first, and keeps half of it empty for the copies a collection makes; what lies this far up is reached only with
+// kLiveHeap bytes of live Java objects, many times what the app has. Two things guard the range:
+// - it is a shared mapping, because ART 15 and later discards the contents of all free regions with MADV_DONTNEED, which
+//   leaves shared memory as it is;
+// - the regions below it can no longer be written, not even after an mprotect (ART 10 makes each region writable when it
+//   hands it out), so a heap that did grow this far ends the app instead of overwriting the game's memory.
+inline bool takeUnused(const ::kernel::ps2mem::hostmap::Span& space, std::uintptr_t lo, std::uintptr_t end) {
+    constexpr std::uintptr_t kLiveHeap = 0x10000000u, kGuard = 0x01000000u;
+    const std::uintptr_t guard = lo - kGuard;
+    const long page = sysconf(_SC_PAGESIZE);
+    if (page <= 0 || guard < space.lo + 2 * kLiveHeap)
+        return false;
+    // A page ART has used is resident; a region never handed out has none.
+    std::vector<unsigned char> resident((end - guard) / static_cast<std::uintptr_t>(page));
+    if (mincore(reinterpret_cast<void*>(guard), end - guard, resident.data()) != 0)
+        return false;
+    for (const unsigned char r : resident)
+        if ((r & 1) != 0)
+            return false;
+    const int zero = open("/dev/zero", O_RDONLY | O_CLOEXEC);
+    if (zero < 0)
+        return false;
+    void* const g = mmap(reinterpret_cast<void*>(guard), kGuard, PROT_NONE, MAP_SHARED | MAP_FIXED, zero, 0);
+    close(zero);
+    if (g == MAP_FAILED)
+        return false;
+    if (mprotect(g, kGuard, PROT_READ | PROT_WRITE) == 0) {
+        mprotect(g, kGuard, PROT_NONE);
+        return false;
+    }
+    return mmap(reinterpret_cast<void*>(lo), end - lo, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS | MAP_FIXED,
+                -1, 0) != MAP_FAILED;
+}
+
+// The whole [base, base + size): from the space of ART that covers it as far as that reaches, the rest mapped.
 inline bool borrow(std::uintptr_t base, std::size_t size) {
     JNIEnv* const env = static_cast<JNIEnv*>(SDL_AndroidGetJNIEnv());
     if (env == nullptr)
         return false;
     const std::vector<::kernel::ps2mem::hostmap::Span> spans = ::kernel::ps2mem::hostmap::read();
     const ::kernel::ps2mem::hostmap::Span* const space = ::kernel::ps2mem::hostmap::find(spans, base, base + 1);
-    if (space == nullptr || !::kernel::ps2mem::hostmap::isLargeObjectSpace(*space) || space->lo >= base)
+    const bool regions = space != nullptr && ::kernel::ps2mem::hostmap::isRegionSpace(*space);
+    if (space == nullptr || (!regions && !::kernel::ps2mem::hostmap::isLargeObjectSpace(*space)) || space->lo >= base)
         return false;
     const std::uintptr_t end = base + size, taken = space->hi < end ? space->hi : end;
     if (taken < end) {
@@ -147,7 +186,7 @@ inline bool borrow(std::uintptr_t base, std::size_t size) {
             return false;
         }
     }
-    const bool ok = take(env, *space, base, taken);
+    const bool ok = regions ? takeUnused(*space, base, taken) : take(env, *space, base, taken);
     if (!ok && taken < end)
         munmap(reinterpret_cast<void*>(taken), end - taken);
     return ok;
@@ -172,7 +211,7 @@ inline std::string factsText(const std::vector<::kernel::ps2mem::hostmap::Span>&
     }
     for (const auto& s : spans)
         if (::kernel::ps2mem::hostmap::isMainSpace(s))
-            collector = s.name.find("region space") != std::string::npos ? "CC" : "CMC";
+            collector = ::kernel::ps2mem::hostmap::isRegionSpace(s) ? "CC" : "CMC";
     utsname u{};
     uname(&u);
     return "heap " + property("dalvik.vm.heapsize") + "/" + property("dalvik.vm.heapgrowthlimit") + ", " + collector +

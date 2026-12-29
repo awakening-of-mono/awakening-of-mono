@@ -894,6 +894,8 @@ void test_host_map() {
 
     TEST("the older collector's spaces never move");
     spans = hm::parse("12c00000-42c00000 rw-p 00000000 00:00 0    [anon:dalvik-main space (region space)]\n");
+    CHECK(hm::isRegionSpace(spans[0]) && !hm::isRegionSpace({0x12C00000u, 0x22C00000u, "[anon:dalvik-main space]"}),
+          "region space");
     CHECK(hm::sameAtEveryStart(spans, {globals, globals}, 512 * MB), "512/384");
     CHECK(!hm::sameAtEveryStart(spans, {globals, window}, 512 * MB), "one layout is free");
 }
