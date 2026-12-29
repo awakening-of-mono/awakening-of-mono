@@ -1119,6 +1119,7 @@ inline void frameBegin() {
         gamecore::aom_agroCoatTick();
         gamecore::aom_skinsLiveLookTick();
         manager::gameoverart::tick();
+        manager::mapart::tick(gcGlobal()->pauseGame != 0);
     }
     {
         kernel::platform::coop::ViewState& view = kernel::platform::coop::view();

@@ -760,8 +760,8 @@ inline std::vector<Entry>& entries() {
             e.sampleH = 16.0f;
             add(e);
         };
-        sizeBar("title_subtitle_size", "subtitle_size", 2, 90, "desc_subtitle_size", "sample_subtitle");
-        sizeBar("title_hint_size", "hint_size", 3, 100, "desc_hint_size", "sample_hint");
+        sizeBar("title_subtitle_size", "subtitle_size", 3, 90, "desc_subtitle_size", "sample_subtitle");
+        sizeBar("title_hint_size", "hint_size", 4, 100, "desc_hint_size", "sample_hint");
         {
             Entry e;
             e.name = "title_skip_intro_logo";
@@ -785,6 +785,18 @@ inline std::vector<Entry>& entries() {
             e.choiceDesc = {"line_interface_style_original", "line_interface_style_hd"};
             add(e);
         }
+        {
+            Entry e;
+            e.name = "title_map_art";
+            e.tab = 0, e.col = 0, e.row = 2;
+            e.labels = {"choice_original", "choice_hd"};
+            e.values = zeroOne;
+            e.key = "map_art";
+            e.def = 1;
+            e.desc = "desc_map_art";
+            e.choiceDesc = {"line_map_art_original", "line_map_art_hd"};
+            add(e);
+        }
         auto pcExtra = [&](const char* name, const char* key, int col, int row, const char* desc, const char* lineOff,
                            const char* lineOn) {
             Entry e;
@@ -804,8 +816,9 @@ inline std::vector<Entry>& entries() {
         pcExtra("title_boss_rush", "boss_rush", 1, 3, "desc_boss_rush", "line_boss_rush_off", "line_boss_rush_on");
         pcExtra("title_achievements", "achievements", 1, 2, "desc_achievements", "line_achievements_off",
                 "line_achievements_on");
-        pcExtra("title_menu_fade", "menu_fade", 0, 5, "desc_menu_fade", "line_menu_fade_off", "line_menu_fade_on");
-        pcExtra("title_item_menu", "item_menu", 0, 4, "desc_item_menu", "line_item_menu_off", "line_item_menu_on");
+        pcExtra("title_menu_fade", "menu_fade", 0, kRowsPerPage + 5, "desc_menu_fade", "line_menu_fade_off",
+                "line_menu_fade_on");
+        pcExtra("title_item_menu", "item_menu", 0, 5, "desc_item_menu", "line_item_menu_off", "line_item_menu_on");
         pcExtra("title_restored_items", "restored_items", 1, 4, "desc_restored_items", "line_restored_items_off",
                 "line_restored_items_on");
         pcExtra("title_pause_load", "pause_load", 0, kRowsPerPage, "desc_pause_load", "line_pause_load_off",

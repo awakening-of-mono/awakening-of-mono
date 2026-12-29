@@ -748,6 +748,13 @@ if(EXISTS ${CMAKE_SOURCE_DIR}/tools/data/gameover/index.json)
     add_dependencies(awakening_of_mono aom_gameover_folder)
 endif()
 
+# assets/map/ beside the exe: the map's art by Sad Origami (src/manager/sprite/map_art_backend.h), refreshed on every
+# build.
+add_custom_target(aom_map_folder
+    COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/tools/data/map
+        $<TARGET_FILE_DIR:awakening_of_mono>/assets/map)
+add_dependencies(awakening_of_mono aom_map_folder)
+
 # assets/achievements/ beside the exe: the coins the achievements popup and page draw, refreshed on every build.
 add_custom_target(aom_achievements_folder
     COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/tools/data/achievements

@@ -97,6 +97,11 @@
 + tools/data/gameover/*.bin
 + tools/data/gameover/index.json
 
+# --- tools/: the map's art, drawn from scratch by Sad Origami, who allows it here ---
++ tools/data/map/map_all.dds
++ tools/data/map/map_bg.dds
++ tools/data/map/smoke_rend_set.dds
+
 # --- tools/: the game's text, encrypted the same way; the tool that writes it needs the private text ---
 + tools/data/text/*.bin
 + tools/data/text/index.json
@@ -175,6 +180,7 @@
 # --- Exceptions ---
 = formats tools/data/gameover/*.bin  # encrypted; the check still refuses one that is not random bytes
 = size tools/data/gameover/*.bin  # the same pack
+= size tools/data/map/*.dds  # pictures with their mips, as the graphics card takes them
 = formats tools/data/text/*.bin  # encrypted, checked the same way
 = raw-tables src/shaders/compiled/**  # this project's shaders, compiled; tools/check_shader_provenance.py ties them to the source
 = raw-tables src/shaders/*.bin.h  # bgfx's example shaders for Dear ImGui (BSD-2)

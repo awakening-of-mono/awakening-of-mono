@@ -217,10 +217,12 @@ smaller window the difference is smaller.
 
 The **Ultra** preset sets Render Scale 200%, SMAA, Sharp filtering and 16× Anisotropy. On the General tab (see
 [General](options.md#general)), **Interface Style** set to HD, where it starts, draws buttons, windows and gauges sharp
-at any resolution. Menus, subtitles and hints are always drawn from a font, sharp at any resolution.
+at any resolution. Menus, subtitles and hints are always drawn from a font, sharp at any resolution. **Map** set to HD,
+where it starts too, shows a map and clouds redrawn in detail by Sad Origami. A [texture pack](#texture-packs) that
+replaces the same pictures wins over it.
 
 What stays faithful: the Original preset draws the 3D view at the window's resolution with every enhancement off, and
-Interface Style Original uses the game's own pictures.
+Interface Style and Map set to Original use the game's own pictures.
 
 ## Increased draw distance
 

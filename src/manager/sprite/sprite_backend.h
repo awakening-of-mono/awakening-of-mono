@@ -12,6 +12,7 @@
 #include "title_polish_backend.h"
 #include "sprite_remaster_backend.h"
 #include "gameover_image_backend.h"
+#include "map_art_backend.h"
 #include "../tex/nto_header_struct.h"
 
 #include <array>
@@ -77,6 +78,7 @@ struct SpriteBackend {
     // Non-zero while a caller's draws reach the window's sides past the 4:3 frame (scissored to the
     // window's width, not the frame's): the Options menu's background beside a wide window.
     int sideReach = 0;
+    int mapMarks = 0;  // MapMarks alive
     // The marks on a map that itself fills a wide window's sides: at their place on it wherever that is, neither moved
     // as the HUD nor cut at the 4:3 frame.
     struct MapMarks {
@@ -84,10 +86,12 @@ struct SpriteBackend {
         explicit MapMarks(SpriteBackend& s) : sb(s) {
             ++sb.autofitExempt;
             ++sb.sideReach;
+            ++sb.mapMarks;
         }
         ~MapMarks() {
             --sb.autofitExempt;
             --sb.sideReach;
+            --sb.mapMarks;
         }
         MapMarks(const MapMarks&) = delete;
     };
@@ -428,6 +432,8 @@ struct SpriteBackend {
         const float pageU0 = u0, pageV0 = v0, pageU1 = u1, pageV1 = v1;
         const bool remastered =
             bgfx::isValid(tex) && spriteremaster::swap(spr, atlasW, atlasH, tex, u0, v0, u1, v1, samplerFlags);
+        if (bgfx::isValid(tex) && !remastered)
+            mapart::swap(static_cast<uint32_t>(spr.texture), mapMarks != 0, tex, samplerFlags);
 
         // options_ui: the title cursor's plain arrow, and the copyright note's place for the title's bottom line.
         std::shared_ptr<bool> noteReplaced;

@@ -276,6 +276,9 @@ struct SettingsBackend {
         {"sprite_remaster", "AOM_SPRITE_REMASTER",
          "1: buttons, windows, gauges and other interface pictures drawn sharp at the host resolution.\n"
          "# 0: the original pictures. Empty: 1."},
+        {"map_art", "AOM_MAP_ART",
+         "1: the map, its paper and its clouds drawn from Sad Origami's pictures, and its icons without\n"
+         "# blur. 0: the original pictures. Empty: 1."},
         {"text_language", "AOM_TEXT_LANGUAGE",
          "Language of font-drawn text: en, fr, de, it, es or ja. Empty: the game's own\n"
          "# language."},

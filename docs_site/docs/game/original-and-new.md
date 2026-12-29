@@ -210,7 +210,7 @@ finished (`online`), and [a secret](../play/extras.md#a-secret).
 
 Other additions change no function of the game, so they carry no marker, though each has a setting. These are
 Render Scale, Anti-aliasing, Texture Filtering, Anisotropy, the texture packs, smooth shadows and haze, soft
-particles, fog blending, Colossus Fur, colossus eye glow, Frame Rate Limit and VSync, the Renderer, the volume sliders, Bindings and
+particles, fog blending, the HD map, Colossus Fur, colossus eye glow, Frame Rate Limit and VSync, the Renderer, the volume sliders, Bindings and
 the Controller Light, photo mode, the [achievements](../play/extras.md#achievements), and the cape kept out of the
 hero's body.
 

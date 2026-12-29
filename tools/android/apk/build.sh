@@ -12,7 +12,7 @@
 #
 # The toolchain is tools/android/memprobe/build.sh's (fetch it there). SDL's Java comes from BUILD's SDL source,
 # FETCHCONTENT_SOURCE_DIR_SDL2 when set (default: the main checkout's build_player1/_deps, as tools/build_fast.bat).
-# BUILD/assets (fonts, string packs, achievements, licences, the encrypted game-over images) goes into the APK as assets/assets; AomActivity copies it
+# BUILD/assets (fonts, string packs, achievements, licences, the encrypted game-over images, the map art) goes into the APK as assets/assets; AomActivity copies it
 # into the app's internal storage, the game's working directory, once per install. No game data is packed: the finished APK is
 # read back and refused if it holds any other file or a path of the build machine (tools/scan_package.py).
 set -eu
@@ -108,7 +108,7 @@ apk() {
     mkdir -p "$OUT/stage/lib/arm64-v8a" "$OUT/classes"
     [ -d "$B/assets" ] || { echo "no $B/assets" >&2; exit 1; }
     mkdir -p "$OUT/stage/assets/assets"
-    for A in text achievements licenses gameover; do
+    for A in text achievements licenses gameover map; do
         cp -r "$B/assets/$A" "$OUT/stage/assets/assets/$A"
     done
     "$NDK/toolchains/llvm/prebuilt/windows-x86_64/bin/llvm-strip.exe" --strip-debug \

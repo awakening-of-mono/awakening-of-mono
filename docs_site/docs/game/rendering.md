@@ -655,7 +655,8 @@ Everything flat draws last:
 - **Seen in:** [step 14](#step-14) of the frame above.
 - **PC:** text is always drawn with a font, sharp at the window's resolution, and Interface Style
   ([General options](../play/options.md#general)) draws buttons, windows and gauges sharp
-  too, in the same layers. The anti-aliasing runs over the finished display, so it covers these too.
+  too, in the same layers. With Map on HD, the map, its paper and its clouds take redrawn pictures in the same places.
+  The anti-aliasing runs over the finished display, so it covers these too.
 - **Changes it:** [`screen.text`, `screen.rect` and `screen.line`](../reference/api/interface.md#screen) draw in
   layer 31, over the HUD and the menus.
 

@@ -140,6 +140,7 @@ One setting is not in Options, only in the settings file (see [Saves and setting
 | Subtitle Size, Hint Size | 40% to 150% of the original text | 90%, 100% |
 | Subtitle Font | Macondo, Almendra, Lato, then each font you add with **Add from File**, by name (see [Subtitle font](enhancements.md#subtitle-font)) | Macondo |
 | Interface Style | HD draws buttons, windows and gauges sharp; Original uses the game's own pictures | HD |
+| Map | HD draws the map, its paper and its clouds from pictures Sad Origami made for it, and the icons on it as crisp pixels; Original uses the game's own pictures | HD |
 | Skip Intro Logo | Leaves out the publisher screen at start | Off |
 | Records, Stats, Achievements, Boss Rush | Turn each [extra](extras.md) on or off: [Records](extras/records.md), [Stats](extras/stats.md), [Achievements](extras/achievements.md), [Boss Rush](extras/boss-rush.md) | On |
 | Menu Fades | Lists on the title menu and in Options fade out and in | On |

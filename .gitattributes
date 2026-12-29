@@ -5,6 +5,7 @@ tools/patches/bgfx_blit_view_order.patch text eol=lf
 tools/patches/bgfx_ifh_no_present.patch text eol=lf
 tools/data/gameover/*.bin binary
 tools/data/gameover/index.json text eol=lf
+tools/data/map/*.dds binary
 tools/data/text/*.bin binary
 tools/data/text/index.json text eol=lf
 *.desktop text eol=lf
