@@ -468,19 +468,24 @@ struct GsPath1Backend {
         if (hudKey >= 0 && vram.hideHud)
             return;
         std::shared_ptr<GsVramBackend::HudBox> box = vram.hudBox(hudKey, frameNo);
+        const int8_t side = static_cast<int8_t>(GsVramBackend::gaugeSide(hudKey));
         std::function<void()> run;
         if (box) {
-            run = [this, target, layer, host, root, box]() {
+            run = [this, target, layer, host, root, box, side]() {
                 hudSizeBox = box;
+                hudSide = side;
                 kick(target, layer, host, root);
                 hudSizeBox.reset();
+                hudSide = 0;
             };
         } else {
             // Without a box the closure fits std::function's own storage (24 bytes in libc++): no allocation.
-            run = [this, target, layer, host, root]() {
+            run = [this, target, layer, host, root, side]() {
                 hudSizeBox.reset();
+                hudSide = side;
                 kick(target, layer, host, root);
                 hudSizeBox.reset();
+                hudSide = 0;
             };
         }
         if (capture) {
@@ -489,6 +494,7 @@ struct GsPath1Backend {
             rec->host = host;
             rec->root = root;
             rec->box = box;
+            rec->side = side;
             hudDraws.push_back({layer, nullptr, rec});
             run = [this, run, rec]() {
                 hudOut = rec.get();
@@ -507,6 +513,7 @@ struct GsPath1Backend {
 
     // Auto fit: PS2 pixels the 2D display draws of the packet being kicked move by (submit).
     float hudShift = 0.0f;
+    int hudSide = 0;  // GsVramBackend::gaugeSide of the packet being kicked
     // hud_size: the gauge box of the packet being kicked, and the scale and anchor (display pixels) its
     // 2D display draws take; hudSizeK 1 for none.
     std::shared_ptr<GsVramBackend::HudBox> hudSizeBox;
@@ -557,6 +564,7 @@ struct GsPath1Backend {
         int32_t texObj = 0;
         uint64_t tex0 = 0;
         std::shared_ptr<GsVramBackend::HudBox> box;
+        int8_t side = 0;
     };
     struct HudDraw {
         int32_t layer;
@@ -577,8 +585,10 @@ struct GsPath1Backend {
                 sink(d.layer, [this, k]() {
                     hudIn = k.get();
                     hudSizeBox = k->box;
+                    hudSide = k->side;
                     kick(k->k.target, k->layer, k->host, k->root);
                     hudSizeBox.reset();
+                    hudSide = 0;
                     hudIn = nullptr;
                 });
             }
@@ -735,8 +745,9 @@ struct GsPath1Backend {
     }
 
     // A packet's 2D display draws (no ZTE, or ZTST ALWAYS), full-width primitives aside, are one
-    // element (cornerShift); a packet holding a depth-tested display draw is not anchored.
-    static float packetAnchor(const std::vector<gsp1::Batch>& batches) {
+    // element (cornerShift), or with `side` a gauge's (GsVramBackend::gaugeSide), which moves to that side; a packet
+    // holding a depth-tested display draw is not anchored.
+    static float packetAnchor(const std::vector<gsp1::Batch>& batches, int side) {
         const GsVramBackend& vram = getGsVramBackend();
         if (!vram.presentOwn || (!vram.wideFrame() && vram.cropX() == 0.0f))
             return 0.0f;
@@ -766,7 +777,8 @@ struct GsPath1Backend {
         }
         if (x1 < x0)
             return 0.0f;
-        return cornerShift(x0, x1, y0, y1, w, vram.displayH(), vram.hudCornerShift() * w / vram.frame43W());
+        const float e = vram.hudCornerShift() * w / vram.frame43W();
+        return side != 0 ? side * e : cornerShift(x0, x1, y0, y1, w, vram.displayH(), e);
     }
 
     // The DMAC and GS running one chained packet, at its place in the layered replay: its
@@ -873,7 +885,7 @@ struct GsPath1Backend {
         int rollCell = 0;
         const bool rollLine = kickedTexObj != 0 && staffRollSpell(kb, kickedTex0, rollCell, rollPasses) &&
                               aom_staffRollAtlasHost(kickedTexObj);
-        hudShift = haveDisplayFrame && sink && !rollLine ? packetAnchor(kb) : 0.0f;
+        hudShift = haveDisplayFrame && sink && !rollLine ? packetAnchor(kb, hudSide) : 0.0f;
         hudSizeK = 1.0f;
         if (hudSizeBox && haveDisplayFrame && sink) {
             GsVramBackend& vram = getGsVramBackend();
@@ -882,7 +894,7 @@ struct GsPath1Backend {
                     for (const auto& v : b.verts)
                         hudSizeBox->add(v.x, v.x, v.y, v.y);
             if (hudSizeBox->anchor(vram.displayW(), vram.displayH(), hudSizeAx, hudSizeAy))
-                hudSizeK = vram.hudSize / 100.0f;
+                hudSizeK = vram.hudScale(*hudSizeBox, hudSizeAx);
         }
         const bool credits = sink && haveDisplayFrame && staffRollText(kb);
         ++kickDepth;

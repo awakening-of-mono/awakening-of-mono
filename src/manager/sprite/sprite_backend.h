@@ -139,14 +139,20 @@ struct SpriteBackend {
         bool image = false;
         bool done = false;
         std::vector<float> shifts;
-        // The PS2 pixels quad `i` moves by. Quads whose boxes come within kHudGap of each other form
-        // one element, unless they belong to two gauges: the colossus's life bar flashes to within kHudGap of
-        // the Time Attack countdown. When every element of the layer is a corner element (cornerShift) each
-        // moves to its own side, otherwise the whole layer stays.
+        // The PS2 pixels quad `i` moves by. A gauge that has a side (GsVramBackend::gaugeSide) moves to it, however
+        // long its bar is. The other quads whose boxes come within kHudGap of each other form one element, unless they
+        // belong to two gauges. When every such element of the layer is a corner element (cornerShift) each moves to
+        // its own side, otherwise they all stay.
         float shift(size_t i, float w, float h, float e) {
+            if (i < gauges.size())
+                if (const int side = ::kernel::GsVramBackend::gaugeSide(gauges[i]); side != 0)
+                    return side * e;
             if (!done) {
                 done = true;
                 const size_t n = rects.size();
+                std::vector<bool> sided(n);
+                for (size_t k = 0; k < n; ++k)
+                    sided[k] = ::kernel::GsVramBackend::gaugeSide(gauges[k]) != 0;
                 std::vector<size_t> root(n);
                 for (size_t k = 0; k < n; ++k)
                     root[k] = k;
@@ -157,7 +163,7 @@ struct SpriteBackend {
                 };
                 for (size_t a = 0; a < n; ++a)
                     for (size_t b = a + 1; b < n; ++b)
-                        if ((gauges[a] == gauges[b] || gauges[a] < 0 || gauges[b] < 0) &&
+                        if (!sided[a] && !sided[b] && (gauges[a] == gauges[b] || gauges[a] < 0 || gauges[b] < 0) &&
                             rects[a][0] <= rects[b][1] + kHudGap && rects[b][0] <= rects[a][1] + kHudGap &&
                             rects[a][2] <= rects[b][3] + kHudGap && rects[b][2] <= rects[a][3] + kHudGap)
                             root[find(a)] = find(b);
@@ -170,6 +176,8 @@ struct SpriteBackend {
                 shifts.assign(n, 0.0f);
                 bool all = true;
                 for (size_t k = 0; k < n && all; ++k) {
+                    if (sided[k])
+                        continue;
                     const std::array<float, 4>& c = box[find(k)];
                     shifts[k] = ::kernel::GsPath1Backend::cornerShift(c[0], c[1], c[2], c[3], w, h, e);
                     all = shifts[k] != 0.0f;
@@ -503,19 +511,22 @@ struct SpriteBackend {
         float playerAx = 0.0f;
         const bool withPlayerHud = hudBox && (hudKey == 2 || hudKey == 5) &&
                                    playerHudAnchorX(hudKey, ::kernel::getGsPath1Backend().frameNo, fbW, fbH, playerAx);
-        if (hudBox)
+        // The flash reaches past the bar: in the box it would move and scale the gauge while it shows.
+        if (hudBox && !spriteremaster::barGlow(spr))
             hudBox->add(std::min(std::min(px[0], px[1]), std::min(px[2], px[3])) + orgX,
                         std::max(std::max(px[0], px[1]), std::max(px[2], px[3])) + orgX,
                         std::min(std::min(py[0], py[1]), std::min(py[2], py[3])) + orgY,
                         std::max(std::max(py[0], py[1]), std::max(py[2], py[3])) + orgY);
         float sideE = 0.0f, cornerE = 0.0f;  // cornerE: what a corner element moves (hud_position)
         bool sides = false, fill = false;
+        // A gauge's quad is no backdrop: a health bar's can be as wide as the 4:3 frame.
+        const bool sided = ::kernel::GsVramBackend::gaugeSide(hudKey) != 0;
         if (viewId == 0 && gsv.presentOwn && gsv.wideFrame()) {
             sideE = gsv.frame43X() * fbW / gsv.frame43W();
             cornerE = gsv.hudCornerShift() * fbW / gsv.frame43W();
             const float x0 = std::min(std::min(px[0], px[1]), std::min(px[2], px[3]));
             const float x1 = std::max(std::max(px[0], px[1]), std::max(px[2], px[3]));
-            if (x1 - x0 < fbW - 1.0f) {
+            if (x1 - x0 < fbW - 1.0f || sided) {
                 if (autofitExempt == 0) {
                     group = hudGroup(::kernel::iosDlGetLayer());
                     groupIdx = group->rects.size();
@@ -523,7 +534,8 @@ struct SpriteBackend {
                     group->rects.push_back({x0 + orgX, x1 + orgX,
                                             std::min(std::min(py[0], py[1]), std::min(py[2], py[3])) + orgY,
                                             std::max(std::max(py[0], py[1]), std::max(py[2], py[3])) + orgY});
-                    if (bgfx::isValid(tex) && px[0] == px[3] && px[1] == px[2] && py[0] == py[1] && py[2] == py[3]) {
+                    if (bgfx::isValid(tex) && !sided && px[0] == px[3] && px[1] == px[2] && py[0] == py[1] &&
+                        py[2] == py[3]) {
                         tile = tileGroup(::kernel::iosDlGetLayer(), tex.idx);
                         tileRect = {x0 + orgX, x1 + orgX, std::min(py[0], py[2]) + orgY, std::max(py[0], py[2]) + orgY};
                         tile->rects.push_back(tileRect);
@@ -543,7 +555,7 @@ struct SpriteBackend {
             sideE = cornerE = gsv.hudSideExtra() * fbW / gsv.frame43W();
             const float x0 = std::min(std::min(px[0], px[1]), std::min(px[2], px[3]));
             const float x1 = std::max(std::max(px[0], px[1]), std::max(px[2], px[3]));
-            if (x1 - x0 < fbW - 1.0f && autofitExempt == 0) {
+            if ((x1 - x0 < fbW - 1.0f || sided) && autofitExempt == 0) {
                 group = hudGroup(::kernel::iosDlGetLayer());
                 groupIdx = group->rects.size();
                 group->gauges.push_back(hudKey);
@@ -704,7 +716,7 @@ struct SpriteBackend {
             if (hudBox && hudBox->anchor(fbW, fbH, hax, hay)) {
                 if (withPlayerHud && (playerAx > 0.5f * fbW) == (hax > 0.5f * fbW))
                     hax = playerAx;
-                const float k = ::kernel::getGsVramBackend().hudSize / 100.0f;
+                const float k = ::kernel::getGsVramBackend().hudScale(*hudBox, hax);
                 const float ax = hudNdc[0] + hax * hudNdc[1], ay = hudNdc[2] + hay * hudNdc[3];
                 render::Vertex* v = reinterpret_cast<render::Vertex*>(tvb.data);
                 for (int i = 0; i < 6; ++i) {
@@ -720,7 +732,7 @@ struct SpriteBackend {
             float mtx[16];
             bx::mtxIdentity(mtx);
             bgfx::setTransform(mtx);
-            if (reach || sides || shift != 0.0f || (group && group->image))
+            if (reach || sides || hudBox || shift != 0.0f || (group && group->image))
                 bgfx::setScissor(0, sy, fullW, sh);
             else
                 bgfx::setScissor(sx, sy, sw, sh);

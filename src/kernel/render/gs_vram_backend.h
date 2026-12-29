@@ -321,8 +321,16 @@ struct GsVramBackend {
     // or both ends of), so it stays where hud_position puts it. 100: drawn as it is.
     static constexpr int kHudSizeMin = 50, kHudSizeMax = 150;
     int hudSize = 100;
+    // The side a gauge belongs to however long it is: 1 the player's (bottom right, its bar grows to the left), -1 the
+    // colossus's (top left); 0 the countdown and no gauge, placed by their box.
+    static int gaugeSide(int key) {
+        if (key < 0)
+            return 0;
+        return key % 3 == 0 ? 1 : (key % 3 == 1 ? -1 : 0);
+    }
     // A gauge's box this frame, in display pixels before the auto-fit shift; every draw of it extends it.
     struct HudBox {
+        int side = 0;  // gaugeSide
         float x0 = 1e30f, x1 = -1e30f, y0 = 1e30f, y1 = -1e30f;
         void add(float a0, float a1, float b0, float b1) {
             x0 = std::min(x0, a0);
@@ -334,6 +342,11 @@ struct GsVramBackend {
         bool anchor(float w, float h, float& ax, float& ay) const {
             if (x1 < x0 || y1 < y0)
                 return false;
+            if (side != 0) {
+                ax = side > 0 ? x1 : x0;
+                ay = side > 0 ? std::min(y1, h) : y0;  // a large grip circle ends below the screen
+                return true;
+            }
             auto pick = [](float a0, float a1, float n) {
                 const bool lo = a0 < 0.25f * n, hi = a1 > 0.75f * n;
                 return lo == hi ? (a0 + a1) * 0.5f : (lo ? a0 : a1);
@@ -346,17 +359,32 @@ struct GsVramBackend {
     static constexpr int kHudKeys = 8;
     std::shared_ptr<HudBox> hudBoxes[kHudKeys];
     uint32_t hudBoxFrame = ~0u;
-    // The box of gauge `key` in path-1 frame `frame`, or none at 100% or for no gauge.
+    // The scale gauge box `b`, anchored at `ax`, draws at: hudSize percent, less where its far end would pass the edge of
+    // the shown picture (a long health bar at a large size, or in a split screen half).
+    float hudScale(const HudBox& b, float ax) const {
+        const float k = hudSize / 100.0f;
+        if (b.side == 0)
+            return k;
+        const float w = displayW(), perPx = w / frame43W();
+        const float room = (b.side > 0 ? ax : w - ax) + (hudCornerShift() + hudSideExtra()) * perPx - kHudEdge;
+        const float len = b.side > 0 ? ax - b.x0 : b.x1 - ax;
+        return len > 0.0f && room > 0.0f ? std::min(k, room / len) : k;
+    }
+    static constexpr float kHudEdge = 8.0f;  // CHOICE: display pixels kept free at that edge
+    // The box of gauge `key` in path-1 frame `frame`, or none for no gauge and where every gauge draws at 100% (split
+    // screen can make it smaller, hudScale).
     std::shared_ptr<HudBox> hudBox(int key, uint32_t frame) {
-        if (hudSize == 100 || key < 0 || key >= kHudKeys)
+        if ((hudSize == 100 && cropX() == 0.0f) || key < 0 || key >= kHudKeys)
             return nullptr;
         if (frame != hudBoxFrame) {
             hudBoxFrame = frame;
             for (auto& b : hudBoxes)
                 b.reset();
         }
-        if (!hudBoxes[key])
+        if (!hudBoxes[key]) {
             hudBoxes[key] = std::make_shared<HudBox>();
+            hudBoxes[key]->side = gaugeSide(key);
+        }
         return hudBoxes[key];
     }
 

@@ -25,6 +25,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Android: the game now starts on more devices where the message about system memory came back after every restart, and says whether a restart can help
 - Android: fixed a crash soon after the start on some phones with a Mali graphics chip
 - Controllers in XInput mode (ROG Ally, GameSir, 8BitDo and others) work on Windows, and a button that Steam also sends as a key counts once in menus
+- HUD: the health bar, weapon icon and colossus's bar stay in their corners on wide screens, however long the health bar is
 - Trees no longer flicker between the original and the replaced leaves with a texture pack
 - Windows: on a display with scaling above 100%, the game now draws at the display's real resolution instead of a smaller picture stretched to fit
 - Co-op split screen: fog, shadows, mist, arrow trails and water seen from below no longer flicker or change with where the other player looks

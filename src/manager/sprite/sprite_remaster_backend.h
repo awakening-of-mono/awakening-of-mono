@@ -601,5 +601,12 @@ inline bool holdEdges(const Sprite& spr, float atlasW) {
     return ha - la > 1.0f;
 }
 
+// Name invented: a host helper of SpriteBackend::draw.
+// A life bar's flash: a page of its own for the colossus's, the rows taller than the bar's 16 on the player's page.
+inline bool barGlow(const Sprite& spr) {
+    const uint32_t addr = ntoNameAddr(static_cast<uint32_t>(spr.texture));
+    return namedAs(addr, "boss_life_glow") || (spr.texHeight > 16.0f && namedAs(addr, "player_life_all3"));
+}
+
 }  // namespace spriteremaster
 }  // namespace manager
