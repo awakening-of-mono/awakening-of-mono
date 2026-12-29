@@ -6095,7 +6095,7 @@
 
 <h1 id="game-data">Game data<a class="headerlink" href="#game-data" title="Permanent link">&para;</a></h1>
 <p>The game reads its data from one archive on the disc, <code>NICO.DAT</code>. The code has its name
-in <code>IosGetMergeDataFileName</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/d45a3b98733ede71787c97b140c6224a3891a001/src/kernel/io/ios_get_merge_data_file_name.h#L14" title="The source on GitHub" aria-label="Source"></a>,
+in <code>IosGetMergeDataFileName</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/7a52d06408f2b92a7b15f229116425f06881ba08/src/kernel/io/ios_get_merge_data_file_name.h#L14" title="The source on GitHub" aria-label="Source"></a>,
 and <code>sheetFsInit</code> opens it as a stream and reads its index tables. The game then loads it in <strong>segments</strong> (the
 stages of <a href="stages.html">Stages</a> are segments), each made of <strong>sheets</strong>: typed tables of records the code finds by
 name.</p>
@@ -6115,7 +6115,7 @@ name.</p>
 <p>Each type of sheet carries the function that loads its entries; the port reaches them through
 <code>aomcc_sheet_execEntryLoadCallback</code> in <code>link/bridges/sheet_seams.h</code>. The loaders for models, textures,
 collision and shadows are in
-<code>load_cd_files.h</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/d45a3b98733ede71787c97b140c6224a3891a001/src/manager/asset/load_cd_files.h#L55" title="The source on GitHub" aria-label="Source"></a>.</p>
+<code>load_cd_files.h</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/7a52d06408f2b92a7b15f229116425f06881ba08/src/manager/asset/load_cd_files.h#L55" title="The source on GitHub" aria-label="Source"></a>.</p>
 <table>
 <thead>
 <tr>
@@ -6190,7 +6190,7 @@ more of the world than the land around Wander.</p>
 </figcaption>
 </figure>
 <p>KERNEL starts first and takes the rest of memory as one <strong>heap</strong> (<code>iosInitMallocSystem</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/d45a3b98733ede71787c97b140c6224a3891a001/src/kernel/memory/heap_partition.h" title="The source on GitHub" aria-label="Source"></a>). It cuts a large piece off its start for the
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/7a52d06408f2b92a7b15f229116425f06881ba08/src/kernel/memory/heap_partition.h" title="The source on GitHub" aria-label="Source"></a>). It cuts a large piece off its start for the
 files that come and go with the land: models, textures, collision, skeletons and the pieces of terrain. The code calls
 it the garbage partition, because the <a href="tick.html">garbage collector</a> slides its blocks together when gaps open between
 them. The other parts of the game's code, MANAGER and GAMECORE, are loaded into the heap like any other block, beside
@@ -6391,8 +6391,9 @@ runs every object's thread (see <a href="tick.html">One frame</a>). The script f
   </div>
   <p class="aom-made">Awakening of Mono is a fan project created by <a href="https://www.cylfox.com">Cylfox</a>.</p>
   <p><b>Reverse Engineering &amp; Port</b><br>Cylfox</p>
+  <p><b>Contributors</b><br>Sad Origami</p>
   <p><b>Special Thanks</b><br>Bluepoint Games, Nomad Colossus, Fantaskink, Lenbok, joetsoi, Matheus Garbelini and the Team Ico Wiki contributors</p>
-  <p>Awakening of Mono is not made or endorsed by Sony Interactive Entertainment, and the game's pictures, sounds and models come only from your own disc. Shadow of the Colossus and PlayStation belong to their owners.</p>
+  <p>Awakening of Mono is not made or endorsed by Sony Interactive Entertainment, and the game's pictures, sounds and models come only from your own disc. The remastered map and its clouds are Sad Origami's own art. Shadow of the Colossus and PlayStation belong to their owners.</p>
   <p>Code under GPL-3.0. Text in Libertinus Sans, <a href="../assets/fonts/OFL.txt">SIL Open Font License 1.1</a>; the logo is set in Caslon Antique.</p>
   <p>Built with MkDocs and Material for MkDocs.</p>
   <div class="aom-footer-docs">

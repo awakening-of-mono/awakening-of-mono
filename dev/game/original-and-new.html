@@ -6432,7 +6432,7 @@ PC code that does the same job. On top of that come the PC's own additions, and 
 them to the Graphics Synthesizer, and small programs on a vector unit (VU1) turn and light the models on the way.
 The picture is drawn into a frame 512 × 448 pixels in size.</p>
 <p><strong>Here.</strong> The game's own display-list code still builds the same packets, and still hands them over in <code>iosDlSwap</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/d45a3b98733ede71787c97b140c6224a3891a001/src/kernel/render/ios_dl.h#L207" title="The source on GitHub" aria-label="Source"></a>.
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/7a52d06408f2b92a7b15f229116425f06881ba08/src/kernel/render/ios_dl.h#L207" title="The source on GitHub" aria-label="Source"></a>.
 PC code reads them and draws them on the graphics card through bgfx, with Direct3D 11, Vulkan or OpenGL. The work
 of the vector unit's programs is done by PC code that reads the same packets.</p>
 <ul>
@@ -6714,7 +6714,7 @@ finished (<code>online</code>), and <a href="../play/extras.html#a-secret">a sec
 <h3 id="additions-beside-the-games-code">Additions beside the game's code<a class="headerlink" href="#additions-beside-the-games-code" title="Permanent link">&para;</a></h3>
 <p>Other additions change no function of the game, so they carry no marker, though each has a setting. These are
 Render Scale, Anti-aliasing, Texture Filtering, Anisotropy, the texture packs, smooth shadows and haze, soft
-particles, fog blending, Colossus Fur, colossus eye glow, Frame Rate Limit and VSync, the Renderer, the volume sliders, Bindings and
+particles, fog blending, the HD map, Colossus Fur, colossus eye glow, Frame Rate Limit and VSync, the Renderer, the volume sliders, Bindings and
 the Controller Light, photo mode, the <a href="../play/extras.html#achievements">achievements</a>, and the cape kept out of the
 hero's body.</p>
 <h3 id="mods">Mods<a class="headerlink" href="#mods" title="Permanent link">&para;</a></h3>
@@ -6839,8 +6839,9 @@ the missing 50 Hz screens and the port's credits.</p>
   </div>
   <p class="aom-made">Awakening of Mono is a fan project created by <a href="https://www.cylfox.com">Cylfox</a>.</p>
   <p><b>Reverse Engineering &amp; Port</b><br>Cylfox</p>
+  <p><b>Contributors</b><br>Sad Origami</p>
   <p><b>Special Thanks</b><br>Bluepoint Games, Nomad Colossus, Fantaskink, Lenbok, joetsoi, Matheus Garbelini and the Team Ico Wiki contributors</p>
-  <p>Awakening of Mono is not made or endorsed by Sony Interactive Entertainment, and the game's pictures, sounds and models come only from your own disc. Shadow of the Colossus and PlayStation belong to their owners.</p>
+  <p>Awakening of Mono is not made or endorsed by Sony Interactive Entertainment, and the game's pictures, sounds and models come only from your own disc. The remastered map and its clouds are Sad Origami's own art. Shadow of the Colossus and PlayStation belong to their owners.</p>
   <p>Code under GPL-3.0. Text in Libertinus Sans, <a href="../assets/fonts/OFL.txt">SIL Open Font License 1.1</a>; the logo is set in Caslon Antique.</p>
   <p>Built with MkDocs and Material for MkDocs.</p>
   <div class="aom-footer-docs">

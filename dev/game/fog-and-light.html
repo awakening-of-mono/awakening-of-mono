@@ -6150,9 +6150,9 @@ with its clouds painted on.</p>
 <h2 id="objects">Objects<a class="headerlink" href="#objects" title="Permanent link">&para;</a></h2>
 <p>Each object is lit in the display pass from its own position (<code>ExecGlobalLightMan</code>): the area's stage lights from
 the light-colour manager, plus the local light volumes it stands in.</p>
-<p>The result is used for more than drawing. <code>GetAmbientBrightnessOfLayoutObject</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/d45a3b98733ede71787c97b140c6224a3891a001/src/manager/render/layout_sort.h#L202" title="The source on GitHub" aria-label="Source"></a>
+<p>The result is used for more than drawing. <code>GetAmbientBrightnessOfLayoutObject</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/7a52d06408f2b92a7b15f229116425f06881ba08/src/manager/render/layout_sort.h#L202" title="The source on GitHub" aria-label="Source"></a>
 turns the ambient part of an object's light into one brightness, and the sword asks for it when Wander holds it up
-(<code>computeDirectionDotProducts</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/d45a3b98733ede71787c97b140c6224a3891a001/src/gamecore/player/direction_dot_products.h#L44" title="The source on GitHub" aria-label="Source"></a>).
+(<code>computeDirectionDotProducts</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/7a52d06408f2b92a7b15f229116425f06881ba08/src/gamecore/player/direction_dot_products.h#L44" title="The source on GitHub" aria-label="Source"></a>).
 The glow on the blade starts at a brightness of 0.735 and is full at 1.155; the rays start at 0.735 and are full at 1.26.
 So the sword shows nothing in the shrine's hall, a part of its light in front of the altar, and all of it
 outside. The Sword of the Sun skips the test and always shines fully.</p>
@@ -6289,8 +6289,9 @@ mod's fields. Going back to the game's look clears the fog manager's latch so it
   </div>
   <p class="aom-made">Awakening of Mono is a fan project created by <a href="https://www.cylfox.com">Cylfox</a>.</p>
   <p><b>Reverse Engineering &amp; Port</b><br>Cylfox</p>
+  <p><b>Contributors</b><br>Sad Origami</p>
   <p><b>Special Thanks</b><br>Bluepoint Games, Nomad Colossus, Fantaskink, Lenbok, joetsoi, Matheus Garbelini and the Team Ico Wiki contributors</p>
-  <p>Awakening of Mono is not made or endorsed by Sony Interactive Entertainment, and the game's pictures, sounds and models come only from your own disc. Shadow of the Colossus and PlayStation belong to their owners.</p>
+  <p>Awakening of Mono is not made or endorsed by Sony Interactive Entertainment, and the game's pictures, sounds and models come only from your own disc. The remastered map and its clouds are Sad Origami's own art. Shadow of the Colossus and PlayStation belong to their owners.</p>
   <p>Code under GPL-3.0. Text in Libertinus Sans, <a href="../assets/fonts/OFL.txt">SIL Open Font License 1.1</a>; the logo is set in Caslon Antique.</p>
   <p>Built with MkDocs and Material for MkDocs.</p>
   <div class="aom-footer-docs">
