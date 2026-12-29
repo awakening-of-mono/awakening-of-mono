@@ -15,6 +15,7 @@
 #include "../../gamecore/player/coop_player_backend.h"
 #include "../../gamecore/stage/stage_layout_struct.h"
 #include "../../gamecore/stage/stage_data_struct.h"
+#include "../../gamecore/stage/stage_layout_info_struct.h"
 #include "../../kernel/isys/xff_import_backend.h"
 #include "../../kernel/platform/settings_backend.h"
 #include "../../manager/animation/script_animation_info_struct.h"
@@ -48,7 +49,8 @@ using ::kernel::ps2mem::ps2ptr;
 
 // Stage AREA_B5_7 (group 402): the two Western Cape fruit trees and every FRUIT def. Resident with the cliff top.
 inline constexpr int kFruitStage = 517;
-inline constexpr std::int32_t kFruitStagePacked = kFruitStage << 15;
+inline constexpr std::int32_t kFruitArea = 51;  // B5: initlayout sets the ground and the trees at this area's centre
+inline constexpr std::int32_t kFruitStagePacked = kFruitStage << kStageSegStageShift | kFruitArea << kStageSegAreaShift;
 // The beach (x 1820-2100, z 400-500) and the cliff edge above it, where the streaming loads the fruit stage.
 inline constexpr float kBoxMinX = 1700.0f, kBoxMaxX = 2250.0f, kBoxMinZ = 330.0f, kBoxMaxZ = 620.0f;
 // The spot on the sand, and how far above it the fruit starts its fall.
@@ -118,7 +120,7 @@ inline std::uint16_t* stageCount() {
 }
 
 // The streaming's add, made for the fruit stage: addStageSlotRefPacked on its own thread in stageStreamGroup, as the
-// slot loaders spawn it, with the packed reference the streaming's own add of stage 517 carries (517 << 15, chip 0).
+// slot loaders spawn it, with the packed reference (stage and area) the streaming's own add of the stage carries.
 inline void requestLoad() {
     const std::uint64_t obj = createScriptObj(static_cast<unsigned int>(::kernel::name_registry::handleOf(
                                                   ::kernel::name_registry::fn::gamecore::addStageSlotRefPacked)),

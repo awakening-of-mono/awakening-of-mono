@@ -34,6 +34,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - The ending: Dormin's eyes show while you control it
 - Striking a fallen colossus with the sword no longer keeps Wander from collapsing and the game from going on
 - Mods: a mod that still has to be built from your copy of the game says so on the Mods page, instead of showing errors
+- Fixed the ground missing near the fruit trees at the Western Cape, where Wander and Agro fell through the world
 
 ## [1.0.0] - 2026-12-25
 
