@@ -15,6 +15,7 @@ inline void spriteCalcQuadCorners(float* output, const float* input, int32_t sel
 
 // Exact port of spriteDrawSprite (RETAIL MANAGER 0x40228260)
 // RETAIL-UPGRADE: replaces PREVIEW MANAGER 0x40225538 -- retail object layout, constants at the retail cells
+// UPGRADED: autofit -- the map's icons are drawn past the 4:3 frame on a wide window (SpriteBackend::inSides)
 // UPGRADED: mods -- spriteDrawSprite is hookable
 // UNRECOVERABLE: the textual interleaving of the GPR and FPR parameter pools (PS2 EABI, independent
 // pools). Choice: the order every call site already uses (a0, f12, f13, f17, a1, f14, f15, f16, a2, a3).
@@ -126,7 +127,7 @@ inline void spriteDrawSprite(void* spriteObj, float x, float y, float fade, uint
         v[2] = ::vu0::ps2_fadd(v[2], vofs[2]);
     }
 
-    if (::gamecore::spriteIsOffScreen(corner) != 0) {
+    if (::gamecore::spriteIsOffScreen(corner) != 0 && !::manager::getSpriteBackend().inSides(corner)) {
         ::kernel::iosDlPopLayer();
         return;
     }

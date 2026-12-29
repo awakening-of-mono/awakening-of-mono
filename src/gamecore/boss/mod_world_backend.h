@@ -209,6 +209,7 @@ inline bool hookMapMarkers(Frame& f) {
     ::kernel::platform::modhook::g_consume[::aom_mod_id::updateMinimapCollectionUI] = 1;
     MapWork* const work = load<MapWork*>(f.args[2]);
     ::gamecore::updateMinimapCollectionUI(load<void*>(f.args[0]), load<const std::uint8_t*>(f.args[1]), work);
+    const ::manager::SpriteBackend::MapMarks marks(::manager::getSpriteBackend());
     worldDrawMarkers(work);
     return true;
 }

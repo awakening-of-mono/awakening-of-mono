@@ -228,9 +228,11 @@ inline bool itemMenuEnabled();                                  // ui/item_menu_
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x4016ABB8 -- omake flags 26/27 (preview 27/28), the retail callees, map work fields at the retail offsets
 // UPGRADED: coop -- player 2's trail and marker in its colour, and a marker over a downed player
 // UPGRADED: item_menu -- a worn Fruit Tree Map or Lizard Detection Stone shows its markers on an uncleared save too
+// UPGRADED: autofit -- the icons and marks reach a wide window's sides, as the map does
 // UPGRADED: mods -- updateMinimapCollectionUI is hookable
 inline void updateMinimapCollectionUI(void* thread /*unread*/, const uint8_t* spriteClass, MapWork* work) {
     AOM_MOD_HOOK(updateMinimapCollectionUI, thread, spriteClass, work);
+    const ::manager::SpriteBackend::MapMarks marks(::manager::getSpriteBackend());
     drawBossStatusMarkers(spriteClass, work);
     ::renderSavePointMarkers(work);
     renderCollectionItems(work);

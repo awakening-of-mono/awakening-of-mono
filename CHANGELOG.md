@@ -29,6 +29,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Windows: on a display with scaling above 100%, the game now draws at the display's real resolution instead of a smaller picture stretched to fit
 - Co-op split screen: fog, shadows, mist, arrow trails and water seen from below no longer flicker or change with where the other player looks
 - Vulkan: fixed undrawn or missing pictures that could show as flicker, mainly on screens above 60 Hz
+- Map: icons no longer disappear near the sides on wide screens
 - Fixed a crash in the final cutscenes with the big head on
 - Touch and mouse: on screens faster than 60 Hz, a tap or click in a menu is no longer lost
 - Time Attack: the HUD no longer jumps toward the middle of a wide screen when a colossus is hit

@@ -447,11 +447,13 @@ inline void pauseMapRun(uint8_t* thread) {
 
 // Exact port of drawLoadMapIcons (RETAIL GAMECORE 0x401D0848)
 // Name invented: not in the binary
+// UPGRADED: autofit -- the icons reach a wide window's sides, as the map does
 // UPGRADED: mods -- drawLoadMapIcons is hookable
 // The load-wait map's save tower (the save point setLoadMapOffset named) and boss icons, at the
 // load-map offset and scale (.data 0x4022E038/3C, 0x4022E048), faded by the MAP_ALL layer.
 inline void drawLoadMapIcons(uint8_t* thread, float alpha) {
     AOM_MOD_HOOK(drawLoadMapIcons, thread, alpha);
+    const ::manager::SpriteBackend::MapMarks marks(::manager::getSpriteBackend());
     using namespace vu0;
     using ::kernel::ps2mem::ps2ptr;
     const float* const offX = &loadMapOffsetX();
@@ -575,6 +577,7 @@ inline void setupLoadMapSprites(uint8_t* thread) {
 
 // Exact port of drawLoadMap (RETAIL GAMECORE 0x401D0EA0)
 // Name invented: not in the binary
+// UPGRADED: autofit -- the areas' parts reach a wide window's sides, as the map does
 // UPGRADED: mods -- drawLoadMap is hookable
 // MAP_BG and MAP_ALL, then every part of the 16 area layers named at .data 0x4022E050, each layer
 // moved to the load-map offset and scale.
@@ -607,6 +610,7 @@ inline void drawLoadMap(uint8_t* thread) {
         (lw[8 / 4] >> ::manager::kSpriteLayerPriorityShift) & ::manager::kSpriteLayerPriorityMask,
         reinterpret_cast<const ::manager::SpriteMenuPartsDef*>(partsDef)->cornerSelector);
 
+    const ::manager::SpriteBackend::MapMarks marks(::manager::getSpriteBackend());
     const uint32_t* const names = &layerStrArray();
     for (int32_t i = 0; i < 16; ++i) {
         uint8_t* const layer = ps2ptr<uint8_t>(

@@ -77,6 +77,37 @@ struct SpriteBackend {
     // Non-zero while a caller's draws reach the window's sides past the 4:3 frame (scissored to the
     // window's width, not the frame's): the Options menu's background beside a wide window.
     int sideReach = 0;
+    // The marks on a map that itself fills a wide window's sides: at their place on it wherever that is, neither moved
+    // as the HUD nor cut at the 4:3 frame.
+    struct MapMarks {
+        SpriteBackend& sb;
+        explicit MapMarks(SpriteBackend& s) : sb(s) {
+            ++sb.autofitExempt;
+            ++sb.sideReach;
+        }
+        ~MapMarks() {
+            --sb.autofitExempt;
+            --sb.sideReach;
+        }
+        MapMarks(const MapMarks&) = delete;
+    };
+    // While sideReach: a quad outside the PS2's draw screen (spriteDrawSprite's `corner`, GS pixels, 2048 the middle)
+    // that shows beside the 4:3 frame.
+    bool inSides(const float* corner) const {
+        const ::kernel::GsVramBackend& gsv = ::kernel::getGsVramBackend();
+        if (sideReach == 0 || viewId != 0 || !gsv.presentOwn || !gsv.wideFrame())
+            return false;
+        float x0 = 1e30f, x1 = -1e30f;
+        for (int i = 0; i < 4; ++i) {
+            const float x = corner[3 * i], y = corner[3 * i + 1];
+            if (!(x >= 0.0f && x < 4096.0f && y >= 0.0f && y < 4096.0f))  // spriteIsVertexOutOfRange
+                return false;
+            x0 = std::min(x0, x);
+            x1 = std::max(x1, x);
+        }
+        const float reach = gsv.displayW() * (0.5f + gsv.wideFrac());
+        return x1 > 2048.0f - reach && x0 < 2048.0f + reach;
+    }
     // Display pixels a caller's quads move across after the game's own off-screen test, which drops a sprite wholly
     // left of the 4:3 frame (menu_widgets_backend.h drawWindow).
     float quadShiftX = 0.0f;
