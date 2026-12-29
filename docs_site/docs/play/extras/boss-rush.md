@@ -32,6 +32,23 @@ modes.
 - **End Boss Rush**, in the pause menu, ends the run.
 - [Photo mode](photo-mode.md) does not open during a run.
 
+## Online
+
+In [online co-op](coop.md#online-in-development) the host, whose game has been cleared, starts the run at the title, in Normal or Hard, and the
+others' games start the same run by themselves. Up to four players fight each colossus together, by the rules above,
+except:
+
+- A player who is down can be revived. One whom nobody revives in time, or who leaves the place of the fight, comes back
+  to the same fight with a quarter of their health. One who is down when the colossus falls goes on with the
+  others.
+- The run ends for all when nobody is left standing. Only the host can start it again for everyone: a player who chooses
+  Retry first waits for the host.
+- A player who joins later, or comes back, goes to the colossus the others are at.
+- When the host ends the run, all return to the title. When another player ends it, the others go on. When the host's
+  connection ends, each goes on alone.
+- Masks and cloaks can be changed in the window at any time, but Wander or Mono only before a run.
+- The times are not kept in the records. Finishing a run still unlocks the restored item.
+
 ## The end of a run
 
 Falling ends the run on the game-over screen, which shows the colossi defeated and the time. **Retry Boss Rush**

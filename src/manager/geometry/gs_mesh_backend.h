@@ -27,6 +27,7 @@
 #include <SDL.h>
 #include "../asset/model_renderer.h"
 #include "../asset/cloak_dress_backend.h"
+#include "../asset/horse_coat_backend.h"
 #include "fur_layers_backend.h"
 #include "../../kernel/render/dl_backend.h"             // kernel::iosDlGetLayer
 #include "../../kernel/render/gs_path1_backend.h"       // display-list GS packets share the layered queue
@@ -2254,6 +2255,10 @@ struct GsMeshBackend {
                 if (n.data)
                     dress = ModelRenderer::dressTexture(n.data, n.size);
             }
+            // Online: the horse in its player's colour.
+            if (rec < surfCount && !bgfx::isValid(dress) && aom_horseColourAny())
+                dress = horsecoat::pick(static_cast<uint32_t>(layoutObj), ntoName(tex1.nto), tex1.nto, tex1.size,
+                                        ntolive::clut(tex1.nto, 64));
             const EnvPass env = (rec < surfCount && mr.hasEnvPass(i))
                                     ? envPassOf(meshResource, surf, rec, xfOld ? xfFrom : lodLevel, mc3, layer,
                                                 isTransparent, opacity, hasPkt, lcm, cam)

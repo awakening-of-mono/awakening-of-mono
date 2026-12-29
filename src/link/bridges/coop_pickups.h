@@ -20,6 +20,8 @@
 
 namespace gamecore {
 
+inline void aom_netPickupEaten(bool tail, std::int32_t group, std::int32_t index);  // link/bridges/net_pickups.h
+
 namespace coop_pickups {
 
 using ::kernel::ps2mem::ps2ptr;
@@ -192,6 +194,7 @@ inline std::uint8_t* aom_coopPickupFlag(int table, int op, std::int32_t a, std::
         P::growthLine(line, sizeof line);
         SDL_Log("[coop-pickup] tail %d/%d eaten by P%d%s: %s", a, b, ::kernel::platform::coop::activePlayer() + 1,
                 at != nullptr ? " (extra lizard)" : "", line);
+        aom_netPickupEaten(true, a, b);
     }
     // searchObjectsInRangeVU0 checks the tail flag when it gives a lizard point a node.
     if (table == 1 && op == 0 && at != nullptr)
@@ -215,6 +218,7 @@ inline void aom_coopFruitEaten(std::uint32_t tree, std::uint32_t fruit) {
     }
     SDL_Log("[coop-pickup] fruit %u/%u eaten by P%d, regrows in %.2f min: %s", tree, fruit,
             ::kernel::platform::coop::activePlayer() + 1, minutes, line);
+    aom_netPickupEaten(false, static_cast<std::int32_t>(tree), static_cast<std::int32_t>(fruit));
 }
 
 // The small manager, each game frame in co-op: the regrow timers run with play time; when one runs out the tree's

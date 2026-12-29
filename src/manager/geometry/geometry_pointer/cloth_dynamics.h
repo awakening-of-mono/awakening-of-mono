@@ -1,3 +1,4 @@
+#include "../../animation/net_mirror_backend.h"
 #include "../../../kernel/math/ios_math_constants.h"
 #include "../../../debug/debug_hooks_backend.h"
 #include "../layout_class_struct.h"
@@ -434,6 +435,7 @@ extern "C" void aomcc_cloth_carry(uint8_t* chain, const uint8_t* lc);         //
 // Exact port of GetClothDynamics (RETAIL MANAGER 0x402BEC10)
 // RETAIL-UPGRADE: replaces PREVIEW MANAGER 0x402B1928 -- cloth def table lc+0x180; custom simulation and chain callback at work +0x14/+0x10
 // UPGRADED: player_character -- a tagged grid (the converted skirt) is carried with the pelvis and pushed out of the player's hips and legs
+// UPGRADED: online -- the cloth of another player whom this machine's camera does not see stands still
 // UPGRADED: mods -- GetClothDynamics is hookable
 int32_t GetClothDynamics(int32_t objHandle, float dt, float param2, int32_t targetParam = 0, int32_t flagParam = 0) {
     AOM_MOD_HOOK(GetClothDynamics, objHandle, dt, param2, targetParam, flagParam);
@@ -444,6 +446,8 @@ int32_t GetClothDynamics(int32_t objHandle, float dt, float param2, int32_t targ
     int32_t clothData = static_cast<int32_t>(lcObj->clothDefs.addr);
     if (clothData == 0)
         return 0;
+    if (::gamecore::aom_netUnseen(static_cast<std::uint32_t>(objHandle)))
+        return 1;
 
     ::manager::ClothWork* const workPObj = lcObj->clothWork.get();
 

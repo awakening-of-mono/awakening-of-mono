@@ -21,7 +21,7 @@ struct SessionConfig {
     uint8_t character = 0;
     std::string nickname;
     uint32_t pingIntervalMs = 1000;
-    uint32_t timeoutMs = 10000;
+    uint32_t timeoutMs = 30000;  // a first start can stop the game for 14 s while it builds a character
 };
 
 // FNV-1a 64 of the version string (protocol: Build hash).
@@ -42,10 +42,10 @@ struct SessionPlayer {
 };
 
 struct SessionNotice {
-    enum class Kind : uint8_t { Joined, Left, Welcomed, Refused, Ended };
+    enum class Kind : uint8_t { Joined, Left, Welcomed, Refused, Ended, ConnectFailed };
     Kind kind = Kind::Joined;
     uint8_t slot = kNoSlot;
-    WelcomeResult result = WelcomeResult::Ok;  // Refused: why
+    WelcomeResult result = WelcomeResult::Ok;  // Refused: why (the host has the notice too)
     LeaveReason reason = LeaveReason::Quit;    // Left, Ended
 };
 
@@ -71,8 +71,10 @@ public:
     bool active() const { return localSlot_ != kNoSlot && !ended_; }
     const SessionPlayer& player(int slot) const { return players_[slot]; }
 
-    // Host: to one guest; guest: only to slot 0.
+    // Host: to one guest; guest: only to slot 0. What goes over the unreliable channel waits for flush, which puts it
+    // together: a datagram's own cost is larger than most of these messages.
     bool sendTo(uint8_t slot, Channel channel, const Bytes& data);
+    void flush();
     // Host: to every welcomed guest but exceptSlot. Guest: to the host.
     int broadcast(Channel channel, const Bytes& data, uint8_t exceptSlot = kNoSlot);
     void pingNow(uint32_t nowMs);
@@ -87,6 +89,7 @@ private:
         uint16_t pingSeq = 0;
         uint32_t closeAtMs = 0;  // a refused guest: closed once its Welcome had time to leave
         bool closing = false;
+        std::vector<Bytes> waiting;  // for flush
     };
 
     void onOpen(int peer, uint32_t nowMs);

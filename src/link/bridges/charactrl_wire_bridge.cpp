@@ -106,3 +106,17 @@ void ccp_collisionSubtaskDispatch(int32_t ownerObj, uint8_t* charClass, int32_t 
 }
 
 }  // namespace manager
+
+// Online co-op: starts `motion` in place `at` of what the colossus's body adds to its motion, as startNewSubAnimSlot does
+// for a free one (link/bridges/net_colossus.h).
+// Name invented: not in the binary
+void aom_netStartAddedMotion(std::int32_t obj, std::int32_t at, std::int32_t motion, float dt) {
+    ::manager::CharacterClass* const cc =
+        ::kernel::ps2mem::ps2ptr<::manager::CharacterClass>(reinterpret_cast<std::uintptr_t>(
+            ::manager::GetCharacterClass(::kernel::ps2mem::ps2ptr<std::uint8_t>(static_cast<std::uint32_t>(obj)))));
+    ::gamecore::subanim_drain::advanceSubAnimDrain(dt, obj, cc, at, motion);
+    ::manager::AdditionMotion* const place =
+        ::kernel::ps2mem::ps2ptr<::manager::AdditionMotion>(static_cast<std::uint32_t>(cc->additionMotions)) + at;
+    place->blendLength = 0.0f;
+    place->blendRatio = 1.0f;
+}

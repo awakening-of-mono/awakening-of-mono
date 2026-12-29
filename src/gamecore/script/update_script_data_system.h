@@ -17,10 +17,14 @@ namespace gamecore {
 
 extern std::int32_t DldSysUndefSymbol;
 
+inline bool aom_netColossusBrain(std::uint32_t obj, SCRDataCtrlWork* ctrl,
+                                 bool* reenter);  // link/bridges/net_colossus.h
+
 // Exact port of updateScriptDataSystem (RETAIL GAMECORE 0x4021ABA8)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x401F8C38 -- script control work and character class offsets; arrow thrust
 // work, start-cancel clear, gaze mode 5, horse way check, retail worm setters, degrees times pi/180
-// UPGRADED: coop -- a colossus targets the player who hit it last, else the nearest
+// UPGRADED: coop -- a colossus targets a player on its body, then for a while who hit it, else the nearest
+// UPGRADED: online -- a colossus another machine controls takes its modes from that machine
 // UPGRADED: mods -- updateScriptDataSystem is hookable
 // a0 = the script object.
 inline void updateScriptDataSystem(std::uint64_t objArg) {
@@ -253,6 +257,9 @@ inline void updateScriptDataSystem(std::uint64_t objArg) {
             scrCtrl->nextMode.addr = scrCtrl->deathMode.addr;
         }
     }
+
+    if (::gamecore::aom_netColossusBrain(static_cast<u32>(obj32), scrCtrl, &modeMatched))
+        motionStarted = true;
 
     bool tryNext = false;
     if (static_cast<u32>(scrCtrl->modeMotionStarted) == 0u) {

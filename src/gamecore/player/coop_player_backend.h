@@ -249,6 +249,8 @@ int bossStatGetActiveBoss();  // boss/boss_state.h
 struct CoopWear {
     std::uint32_t rowA = 0, rowB = 0;
     std::int32_t stageA = 0, stageB = 0;
+    bool pack = false;   // online: another character than this machine's, made from the P2 pack
+    bool dress = false;  // online: Mono's cloak, which only colours her dress (cloak_dress_backend.h)
 };
 // Name invented: not in the binary
 inline CoopWear coopWearOf(const std::uint8_t* bits) {

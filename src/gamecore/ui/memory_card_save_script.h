@@ -36,6 +36,7 @@ inline void YattsukeGetSeamlessAreaCenter(float* out, int32_t areaIndex);
 inline int32_t mcSaveLoadStateMachine(std::uint32_t obj, std::uint32_t cls, std::uint32_t workAddr);
 inline int coopSaveMenuBegin(std::uint32_t self);            // link/bridges/coop_shrine.h
 inline void coopSaveMenuEnd(std::uint32_t self, int saver);  // link/bridges/coop_shrine.h
+inline bool aom_netHostSaves();                              // link/bridges/net_world.h
 inline uint64_t SCRGetFirstObj(uint32_t listAddr);
 inline void ScrSpriteParamSetup(void* frame, void* work);
 inline void ScrSpriteParamEnd(::gamecore::ScrSpriteParam* params, void* callbackArg);
@@ -55,6 +56,7 @@ extern "C" void aomcc_spriteMenu_execDraw(std::uint32_t ps2CodeWord, std::uint32
 // UPGRADED: pc_save_ui -- no slot selector, the list window in its place with the page bar
 // UPGRADED: options_ui -- the legend line for the button hints, and the Yes / No popup
 // UPGRADED: coop -- the praying player's pad drives it; its end ends that player's pray and applies a character change
+// UPGRADED: online -- in the host's game a guest keeps the checkpoint made here but gets no menu: the host saves
 // UPGRADED: mods -- memoryCardSaveScript is hookable
 inline void memoryCardSaveScript(void* work) {
     AOM_MOD_HOOK(memoryCardSaveScript, work);
@@ -152,8 +154,12 @@ inline void memoryCardSaveScript(void* work) {
 
     _gameFlagCls(26);
     gameModeSet(1);
-    saveScreenOpen();
-    for (;;) {
+    const bool saves = !aom_netHostSaves();
+    if (saves)
+        saveScreenOpen();
+    else
+        gcGlobalVar_mc_save_state = 0;
+    while (saves) {
         const bool hostBusy = saveScreenFrame();
         if (mcSaveLoadStateMachine(self, cls, kWork) != 0)
             break;

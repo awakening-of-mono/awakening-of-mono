@@ -32,32 +32,32 @@ struct CoopSigilDef {
 inline constexpr CoopSigilDef kCoopSigils[] = {
     // I Valus: the waist fur under the belt at the back, the first fur above the calf; the shoulder fur of node 13
     // where a player climbing from the back to the head holds on.
-    {"MINOTOUR", 0, {0.10f, -1.25f, -0.75f}, 1.2f, 0.5f, 0.5f, true, 0.8f},
-    {"MINOTOUR", 13, {0.40f, -1.85f, -0.47f}, 1.0f, 0.5f, 0.5f, true, 0.8f},
+    {"MINOTOUR", 0, {0.10f, -1.25f, -0.75f}, 1.2f, 0.5f, 0.5f, true, 1.0f},
+    {"MINOTOUR", 13, {0.40f, -1.85f, -0.47f}, 1.0f, 0.5f, 0.5f, true, 1.0f},
     // II Quadratus: the fur on top of the back (node 11), where a player who lands on it holds.
-    {"MAMMOTH", 11, {1.41f, 3.74f, 4.47f}, 1.2f, 2.0f, 2.0f, true, 0.8f},
+    {"MAMMOTH", 11, {1.41f, 3.74f, 4.47f}, 1.2f, 2.0f, 2.0f, true, 1.0f},
     // III Gaius: the fur of node 15 where a player who lands on it holds (moved from the patch the proposal named).
-    {"KNIGHT", 15, {-0.71f, -0.29f, 0.13f}, 1.0f, 2.0f, 2.0f, true, 0.8f},
+    {"KNIGHT", 15, {-0.71f, -0.29f, 0.13f}, 1.0f, 2.0f, 2.0f, true, 1.0f},
     // IV Phaedra: the neck fur of node 0 and the fur of node 3.
-    {"KIRIN", 0, {-0.19f, 1.08f, -0.27f}, 1.2f, 0.5f, 0.5f, true, 0.8f},
-    {"KIRIN", 3, {0.00f, -0.03f, 0.68f}, 1.2f, 0.5f, 0.5f, true, 0.8f},
+    {"KIRIN", 0, {-0.19f, 1.08f, -0.27f}, 1.2f, 0.5f, 0.5f, true, 1.0f},
+    {"KIRIN", 3, {0.00f, -0.03f, 0.68f}, 1.2f, 0.5f, 0.5f, true, 1.0f},
     // VI Barba: the fur of node 13 (the mirror of the proposal's node 19, where placing a player crashed the run).
-    {"MINOTOUR_B", 13, {-2.30f, 0.22f, -0.83f}, 1.2f, 2.0f, 2.0f, true, 0.8f},
+    {"MINOTOUR_B", 13, {-2.30f, 0.22f, -0.83f}, 1.2f, 2.0f, 2.0f, true, 1.0f},
     // VII Hydrus: the back fur of node 11 a player holds; one sigil (no player reached the second patch).
-    {"EEL", 11, {1.10f, 1.05f, -1.18f}, 2.0f, 1.0f, 1.0f, true, 0.8f},
+    {"EEL", 11, {1.10f, 1.05f, -1.18f}, 2.0f, 1.0f, 1.0f, true, 1.0f},
     // IX Basaran: the fur low on the body at nodes 10 and 0, where players hold.
-    {"TORTOISE", 10, {3.60f, -5.60f, 1.40f}, 1.2f, 0.5f, 0.5f, true, 0.8f},
-    {"TORTOISE", 0, {-2.00f, -4.35f, 0.40f}, 1.2f, 0.5f, 0.5f, true, 0.8f},
+    {"TORTOISE", 10, {3.60f, -5.60f, 1.40f}, 1.2f, 0.5f, 0.5f, true, 1.0f},
+    {"TORTOISE", 0, {-2.00f, -4.35f, 0.40f}, 1.2f, 0.5f, 0.5f, true, 1.0f},
     // X Dirge: the back fur of node 7 a player holds, 14 along the body from the node.
-    {"NARGA", 7, {2.26f, 0.65f, -14.20f}, 1.5f, 2.0f, 2.0f, true, 0.8f},
+    {"NARGA", 7, {2.26f, 0.65f, -14.20f}, 1.5f, 2.0f, 2.0f, true, 1.0f},
     // XII Pelagia: the fur of node 8; one sigil (no player reached the second patch).
-    {"POSEIDON", 8, {-2.07f, -4.04f, 0.47f}, 1.2f, 1.0f, 1.0f, true, 0.8f},
+    {"POSEIDON", 8, {-2.07f, -4.04f, 0.47f}, 1.2f, 1.0f, 1.0f, true, 1.0f},
     // XV Argus: the fur of node 19. Its two sigils differ (220 at 0.16, 40 at 0.52 a stab): life and stabs are the
     // sum of both, as fractions of the first.
-    {"MINOTOUR_C", 19, {2.15f, -0.23f, -0.62f}, 1.2f, 1.18f, 1.31f, true, 0.8f},
+    {"MINOTOUR_C", 19, {2.15f, -0.23f, -0.62f}, 1.2f, 1.18f, 1.31f, true, 1.0f},
     // XVI Malus: the fur of nodes 13 and 19.
-    {"EVIS", 13, {-0.58f, -0.02f, 1.27f}, 1.2f, 0.5f, 0.5f, true, 0.8f},
-    {"EVIS", 19, {0.19f, 0.29f, 0.10f}, 0.9f, 0.5f, 0.5f, true, 0.8f},
+    {"EVIS", 13, {-0.58f, -0.02f, 1.27f}, 1.2f, 0.5f, 0.5f, true, 1.0f},
+    {"EVIS", 19, {0.19f, 0.29f, 0.10f}, 0.9f, 0.5f, 0.5f, true, 1.0f},
 };
 
 }  // namespace gamecore

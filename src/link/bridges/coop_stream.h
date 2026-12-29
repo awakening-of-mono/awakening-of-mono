@@ -96,7 +96,8 @@ inline const float* objectPosition(std::uint32_t obj) {
 // measurement in the design doc), which would unload P2's surroundings.
 inline bool p2Centre(float* out) {
     namespace C = ::kernel::platform::coop;
-    if (!::kernel::platform::coopOn() || C::playerObject(1) == 0)
+    // Online every machine streams around its own player only.
+    if (!::kernel::platform::coopOn() || C::playerObject(1) == 0 || C::isRemote(1))
         return false;
     const float* p = objectPosition(C::playerObject(1));
     if (p == nullptr)

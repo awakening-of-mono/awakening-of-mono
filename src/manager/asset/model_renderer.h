@@ -2486,7 +2486,28 @@ public:
         m[nto] = h;
         return h;
     }
+    // A changed copy of a texture, made on first use for `key` and kept to shutdown.
+    template <class Change>
+    static bgfx::TextureHandle recolouredTexture(const std::string& key, const uint8_t* nto, size_t size,
+                                                 const uint8_t* clut, Change change) {
+        auto& m = recolouredTextures();
+        const auto it = m.find(key);
+        if (it != m.end())
+            return it->second;
+        NtoTexture tex;
+        bgfx::TextureHandle h = BGFX_INVALID_HANDLE;
+        if (loadNto(nto, size, tex, clut) && tex.width > 0) {
+            change(tex);
+            h = createNtoTexture(tex, ntoTextureChain(tex));
+        }
+        m[key] = h;
+        return h;
+    }
     static void destroyDressTextures() {
+        for (const auto& kv : recolouredTextures())
+            if (bgfx::isValid(kv.second))
+                bgfx::destroy(kv.second);
+        recolouredTextures().clear();
         for (const auto& kv : dressTextures())
             if (bgfx::isValid(kv.second))
                 bgfx::destroy(kv.second);
@@ -2788,6 +2809,10 @@ private:
     static std::unordered_map<uint64_t, LiveDecode>& liveDecodes() {
         static std::unordered_map<uint64_t, LiveDecode> s;
         return s;
+    }
+    static std::unordered_map<std::string, bgfx::TextureHandle>& recolouredTextures() {
+        static std::unordered_map<std::string, bgfx::TextureHandle> m;
+        return m;
     }
     static std::unordered_map<const uint8_t*, bgfx::TextureHandle>& dressTextures() {
         static std::unordered_map<const uint8_t*, bgfx::TextureHandle> s;

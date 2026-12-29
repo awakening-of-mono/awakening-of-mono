@@ -4,6 +4,7 @@
 #include "../../kernel/isys/xff_import_backend.h"  // resolveImport / rd32
 
 #include <cstdint>
+#include "net_mirror_backend.h"
 #include "../geometry/script_obj_def_struct.h"
 #include "../motion/motion_kind_struct.h"
 #include "../motion/motion_ik_struct.h"
@@ -55,6 +56,7 @@ namespace manager {
 // Exact port of processAnimationIK (RETAIL MANAGER 0x40241BD0)
 // Name invented: not in the binary
 // RETAIL-UPGRADE: replaces PREVIEW MANAGER 0x4023DA58 -- the retail character class layout; motion flag bits 24/15 are 26/17
+// UPGRADED: online -- a remote player on a colossus is placed on the body, not by its motion's root dynamics
 // UPGRADED: mods -- processAnimationIK is hookable
 int32_t processAnimationIK(uint8_t* base, float f12, float f13) {
     AOM_MOD_HOOK(processAnimationIK, base, f12, f13);
@@ -390,7 +392,8 @@ int32_t processAnimationIK(uint8_t* base, float f12, float f13) {
         if (base8 != 0 && base8 != static_cast<uint32_t>(DldSysUndefSymbol))
             result = ps2ptr<::kernel::SheetHeader>(base8)->dataAdrs +
                      tag.index() * ps2ptr<::kernel::SheetHeader>(base8)->type->recordSize;
-        cc->curMotionRootDyn = result;
+        cc->curMotionRootDyn = ::gamecore::aom_netPuppetRootDynamics(
+            static_cast<uint32_t>(reinterpret_cast<std::uintptr_t>(base)), result);
     }
 
     // 0x4008dfc0..dfdc: copy past-geometry vecs + UpdateLayoutClassPastGeometry.

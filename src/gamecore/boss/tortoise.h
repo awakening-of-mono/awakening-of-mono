@@ -117,9 +117,11 @@ void GetScriptAnimationSubObjectWithTypeFiltering(int32_t obj, int32_t filterTyp
 namespace gamecore {
 
 extern int32_t DldSysUndefSymbol;
+inline void aom_netGeysers(std::uint32_t gameObject);  // link/bridges/net_colossus.h
 
 // Exact port of SCRFuncTortoiseGeyserDamagedMain (RETAIL GAMECORE 0x401CB2E8)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x401B28C0 -- character work offsets
+// UPGRADED: online -- notes the geysers, which every player's game keeps at the same time
 // UPGRADED: mods -- SCRFuncTortoiseGeyserDamagedMain is hookable
 inline void SCRFuncTortoiseGeyserDamagedMain(void* selfObj, uint32_t* geyserRef) {
     AOM_MOD_HOOK(SCRFuncTortoiseGeyserDamagedMain, selfObj, geyserRef);
@@ -141,6 +143,7 @@ inline void SCRFuncTortoiseGeyserDamagedMain(void* selfObj, uint32_t* geyserRef)
 
     ::kernel::ps2mem::ps2ptr<::gamecore::TortoiseWork>(static_cast<std::uint32_t>(aiWork))->geyserDamaged = 0;
 
+    aom_netGeysers(static_cast<uint32_t>(geyserObj));
     const int32_t animObj = static_cast<int32_t>(
         ::kernel::ps2mem::ps2ptr<::gamecore::GameObject>(static_cast<uint32_t>(geyserObj))->loadedObj);
 

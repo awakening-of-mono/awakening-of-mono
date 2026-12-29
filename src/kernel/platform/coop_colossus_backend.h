@@ -19,6 +19,8 @@ inline constexpr std::uint32_t kArrowActive =
 struct ColossusState {
     int lastHitter = -1;      // -1: nobody yet this fight
     std::uint32_t fight = 0;  // the boss group's first object when lastHitter was taken
+    std::uint32_t ownHits = 0;             // the letters player 1 has sent to a colossus
+    std::uint32_t hits[kMaxPlayers] = {};  // and those of every player
 };
 
 inline ColossusState& colossus() {
@@ -60,6 +62,13 @@ inline int lastColossusHitter() {
     return c.lastHitter;
 }
 
+// SCRExecBossPreProcess: whose strike the colossus works out. It reads the charge and grip of the player in whose context
+// it runs (calcDamageClassWeightOutput), and that is the player the colossus is after, not always the striker.
+inline int colossusStriker(std::uint32_t obj) {
+    const int hitter = colossusRulesOn() && isColossus(obj) ? lastColossusHitter() : -1;
+    return hitter >= 0 ? hitter : activePlayer();
+}
+
 // The player an attack's sender belongs to: a player object, an object tagged to a player (P2's weapons and
 // arrows), or one of player 1's untagged arrows; -1 for anything else.
 inline int attackerPlayer(std::uint32_t attackObj) {
@@ -89,21 +98,9 @@ inline void noteColossusHit(std::int32_t attackObj, std::int32_t target) {
     if (p < 0)
         return;
     colossus().lastHitter = p;
+    ++colossus().hits[p];
+    colossus().ownHits += p == 0 ? 1u : 0u;
     colossus().fight = groupFirst(kBossGroup);
-    // The colossus scores the letter on its next wake (SCRExecBossPreProcess), and the strike reads the charge
-    // and grip of the player whose context that wake runs in (calcDamageClassWeightOutput): it runs as the
-    // hitter from now, not from the wake after.
-    State& s = state();
-    const std::uint32_t t = static_cast<std::uint32_t>(target);
-    int at = -1;
-    for (int i = 0; i < s.tagCount; ++i)
-        at = s.tags[i].obj == t ? i : at;
-    if (p == 0 && at >= 0)
-        s.tags[at] = s.tags[--s.tagCount];
-    else if (p > 0 && at >= 0)
-        s.tags[at].player = p;
-    else if (p > 0 && s.tagCount < kMaxTags)
-        s.tags[s.tagCount++] = {t, p};
     std::fprintf(stderr, "[coop-boss] colossus 0x%08x hit by player %d (sender 0x%08x)\n",
                  static_cast<unsigned>(target), p + 1, static_cast<unsigned>(attackObj));
 }

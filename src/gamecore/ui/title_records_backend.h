@@ -297,6 +297,14 @@ inline void openRushJoin() {
     reopenChooser();
 }
 
+// Hosting online, the run is everyone's (link/bridges/net_rush.h), so split screen's modes are not offered.
+inline bool rushOnline() {
+    return ::kernel::net::onlineSessionSlot() < ::kernel::net::kMaxPlayers;
+}
+inline int rushModes() {
+    return rushOnline() ? bossRush::kCoop : bossRush::kModes;
+}
+
 inline void chooserInput() {
     State& s = state();
     const mui::MenuInput in = s.reader.poll(false);
@@ -321,7 +329,7 @@ inline void chooserInput() {
     bool picked = false;
     const int hover = ngPopup::ruledListHover(in, s.modeRows, s.mode, picked);
     if (in.up || in.down) {
-        s.mode = (s.mode + (in.up ? bossRush::kModes - 1 : 1)) % bossRush::kModes;
+        s.mode = (s.mode + (in.up ? rushModes() - 1 : 1)) % rushModes();
         mui::playSound("SeList_cursor");
     } else if (hover >= 0) {
         s.mode = hover;
@@ -350,7 +358,8 @@ inline std::vector<ngPopup::Rule> chooserRules(int mode) {
                                       {t("boss_rush_info_3"), true, true}};
     if (mode == bossRush::kCoopHard)
         out.push_back({t("boss_rush_note_coop_hard"), true, true});
-    out.push_back({t(bossRush::isCoop(mode)    ? "boss_rush_note_coop"
+    out.push_back({t(rushOnline()              ? "boss_rush_note_online"
+                     : bossRush::isCoop(mode)  ? "boss_rush_note_coop"
                      : mode == bossRush::kHard ? "boss_rush_note_hard"
                                                : "boss_rush_note_normal"),
                    true, true});
@@ -362,7 +371,7 @@ inline void chooserDraw(const mui::DrawCtx& ctx, const mui::WindowParts& win, st
     mui::DrawCtx c = ctx;
     c.window = win;
     std::vector<ngPopup::RuledEntry> modes;
-    for (int m = 0; m < bossRush::kModes; ++m)
+    for (int m = 0; m < rushModes(); ++m)
         modes.push_back({pauseSaveText::text(bossRush::modeKey(m)), chooserRules(m)});
     ngPopup::drawRuledList(pauseSaveText::text("records_boss_rush"), modes, s.mode, (kBoxTop + kBoxBottom) * 0.5f, c,
                            ink, &s.modeRows);

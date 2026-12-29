@@ -6,10 +6,12 @@
 #include "../../kernel/platform/coop_down_backend.h"
 #include "../player/coop_player_backend.h"
 #include "../../manager/geometry/layout_class_struct.h"
+#include "../boot/gc_global_var_struct.h"
 #include "boss_chara_work_struct.h"
 
 namespace manager {
 ::manager::LayoutClass* GetLayoutClass(uint8_t* obj);
+int32_t GetGeometryPointerObject(::manager::GeometryPointer* gp);
 }
 
 namespace gamecore {
@@ -31,7 +33,10 @@ inline bool coopObjPos(std::uint32_t obj, float* out) {
     return true;
 }
 
-inline std::intptr_t SCRGetBossWork(const char* obj);  // boss/boss_parts_damage.h
+inline std::intptr_t SCRGetBossWork(const char* obj);           // boss/boss_parts_damage.h
+inline std::uint32_t aom_netColossusTarget(std::uint32_t obj);  // link/bridges/net_colossus.h
+inline bool aom_netAtFight(int slot);                           // same
+inline void aom_netTargetMoves(int slot);                       // same
 
 // Every colossus goes back to player 1's context (its death; st_boss_dead).
 // Name invented: not in the binary
@@ -48,11 +53,53 @@ inline void coopReleaseColossi() {
     }
 }
 
-// updateScriptDataSystem's target for colossus `obj`: the player who hit it last, else the nearest; a downed
-// player is never the target while the partner is up. The
-// colossus is tagged to that player, so from its next wake its thread runs in that player's context and
-// every SCRGetFirstObj(player group) on it answers the same object. `faithful` is returned unchanged with
-// coop off, player 2 unregistered, or for anything not in the boss group.
+// A colossus has one mind and asks everything of one player, so with several it is after one of them at a time, for long
+// enough to finish what it began.
+struct ColossusMind {
+    std::uint32_t obj = 0;
+    int chosen = -1, rival = -1;
+    float clock = 0.0f;  // the seconds of its brain; the others are on it
+    float since = 0.0f, rivalSince = 0.0f, rodeAt = -1.0e9f, hitAt[::kernel::platform::coop::kMaxPlayers] = {};
+    std::uint32_t hits[::kernel::platform::coop::kMaxPlayers] = {};
+};
+
+// HOST CHOICE: the seconds a hit keeps a colossus after its striker; those after which a nearer player can take its
+// attention, and for which that player must have been nearer, by this share of the distance; and those in which a rider
+// can lose its hold and find another.
+inline constexpr float kHitHolds = 8.0f, kLeastStay = 6.0f, kNearerFor = 3.0f, kNearerBy = 0.7f, kRiderGrace = 1.5f;
+
+inline ColossusMind& colossusMind(std::uint32_t obj) {
+    namespace coop = ::kernel::platform::coop;
+    static ColossusMind minds[8];
+    ColossusMind* place = &minds[0];
+    for (ColossusMind& m : minds) {
+        if (m.obj == obj)
+            return m;
+        if (m.obj == 0 || !coop::isColossus(m.obj))
+            place = &m;
+    }
+    *place = ColossusMind{};
+    place->obj = obj;
+    for (int p = 0; p < coop::kMaxPlayers; ++p) {
+        place->hits[p] = coop::colossus().hits[p];
+        place->hitAt[p] = -1.0e9f;
+    }
+    return *place;
+}
+
+// Name invented: not in the binary
+inline bool coopRides(std::uint32_t player, std::uint32_t colossus) {
+    ::manager::LayoutClass* const l =
+        player != 0 ? ::manager::GetLayoutClass(::kernel::ps2mem::ps2ptr<std::uint8_t>(player)) : nullptr;
+    return l != nullptr && l->hasGeometryPointer != 0 &&
+           static_cast<std::uint32_t>(::manager::GetGeometryPointerObject(&l->geometryPointer)) == colossus;
+}
+
+// updateScriptDataSystem's target for colossus `obj`. First whoever is on its body, then for a while whoever hit it,
+// else the nearest; one it is after stays so until another has a better claim, and a downed player never is while
+// another is up. The colossus is tagged to that player, so from its next wake its thread runs in that player's context
+// and every SCRGetFirstObj(player group) on it answers the same object. `faithful` is returned unchanged with coop off,
+// player 2 unregistered, or for anything not in the boss group.
 // Name invented: not in the binary
 inline std::uint32_t coopColossusTarget(std::uint32_t obj, std::uint32_t faithful) {
     namespace coop = ::kernel::platform::coop;
@@ -62,6 +109,8 @@ inline std::uint32_t coopColossusTarget(std::uint32_t obj, std::uint32_t faithfu
     }
     if (!coop::isColossus(obj))
         return faithful;
+    if (const std::uint32_t target = aom_netColossusTarget(obj); target != 0)
+        return target;
     // A dead colossus's death runs as in one player's game, in player 1's context.
     if (const std::intptr_t work = SCRGetBossWork(reinterpret_cast<const char*>(static_cast<std::uintptr_t>(obj)));
         work != 0 && !(reinterpret_cast<const BossWork*>(work)->life > 0.0f)) {
@@ -72,48 +121,80 @@ inline std::uint32_t coopColossusTarget(std::uint32_t obj, std::uint32_t faithfu
     for (int p = 1; p < coop::kMaxPlayers; ++p)
         players[p] = coop::state().playerObj[p];
 
-    int chosen = coop::lastColossusHitter();
-    const char* why = "hit it last";
-    if (chosen < 0 || chosen >= coop::kMaxPlayers || players[chosen] == 0 || coop::isDown(chosen)) {
-        why = "nearest";
-        chosen = 0;
-        float bp[3], pp[3];
-        float best = -1.0f;
-        if (coopObjPos(obj, bp)) {
-            for (int p = 0; p < coop::kMaxPlayers; ++p) {
-                if (coop::isDown(p) || !coopObjPos(players[p], pp))
-                    continue;
-                const float dx = pp[0] - bp[0], dy = pp[1] - bp[1], dz = pp[2] - bp[2];
-                const float d = dx * dx + dy * dy + dz * dz;
-                if (best < 0.0f || d < best) {
-                    best = d;
-                    chosen = p;
-                }
-            }
+    ColossusMind& m = colossusMind(obj);
+    m.clock += gcGlobal()->gameDelta;
+    bool here[coop::kMaxPlayers] = {};
+    float far[coop::kMaxPlayers] = {}, bp[3] = {}, pp[3] = {};
+    const bool placed = coopObjPos(obj, bp);
+    for (int p = 0; p < coop::kMaxPlayers; ++p) {
+        if (coop::colossus().hits[p] != m.hits[p]) {
+            m.hits[p] = coop::colossus().hits[p];
+            m.hitAt[p] = m.clock;
         }
+        here[p] = players[p] != 0 && !coop::isDown(p) && aom_netAtFight(p) && coopObjPos(players[p], pp);
+        for (int i = 0; placed && here[p] && i < 3; ++i)
+            far[p] += (pp[i] - bp[i]) * (pp[i] - bp[i]);
     }
-    if (players[chosen] == 0)
-        return faithful;
+    int rider = -1, hitter = -1, nearest = -1;
+    for (int p = 0; p < coop::kMaxPlayers; ++p) {
+        if (!here[p])
+            continue;
+        if (coopRides(players[p], obj) && (rider < 0 || m.hitAt[p] > m.hitAt[rider]))
+            rider = p;
+        if (m.clock - m.hitAt[p] <= kHitHolds && (hitter < 0 || m.hitAt[p] > m.hitAt[hitter]))
+            hitter = p;
+        if (nearest < 0 || far[p] < far[nearest])
+            nearest = p;
+    }
 
-    static std::uint32_t seen[8] = {};
-    bool known = false;
-    for (std::uint32_t& o : seen)
-        known = known || o == obj;
-    if (!known)
-        for (std::uint32_t& o : seen)
-            if (o == 0 || !coop::isColossus(o)) {
-                o = obj;
-                break;
-            }
-    if (coop::playerOfObject(obj) != chosen || !known) {
-        if (chosen == 0)
+    const int was = m.chosen;
+    int next = was;
+    const char* why = "";
+    const bool stays = was >= 0 && here[was];
+    const bool nearer = stays && nearest >= 0 && nearest != was && far[nearest] < kNearerBy * kNearerBy * far[was];
+    if (!nearer || nearest != m.rival) {
+        m.rival = nearer ? nearest : -1;
+        m.rivalSince = m.clock;
+    }
+    if (stays && coopRides(players[was], obj)) {
+        m.rodeAt = m.clock;
+    } else if (rider >= 0) {
+        next = rider;
+        why = "rides it";
+    } else if (stays && m.clock - m.rodeAt < kRiderGrace) {
+    } else if (hitter >= 0 && hitter != was && !(stays && m.clock - m.hitAt[was] <= kHitHolds)) {
+        next = hitter;
+        why = "hit it";
+    } else if (!stays) {
+        if (nearest >= 0) {
+            next = nearest;
+            why = "nearest";
+        }
+    } else if (m.rival >= 0 && hitter < 0 && m.clock - m.rivalSince >= kNearerFor && m.clock - m.since >= kLeastStay) {
+        next = m.rival;
+        why = "nearer";
+    }
+    if (next < 0 || players[next] == 0) {
+        m.chosen = -1;
+        return faithful;
+    }
+    if (next != was) {
+        std::fprintf(stderr, "[coop-boss] colossus 0x%08x target -> player %d (%s) after %.1f s obj 0x%08x\n",
+                     static_cast<unsigned>(obj), next + 1, why, m.clock - m.since,
+                     static_cast<unsigned>(players[next]));
+        m.chosen = next;
+        m.since = m.clock;
+        m.rodeAt = -1.0e9f;
+        m.rival = -1;
+    }
+    if (coop::playerOfObject(obj) != next) {
+        if (next == 0)
             coopUntagObject(obj);
         else
-            coopTagObject(obj, chosen);
-        std::fprintf(stderr, "[coop-boss] colossus 0x%08x target -> player %d (%s) obj 0x%08x\n",
-                     static_cast<unsigned>(obj), chosen + 1, why, static_cast<unsigned>(players[chosen]));
+            coopTagObject(obj, next);
     }
-    return players[chosen];
+    aom_netTargetMoves(next);
+    return players[next];
 }
 
 // updateAttackPowerDecay / IsBossDeathNextAttack: one strike's damage to a weak point, divided by

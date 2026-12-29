@@ -28,7 +28,7 @@ chosen here: the title screen's own New Game (Hard Mode) row is not shown.
 A save belongs to the character it was made with: loading it plays as that character, whatever was chosen last. The
 save list names each save's character. A save whose character is no longer there cannot be loaded.
 
-In [co-op](coop.md) each player chooses a character of their own.
+In [co-op](coop.md) each player chooses a character of their own, on one screen and online.
 
 ## Subtitles
 

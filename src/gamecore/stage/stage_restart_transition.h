@@ -88,9 +88,12 @@ inline void stopFinishedDemoBgm(void* bgmWork) {
 }
 
 inline int32_t gStatCheckPointLoad();
+inline void aom_netCharacterReload();  // link/bridges/net_look.h
+
 // Exact port of checkpointRestartSequence (RETAIL GAMECORE 0x40116248)
 // Name invented: not in the binary
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x40113CC8 -- fade on a1, omake marks, camera reset, boss BGM
+// UPGRADED: online -- the player is loaded as the character chosen online, when that changed
 // UPGRADED: mods -- checkpointRestartSequence is hookable
 inline void checkpointRestartSequence(int64_t timeAttackCleared, int64_t fade) {
     AOM_MOD_HOOK(checkpointRestartSequence, timeAttackCleared, fade);
@@ -147,6 +150,7 @@ inline void checkpointRestartSequence(int64_t timeAttackCleared, int64_t fade) {
         gStatOmakeSave();
     }
     *omakeMark = 0;  // 0x401163CC, the delay slot of the next jal
+    aom_netCharacterReload();
     gStatRestartPlayerChara();
     if (_gameFlagChk(0x1c) == 0) {
         gStatReloadHorseChara();
@@ -384,9 +388,12 @@ inline void bgmChangeVol(float, float, char*);
 inline std::int32_t bgmStopChk(uint32_t);
 inline void bgmEnvTickProckMask(uint32_t);
 
+inline bool aom_netShrineWaits();  // link/bridges/net_scenes.h
+
 // Exact port of gameFlowLoadStageBgmAndFade (RETAIL GAMECORE 0x4011A7D0), unnamed FUN_4011a7d0
 // Name invented: not in the binary
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x40117538 -- no FlushStageManager(1) / second sheet wait before the load, no initPauseMenuMap after the BGM standby
+// UPGRADED: online -- after the save question the scene waits for the other players who return to the shrine
 // UPGRADED: mods -- gameFlowLoadStageBgmAndFade is hookable
 inline void gameFlowLoadStageBgmAndFade(uint64_t stage, std::int32_t bgmWork, std::int32_t standbyBgm,
                                         uint64_t loadFlags, std::int32_t preloadArea, std::int32_t saveAfterLoad) {
@@ -461,6 +468,8 @@ inline void gameFlowLoadStageBgmAndFade(uint64_t stage, std::int32_t bgmWork, st
             } while (*gcClock - startTime < waitSeconds);
         }
     }
+    while (aom_netShrineWaits())
+        ::gamecore::scrRun();
 
     gameflowSheetMgrAllReqWait();
 

@@ -114,6 +114,7 @@ inline int32_t bootEelBloodOut(uint32_t inObj, uint32_t outDef) {
 // Exact port of SCRExecBossPreProcess (RETAIL GAMECORE 0x4013D390)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x40138098 -- 0x58-byte weak points, save area +0xE8; damage kind 3 skips the blood, the EEL plays IN/OUT blood pairs, critical vibration on kinds 0/5 only; a hold < 0 plays the boss's weak-point SE; death no longer waits for the life bar
 // UPGRADED: coop -- in Co-op Hard the extra sigils are retagged onto the colossus's triangles and hold their weak-point glow
+// UPGRADED: coop -- a strike is worked out as its striker's, whoever the colossus is after
 // UPGRADED: mods -- SCRExecBossPreProcess is hookable
 inline void SCRExecBossPreProcess(uint32_t bossId) {
     AOM_MOD_HOOK(SCRExecBossPreProcess, bossId);
@@ -205,6 +206,7 @@ inline void SCRExecBossPreProcess(uint32_t bossId) {
         ::manager::DamageClass* dmg = ::manager::GetDamageClass(::kernel::ps2mem::ps2ptr<uint8_t>(obj));
         if (static_cast<int32_t>(dmg->damageType) != ::manager::kDamageTypeLetter)
             break;
+        const ::kernel::platform::coop::Scope striker(::kernel::platform::coop::colossusStriker(obj));
         dmg = ::manager::GetDamageClass(::kernel::ps2mem::ps2ptr<uint8_t>(obj));
         ::manager::GetGeometryPointerSurfaceAttribute(reinterpret_cast<uint64_t*>(surfaceAttr),
                                                       &dmg->hitGeometryPointer);

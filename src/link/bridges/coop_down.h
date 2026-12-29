@@ -33,6 +33,13 @@ inline float getPlayerHp();
 inline float getPlayerMaxHp();
 inline void setPlayerHp(float hp);
 inline void gameflowGameOver();
+inline bool aom_netHoldsGrab(int coopSlot);  // link/bridges/net_puppet.h
+inline int aom_netInkOf(int coopSlot);       // link/bridges/net_puppet.h
+
+inline bool aom_netRush();             // link/bridges/net_rush.h
+inline bool aom_netRushOthersStand();  // same
+inline bool aom_netRushComesBack();    // same
+inline bool aom_netRushWon();          // same
 
 namespace coopDown {
 
@@ -49,8 +56,11 @@ inline std::uint32_t grabBit() {
            31u;
 }
 
-// The grab button is held on `player`'s pad: word 0 of its padManagerData block. A remote player has no pad here.
+// The grab button is held on `player`'s pad: word 0 of its padManagerData block. A remote player has no pad here:
+// its machine says so.
 inline bool grabHeld(int player) {
+    if (coop::isRemote(player))
+        return aom_netHoldsGrab(player);
     if (player < 0 || player >= coop::kLocalPlayers || !coop::isLocal(player))
         return false;
     const std::uint32_t held =
@@ -98,6 +108,18 @@ inline int nearestOther(int p, std::uint32_t obj, bool down) {
         }
     }
     return best >= 0 ? best : firstOther(p);
+}
+
+// Who revives the downed player `p`: a standing player in reach who holds the grab button, else the nearest standing one.
+inline int reviverOf(int p, std::uint32_t obj) {
+    for (int k = 0; k < coop::kMaxPlayers; ++k) {
+        const std::uint32_t other = coop::downPlayerObject(k);
+        if (k == p || other == 0 || coop::isDown(k) || !grabHeld(k))
+            continue;
+        if (const float d = distance(obj, other); d >= 0.0f && d <= coop::kReviveRadius)
+            return k;
+    }
+    return nearestOther(p, obj, false);
 }
 
 // partnerNear[k]: some downed player has k beside it (DownState::nearBy).
@@ -423,7 +445,7 @@ inline void columnRaise(int p, std::uint32_t obj) {
     }
     // A packed reference to element 0 of the definition (its container one word back), then the init
     // info's position, rotation and scale.
-    static const std::uintptr_t block = ::kernel::ps2mem::createPartition(0x80, 0x10);
+    static const std::uintptr_t block = ::kernel::ps2mem::createPartition(coop::kMaxPlayers * 0x40, 0x10);
     std::uint32_t* const w = reinterpret_cast<std::uint32_t*>(block + static_cast<std::uintptr_t>(p) * 0x40u);
     float* const f = reinterpret_cast<float*>(w);
     const std::uint32_t at = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(w));
@@ -457,6 +479,19 @@ inline void columnLower(int p, const char* why) {
     SDL_Log("[coop-down] player %d: shrine check object 0x%08x removed (%s)", p + 1, static_cast<unsigned>(c.handle),
             why);
     c = {};
+}
+
+// Each frame of a down: the marker at the body, but not while `reviver` prays there.
+inline void columnKeep(int p, std::uint32_t obj, const Reviver& reviver) {
+    // The body can still slide or fall after the collapse: the light follows it.
+    if (const Column& col = column(p); col.handle != 0) {
+        float a[3], b[3];
+        if (coopObjPos(obj, a) && coopObjPos(col.handle, b) &&
+            (a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2]) > 1.0f)
+            columnLower(p, "body moved");
+    }
+    if (!reviver.praying && !reviver.ending)
+        columnRaise(p, obj);
 }
 
 inline const char* modeNameOf(std::uint32_t mode) {
@@ -759,7 +794,7 @@ inline void aom_coopDownTick(std::uint32_t obj, std::uint32_t work) {
     cd::reviverTick(p, obj);
     coop::Down& all = coop::down();
     coop::DownState& d = all.p[p];
-    const int q = cd::nearestOther(p, obj, false);  // the reviver: the nearest player still up
+    const int q = cd::reviverOf(p, obj);
     d.nearBy = -1;
     cd::refreshPartnerNear();
     if (!d.down)
@@ -771,20 +806,16 @@ inline void aom_coopDownTick(std::uint32_t obj, std::uint32_t work) {
         cd::refreshPartnerNear();
         return;
     }
-    if (cd::gameflowState() != 0 || !cd::played())
+    if (cd::gameflowState() != 0 || !cd::played() || aom_netRushWon())
         return;
-    if (cd::inPlay()) {
-        // The body can still slide or fall after the collapse: the light follows it.
-        const cd::Column& col = cd::column(p);
-        if (col.handle != 0) {
-            float a[3], b[3];
-            if (coopObjPos(obj, a) && coopObjPos(col.handle, b) &&
-                (a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2]) > 1.0f)
-                cd::columnLower(p, "body moved");
-        }
-        if (!cd::reviver(q).praying && !cd::reviver(q).ending)
-            cd::columnRaise(p, obj);
+    if (aom_netRush() && !d.expired && !aom_netRushOthersStand()) {
+        d.expired = true;
+        SDL_Log("[coop-down] nobody is left standing in the run: game over");
+        gameflowGameOver();
+        return;
     }
+    if (cd::inPlay())
+        cd::columnKeep(p, obj, cd::reviver(q));
     if (!cd::inPlay()) {
         if (!d.expired) {
             d.expired = true;
@@ -825,6 +856,10 @@ inline void aom_coopDownTick(std::uint32_t obj, std::uint32_t work) {
         if (d.bleed <= 0.0f) {
             d.bleed = 0.0f;
             d.expired = true;
+            if (aom_netRushComesBack()) {
+                cd::columnLower(p, "back to the fight");
+                return;
+            }
             SDL_Log("[coop-down] player %d bled out: game over", p + 1);
             ::gamecore::achievements::unlock(::gamecore::achievements::kCaesar);
             for (int k = 0; k < coop::kMaxPlayers; ++k)
@@ -840,7 +875,7 @@ inline bool aom_coopPlayerDown(std::uint32_t obj) {
     namespace cd = coopDown;
     namespace coop = ::kernel::platform::coop;
     if (!cd::inPlay())
-        return false;
+        return aom_netRushComesBack();
     const int p = coop::downPlayerOf(obj);
     if (p < 0)
         return false;
@@ -854,7 +889,7 @@ inline bool aom_coopPlayerDown(std::uint32_t obj) {
     d.bleed = static_cast<float>(::kernel::platform::coopBleedoutSeconds());
     SDL_Log("[coop-down] player %d down (obj 0x%08x, bleed-out %d s)", p + 1, static_cast<unsigned>(obj),
             ::kernel::platform::coopBleedoutSeconds());
-    if (cd::allDown()) {
+    if (aom_netRush() ? !aom_netRushOthersStand() : cd::allDown()) {
         SDL_Log("[coop-down] every player is down: game over");
         for (int k = 0; k < coop::kMaxPlayers; ++k)
             cd::columnLower(k, "game over");
@@ -864,8 +899,41 @@ inline bool aom_coopPlayerDown(std::uint32_t obj) {
     return true;
 }
 
+// Online, aom_netFrame: a remote player's down as its machine tells it, so that the hint, the marker, the colossus's
+// choice of target and this machine's player's pray work as for a player of this machine. Its machine counts the hold
+// and gets it up.
+// Name invented: not in the binary
+inline void aom_coopRemoteDown(int p, bool down, float bleed, float hold) {
+    namespace cd = coopDown;
+    namespace coop = ::kernel::platform::coop;
+    coop::DownState& d = coop::down().p[p];
+    const std::uint32_t obj = coop::playerObject(p);
+    if (!down || obj == 0) {
+        if (!d.down)
+            return;
+        SDL_Log("[coop-down] remote player %d is up again", aom_netInkOf(p) + 1);
+        cd::columnLower(p, "up again");
+        d = {};
+        cd::refreshPartnerNear();
+        return;
+    }
+    if (!d.down)
+        SDL_Log("[coop-down] remote player %d is down", aom_netInkOf(p) + 1);
+    d.down = true;
+    d.obj = obj;
+    d.bleed = bleed;
+    d.hold = hold;
+    const float dist = cd::distance(coop::downPlayerObject(0), obj);
+    d.nearBy = !coop::isDown(0) && dist >= 0.0f && dist <= coop::kReviveRadius ? 0 : -1;
+    cd::refreshPartnerNear();
+    if (cd::gameflowState() == 0 && cd::played())
+        cd::columnKeep(p, obj, cd::reviver(0));
+}
+
 inline void aom_achievementsPopupFrame();  // gamecore/ui/achievements_ui_backend.h
 inline void aom_playerMarkersHud();        // link/bridges/player_markers.h
+inline std::string aom_netWorldNote(std::string& under);  // link/bridges/net_world.h
+inline void aom_netPauseDraw();                           // link/bridges/net_pause.h
 
 // playerlifebar_script, in the view player's context: the downed player's countdown in its own half, and
 // the partner's revive hint in the other.
@@ -895,6 +963,7 @@ inline void aom_coopDownHud() {
             s.replace(at, k.size(), v);
         return s;
     };
+    aom_netPauseDraw();
     std::string line1, line2;
     std::uint32_t ink1 = 0xFFFFFFu;
     if (coop::isDown(vp)) {
@@ -916,9 +985,11 @@ inline void aom_coopDownHud() {
             if (coop::down().p[q].hold > 0.0f)
                 line2 = pauseSaveText::text("coop_down_reviving");
         } else {
-            line1 = fill(pauseSaveText::text("coop_partner_down"), "n", std::to_string(q + 1));
+            line1 = fill(pauseSaveText::text("coop_partner_down"), "n", std::to_string(aom_netInkOf(q) + 1));
         }
     }
+    if (line1.empty())
+        line1 = aom_netWorldNote(line2);
     if (line1.empty())
         return;
     const mui::DrawCtx ctx;

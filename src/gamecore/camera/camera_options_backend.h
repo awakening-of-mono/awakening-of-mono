@@ -48,8 +48,14 @@ struct CameraOptionsBackend {
     // kite, and clears it after): no player is in control, so the camera options do not apply.
     static bool attractRide() { return ::opflowAdvertiseDemoStat() != 0; }
 
-    // noRecenter(), except during the attract ride, which keeps the game's recentering.
-    static bool recenterOff() { return noRecenter() && !attractRide(); }
+    // Online co-op: this machine's player is in the hub (link/bridges/net_world.h), to be looked at from all sides.
+    static bool& inHub() {
+        static bool on = false;
+        return on;
+    }
+
+    // noRecenter() or the hub, except during the attract ride, which keeps the game's recentering.
+    static bool recenterOff() { return (noRecenter() || (inHub() && player() == 0)) && !attractRide(); }
 
     // PC enhancement (AOM_CAM_TURN_WITH_COLOSSUS, on unless 0; Options "Turn with Colossus"): while the camera
     // target holds or stands on a colossus, the follow camera's yaw turns with the colossus's root

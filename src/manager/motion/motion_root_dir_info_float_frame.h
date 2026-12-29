@@ -1,6 +1,7 @@
 // Exact port of displayClothSegmentMesh (RETAIL MANAGER 0x402BF120), unnamed FUN_402b1e38
 // Name invented: not in the binary
 // RETAIL-UPGRADE: replaces PREVIEW MANAGER 0x402B1E38 -- cloth chain offsets; microcode index 10 (retail table)
+// UPGRADED: online -- notes whose cloth is drawn, for the colour of a mane and a tail
 // UPGRADED: mods -- displayClothSegmentMesh is hookable
 inline void displayClothSegmentMesh(int* chain) {
     AOM_MOD_HOOK(displayClothSegmentMesh, chain);
@@ -10,6 +11,7 @@ inline void displayClothSegmentMesh(int* chain) {
     ::manager::ClothChain* const chainObj = reinterpret_cast<::manager::ClothChain*>(chain);
     const uint32_t def = static_cast<uint32_t>(chainObj->clothDef);
     const uint32_t owner = chainObj->layoutClass.addr;
+    ::manager::clothOwner() = owner;
     const uint32_t rows = static_cast<uint32_t>(chainObj->strands);
     if (ps2ptr<::manager::ClothChainDef>(def)->chainType != 0)
         return;

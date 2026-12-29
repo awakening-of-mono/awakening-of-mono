@@ -16,9 +16,14 @@ namespace gamecore {
 // Exact port of player_setDangerEdgeOtherSidePlanePoint (RETAIL GAMECORE 0x4017D490)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x401740D0 -- the exchange's result is no longer checked (no recover
 // jump), and the copy into cc+0xEF0 is gone (retail charrootdyn_setVColFindFlag makes it)
+// UPGRADED: coop -- a player whom another one pushed off a ledge has no ledge on record: nothing is done with it
 // UPGRADED: mods -- player_setDangerEdgeOtherSidePlanePoint is hookable
 inline void player_setDangerEdgeOtherSidePlanePoint(void* obj, void* workOffset) {
     AOM_MOD_HOOK(player_setDangerEdgeOtherSidePlanePoint, obj, workOffset);
+    if (::kernel::platform::coopOn() &&
+        ::manager::GetGeometryPointerObject(&static_cast<::gamecore::AvoidDangerCliffWork*>(workOffset)->edgePoint) ==
+            0)
+        return;
     // a0 and a1 are both work+0x10.
     (void)::manager::ExchangeGeometryPointerCollisionEdgeOtherSideInfo(
         &static_cast<::gamecore::AvoidDangerCliffWork*>(workOffset)->edgePoint,

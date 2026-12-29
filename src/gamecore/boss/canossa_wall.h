@@ -12,12 +12,17 @@
 #include "../../manager/animation/skel_focus_def_struct.h"
 
 namespace gamecore {
+inline bool aom_netColossusMirrored(std::uint32_t obj);  // link/bridges/net_colossus.h
+
 // Exact port of SCRFuncMinoBCanossaWallBreak (RETAIL GAMECORE 0x40168A58)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x40160B38 -- at most four breaks, counted in the character work
+// UPGRADED: online -- where another player's game controls Barba, that one says which walls fall
 // UPGRADED: mods -- SCRFuncMinoBCanossaWallBreak is hookable
 inline void SCRFuncMinoBCanossaWallBreak(void* scrWork, void* refSlot, const uint32_t* judgeResource,
                                          uint8_t* subRefObj, float distance) {
     AOM_MOD_HOOK(SCRFuncMinoBCanossaWallBreak, scrWork, refSlot, judgeResource, subRefObj, distance);
+    if (aom_netColossusMirrored(static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(scrWork))))
+        return;
     std::int32_t* const breakCount =
         &static_cast<::gamecore::MinotaurBWork*>(GetSCRCharaAIWorkPtr(scrWork))->canossaWallBreak;
 

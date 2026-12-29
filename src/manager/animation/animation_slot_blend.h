@@ -219,6 +219,7 @@ inline void updateBlendOut(float speed, int32_t ccBase) {
 // Exact port of setupAnimationSlot (RETAIL MANAGER 0x40256E88)
 // Name invented: not in the binary
 // RETAIL-UPGRADE: replaces PREVIEW MANAGER 0x40252448 -- character class offsets
+// UPGRADED: online -- a colossus another machine controls plays that machine's motion and frame
 // UPGRADED: mods -- setupAnimationSlot is hookable
 inline void setupAnimationSlot(float speed, void* buf, uint64_t animRes) {
     AOM_MOD_HOOK(setupAnimationSlot, speed, buf, animRes);
@@ -296,6 +297,15 @@ inline void setupAnimationSlot(float speed, void* buf, uint64_t animRes) {
                                           reinterpret_cast<float*>(&snapshot[6]),  // totalFrame (at snapshot+24)
                                           curMotion + 0x50);
         snapshot[8] = loopDone;  // uStack_90 low = loopDone (CONCAT44)
+    }
+
+    if (::gamecore::aom_netColossusShift(static_cast<uint32_t>(animRes),
+                                         reinterpret_cast<::manager::AnimationClass*>(snapshot),
+                                         reinterpret_cast<MotionChangeState*>(buf))) {
+        for (int i = 0; i < 16; i++)
+            curAnimSlot[i] = snapshot[i];
+        charClass->motionChangeRequest = 0;
+        return;
     }
 
     uint32_t hasCrossfade = 0;  // re-read crossfade count from cc+0xb94 count field

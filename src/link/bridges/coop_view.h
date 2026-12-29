@@ -28,10 +28,20 @@ inline std::int32_t slotOf(std::uint32_t cameraman) {
     return -1;
 }
 
-// P2 is registered and its record names its own cameraman.
+// The player P2's cameraman films: P2, or online the first other player there is; 0 with none.
+inline int secondPlayer() {
+    namespace C = ::kernel::platform::coop;
+    for (int p = 1; p < C::kMaxPlayers; ++p)
+        if (C::playerObject(p) != 0)
+            return p;
+    return 0;
+}
+
+// That player's record names its own cameraman.
 inline bool secondCameraman() {
-    const CoopRecord& r = coopRecords()[1];
-    return ::kernel::platform::coopOn() && ::kernel::platform::coop::playerObject(1) != 0 && r.ownCameraman &&
+    const int p = secondPlayer();
+    const CoopRecord& r = coopRecords()[p];
+    return ::kernel::platform::coopOn() && p != 0 && r.ownCameraman &&
            r.cameraman == ::kernel::platform::coop::view().slot && r.cameraman >= 0;
 }
 
@@ -45,7 +55,8 @@ inline void aom_coopViewEnsureCameraman() {
     if (!::kernel::platform::coopOn())
         return;
     C::ViewState& v = C::view();
-    const std::uint32_t p2 = C::playerObject(1);
+    const int second = D::secondPlayer();
+    const std::uint32_t p2 = second != 0 ? C::playerObject(second) : 0u;
     if (p2 == 0 || C::state().active != 0) {
         v.target = 0;
         return;
@@ -90,9 +101,13 @@ inline void aom_coopViewEnsureCameraman() {
         v.viewCtxValid = false;
         SDL_Log("[coop-view] P2 cameraman 0x%08x camera obj 0x%08x in slot %d", v.cameraman, camObj, slot);
     }
-    const CoopRecord& r = coopRecords()[1];
+    // Every further player shares it, so that no context but player 1's reaches player 1's camera.
+    for (int p = second + 1; p < C::kMaxPlayers; ++p)
+        if (C::playerObject(p) != 0)
+            coopSetCameraman(p, v.slot);
+    const CoopRecord& r = coopRecords()[second];
     if (v.target != p2 || !r.ownCameraman || r.cameraman != v.slot) {
-        coopSetCameraman(1, v.slot);
+        coopSetCameraman(second, v.slot);
         char* const cm = reinterpret_cast<char*>(static_cast<std::uintptr_t>(v.cameraman));
         ::change_camera_target(cm, static_cast<std::int32_t>(p2));
         ::reset_game_camera(cm + 0x20);  // get_game_camera(cm) 0x401C5388
@@ -118,15 +133,16 @@ inline void aom_coopEndLwsChain(std::uint32_t slot) {
     }
 }
 
-// The player whose context a cameraman's update runs in: 1 for P2's, else 0; -1 for P2's while P2 is not
+// The player whose context a cameraman's update runs in: secondPlayer for P2's, else 0; -1 for P2's while P2 is not
 // registered (despawned), whose target and per-player record are gone until the respawn retargets it.
 inline int aom_coopCameramanPlayer(std::int32_t slot) {
     namespace C = ::kernel::platform::coop;
     if (C::view().cameraman == 0 || slot != C::view().slot)
         return 0;
-    if (C::playerObject(1) == 0)
+    const int second = coop_view_detail::secondPlayer();
+    if (second == 0)
         return -1;
-    return coop_view_detail::secondCameraman() ? 1 : 0;
+    return coop_view_detail::secondCameraman() ? second : 0;
 }
 
 // doit_cameraman_manager's context update, after P1's: on a P2 frame the context takes P2's camera, and P2's area

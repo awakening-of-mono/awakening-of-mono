@@ -11,10 +11,12 @@
 namespace gamecore {
 
 inline void resetAttackPower();
+inline bool aom_netColossusStrike(std::uint32_t obj, std::uint32_t part, float* hit);  // link/bridges/net_colossus.h
 // Exact port of updateAttackPowerDecay (RETAIL GAMECORE 0x4013D110)
 // Name invented: not in the binary
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x40137ED8 -- 0x58-byte weak points; kinds 1/2/4 cap the hit at the life floor, kinds 0/5 reset the attack power and a pending kill (+0x48) takes the whole point
 // UPGRADED: coop -- in Co-op Hard each strike is divided by coop_colossus_hp
+// UPGRADED: online -- a strike on a colossus another machine controls is taken there, with this machine's damage
 // UPGRADED: mods -- updateAttackPowerDecay is hookable
 inline float updateAttackPowerDecay(uint64_t damageObj, int bossWorkAddr, uint64_t partAddr, float* savedDamage) {
     AOM_MOD_HOOK(updateAttackPowerDecay, damageObj, bossWorkAddr, partAddr, savedDamage);
@@ -64,6 +66,10 @@ inline float updateAttackPowerDecay(uint64_t damageObj, int bossWorkAddr, uint64
         }
         if (kind == 5 || kind == 0) {
             resetAttackPower();
+        }
+        if (aom_netColossusStrike(static_cast<uint32_t>(damageObj), part, &hit)) {
+            savedDamage[1] = hit;
+            return life;
         }
         savedDamage[1] = hit;
         const float taken = savedDamage[0] + hit;

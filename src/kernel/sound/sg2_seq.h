@@ -4,6 +4,7 @@
 #include "sg2_sep_struct.h"
 #include "sg2_smfp_struct.h"
 #include "snd_sep_player_struct.h"
+#include "others_voices_backend.h"
 #include <cstring>  // memcpy - Sg2ModMidiout ring append
 
 extern "C" void aomcc_adpcmTickProc(std::uint32_t ps2CodeWord);
@@ -3452,6 +3453,7 @@ inline void sndSepPauseAll(int32_t pause) {
 }
 
 // Exact port of sndSepPlayerSrh (PREVIEW KERNEL 0x4001CFA8)
+// UPGRADED: online -- does not find a record that plays another player's voice
 // UPGRADED: mods -- sndSepPlayerSrh is hookable
 // Returns the first live record whose owner +0x10 is non-zero with *(owner+4) == voice and whose
 // int16 keys at +0x14/+0x16 match; 0 when none does.
@@ -3471,6 +3473,8 @@ inline int32_t sndSepPlayerSrh(int32_t voice, int32_t key14, int32_t key16) {
             continue;  // 4001d00c
         if (*::kernel::ps2mem::ps2ptr<const std::int32_t>(static_cast<std::uint32_t>(owner + 4u)) != voice)
             continue;                      // 4001d018
+        if (isOthersVoice(i, r->node))
+            continue;
         return static_cast<int32_t>(rec);  // 4001d020
     }
     return 0;
@@ -3478,6 +3482,7 @@ inline int32_t sndSepPlayerSrh(int32_t voice, int32_t key14, int32_t key16) {
 
 // Exact port of sndSepPlayerSrh2 (PREVIEW KERNEL 0x4001D030)
 // sndSepPlayerSrh without the +0x16 key.
+// UPGRADED: online -- does not find a record that plays another player's voice
 // UPGRADED: mods -- sndSepPlayerSrh2 is hookable
 inline int32_t sndSepPlayerSrh2(int32_t voice, int32_t key14) {
     AOM_MOD_HOOK(sndSepPlayerSrh2, voice, key14);
@@ -3493,6 +3498,8 @@ inline int32_t sndSepPlayerSrh2(int32_t voice, int32_t key14) {
             continue;  // 4001d088
         if (*::kernel::ps2mem::ps2ptr<const std::int32_t>(static_cast<std::uint32_t>(owner + 4u)) != voice)
             continue;                      // 4001d094
+        if (isOthersVoice(i, r->node))
+            continue;
         return static_cast<int32_t>(rec);  // 4001d09c
     }
     return 0;

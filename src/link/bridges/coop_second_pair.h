@@ -68,6 +68,18 @@ inline bool enabled() {
     return ::kernel::platform::coopOn();
 }
 
+// Online, and P2 is not from the P2 pack: its pair, as every other player's, is there while that player is.
+inline bool mixedCharacters();  // link/bridges/coop_character.h: P2 plays from the pack
+inline bool remoteSlot(int slot) {
+    return ::kernel::platform::coop::isRemote(slot) && (slot != 1 || !mixedCharacters());
+}
+
+// Online: the P1 object the game's state loop last started play with; 0 while P1 is being rebuilt.
+inline std::int32_t& remotePlay() {
+    static std::int32_t player1 = 0;
+    return player1;
+}
+
 struct Pair {
     std::int32_t player1 = 0, horse1 = 0;  // the P1 objects this pair was built against
     std::int32_t player = 0, horse = 0;
@@ -82,6 +94,7 @@ struct Pair {
         std::uint32_t cell, p1, p2;
     };
     std::vector<HandleCell> hideCells;
+    bool fromPack = false;  // online: this player's body is an instance of the pack's
     // P2 from the pack: the pack's own PlayerHydeObjList, which names the pack's GameObjects.
     std::uint32_t packHideList = 0;
     // P2's own wear: the mask and
@@ -93,9 +106,10 @@ struct Pair {
     bool hidden = false;
 };
 
-inline Pair& pair() {
-    static Pair p;
-    return p;
+// By co-op slot: 1 is P2's. Online every other player's pair is made here too (spawnRemote).
+inline Pair& pair(int slot = 1) {
+    static Pair p[::kernel::platform::coop::kMaxPlayers];
+    return p[slot];
 }
 
 inline std::uint32_t rd(std::uint32_t a) {
@@ -284,10 +298,12 @@ inline bool resetSecondCamera() {
     return true;
 }
 
-inline void despawn(const char* why, std::int32_t unloading = 0) {
-    Pair& p = pair();
+inline void despawn(const char* why, std::int32_t unloading = 0, int slot = 1) {
+    Pair& p = pair(slot);
     if (p.objects.empty())
         return;
+    if (remoteSlot(slot) && p.player != 0)
+        nico_deletePlayerParachute(static_cast<std::uint32_t>(p.player));
     // Each of P2's objects shares its GameObject entry with P1's (layout class +0x1A4), and its delete
     // (FlushLayoutObjImmediate) clears that entry's cached handle, which is P1's: without it, the stage's
     // deleteGameObject skips P1's object, the segment goes, and the next draw clips a freed model.
@@ -303,16 +319,16 @@ inline void despawn(const char* why, std::int32_t unloading = 0) {
         std::vector<std::int32_t> weapons;
         for (int i = 0; i < cs.tagCount; ++i) {
             const std::uint32_t o = cs.tags[i].obj;
-            if (cs.tags[i].player == 1 && o != cs.playerObj[1] && o != cs.horseObj[1] &&
+            if (cs.tags[i].player == slot && o != cs.playerObj[slot] && o != cs.horseObj[slot] &&
                 ps2ptr<::kernel::IsysObj>(o)->type == ::kernel::kScriptLayoutObj)
                 weapons.push_back(static_cast<std::int32_t>(o));
         }
         for (const std::int32_t w : weapons)
             unloadObj(w);
         if (!weapons.empty())
-            SDL_Log("[coop] despawn: %zu weapon object(s) of P2 go with it", weapons.size());
+            SDL_Log("[coop] despawn: %zu weapon object(s) of P%d go with it", weapons.size(), slot + 1);
     }
-    coopUnregisterPlayer(1);  // the per-player context lets go before the objects do
+    coopUnregisterPlayer(slot);  // the per-player context lets go before the objects do
     for (auto it = p.objects.rbegin(); it != p.objects.rend(); ++it)
         unloadObj(*it);
     int restored = 0;
@@ -330,8 +346,8 @@ inline void despawn(const char* why, std::int32_t unloading = 0) {
         ::kernel::isysDeleteGroupWithLinkParam(p.player, static_cast<std::int32_t>(p.playerGroup), 0, 0);
     if (p.horse != 0)
         ::kernel::isysDeleteGroupWithLinkParam(p.horse, static_cast<std::int32_t>(p.horseGroup), 0, 0);
-    SDL_Log("[coop] despawn (%s): %zu objects, P2=0x%08x horse2=0x%08x", why, p.objects.size(),
-            static_cast<std::uint32_t>(p.player), static_cast<std::uint32_t>(p.horse));
+    SDL_Log("[coop] despawn (%s): %zu objects, P%d=0x%08x horse%d=0x%08x", why, p.objects.size(), slot + 1,
+            static_cast<std::uint32_t>(p.player), slot + 1, static_cast<std::uint32_t>(p.horse));
     const std::uint32_t pg = p.playerGroup, hg = p.horseGroup;
     const std::int32_t ws = p.whiteStage, pack = p.packStage, parts = p.partsStage;
     const std::vector<std::int32_t> own = p.ownStages;
@@ -396,9 +412,138 @@ inline constexpr std::int32_t kPackStage = 5, kPackGroup = 3;
 // With skins on, P2's player is the pack stage's create and its mantle,
 // head and body the parts stage's, so a look or a hunt level reloads the parts only, as P1's 183-185 reload.
 inline constexpr std::int32_t kPartsStage = 28, kPartsGroup = 24;
-inline bool mixedCharacters();   // link/bridges/coop_character.h: P2 plays from the pack
 inline bool splitParts();        // the same: the parts are the parts pack's
 inline void partsBeforeSpawn();  // the same: the parts pack of P2's look and the hunt level, in group 24
+
+// A new pair's player and horse go from the game's player and horse groups to the pair's own.
+inline void ownGroups(Pair& next) {
+    if (next.playerGroup == 0) {
+        next.playerGroup = static_cast<std::uint32_t>(::kernel::ps2mem::createPartition(0x10, 0x10));
+        next.horseGroup = static_cast<std::uint32_t>(::kernel::ps2mem::createPartition(0x10, 0x10));
+        ::kernel::isysInitGroup(static_cast<std::int32_t>(next.playerGroup));
+        ::kernel::isysInitGroup(static_cast<std::int32_t>(next.horseGroup));
+    }
+    if (next.player != 0) {
+        ::kernel::isysDeleteGroupWithLinkParam(
+            next.player, static_cast<std::int32_t>(reinterpret_cast<std::uintptr_t>(&gcGlobal()->playerGroup)), 0, 0);
+        ::kernel::isysAddGroupWithLinkParam(next.player, static_cast<std::int32_t>(next.playerGroup), 0, 0);
+    }
+    if (next.horse != 0) {
+        ::kernel::isysDeleteGroupWithLinkParam(
+            next.horse, static_cast<std::int32_t>(reinterpret_cast<std::uintptr_t>(&gcGlobal()->horseGroup)), 0, 0);
+        ::kernel::isysAddGroupWithLinkParam(next.horse, static_cast<std::int32_t>(next.horseGroup), 0, 0);
+    }
+}
+
+// Online: another player's Wander and horse in co-op slot `slot`, a further create over the stages P1 has loaded, so
+// they look like P1's. It loads nothing and never yields, so it can be made in any frame the game drives play.
+// The pack holds the player, then what hangs on it in one stage: the mantle, the head and the body, as many elements each
+// as this machine's stages of them. A cloak takes the mantle's place.
+inline bool spawnRemote(int slot, const CoopWear& wear) {
+    Pair& p = pair(slot);
+    Pair next;
+    next.playerGroup = p.playerGroup;
+    next.horseGroup = p.horseGroup;
+    next.player1 = GAMEUTIL_get_player_obj();
+    next.horse1 = GAMEUTIL_get_horse_obj();
+    const std::int32_t playerStage = static_cast<std::int32_t>(rd(cell::gamecore::playerCharaStage));
+    const std::int32_t horseStage = static_cast<std::int32_t>(rd(cell::gamecore::currentHorseCharaId));
+    const auto cellOf = [](std::int32_t stage, std::int32_t obj) {
+        for (const Element& e : elementsOf(stage))
+            if (obj != 0 && static_cast<std::int32_t>(rd(e.cell)) == obj)
+                return e.cell;
+        return std::uint32_t{0};
+    };
+    const std::uint32_t playerCell = cellOf(playerStage, next.player1);
+    const std::uint32_t horseCell = cellOf(horseStage, next.horse1);
+    if (playerCell == 0)
+        return false;
+    const std::int32_t head = static_cast<std::int32_t>(rd(cell::gamecore::playerAccessoryStageH));
+    const std::int32_t body = static_cast<std::int32_t>(rd(cell::gamecore::playerAccessoryStageB));
+    const std::int32_t bodyStage = wear.pack ? kPackStage : playerStage;
+    std::size_t mantleFrom = 0, mantleTo = 0;
+    if (wear.pack) {
+        const std::size_t all = elementsOf(kPackStage).size();
+        const std::size_t rest = elementsOf(head).size() + elementsOf(body).size();
+        if (all == 0)
+            return false;
+        mantleFrom = elementsOf(playerStage).size();
+        mantleTo = wear.stageB != 0 && all > rest ? all - rest : mantleFrom;
+        next.packHideList = ::kernel::xff_import::resolveImport("SH_PlayerHydeObjListPlayerHydeList_P2");
+    }
+    next.fromPack = wear.pack;
+    next.stages = {bodyStage};
+    next.wearA = wear.stageA;
+    next.wearB = wear.stageB;
+    next.stages.push_back(wear.stageA);
+    if (!wear.dress)
+        next.stages.push_back(wear.stageB);
+    if (!wear.pack) {
+        next.stages.push_back(head);
+        next.stages.push_back(body);
+    }
+    if (horseCell != 0)
+        next.stages.push_back(horseStage);
+    next.stages.erase(std::remove_if(next.stages.begin(), next.stages.end(), [](std::int32_t s) { return s <= 0; }),
+                      next.stages.end());
+
+    std::vector<std::pair<std::uint32_t, std::uint32_t>> saved;
+    const auto keep = [&](std::uint32_t a) { saved.emplace_back(a, rd(a)); };
+    for (std::uint32_t a = cell::gamecore::initStageLayoutId; a <= cell::gamecore::initStageParam6; a += 4)
+        keep(a);
+    for (const std::int32_t s : next.stages)
+        for (const Element& e : elementsOf(s)) {
+            keep(e.at + 0x48u);
+            keep(e.cell);
+        }
+    keep(playerCell);
+    const std::uint32_t freeBefore = rootFree();
+    for (const std::int32_t s : next.stages) {
+        const std::vector<Element> elems = elementsOf(s);
+        std::vector<std::uint32_t> before;
+        for (const Element& e : elems)
+            before.push_back(rd(e.cell));
+        if (next.player != 0)
+            *ps2ptr<std::uint32_t>(playerCell) = static_cast<std::uint32_t>(next.player);
+        std::vector<std::int32_t> made = instance(s, elems);
+        if (s == kPackStage)
+            for (std::size_t i = mantleFrom; i < mantleTo && i < elems.size(); ++i)
+                if (const std::int32_t h = static_cast<std::int32_t>(rd(elems[i].cell)); h != 0) {
+                    made.erase(std::remove(made.begin(), made.end(), h), made.end());
+                    unloadObj(h);
+                    *ps2ptr<std::uint32_t>(elems[i].cell) = 0;
+                }
+        next.objects.insert(next.objects.end(), made.begin(), made.end());
+        for (std::size_t i = 0; i < elems.size(); ++i)
+            if (const std::uint32_t h = rd(elems[i].cell); before[i] != 0 && h != 0 && h != before[i])
+                next.hideCells.push_back({elems[i].cell, before[i], h});
+        if (s == bodyStage)
+            next.player = static_cast<std::int32_t>(rd(wear.pack ? elems.front().cell : playerCell));
+        else if (s == horseStage)
+            next.horse = static_cast<std::int32_t>(rd(horseCell));
+        if (s != horseStage)
+            for (const Element& e : elems)
+                next.cells.emplace_back(e.cell, rd(e.cell));
+    }
+    for (auto it = saved.rbegin(); it != saved.rend(); ++it)
+        *ps2ptr<std::uint32_t>(it->first) = it->second;
+    // What the pack leaves to the resident player's stage (its motions) goes with that stage, so this player does too.
+    if (wear.pack)
+        next.stages.push_back(playerStage);
+    // An object that goes keeps its place for a checkpoint under its GameObject, which these share with P1's: P1's place
+    // at that moment would take the one a restart puts P1 back to.
+    for (const std::int32_t obj : next.objects)
+        if (::manager::LayoutClass* const lc =
+                ::manager::GetLayoutClass(ps2ptr<std::uint8_t>(static_cast<std::uint32_t>(obj)));
+            lc != nullptr)
+            lc->saveGeoFunc = 0;
+    ownGroups(next);
+    p = next;
+    SDL_Log("[coop] spawn: remote player %d 0x%08x horse 0x%08x, %zu objects%s, %u bytes", slot + 1,
+            static_cast<std::uint32_t>(p.player), static_cast<std::uint32_t>(p.horse), p.objects.size(),
+            p.fromPack ? " from the pack" : "", freeBefore - rootFree());
+    return p.player != 0;
+}
 
 inline void spawn() {
     Pair& p = pair();
@@ -643,22 +788,7 @@ inline void spawn() {
     for (auto it = saved.rbegin(); it != saved.rend(); ++it)
         *ps2ptr<std::uint32_t>(it->first) = it->second;
 
-    if (next.playerGroup == 0) {
-        next.playerGroup = static_cast<std::uint32_t>(::kernel::ps2mem::createPartition(0x10, 0x10));
-        next.horseGroup = static_cast<std::uint32_t>(::kernel::ps2mem::createPartition(0x10, 0x10));
-        ::kernel::isysInitGroup(static_cast<std::int32_t>(next.playerGroup));
-        ::kernel::isysInitGroup(static_cast<std::int32_t>(next.horseGroup));
-    }
-    if (next.player != 0) {
-        ::kernel::isysDeleteGroupWithLinkParam(
-            next.player, static_cast<std::int32_t>(reinterpret_cast<std::uintptr_t>(&gcGlobal()->playerGroup)), 0, 0);
-        ::kernel::isysAddGroupWithLinkParam(next.player, static_cast<std::int32_t>(next.playerGroup), 0, 0);
-    }
-    if (next.horse != 0) {
-        ::kernel::isysDeleteGroupWithLinkParam(
-            next.horse, static_cast<std::int32_t>(reinterpret_cast<std::uintptr_t>(&gcGlobal()->horseGroup)), 0, 0);
-        ::kernel::isysAddGroupWithLinkParam(next.horse, static_cast<std::int32_t>(next.horseGroup), 0, 0);
-    }
+    ownGroups(next);
     p = next;
     SDL_Log("[coop] spawn: %zu GameObject cell(s) for P2's near-clip hide", p.hideCells.size());
     const std::uint32_t freeAfter = rootFree();
@@ -669,16 +799,26 @@ inline void spawn() {
             static_cast<std::uint32_t>(p.horse), freeBefore, freeAfter, static_cast<int>(freeBefore - freeAfter));
 }
 
+// The game's hide of a player, over the pack's list, which names the pack's GameObjects.
+inline void hidePack(const Pair& p, std::int32_t hide, int mode) {
+    if (p.packHideList == 0)
+        return;
+    if (const int count = static_cast<int>(::kernel::xff_import::rd32(p.packHideList + 12)); count != 0)
+        parseHydeObject(reinterpret_cast<void*>(static_cast<std::intptr_t>(p.player)),
+                        ::kernel::xff_import::rd32(p.packHideList + 16), count,
+                        reinterpret_cast<void*>(static_cast<std::intptr_t>(hide)), mode);
+}
+
 // P2's invisibility cloak (omake 7 in P2's bits), as gStatLoadPlayerAccessories ends for P1:
 // nico_hydePlayerByMagireManteau in P2's context, with each GameObject cell pointed at P2's create, since the
 // hide list matches parts by the cell's handle.
-inline void applySecondHide() {
-    Pair& p = pair();
+inline void applySecondHide(int slot = 1) {
+    Pair& p = pair(slot);
     if (p.player == 0 || p.cells.empty() ||
-        ::kernel::platform::coop::playerObject(1) != static_cast<std::uint32_t>(p.player))
+        ::kernel::platform::coop::playerObject(slot) != static_cast<std::uint32_t>(p.player))
         return;
     std::uint8_t bits[kCoopSelectSize];
-    coopSelectBits(1, bits);
+    coopSelectBits(slot, bits);
     const bool hide = coopSelectChk(bits, 7);
     if (!hide && !p.hidden)
         return;
@@ -688,14 +828,17 @@ inline void applySecondHide() {
         *ps2ptr<std::uint32_t>(cell) = handle;
     }
     {
-        const ::kernel::platform::coop::Scope scope(1);
-        nico_hydePlayerByMagireManteau(reinterpret_cast<void*>(static_cast<std::intptr_t>(p.player)),
-                                       reinterpret_cast<void*>(static_cast<std::intptr_t>(hide ? 1 : 0)));
+        const ::kernel::platform::coop::Scope scope(slot);
+        if (p.fromPack)
+            hidePack(p, hide ? 1 : 0, 3);  // nico_hydePlayerByMagireManteau's mode
+        else
+            nico_hydePlayerByMagireManteau(reinterpret_cast<void*>(static_cast<std::intptr_t>(p.player)),
+                                           reinterpret_cast<void*>(static_cast<std::intptr_t>(hide ? 1 : 0)));
     }
     for (auto it = kept.rbegin(); it != kept.rend(); ++it)
         *ps2ptr<std::uint32_t>(it->first) = it->second;
     p.hidden = hide;
-    SDL_Log("[coop-loadout] player 2 invisibility cloak %s", hide ? "on (hidden)" : "off (shown)");
+    SDL_Log("[coop-loadout] player %d invisibility cloak %s", slot + 1, hide ? "on (hidden)" : "off (shown)");
 }
 
 // AOM_COOP_P2_SELECT=<id>[,<id>...] (debug-tool builds): P2's loadout before its first spawn, as the item menu
@@ -748,7 +891,7 @@ inline void aom_coopBeforePlayerAccessories() {
     C::Rebuild& rb = C::rebuild();
     rb = C::Rebuild{};
     C::Pair& p = C::pair();
-    if (!C::enabled() || p.player == 0 || C::mixedCharacters() ||
+    if (!C::enabled() || p.player == 0 || C::mixedCharacters() || C::remoteSlot(1) ||
         ::kernel::platform::coop::playerObject(1) != static_cast<std::uint32_t>(p.player))
         return;
     std::uint8_t b1[kCoopSelectSize], b2[kCoopSelectSize];
@@ -786,7 +929,7 @@ inline void aom_coopBeforeHorseCoat() {
     C::Rebuild& rb = C::rebuild();
     rb = C::Rebuild{};
     const C::Pair& p = C::pair();
-    if (!C::enabled() || p.player == 0 ||
+    if (!C::enabled() || p.player == 0 || C::remoteSlot(1) ||
         ::kernel::platform::coop::playerObject(1) != static_cast<std::uint32_t>(p.player))
         return;
     const std::uint32_t lc = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
@@ -849,7 +992,7 @@ inline std::vector<std::int32_t> aom_coopBeforeLookReload(const std::vector<std:
     C::LookReload& r = C::lookReload();
     r = C::LookReload{};
     C::Pair& p = C::pair();
-    if (!C::enabled() || p.player == 0 || p.packStage != 0 || p.stages.empty())
+    if (!C::enabled() || p.player == 0 || p.packStage != 0 || p.stages.empty() || C::remoteSlot(1))
         return {};
     const std::int32_t horseStage = static_cast<std::int32_t>(C::rd(cell::gamecore::currentHorseCharaId));
     for (std::size_t i = 1; i < p.stages.size(); ++i) {
@@ -973,6 +1116,9 @@ inline void aom_coopSpawnSecondPair() {
     const std::int32_t player1 = GAMEUTIL_get_player_obj();
     const std::int32_t horse1 = GAMEUTIL_get_horse_obj();
     const std::int32_t horse2Before = p.horse;
+    C::remotePlay() = player1;
+    if (C::remoteSlot(1))
+        return;  // online: aom_coopRemotePlayer makes each player when it is there
     C::debugSecondLoadout();
     if (p.player == 0 || p.player1 != player1 || p.horse1 != horse1) {
         C::despawn("P1 or horse rebuilt");
@@ -1002,7 +1148,7 @@ inline void aom_coopSpawnSecondPair() {
 void aom_coopNoteObjectMoved(std::uint32_t obj) {
     namespace C = coop_detail;
     C::Regroup& g = C::regroup();
-    if (!C::enabled() || g.placing || obj == 0 || ::kernel::platform::coop::playerObject(1) == 0 ||
+    if (!C::enabled() || g.placing || obj == 0 || C::remoteSlot(1) || ::kernel::platform::coop::playerObject(1) == 0 ||
         ::kernel::platform::coop::activePlayer() != 0 || !C::held(true))
         return;
     const bool player = obj == static_cast<std::uint32_t>(GAMEUTIL_get_player_obj());
@@ -1018,6 +1164,7 @@ void aom_coopNoteObjectMoved(std::uint32_t obj) {
 
 inline void aom_recordsNoteFightStart();   // gamecore/ui/colossus_records_backend.h
 inline void aom_bossRushNoteFightStart();  // gamecore/ui/boss_rush_backend.h
+inline void aom_netFightStart();           // link/bridges/net_scenes.h
 
 // bossStatStartDemo, in the context of the colossus's target (any TU): the fight's starter, and whether the boot
 // moved that player's horse (bossStatSekibanJumpSetHorsePos, a row flagged bit 0). After the intro the regroup
@@ -1025,8 +1172,9 @@ inline void aom_bossRushNoteFightStart();  // gamecore/ui/boss_rush_backend.h
 void aom_coopNoteFightStart(bool horseMoved) {
     aom_recordsNoteFightStart();   // the Records page's fight clock, with or without co-op
     aom_bossRushNoteFightStart();  // a Boss Rush's fight clock
+    aom_netFightStart();
     namespace C = coop_detail;
-    if (!C::enabled() || ::kernel::platform::coop::playerObject(1) == 0)
+    if (!C::enabled() || ::kernel::platform::coop::playerObject(1) == 0 || C::remoteSlot(1))
         return;
     C::Regroup& g = C::regroup();
     g.fightStarter = ::kernel::platform::coop::activePlayer();
@@ -1113,6 +1261,9 @@ inline void aom_coopDownBeforeStageUnload();  // link/bridges/coop_down.h
 inline void aom_coopBeforeStageUnload(std::int32_t stage) {
     namespace C = coop_detail;
     aom_coopDownBeforeStageUnload();
+    for (int slot = 2; slot < ::kernel::platform::coop::kMaxPlayers; ++slot)
+        if (const std::vector<std::int32_t>& s = C::pair(slot).stages; std::find(s.begin(), s.end(), stage) != s.end())
+            C::despawn("stage unload", stage, slot);
     C::Pair& p = C::pair();
     for (const std::int32_t s : p.stages)
         if (s == stage) {
@@ -1132,8 +1283,11 @@ inline void aom_coopBeforeStageUnload(std::int32_t stage) {
 // the restart puts it, so P2 goes now rather than stream its old surroundings through the restart's load; the
 // loop head then builds P2 beside the new P1.
 inline void aom_coopBeforePlayerRestart() {
-    if (coop_detail::enabled())
-        coop_detail::despawn("P1 restarted");
+    if (!coop_detail::enabled())
+        return;
+    coop_detail::remotePlay() = 0;
+    for (int slot = 1; slot < ::kernel::platform::coop::kMaxPlayers; ++slot)
+        coop_detail::despawn("P1 restarted", 0, slot);
 }
 
 // The pause menu's player: the one whose pad pressed START (coopMenuOwner), when that is a registered player 2;
@@ -1162,10 +1316,22 @@ inline bool aom_coopSecondFromPack() {
 // pack's PlayerHydeList_P2, which names the pack's GameObjects. False when `obj` is not this pair's P2.
 inline bool aom_coopSecondPlayerNearClipHide(std::int32_t obj, std::int32_t hide) {
     namespace C = coop_detail;
-    const C::Pair& p = C::pair();
+    int slot = 1;
+    while (slot + 1 < ::kernel::platform::coop::kMaxPlayers && obj != C::pair(slot).player)
+        ++slot;
+    const C::Pair& p = C::pair(slot);
     if (!C::enabled() || obj == 0 || obj != p.player || (p.hideCells.empty() && p.packHideList == 0))
         return false;
-    if (p.packHideList != 0) {
+    if (p.fromPack) {  // one of several bodies of the pack: its cells hold this one's while the list is read
+        std::vector<std::pair<std::uint32_t, std::uint32_t>> kept;
+        for (const auto& [cell, handle] : p.cells) {
+            kept.emplace_back(cell, C::rd(cell));
+            *C::ps2ptr<std::uint32_t>(cell) = handle;
+        }
+        C::hidePack(p, hide, 7);  // nico_hydePlayerByNearClip's mode
+        for (auto it = kept.rbegin(); it != kept.rend(); ++it)
+            *C::ps2ptr<std::uint32_t>(it->first) = it->second;
+    } else if (p.packHideList != 0) {
         const int count = static_cast<int>(::kernel::xff_import::rd32(p.packHideList + 12));
         if (count != 0)
             parseHydeObject(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(obj))),
@@ -1187,7 +1353,7 @@ inline bool aom_coopSecondPlayerNearClipHide(std::int32_t obj, std::int32_t hide
                 *C::ps2ptr<std::uint32_t>(p.hideCells[i].cell) = p.hideCells[i].p1;
     }
     static std::int32_t last = -1;
-    if (hide != last) {
+    if (slot == 1 && hide != last) {
         const std::uint32_t lc = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
             ::manager::GetLayoutClass(C::ps2ptr<std::uint8_t>(static_cast<std::uint32_t>(obj)))));
         ::manager::LayoutClass* const lcObj = ::kernel::ps2mem::ps2ptr<::manager::LayoutClass>(lc);
@@ -1236,10 +1402,11 @@ template <typename Fn> inline void forEachInTree(std::int32_t obj, Fn&& fn) {
         forEachInTree(::manager::GetTwoWayLinkData(link), fn);
 }
 
-inline void recordTree(std::int32_t root) {
-    DemoHide& d = demoHide();
+using AccessSwitches = std::vector<std::pair<std::int32_t, std::int8_t>>;
+
+inline void recordTree(std::int32_t root, AccessSwitches& saved = demoHide().saved) {
     forEachInTree(root, [&](std::int32_t obj, std::uint8_t* lc) {
-        d.saved.emplace_back(obj, reinterpret_cast<const ::manager::LayoutClass*>(lc)->collisionEnable);
+        saved.emplace_back(obj, reinterpret_cast<const ::manager::LayoutClass*>(lc)->collisionEnable);
     });
 }
 
@@ -1250,12 +1417,11 @@ inline void hideTree(std::int32_t root) {
     });
 }
 
-inline void showTree(std::int32_t root) {
+inline void showTree(std::int32_t root, const AccessSwitches& saved = demoHide().saved) {
     if (root == 0)
         return;
-    const DemoHide& d = demoHide();
     auto savedOf = [&](std::int32_t obj, std::int8_t& out) {
-        for (const auto& [o, a] : d.saved)
+        for (const auto& [o, a] : saved)
             if (o == obj) {
                 out = a;
                 return true;
@@ -1272,7 +1438,81 @@ inline void showTree(std::int32_t root) {
     });
 }
 
+// Online: a demo is about this machine's player, so every other player and horse is out of it.
+struct RemoteHide {
+    std::int32_t player = 0, horse = 0;  // hidden; 0: shown
+    AccessSwitches saved;
+};
+inline RemoteHide& remoteHide(int slot) {
+    static RemoteHide h[::kernel::platform::coop::kMaxPlayers];
+    return h[slot];
+}
+
+inline void remoteDemoHide() {
+    const bool demo = (::__gameMode() & 1) != 0 && demoBarFadeValue() > 0.0f;
+    for (int slot = 1; slot < ::kernel::platform::coop::kMaxPlayers; ++slot) {
+        const Pair& p = pair(slot);
+        RemoteHide& h = remoteHide(slot);
+        if (h.player != 0 && (p.player != h.player || p.horse != h.horse))
+            h = RemoteHide{};
+        if (p.player == 0 || (h.player == 0 && !demo))
+            continue;
+        if (h.player == 0) {
+            h.player = p.player;
+            h.horse = p.horse;
+            recordTree(h.horse, h.saved);
+            recordTree(h.player, h.saved);
+        }
+        if (demo || held(false)) {
+            hideTree(h.horse);
+            hideTree(h.player);
+            continue;
+        }
+        showTree(h.horse, h.saved);
+        showTree(h.player, h.saved);
+        h = RemoteHide{};
+    }
+}
+
 }  // namespace coop_detail
+
+inline bool aom_netWearReady(std::uint8_t worn, CoopWear& out);        // link/bridges/net_wear.h
+inline void aom_netWearBits(std::uint8_t worn, std::uint8_t* select);  // same
+
+// Online, aom_netFrame: makes the player in co-op slot `slot` when it is there (`pos` / `quat` from its newest
+// snapshot) and play runs, and takes it away when it has left, when P1 or its horse was made again, or when it wears
+// another mask or cloak (`worn`, net::PlayerState::wear). The horse P1 rides stays until P1 is off it.
+// Name invented: not in the binary
+inline void aom_coopRemotePlayer(int slot, bool here, const float* pos, const float* quat, std::uint8_t worn) {
+    namespace C = coop_detail;
+    if (!C::enabled() || !C::remoteSlot(slot))
+        return;
+    const C::Pair& p = C::pair(slot);
+    const std::int32_t player1 = GAMEUTIL_get_player_obj();
+    const bool rebuilt = p.player1 != player1 || p.horse1 != GAMEUTIL_get_horse_obj();
+    CoopWear wear;
+    const bool dressed = here && aom_netWearReady(worn, wear);
+    const bool changed = dressed && (wear.stageA != p.wearA || wear.stageB != p.wearB || wear.pack != p.fromPack);
+    if (p.player != 0) {
+        const bool ridden = p.horse != 0 && !rebuilt &&
+                            nico_GetPlayerCharacterRidingHorseObject(static_cast<std::uint32_t>(player1)) == p.horse;
+        if ((here && !rebuilt && !changed) || ridden)
+            return;
+        C::despawn(!here ? "player left" : rebuilt ? "P1 or horse rebuilt" : "wears something else", 0, slot);
+    }
+    if (!dressed || player1 == 0 || player1 != C::remotePlay() || C::held(false) || ::gameflowState() != 0 ||
+        stageReloadRequest() != -1 || SeamlessStageLoadComplete() == 0 || !C::spawnRemote(slot, wear))
+        return;
+    coopLoadout()[slot].set = true;
+    aom_netWearBits(worn, coopLoadout()[slot].select);
+    // The pair's threads run in its player's context from their first wake.
+    coopSyncPlayer(slot, static_cast<std::uint32_t>(p.player), static_cast<std::uint32_t>(p.horse));
+    C::applySecondHide(slot);
+    alignas(16) float at[4] = {pos[0], pos[1], pos[2], 1.0f}, turn[4] = {quat[0], quat[1], quat[2], quat[3]};
+    DebugSetObjectGeometry(static_cast<std::uint32_t>(p.player), turn, at);
+    if (p.horse != 0)
+        DebugSetObjectGeometry(static_cast<std::uint32_t>(p.horse), turn, at);
+}
 
 // runtime::frameBegin, after the regroup, P1's context: for a demo (__gameMode bit 0 with the demo bars up) the
 // player it is not about and that player's horse are switched off, and back on once play is driven again and the
@@ -1282,6 +1522,10 @@ inline void aom_coopDemoHideTick() {
     C::DemoHide& d = C::demoHide();
     if (!C::enabled())
         return;
+    if (C::remoteSlot(1)) {
+        C::remoteDemoHide();
+        return;
+    }
     const C::Pair& p = C::pair();
     const bool p2Gone = p.player == 0 || ::kernel::platform::coop::playerObject(1) == 0;
     if (d.on && d.about == 0 && (p.player != d.player || p.horse != d.horse)) {
@@ -1363,19 +1607,30 @@ inline std::int32_t aom_cloakDressP2Stage() {
     ::gamecore::coopSelectBits(1, bits);
     return ::gamecore::coopWearOf(bits).stageB;
 }
+// Online, the cloak stage of the player in co-op slot `slot`.
+inline std::int32_t aom_cloakDressSlotStage(int slot) {
+    namespace C = ::gamecore::coop_detail;
+    return slot == 1 ? aom_cloakDressP2Stage() : C::pair(slot).player != 0 ? C::pair(slot).wearB : 0;
+}
 inline bool aom_cloakDressAny() {
-    return aom_cloakDressIs(aom_cloakDressP1Stage()) || aom_cloakDressIs(aom_cloakDressP2Stage());
+    for (int slot = 1; slot < ::kernel::platform::coop::kMaxPlayers; ++slot)
+        if (aom_cloakDressIs(aom_cloakDressSlotStage(slot)))
+            return true;
+    return aom_cloakDressIs(aom_cloakDressP1Stage());
 }
 inline std::int32_t aom_cloakDressStageOf(std::uint32_t layoutObj) {
     namespace C = ::gamecore::coop_detail;
-    C::Pair& p = C::pair();
-    if (C::enabled() && p.player != 0)
+    for (int slot = 1; slot < ::kernel::platform::coop::kMaxPlayers && C::enabled(); ++slot) {
+        const C::Pair& p = C::pair(slot);
+        if (p.player == 0)
+            continue;
         for (const std::int32_t obj : p.objects)
             if (static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(::manager::GetLayoutClass(
                     ::kernel::ps2mem::ps2ptr<std::uint8_t>(static_cast<std::uint32_t>(obj))))) == layoutObj) {
-                const std::int32_t s = aom_cloakDressP2Stage();
+                const std::int32_t s = aom_cloakDressSlotStage(slot);
                 return aom_cloakDressIs(s) ? s : 0;
             }
+    }
     const std::int32_t s = aom_cloakDressP1Stage();
     return aom_cloakDressIs(s) ? s : 0;
 }

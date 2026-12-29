@@ -13,6 +13,7 @@
 #include "../../kernel/io/character_voice_backend.h"
 #include "../../manager/audio/se_node_struct.h"
 #include "../../kernel/sound/iop/sg2iop_state.h"
+#include "../../kernel/sound/others_voices_backend.h"
 #include "../../kernel/sound/spu2_backend.h"
 #include "coop_character.h"
 
@@ -55,6 +56,12 @@ inline std::uint32_t& p2Records() {
 inline std::uint32_t* p2Nodes() {
     static std::uint32_t n[32] = {};
     return n;
+}
+
+// Records player 1 has asked for on an object, until their first tick.
+inline std::uint32_t& ownRecords() {
+    static std::uint32_t m = 0;
+    return m;
 }
 
 inline int recordIndex(std::uint32_t rec) {
@@ -150,11 +157,20 @@ inline std::uint32_t freeSpu(std::uint32_t need, std::string& map) {
     return spu::kPs2RamBytes + need <= spu::kRamBytes ? spu::kPs2RamBytes : 0u;
 }
 
+// Player 2's character, online that of the first other player who does not play this machine's.
+inline std::string secondCharacter() {
+    namespace C = ::kernel::platform::coop;
+    for (int slot = 1; slot < C::kMaxPlayers; ++slot)
+        if (C::isRemote(slot) && C::playerObject(slot) != 0 && coopCharacter(slot) != coop_character_detail::inForce())
+            return coopCharacter(slot);
+    return coopCharacter(1);
+}
+
 // The second bank for this session, built on first need; 0 when P2 speaks as P1 or there is no room.
 inline std::uint32_t ensure() {
     namespace spu = ::kernel::spu2;
     Bank& k = bank();
-    const std::string p1 = coop_character_detail::inForce(), p2 = coopCharacter(1);
+    const std::string p1 = coop_character_detail::inForce(), p2 = secondCharacter();
     const std::string key = p1 + "|" + p2 + "|" + std::to_string(sheetFsLanguageCode);
     if (key != k.key) {
         if (k.slot2 != 0) {
@@ -222,6 +238,17 @@ inline std::uint32_t geoObject(std::uint32_t geo) {
     return rd(geo);
 }
 
+// com_v's size in the language in force: what tells its bank from the others.
+inline std::uint32_t voiceBankSize() {
+    static std::int32_t lang = -1;
+    static std::uint32_t size = 0;
+    if (lang != sheetFsLanguageCode || size == 0) {
+        lang = sheetFsLanguageCode;
+        size = static_cast<std::uint32_t>(titleChar::voiceBank().size());
+    }
+    return size;
+}
+
 inline bool isP2Object(std::uint32_t obj) {
     namespace C = ::kernel::platform::coop;
     if (obj == 0)
@@ -235,6 +262,8 @@ inline bool isP2Object(std::uint32_t obj) {
 }  // namespace coop_voice_detail
 }  // namespace gamecore
 
+inline void aom_netVoiceSpoken(std::int32_t node);  // net_voice.h
+
 // sePlay3D, after its record is claimed: a request made in P2's context, or on one of P2's objects, is P2's.
 inline void aom_coopVoiceRequest(std::int32_t rec, std::uint32_t geo) {
     namespace D = ::gamecore::coop_voice_detail;
@@ -243,9 +272,14 @@ inline void aom_coopVoiceRequest(std::int32_t rec, std::uint32_t geo) {
     const int i = D::recordIndex(static_cast<std::uint32_t>(rec));
     if (i < 0)
         return;
-    const bool p2 = ::kernel::platform::coop::activePlayer() == 1 || D::isP2Object(D::geoObject(geo));
+    namespace C = ::kernel::platform::coop;
+    const int by = C::activePlayer();
+    const bool p2 = C::isRemote(by) ? ::gamecore::coopCharacter(by) != ::gamecore::coop_character_detail::inForce()
+                                    : by == 1 || (!C::isRemote(1) && D::isP2Object(D::geoObject(geo)));
     D::p2Nodes()[i] = static_cast<std::uint32_t>(
         ::kernel::ps2mem::ps2ptr<const ::kernel::SndSepPlayer>(static_cast<std::uint32_t>(rec))->node);
+    ::kernel::othersVoices().node[i] = ::kernel::othersVoices().asking ? static_cast<std::int32_t>(D::p2Nodes()[i]) : 0;
+    D::ownRecords() = by == 0 && D::geoObject(geo) != 0 ? D::ownRecords() | 1u << i : D::ownRecords() & ~(1u << i);
     if (p2)
         D::p2Records() |= 1u << i;
     else
@@ -261,6 +295,9 @@ inline std::uint32_t aom_coopVoiceLink(std::uint8_t* rec, std::uint32_t link) {
     const std::uint32_t node = static_cast<std::uint32_t>(reinterpret_cast<const ::kernel::SndSepPlayer*>(rec)->node);
     const bool p2 = (D::p2Records() & (1u << i)) != 0 && D::p2Nodes()[i] == node;
     D::p2Records() &= ~(1u << i);
+    if ((D::ownRecords() & (1u << i)) != 0 && D::p2Nodes()[i] == node && D::rd(link + 0x14u) == D::voiceBankSize())
+        aom_netVoiceSpoken(static_cast<std::int32_t>(node));
+    D::ownRecords() &= ~(1u << i);
     const std::uint32_t slot2 = p2 ? D::ensure() : 0u;
     const bool swap = slot2 != 0 && link == D::bank().slot1;
     if (D::diag() && (p2 || (D::bank().slot1 != 0 && link == D::bank().slot1))) {

@@ -540,12 +540,15 @@ inline void initGameObject(int gameObjectSheet) {
     }
 }
 
-inline void aom_netPuppetPose(std::uint32_t obj, int coopSlot);  // link/bridges/net_puppet.h
+inline void aom_netPuppetPose(std::uint32_t obj, int coopSlot);   // link/bridges/net_puppet.h
+inline bool aom_netPuppetHorse(std::uint32_t obj, int coopSlot);  // link/bridges/net_puppet.h
+inline void aom_netColossusPlace(std::uint32_t obj);              // link/bridges/net_colossus.h
 
 // Exact port of st_controltarget (RETAIL GAMECORE 0x4012DF20)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x4012A348 -- the playable-control call passes only the time step (gcGlobalVar +0x190)
 // UPGRADED: coop -- player 2's objects run in player 2's context; player 2 takes the playable (pad channel 0) arm
-// UPGRADED: online -- a remote player's control step is skipped; its pose is written from the network
+// UPGRADED: online -- the control step of a remote player and its horse is skipped; their pose is written from the network;
+//   a colossus another machine controls follows that machine's
 // UPGRADED: mods -- st_controltarget is hookable
 [[noreturn]] inline void st_controltarget() {
     AOM_MOD_HOOK(st_controltarget);
@@ -588,6 +591,8 @@ inline void aom_netPuppetPose(std::uint32_t obj, int coopSlot);  // link/bridges
 
                     if (isCamTarget && ::kernel::platform::coop::isRemote(coopPlayer)) {
                         ::gamecore::aom_netPuppetPose(static_cast<uint32_t>(obj), coopPlayer);
+                    } else if (::kernel::platform::coop::isRemote(coopPlayer) &&
+                               ::gamecore::aom_netPuppetHorse(static_cast<uint32_t>(obj), coopPlayer)) {
                     } else if (isCamTarget) {
                         const int32_t controlCamObj =
                             coopPlayer != 0 ? static_cast<int32_t>(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(
@@ -597,6 +602,7 @@ inline void aom_netPuppetPose(std::uint32_t obj, int coopSlot);  // link/bridges
                                      gcGlobal()->animeTime, gcGlobal()->animeDelta);
                     } else if (cc != nullptr) {
                         if (cc->characterType == ::manager::kCharacterTypeColossus) {
+                            ::gamecore::aom_netColossusPlace(static_cast<uint32_t>(obj));
                             ::manager::ScriptCharacterClass* const scc =
                                 ::kernel::ps2mem::ps2ptr<::manager::ScriptCharacterClass>(static_cast<std::uint32_t>(
                                     reinterpret_cast<uintptr_t>(::manager::GetScriptCharacterClass(

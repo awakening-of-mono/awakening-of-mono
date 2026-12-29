@@ -50,6 +50,7 @@ namespace gamecore {
 // NOTE: getLineData, getSCRDataCtrlWork declared via block-scope externs inside each caller
 // to avoid namespace conflicts and ambiguity with other TUs.
 inline int getPlayerColCont2(uint32_t param);
+inline void aom_netCenobiaBroken(std::int32_t obj);  // link/bridges/net_colossus.h
 extern int DldSysUndefSymbol;
 
 // Exact port of nico_cerberusRStart (RETAIL GAMECORE 0x4013F4A8)
@@ -134,9 +135,11 @@ inline void setEventLineAttr(uint64_t scrWork, int16_t lineId, uint32_t attrBits
 
 // Exact port of SCRCerberusArmorBroken (RETAIL GAMECORE 0x40140A88)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x4013B6E8 -- character work offsets
+// UPGRADED: online -- notes that this armour is broken, for the players who come later
 // UPGRADED: mods -- SCRCerberusArmorBroken is hookable
 inline void SCRCerberusArmorBroken(int32_t obj) {
     AOM_MOD_HOOK(SCRCerberusArmorBroken, obj);
+    aom_netCenobiaBroken(obj);
     const ::gamecore::CerberusWork* const aiWork = static_cast<const ::gamecore::CerberusWork*>(
         ::gamecore::GetSCRCharaAIWorkPtr(::kernel::ps2mem::ps2ptr<void>(static_cast<std::uint32_t>(obj))));
     // `lw` is a 32-bit SIGNED load into the 64-bit a0.

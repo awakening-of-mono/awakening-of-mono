@@ -6,6 +6,8 @@ namespace net {
 
 namespace {
 constexpr uint32_t kRefuseLingerMs = 500;
+// HOST CHOICE: the longest bundle. With the layers below it, it still fits a datagram no router has to split.
+constexpr size_t kMaxBundle = 1100;
 }
 
 uint64_t settingsHashOf(const std::vector<std::pair<std::string, std::string>>& settings) {
@@ -41,7 +43,33 @@ int Session::peerOfSlot(uint8_t slot) const {
 
 bool Session::sendTo(uint8_t slot, Channel channel, const Bytes& data) {
     const int peer = peerOfSlot(slot);
-    return peer >= 0 && transport_.send(peer, channel, data);
+    if (peer < 0)
+        return false;
+    if (channel == Channel::Reliable || data.size() > kMaxBundle)
+        return transport_.send(peer, channel, data);
+    if (!transport_.isOpen(peer))
+        return false;
+    links_[peer].waiting.push_back(data);
+    return true;
+}
+
+void Session::flush() {
+    for (int i = 0; i < NetTransport::kMaxPeers; ++i) {
+        std::vector<Bytes>& waiting = links_[i].waiting;
+        for (size_t first = 0; first < waiting.size();) {
+            Bytes b{kProtocolVersion, static_cast<uint8_t>(MsgType::Bundle)};
+            size_t end = first;
+            while (end < waiting.size() && (end == first || b.size() + 2 + waiting[end].size() <= kMaxBundle)) {
+                const Bytes& m = waiting[end++];
+                b.push_back(static_cast<uint8_t>(m.size()));
+                b.push_back(static_cast<uint8_t>(m.size() >> 8));
+                b.insert(b.end(), m.begin(), m.end());
+            }
+            transport_.send(i, Channel::Unreliable, end == first + 1 ? waiting[first] : b);
+            first = end;
+        }
+        waiting.clear();
+    }
 }
 
 int Session::broadcast(Channel channel, const Bytes& data, uint8_t exceptSlot) {
@@ -108,6 +136,7 @@ void Session::refuse(int peer, WelcomeResult result, uint32_t nowMs) {
     transport_.send(peer, Channel::Reliable, b);
     links_[peer].closing = true;
     links_[peer].closeAtMs = nowMs + kRefuseLingerMs;
+    notices_.push_back({SessionNotice::Kind::Refused, kNoSlot, result});
 }
 
 void Session::hostHello(int peer, const uint8_t* p, size_t n, uint32_t nowMs) {
@@ -180,8 +209,10 @@ void Session::onClosed(int peer, LeaveReason reason) {
     Link l = links_[peer];
     links_[peer] = Link{};
     transport_.closePeer(peer);
-    if (!l.used)
+    if (!l.used) {
+        notices_.push_back({SessionNotice::Kind::ConnectFailed, kNoSlot});
         return;
+    }
     if (role_ == Role::Host) {
         if (l.slot != kNoSlot)
             removeSlot(l.slot, reason);
@@ -215,6 +246,17 @@ void Session::onMessage(int peer, Channel channel, Bytes&& data, uint32_t nowMs)
     const uint8_t* p = data.data();
     const size_t n = data.size();
 
+    if (type == MsgType::Bundle && version == kProtocolVersion) {
+        for (size_t at = 2; at + 2 <= n && links_[peer].used;) {
+            const size_t size = p[at] | static_cast<size_t>(p[at + 1]) << 8;
+            at += 2;
+            if (size == 0 || at + size > n || (size >= 2 && p[at + 1] == static_cast<uint8_t>(MsgType::Bundle)))
+                return;
+            onMessage(peer, channel, Bytes(p + at, p + at + size), nowMs);
+            at += size;
+        }
+        return;
+    }
     if (role_ == Role::Host && type == MsgType::Hello)
         return hostHello(peer, p, n, nowMs);
     if (role_ == Role::Guest && type == MsgType::Welcome) {
@@ -294,6 +336,7 @@ void Session::onMessage(int peer, Channel channel, Bytes&& data, uint32_t nowMs)
     }
     case MsgType::Hello:
     case MsgType::Welcome:
+    case MsgType::Bundle:
         return;
     default:
         break;
@@ -305,6 +348,7 @@ void Session::onMessage(int peer, Channel channel, Bytes&& data, uint32_t nowMs)
 }
 
 void Session::update(uint32_t nowMs) {
+    flush();
     TransportEvent e;
     while (transport_.poll(e)) {
         switch (e.kind) {

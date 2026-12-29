@@ -3055,6 +3055,8 @@ inline void dlSwapBegin() {
             char title[192];
             SDL_snprintf(title, sizeof(title), "Awakening of Mono  |  %s  |  %.1f FPS  |  %.2f ms  |  frame %u",
                          bgfx::getRendererName(bgfx::getRendererType()), fc.fps, fc.avgMs, s.frameCount);
+            if (const int copy = kernel::platform::onlineTestCopy(); copy != 0)
+                SDL_snprintf(title, sizeof(title), "Player %d  |  %.1f FPS", copy, fc.fps);
             SDL_SetWindowTitle(s.window, title);
         }
     }

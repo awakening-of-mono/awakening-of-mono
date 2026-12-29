@@ -30,6 +30,8 @@ inline void SpriteMenuSetDispFlagNoFade(uint8_t* menuObjPtr, int layerIndex, int
 namespace gamecore {
 
 inline int aom_coopMenuPlayer();  // link/bridges/coop_second_pair.h
+inline bool aom_netWearFree(int flag);  // link/bridges/net_wear.h
+bool aom_netWearPowerless();            // link/bridges/net_world.h
 inline bool aom_coopSecondFromPack();
 inline std::string coopCharacter(int player);  // link/bridges/coop_character.h
 inline int getSelectWeapon();
@@ -251,6 +253,8 @@ inline std::string effectLine(const Row& r, int player) {
         return text("item_effect_none");
     if (r.flag == kFlagWander)
         return outfitText("item_effect_outfit_", "item_effect_wander");
+    if ((r.group == kMasks || r.group == kCloaks) && ::gamecore::aom_netWearPowerless())
+        return text("item_effect_online");
     // With the setting off the Mask of Power is a copy of the Mask of Strength.
     const char* key = r.flag == 3 && !::kernel::platform::restoredItems() ? "item_effect_mask_strength" : r.def->effect;
     // Modern opens the parachute with Action alone (modernGrabSkipsParachute).
@@ -259,10 +263,15 @@ inline std::string effectLine(const Row& r, int player) {
     return buttonTokens(text(key), player);
 }
 
-// Owned and in this difficulty's list, or a mask or cloak being worn that the list lacks: the game wears it in either
+// Owned and in this difficulty's list, any mask or cloak online, or a mask or cloak being worn that the list lacks: the game wears it in either
 // difficulty, so the group's selection is that row.
 inline bool rowOffered(const ItemDef& d, std::uint32_t slot, std::uint32_t& offList) {
+    if (::gamecore::aom_netWearFree(d.flag))
+        return true;
     if (_omakeGetFlagChk(static_cast<std::uint32_t>(d.flag)) != 0 && (slot != zeroHash() || restoredItemListed(d.flag)))
+        return true;
+    // The glider won online (link/bridges/net_garden.h) in a game whose difficulty does not list it.
+    if (d.flag == 24 && _omakeGetFlagChk(24) != 0)
         return true;
     const std::uint32_t bit = 1u << d.flag;
     if ((d.group == kMasks || d.group == kCloaks) && _omakeSelectFlagChk(d.flag) != 0)

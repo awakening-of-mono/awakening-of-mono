@@ -248,7 +248,12 @@ inline VoiceCategory classifyVoice(int core, int voice) {
 // volume_* settings, 0..100 (empty or unreadable: 100), as Q16 gains on the square of the fraction
 // so each step of 10 is a similar loudness step. Read once per mixer advance, on the game thread
 // that also runs the menu, so a change applies within one field.
+// Of the copies of online_test only the one in front is heard.
 inline void readVolumeGains(std::int32_t* gains) {
+    if (::kernel::platform::onlineTestCopy() != 0 && SDL_GetKeyboardFocus() == nullptr) {
+        std::fill_n(gains, kGains, 0);
+        return;
+    }
     static constexpr const char* kEnv[kGains] = {"AOM_VOLUME_MASTER", "AOM_VOLUME_MUSIC", "AOM_VOLUME_AMBIENCE",
                                                  "AOM_VOLUME_EFFECTS", "AOM_VOLUME_REVERB"};
     for (int i = 0; i < kGains; ++i) {

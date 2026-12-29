@@ -203,7 +203,7 @@ Of the other seven names, two mark PC code rather than the game's: `sprite_remas
 `gameover_images` (Graphics: Game Over Images) draw the game's own pictures sharper. The last five are not settings of
 their own: the 50 Hz screens that are never shown (`no_50hz`), text the port draws itself, such as its credits at the
 end of the staff roll (`font text`), the haze that follows Terrain Distance (`fog_far`), online play, which is not
-finished (`online`), and [a secret](../play/extras.md#a-secret).
+finished (`online`, settings file only), and [a secret](../play/extras.md#a-secret).
 
 ### Additions beside the game's code
 

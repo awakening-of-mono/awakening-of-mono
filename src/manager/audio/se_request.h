@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include "../../kernel/sound/snd_sep_player_struct.h"
+#include "../../kernel/sound/others_voices_backend.h"
 #include "../model/sub_link_class_struct.h"
 #include "se_node_struct.h"
 
@@ -111,6 +112,7 @@ inline void seStopLoopType(::kernel::SndSepPlayer* soundHandle) {
 
 // Exact port of sePlay3D (PREVIEW MANAGER 0x402D12F0)
 // UPGRADED: coop -- notes whether the claimed record is P2's request (P2's voice bank)
+// UPGRADED: online -- another player's voice neither waits for a sound that plays here nor stops it
 // UPGRADED: mods -- sePlay3D is hookable
 inline int32_t sePlay3D(int32_t soundHandle, uint32_t tickParamSrc, uint32_t deleteHookArg, uint32_t deleteHook) {
     AOM_MOD_HOOK(sePlay3D, soundHandle, tickParamSrc, deleteHookArg, deleteHook);
@@ -135,7 +137,7 @@ inline int32_t sePlay3D(int32_t soundHandle, uint32_t tickParamSrc, uint32_t del
     sePlay3DParam4() = deleteHook;     // 40121358
 
     // Handle sound emitter attachment if bits 16-17 != 0
-    if (((flags >> 16) & 3) != 0) {
+    if (((flags >> 16) & 3) != 0 && !::kernel::othersVoices().asking) {
         uint32_t offset = handle->emitterRef.back();
 
         using ::kernel::ps2mem::ps2ptr;

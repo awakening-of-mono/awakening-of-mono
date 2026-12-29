@@ -90,6 +90,8 @@ seconds that are left.
 
 ## What changes for two
 
+- A colossus goes after one player at a time: first whoever is on its body, then for a few seconds whoever hit it, else
+  the nearest. Being shot from the ground does not make it forget a rider.
 - The players' swords and arrows hit each other, and can knock each other down.
 - A tree's fruit grows back 10 minutes after its last fruit is eaten, so both players can eat from it.
 - There are more white-tailed lizards to find.
@@ -108,6 +110,105 @@ Set only in the settings file (see [Saves and settings](../saves.md)):
 | `coop_fruit_regrow_minutes` | Minutes until a tree bears fruit again; `0`: never, as alone | `10` |
 | `coop_split_render` | `alternate`: one half of the screen drawn per frame, lighter on the graphics card | `full` |
 
+## Online, in development
+
+Two to four players, each on a device of their own, can meet in the world and fight a colossus together. Each sees the
+others walk, run, jump, ride and climb. The colossus is the same for all: it moves alike, goes after any player, and
+every stab counts for everyone, with the strength its player gave it. On Hard, some colossi have extra sigils, in
+the same places for all: a glow on the skin shows them. The players hear each other call, shout and gasp, and see what each holds; a torch in any hand works. When it falls, all get the reward, also a player who is away from the fight.
+
+Everyone plays in the host's game, at the same point of the story. The host chooses New Game or Load Game; the others
+wait at the title, where a scene or a menu closes by itself when it is time to go. The window says what a player still
+waits for, the host's too. Once the host is playing, each guest first comes to a hub: the shrine, alone and facing the
+camera, to choose Wander or Mono, a mask, a cloak and a colour for their horse, in the window or in the pause menu under
+**Items** and **Skins**. The camera stays where the player turns it. **Enter the host's
+game**, in the window or under **Skins**, takes them to where the host is. In the middle of a fight they start it too,
+against the colossus as it is by then. Someone who joins while playing a game of their own leaves it, so save it first.
+
+Only the host saves. The others can keep a copy of each save the host makes: tick **Keep a copy of the host's saves on
+this device** in the window. A copy is a normal save: load it later to go on alone, or to host.
+
+Each player is Wander or [Mono](mono.md), and all see each other as chosen. The choice is in the window, under **Your
+look**, and in the pause menu under **Skins**. In play it can change at any time outside a fight: once the player stands
+still, the game loads for a moment and goes on in the same place. A game the host starts anew begins as the character
+chosen at the title; a save the host loads begins as its own. On Mono a cloak is a colour of her dress.
+
+Every mask and cloak is there to wear from the start, under **Items** in the pause menu, and you see each player in
+their own. They only change how a player looks. The host can let them have their powers, for everyone, with a box in the
+window. They do not count as found: in a one-player game they still have to be earned. The Mask of the Titans needs
+[restored items](restored-items.md) on, as it is by default. A player in the Cloak of Deception is invisible to the
+others too, but the arrow over them stays.
+
+Each player's horse can have one of 13 colours besides its own, under **Skins** in the pause menu or in the window. All
+see it, mane and tail included.
+
+Fruit and lizard tails count for everyone: when one player eats one, all gain the same life or grip, wherever they are,
+and it is gone for all. One that a player had eaten before does not count again for that player.
+
+The fruit of the hidden garden is the exception: it makes a player weaker, so each eats their own. After the tenth
+colossus it has a reward. When every player in the game, two or more, has eaten one, all get the Cloth of Desperation,
+which opens in mid-air as a glider. The host saves it with the game.
+
+Scenes play for everyone. When one player starts a fight, the others are brought to it and see the colossus appear, if
+their story is at the same colossus. When it falls, all return to the shrine together. The scene there starts once
+the host has answered whether to save, or after 30 seconds. **Start** skips a scene for all.
+
+The pause is for everyone: when one player opens the pause menu, the game stops for all and their menus open too. Whoever
+closes it, no matter who opened it, lets the game go on for all. The screen says who did. A player in the hub pauses only
+their own game.
+
+You can climb on another player's horse as a passenger, but only its owner can steer it.
+
+[Reviving](#down-and-revive) works as in split screen: any standing player holds the Grab button beside the one who is
+down. When the time runs out, the game is over for that player alone, and Retry brings them back to the same colossus,
+with the damage it has taken. The last player to fall can retry at once, and come back to revive the others while their
+time lasts.
+
+The host can also start a [Boss Rush](boss-rush.md#online) at the title: the others join it by themselves.
+
+All players need the same version of the game. Difficulty and progress are the host's: Normal is the
+one-player Normal, and Hard adds what [Co-op Hard](#what-changes-for-two) adds in split screen.
+
+1. All set `online = 1` in the settings file (see [Saves and settings](../saves.md)) and start the game. A window named
+   **Online co-op** opens. **Ctrl+O** opens and closes it.
+2. One player chooses **Host a game**. The invite, a code that starts with `AOM2`, is copied by itself: the host pastes
+   it in a chat to the other player.
+3. The other copies the invite and chooses **Join with the invite you copied**. The reply, a new code, is copied by
+   itself: they paste it in the chat.
+4. The host copies the reply, and the game takes it by itself (if not: **Paste the reply**). Within a few seconds both
+   windows say **Connected**.
+5. For each further player, the host presses **Invite another player** and repeats steps 2 to 4 with that player. This
+   works at any time, also while you play.
+
+When the host leaves, the connection ends for everyone: the others can go on alone from there, but not save. When another
+player leaves, the rest play on. A player who quits to the title can go back with **Enter the host's game**.
+
+If your system's firewall asks, allow the game on this network. A code holds your network addresses: send it only to the
+person you play with. An invite is for one player and works once: a player who left needs a new one to come back.
+
+Some networks, such as many mobile ones, allow no direct connection. Let the other player host, or name a TURN relay in
+`online_server`.
+
+| Setting | What it does | Empty means |
+|---|---|---|
+| `online` | `1`: online co-op in every game | `0` |
+| `online_nickname` | The name the other players see | `Host` or `Guest` |
+| `online_item_powers` | The host's: `1`: masks and cloaks have their powers | `0`: they only change the look |
+| `online_look` | Your last mask, cloak, horse colour and character; the game sets it | `0,0,0` |
+| `online_keep_save` | `1`: keep a copy of each save the host makes | `0` |
+| `online_server` | The STUN or TURN servers, with commas between them; `none` for one network only | `stun:stun.cloudflare.com:3478` |
+| `online_test` | Which copy of the game this is, and of how many, to try online co-op alone: `1/4` to `4/4` | Off |
+
+### Trying it alone
+
+Several copies of the game on one PC can be the players. Give each copy its own `online_test`, from `1/4` to `4/4`, a
+data folder of its own (`AOM_DATA_ROOT`), and one folder they share for the codes: `AOM_NET_HOST` names it for the first
+copy, `AOM_NET_JOIN` for the others. Set `AOM_NET_PLAYERS` to the number of copies.
+
+The copies share the screen and connect by themselves. Play in the window you like: the copy in front answers to you, and
+only it is heard. The others follow the host, on foot and on horseback, and enter the host's game by themselves. They do
+not fight. When the host closes, they close too.
+
 ## Limits
 
 - [Photo mode](photo-mode.md) does not open in co-op.
@@ -115,4 +216,4 @@ Set only in the settings file (see [Saves and settings](../saves.md)):
   not set out. She usually comes once your partner joins you.
 - Co-op is new, and has not yet been played through in full.
 
-[Boss Rush](boss-rush.md) has two co-op modes of its own.
+[Boss Rush](boss-rush.md) has two co-op modes of its own, and can be played online.

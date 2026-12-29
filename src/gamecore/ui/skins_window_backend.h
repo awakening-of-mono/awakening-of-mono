@@ -14,6 +14,8 @@
 #include <SDL.h>
 
 #include "../../kernel/io/skins_backend.h"
+#include "../../kernel/platform/horse_colour_backend.h"
+#include "../../kernel/platform/net_online_backend.h"
 #include "../../kernel/platform/settings_backend.h"
 #include "pause_save_ui_backend.h"
 #include "colossus_records_backend.h"
@@ -28,6 +30,7 @@ inline int aom_coopMenuPlayer();  // link/bridges/coop_second_pair.h
 inline bool aom_coopSecondFromPack();
 inline std::string coopCharacter(int player);  // link/bridges/coop_character.h
 inline void aom_coopSecondLookPrepare();
+inline bool aom_netInHub();  // link/bridges/net_world.h
 
 namespace skinsWindow {
 
@@ -37,7 +40,7 @@ using itemMenu::kGlyphGap;
 using itemMenu::kGroupGap;
 using itemMenu::kPitch;
 
-enum Group { kAgro, kRider };
+enum Group { kEnter, kCharacter, kAgro, kRider };
 // agro_coat::Coat's order.
 constexpr int kNormal = 0, kBrown = 1, kWhite = 2, kIco = 3;
 inline const char* const kCoatRow[] = {"skins_coat_normal", "skins_coat_brown", "skins_coat_white", "skins_coat_ico"};
@@ -96,8 +99,12 @@ inline bool lookEarned(int look) {
     return look == 0 || (look == 1 ? skins_record::untouchedUnlocked(c) : skins_record::possessedUnlocked(c));
 }
 
+// Online Agro has colours in place of coats: every player sees them, whatever a save has earned.
+inline bool online() {
+    return ::kernel::platform::onlineOn() && aom_coopMenuPlayer() == 0;
+}
 inline bool agroShown() {
-    return aom_skinsCoatEarned(kBrown) || aom_skinsCoatEarned(kWhite) || aom_skinsCoatEarned(kIco);
+    return online() || aom_skinsCoatEarned(kBrown) || aom_skinsCoatEarned(kWhite) || aom_skinsCoatEarned(kIco);
 }
 inline bool riderShown() {
     return lookEarned(1) || lookEarned(2);
@@ -113,7 +120,37 @@ inline int lookInForce() {
 
 inline std::vector<Row> buildRows() {
     std::vector<Row> rows;
-    if (agroShown()) {
+    if (aom_netInHub()) {
+        Row r;
+        r.group = kEnter;
+        r.name = text("online_hub_enter");
+        r.line = text("online_hub_line");
+        rows.push_back(std::move(r));
+    }
+    if (online() && ::kernel::net::onlineMonoReady()) {
+        static const char* const kNames[] = {"wander", "mono"};
+        for (int c = 0; c < 2; ++c) {
+            Row r;
+            r.group = kCharacter;
+            r.value = c;
+            r.ticked = ::kernel::net::onlineLook().character == c;
+            r.name = characterName(kNames[c]);
+            r.line = text("online_character_line");
+            rows.push_back(std::move(r));
+        }
+    }
+    if (online()) {
+        const int shown = ::kernel::net::onlineLook().horseColour;
+        for (int c = 0; c < ::kernel::platform::kHorseColourCount; ++c) {
+            Row r;
+            r.group = kAgro;
+            r.value = c;
+            r.ticked = shown == c;
+            r.name = text(std::string("horse_colour_") + ::kernel::platform::kHorseColours[c].key);
+            r.line = text("horse_colour_line");
+            rows.push_back(std::move(r));
+        }
+    } else if (agroShown()) {
         const int shown = aom_skinsCoatShown();
         for (int c = kNormal; c <= kIco; ++c) {
             if (!aom_skinsCoatEarned(c))
@@ -151,7 +188,10 @@ inline std::vector<Row> buildRows() {
 }
 
 inline std::string groupHead(Group g) {
-    return g == kAgro ? text("skins_group_agro") : characterName(character());
+    return g == kEnter       ? text("online_hub_title")
+           : g == kCharacter ? text("ng_character")
+           : g == kAgro      ? text("skins_group_agro")
+                             : characterName(character());
 }
 
 // The row's pick: a coat through the coat writer, a look as the chosen look, its folder built or started now. A look
@@ -161,6 +201,23 @@ inline void decide(const Row& r) {
     mui::playSound("SeList_decide");
     if (r.ticked)
         return;
+    if (r.group == kEnter) {
+        ::kernel::net::onlineEnterWorld();
+        page().closeAt = page().t;
+        return;
+    }
+    if (r.group == kCharacter) {
+        ::kernel::net::OnlineLook look = ::kernel::net::onlineLook();
+        look.character = static_cast<std::uint8_t>(r.value);
+        ::kernel::net::onlineChooseLook(look);
+        return;
+    }
+    if (r.group == kAgro && online()) {
+        ::kernel::net::OnlineLook look = ::kernel::net::onlineLook();
+        look.horseColour = static_cast<std::uint8_t>(r.value);
+        ::kernel::net::onlineNoteLook(look);
+        return;
+    }
     if (r.group == kAgro) {
         aom_skinsCoatChoose(r.value);
         SDL_Log("[skins] window: coat %d chosen", r.value);
@@ -252,7 +309,7 @@ inline void draw(Page& p, const mui::DrawCtx& base, std::uint32_t ink) {
     float nameW = 0.0f, headW = 0.0f, panelOuterMax = 0.0f;
     for (const Row& r : p.rows)
         nameW = std::max(nameW, mui::textWidth(r.name, kRowLine, lang));
-    for (const Group g : {kAgro, kRider})
+    for (const Group g : {kEnter, kCharacter, kAgro, kRider})
         headW = std::max(headW, mui::textWidth(groupHead(g), kHeadLine, lang));
     const float rowLeft = kPopupListCursorRoom + kGlyph + kGlyphGap;
     const float listW = std::ceil(2.0f * kPopupMarginX + std::max(rowLeft + nameW, headW));

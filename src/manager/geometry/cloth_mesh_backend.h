@@ -16,6 +16,7 @@
 #include "gs_mesh_backend.h"      // getGsMeshBackend (textured program + sampler), kFaithfulDrawState
 #include "../asset/nmo_loader.h"  // readU32, loadNto, NtoTexture (house NTO2 decode/deswizzle)
 #include "../asset/big_head_backend.h"
+#include "../asset/cloth_owner_backend.h"
 #include "../model/mesh_work_struct.h"
 #include "../../kernel/kernel.h"  // kernel::iosDlPushLayer / iosDlPopLayer
 
@@ -395,7 +396,7 @@ struct ClothMeshBackend {
         const int32_t texObj = bindsTexture || surf < 0x100000 ? layerTexture(layer) : gs.lastTexRequest(layer);
         if (bindsTexture)
             gs.noteTexRequest(layer, texObj);
-        const bgfx::TextureHandle clothTex = resolveClothTex(texObj);
+        bgfx::TextureHandle clothTex = resolveClothTex(texObj);
         uint64_t gsAlpha = 0, gsTest = 0;
         resolveClothGs(surf, texObj, gsAlpha, gsTest);
         uint64_t st = GsMeshBackend::kFaithfulDrawState;
@@ -422,6 +423,14 @@ struct ClothMeshBackend {
             hasTex1 ? ntolive::tex1K(t1->second, ntolive::texObject(static_cast<uint32_t>(texObj)).nto) : 0;
         const auto sh = lodShiftOf.find(clothTex.idx);
         const float clothShift = sh != lodShiftOf.end() ? sh->second : 0.0f;
+        // Online: the mane and the tail in the colour of their horse.
+        if (aom_horseColourAny()) {
+            const ntolive::Tex tex = ntolive::texObject(static_cast<uint32_t>(texObj));
+            const bgfx::TextureHandle coloured = horsecoat::pick(clothOwner(), GsMeshBackend::ntoName(tex.nto), tex.nto,
+                                                                 tex.size, ntolive::clut(tex.nto, 64));
+            if (bgfx::isValid(coloured))
+                clothTex = coloured;
+        }
         // The strip GIFtag's PRIM (bits 47..57) carries meshCreate's fog argument as FGE (bit 5).
         const bool fge = ((*reinterpret_cast<const uint64_t*>(buf + 0x90) >> 47) & 0x20u) != 0;
         // frame_interpolation: the held tick's copy, drawn between ticks at replay (cloth_interp_backend.h).

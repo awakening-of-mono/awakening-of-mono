@@ -31,7 +31,7 @@ namespace coop = ::kernel::platform::coop;
 
 // Each player's trail and marker ink is its kMarkerInk; P2's is the blue-green of its grip ring's centre.
 inline const std::uint8_t* tint(int player) {
-    return ::kernel::platform::markers::kMarkerInk[player % ::kernel::platform::markers::kMaxMarkers];
+    return ::kernel::platform::markers::kMarkerInk[aom_netInkOf(player) % ::kernel::platform::markers::kMaxMarkers];
 }
 // The down indicator's ink (aom_coopDownHud).
 inline constexpr std::uint8_t kDownInk[3] = {0xFF, 0x90, 0x96};

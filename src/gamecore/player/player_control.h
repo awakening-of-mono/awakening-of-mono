@@ -491,12 +491,14 @@ inline void addPlayerMaxGrip(float amount);  // player/grip.h
 inline void addPlayerHp(float delta);        // player/player_vitals.h
 inline void addPlayerGrip(float amount);     // player/player_vitals.h
 inline float getPlayerMaxHp();
+inline void aom_netPickupGain(float maxHp, float maxGrip);      // link/bridges/net_pickups.h
 extern int DldSysUndefSymbol;                                   // link/link_globals.cpp
 extern "C" inline int32_t getSObjNodeBySubObj(int32_t subObj);  // ai/small_manager.h
 
 // Exact port of handleFruitTailReward (RETAIL GAMECORE 0x40177358), unnamed FUN_40177358
 // Name invented: not in the binary
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x4016F070 -- the fruit raises max HP/grip and refills HP/grip (max HP topped to 100), a cut tail ends its script; stage-object node and character work offsets (SCRFoodTakeEnd forms the retail address)
+// UPGRADED: online -- the max HP and grip of what this machine's player eats go to every other player too
 // UPGRADED: mods -- handleFruitTailReward is hookable
 inline void handleFruitTailReward(void* ctx) {
     AOM_MOD_HOOK(handleFruitTailReward, ctx);
@@ -520,6 +522,7 @@ inline void handleFruitTailReward(void* ctx) {
             ::manager::sePlaySystemSound(static_cast<int32_t>(xi::rd32(xi::resolveImport("SeList_hp_max"))));
         if (fp[1] != 0.0f)
             ::manager::sePlaySystemSound(static_cast<int32_t>(xi::rd32(xi::resolveImport("SeList_grip_max"))));
+        aom_netPickupGain(fp[0], fp[1]);
         addPlayerMaxHp(fp[0]);
         const float shortOf100 = 100.0f - getPlayerMaxHp();
         if (0.0f < shortOf100)

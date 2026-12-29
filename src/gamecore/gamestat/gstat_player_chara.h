@@ -72,11 +72,15 @@ inline void gStatUnloadPlayerChara() {
     }
 }
 
+inline void aom_netWearYield();  // link/bridges/net_wear.h
+
 // Exact port of gStatLoadPlayerAccessories (RETAIL GAMECORE 0x401193D0)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x401163F0 -- stages 185/184/183, boss +0xB0/+0xA8/+0xAC, set B keeps a matched entry
+// UPGRADED: online -- the other players let go of a mask or cloak that is loaded here
 // UPGRADED: mods -- gStatLoadPlayerAccessories is hookable
 inline void gStatLoadPlayerAccessories() {
     AOM_MOD_HOOK(gStatLoadPlayerAccessories);
+    aom_netWearYield();
     constexpr uint32_t kSetA = cell::gamecore::playerAccessorySetA;
     constexpr uint32_t kSetB = cell::gamecore::playerAccessorySetB;
     constexpr uint32_t kCurA = cell::gamecore::playerAccessoryCurA;

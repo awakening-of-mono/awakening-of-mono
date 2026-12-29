@@ -25,7 +25,7 @@ Boss Rush. See [Restored items](extras/restored-items.md).
 
 ## Boss Rush
 
-Once the game has been cleared: the sixteen colossi in order, one after another, in one run, alone or in co-op. See
+Once the game has been cleared: the sixteen colossi in order, one after another, in one run, alone, in co-op or online. See
 [Boss Rush](extras/boss-rush.md).
 
 ## Records

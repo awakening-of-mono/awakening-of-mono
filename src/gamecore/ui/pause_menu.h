@@ -384,6 +384,7 @@ inline void scriptLoopProcessPlayer() {
     }
 }
 
+inline void aom_netMenuOpened();           // link/bridges/net_pause.h
 inline void scrInit(void* obj);            // script/scr_condition.h:45 (0x401874E8, empty by design)
 void PauseGame(int param);                 // boot/game_pause.h:19      (0x4010B4D0) — NOT inline there
 inline void execPause();                   // (0x4016C0A8)
@@ -403,6 +404,7 @@ namespace gamecore {
 
 // Exact port of st_menupause (RETAIL GAMECORE 0x40116108)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x40115CA0 -- gameflow-state release, PAUSE_CLOUD_START LWS, replay pause, scrRunM(50)
+// UPGRADED: online -- the menu opens for every player
 // UPGRADED: mods -- st_menupause is hookable
 inline void st_menupause() {
     AOM_MOD_HOOK(st_menupause);
@@ -414,6 +416,7 @@ inline void st_menupause() {
         return;
     }
 
+    aom_netMenuOpened();
     std::int32_t& vschedGameTimeExec = ::vschedGameTimeExec();
     if (::gstatTimeAttackMode() == 0) {  // gstatTimeAttackMode
         PauseGame(1);

@@ -24,6 +24,7 @@
 #include "../geometry/object_manager_resource_info_struct.h"  // view_interval_clip.h, included in namespace manager
 #include "../character/script_class_struct.h"  // ../motion/motion_matrix_walk.h, included in namespace manager
 #include "../model/mesh_work_struct.h"  // ../motion/motion_root_dir_info_float_frame.h, included in namespace manager
+#include "../asset/cloth_owner_backend.h"        // the same
 #include "../motion/blend_motion_def_struct.h"   // ../motion/motion_blend_select.h, included in namespace manager
 #include "../animation/skel_focus_def_struct.h"  // ../animation/animation_class.h, included in namespace manager
 #include "collision_finder_hit_struct.h"  // ../root_dynamics/charrootdyn_keep_col_hit_status.h, included in namespace manager

@@ -74,6 +74,9 @@ inline void aom_achievementsColossusKilled();                        // ui/achie
 inline void aom_achievementsNewGame();                               // same
 inline void aom_skinsColossusKilled();                               // ui/skins_record_backend.h
 inline float getFadeValue();                                         // player/set_default_player_control_button.h
+inline bool aom_netRush();                                           // link/bridges/net_rush.h
+inline bool aom_netRushStarts();                                     // same
+inline bool aom_netRushComesBack();                                  // same
 inline void aom_bossRushResultDraw(float alpha, bool overGameOver);  // ui/title_records_backend.h
 
 namespace bossRush {
@@ -173,6 +176,8 @@ struct Run {
     int firstRow = 0;  // the first colossus fought (0; the debug probe AOM_BR_FROM starts later)
     // The fight: its colossus booted (bossStatStartDemo), the Time Attack timer counting, past its limit.
     bool booted = false, running = false, overLimit = false;
+    bool online = false;  // shared with other players (link/bridges/net_rush.h), now or before: its times are not kept
+    float clock = 0.0f, spent = 0.0f;  // online: the fight's clock, and what it showed before each return to the fight
     // Carried to the next arena: the life at the kill (taken before the kill scene, which gives life back to
     // full), per player ([1] in Co-op only).
     float hp[coop::kMaxPlayers] = {};
@@ -254,6 +259,7 @@ inline void startTimeAttack(int row) {
     r.target = row;
     r.sawLeave = false;
     r.booted = r.running = r.overLimit = false;
+    r.clock = r.spent = 0.0f;
     setPhase(Phase::Jumping);
     reinterpret_cast<std::uint32_t&>(timeAttackBossStatus()) =
         static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(status));
@@ -301,18 +307,22 @@ inline void finish(bool complete, float partial = 0.0f) {
     }
     if (complete) {
         restoredItemsUnlock(r.mode);
-        achievements::unlock(isCoop(r.mode)    ? achievements::kSideBySide
-                             : r.mode == kHard ? achievements::kWithoutRespite
-                                               : achievements::kUnbroken);
+        achievements::unlock(isCoop(r.mode) || r.online ? achievements::kSideBySide
+                             : r.mode == kHard          ? achievements::kWithoutRespite
+                                                        : achievements::kUnbroken);
     }
-    if (complete && (!res.hadBest || total < res.bestTotal)) {
-        std::copy(r.split, r.split + kColossi, s.rushBest[r.mode]);
-        res.newBest = true;
+    if (r.online) {
+        res.hadBest = false;
+    } else {
+        if (complete && (!res.hadBest || total < res.bestTotal)) {
+            std::copy(r.split, r.split + kColossi, s.rushBest[r.mode]);
+            res.newBest = true;
+        }
+        std::copy(r.split, r.split + kColossi, s.rushLatest);
+        s.rushLatestMode = r.mode;
+        s.rushLatestDefeated = r.defeated;
+        records::save();
     }
-    std::copy(r.split, r.split + kColossi, s.rushLatest);
-    s.rushLatestMode = r.mode;
-    s.rushLatestDefeated = r.defeated;
-    records::save();
     r.result = res;
     AOM_BR_LOG("[boss-rush] run %s: %d/%d defeated, total %.2f s, %s%s, previous best %.2f s%s\n",
                complete ? "complete" : "over", r.defeated, kColossi, total, modeName(r.mode),
@@ -694,7 +704,7 @@ inline bool aom_bossRushAfterKill(std::int32_t next) {
     // Time Attack's end of a fight (st_gameflow state 5): the camera leaves the kill scene's LWS movie mode, the
     // timer is hidden and read. Its time is the fight's.
     ::compel_end_lws_movie_mode_game_camera(get_main_cameraman());
-    const float t = timeAttackTimeScriptEnd();
+    const float t = timeAttackTimeScriptEnd() + r.spent;
     r.split[r.target] = t > 0.0f ? t : 0.0f;
     const int nextRow = next != 0 ? rowOf(next) : -1;
     r.carry = true;
@@ -710,7 +720,7 @@ inline bool aom_bossRushAfterKill(std::int32_t next) {
         signal("ScrIntrDef_GAME_CANCEL");
         return true;
     }
-    {
+    if (!r.online) {
         records::Store& s = records::store();  // the latest run so far, should the game stop here
         std::copy(r.split, r.split + kColossi, s.rushLatest);
         s.rushLatestMode = r.mode;
@@ -748,7 +758,7 @@ inline void aom_bossRushTick() {
     case Phase::NewGame:
         return;
     case Phase::Shrine:
-        if (r.atLoopHead && st == 0 && playerPresent() && stageIdle() && !records::playHeld())
+        if (r.atLoopHead && st == 0 && playerPresent() && stageIdle() && !records::playHeld() && aom_netRushStarts())
             startTimeAttack(r.firstRow);
         return;
     case Phase::Jumping: {
@@ -786,12 +796,19 @@ inline void aom_bossRushTick() {
         return;
     }
     case Phase::Fight: {
+        if (st == 2 && aom_netRushComesBack()) {  // Time Attack's own failure: the player left the fight's place
+            ::gameflowState() = 0;                // until the signal is taken
+            return;
+        }
         if (st == 1 || st == 2) {
             died();
             return;
         }
         if (st == 6 || st == 9) {  // Time Attack's Retry (TIMEATTACK_RETRY -> state 9 -> time_attack_retry)
             AOM_BR_LOG("[boss-rush] colossus %d: time attack retry\n", r.target + 1);
+            if (r.online)
+                r.spent += r.clock;
+            r.clock = 0.0f;
             r.booted = r.running = r.overLimit = false;
             setPhase(Phase::Jumping);
             r.sawLeave = true;
@@ -803,6 +820,7 @@ inline void aom_bossRushTick() {
             setPhase(Phase::Abandoned);
             return;
         }
+        r.clock = std::max(r.clock, timeAttackMode() == 2 ? taElapsed() : 0.0f);
         if (!r.running && timeAttackMode() == 2 && taElapsed() > 0.0f) {
             r.running = true;
             AOM_BR_LOG("[boss-rush] colossus %d: time attack timer running, limit %.0f s, frame %d of the run\n",
@@ -855,7 +873,9 @@ inline void aom_bossRushGameOverFrame(std::int32_t menuState) {
     if (menuState == kRetry) {
         const int mode = r.mode, first = r.firstRow;
         const Result result = r.result;
+        const bool online = r.online;
         r = Run{};
+        r.online = online;
         r.mode = mode;
         r.firstRow = first;
         r.defeated = first;

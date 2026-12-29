@@ -1819,8 +1819,14 @@ struct IsysObjManager {
 
     // Allocate a node from free list
     uint16_t allocNode() {
-        if (freeHead == 0)
-            return 0;  // pool exhausted
+        if (freeHead == 0) {  // pool exhausted
+            static bool warned = false;
+            if (!warned)
+                std::fprintf(stderr, "[isys] WARNING: all %d group links are in use: new objects join no group\n",
+                             ISYS_MAX_NODES - 1);
+            warned = true;
+            return 0;
+        }
         uint16_t idx = static_cast<uint16_t>(freeHead);
         freeHead = nodes[idx].nextLink;
         nodes[idx] = {};  // clear

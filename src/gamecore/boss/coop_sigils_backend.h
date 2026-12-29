@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <vector>
 #include "coop_sigil_table.h"
 #include "../../kernel/isys/xff_import_backend.h"
 #include "../../kernel/kernel_decls.h"
@@ -32,6 +33,7 @@ void SetGeometryPointerNodePosState(::manager::GeometryPointer* out, int32_t obj
 namespace gamecore {
 
 int bossStatGetActiveBoss();
+extern std::int32_t _gameWorkChk(int index);
 inline void boot_weakpoint_effect(float strength, float lightRangeScale, float lightIntensityScale,
                                   uint32_t* weakPointRec);
 
@@ -192,6 +194,8 @@ struct Sigil {
     std::uint32_t partId = 0;
     std::uint32_t repPacked = 0;  // the triangle nearest the centre: the glow's geometry pointer
     int surfaces = 0;
+    std::vector<std::uint32_t> tris;  // what it was put on (Tri::packed), the nearest first
+    bool refused = false;             // the colossus has no room for it
 };
 
 // The live colossus with extra sigils: its records (from SCRCharaInitBossWork) and the collision resource its
@@ -204,12 +208,35 @@ struct Live {
     Sigil s[kMaxSigils];
     float taken[kMaxSigils] = {};
     bool lit[kMaxSigils] = {};
-    bool placed = false;
+    std::uint32_t glowOn[kMaxSigils] = {};  // the triangle each glow was last put on
+    int frames = 0;                         // of the colossus since its fight began
 };
+// The first frames of a colossus have it as its model was built, not as it stands: a sigil's point is then nowhere near
+// the skin it belongs to. After these it is looked for until the pose has fur there, and at last put on the nearest.
+// One of fewer triangles than this also takes the nearest of the same fur around it, up to kWiden of its radius.
+inline constexpr int kFewTriangles = 5;
+inline constexpr float kWiden = 1.8f;
+inline constexpr int kPosedFrame = 6, kSearchEvery = 15, kSearchEnd = 600;
 
 inline Live& live() {
     static Live l;
     return l;
+}
+
+// Online: the triangles the machine that controls the colossus put the sigils on, for the colossus numbered `boss` in the
+// story, used here in place of this machine's own choice.
+struct Given {
+    int boss = -1;
+    std::vector<std::vector<std::uint32_t>> tris;
+};
+inline Given& given() {
+    static Given g;
+    return g;
+}
+// The attribute the sigils' triangles had, by sigil: a later patch of the same collision data cannot see it any more.
+inline std::uint32_t (&plainAttr()) [kMaxSigils] {
+    static std::uint32_t a[kMaxSigils] = {0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu};
+    return a;
 }
 
 inline const char* activeBossCode() {
@@ -329,25 +356,33 @@ inline Tri triOf(std::uint32_t collInfo, std::uint32_t packed) {
     return r;
 }
 
-// True while the live colossus's collision data carries every placed sigil.
+// The attribute of the live colossus's collision data that carries the sigil; none before it is placed.
+inline constexpr std::uint32_t kNoAttr = 0xFFFFFFFFu;
+inline std::uint32_t carrier(const Sigil& sg, std::uint32_t collInfo) {
+    if (sg.surfaces == 0)
+        return kNoAttr;
+    const Tri t = triOf(collInfo, sg.repPacked);
+    const std::uint32_t attrs = ::kernel::ps2mem::ps2ptr<::manager::CollisionDbHeader>(collInfo)->attributes.addr;
+    return t.cell != 0 && isSigilAttr(sg, rd64(attrs + t.attrIndex() * 16u)) ? t.attrIndex() : kNoAttr;
+}
 inline bool patched(const Live& lv, std::uint32_t collInfo) {
-    ::manager::CollisionDbHeader* const collInfoObj = ::kernel::ps2mem::ps2ptr<::manager::CollisionDbHeader>(collInfo);
-    if (!lv.placed)
-        return false;
-    const std::uint32_t attrs = collInfoObj->attributes.addr;
-    for (int i = 0; i < lv.count; ++i) {
-        if (lv.s[i].surfaces == 0)
-            continue;
-        const Tri t = triOf(collInfo, lv.s[i].repPacked);
-        if (t.cell == 0 || !isSigilAttr(lv.s[i], rd64(attrs + t.attrIndex() * 16u)))
+    for (int i = 0; i < lv.count; ++i)
+        if (!lv.s[i].refused && carrier(lv.s[i], collInfo) == kNoAttr)
             return false;
-    }
     return true;
+}
+
+// A sigil the colossus has no room for: its life, which the colossus's own holds, counts as taken.
+inline void refuse(Live& lv, int i) {
+    lv.s[i].refused = true;
+    const std::uint32_t at = static_cast<std::uint32_t>(lv.firstPart + i);
+    const std::uint32_t row = rd32(lv.work + 0xE8u) + 0x24u + 8u * at;
+    *::kernel::ps2mem::ps2ptr<float>(row) = rdf(rd32(lv.work + 0x10u) + at * kPartSize + 0x1Cu);
 }
 
 inline void patch(Live& lv) {
     const std::uint32_t lc = layoutOf(lv.obj), collInfo = collInfoOf(lv.obj);
-    if (lc == 0 || collInfo == 0 || patched(lv, collInfo))
+    if (lc == 0 || collInfo == 0 || ++lv.frames < kPosedFrame || lv.frames % kSearchEvery != 0 || patched(lv, collInfo))
         return;
     const std::uint32_t attrs =
                             ::kernel::ps2mem::ps2ptr<::manager::CollisionDbHeader>(static_cast<std::uint32_t>(collInfo))
@@ -395,11 +430,31 @@ inline void patch(Live& lv) {
     for (int i = 0; i < lv.count; ++i) {
         Sigil& sg = lv.s[i];
         const CoopSigilDef& def = kCoopSigils[sg.def];
+        if (sg.refused)
+            continue;
+        if (const std::uint32_t at = carrier(sg, collInfo); at != kNoAttr) {
+            used[i] = at;
+            continue;
+        }
         sg.surfaces = 0;
         sg.repPacked = 0;
+        std::vector<std::uint32_t> kept;  // put on in an earlier fight, in collision data that stayed
+        forEachTri(collInfo, [&](const Tri& t) {
+            if (t.attrIndex() < nAttr && isSigilAttr(sg, rd64(attrs + t.attrIndex() * 16u))) {
+                kept.push_back(t.packed());
+                used[i] = t.attrIndex();
+            }
+        });
+        if (!kept.empty()) {
+            sg.surfaces = static_cast<int>(kept.size());
+            sg.repPacked = kept.front();
+            sg.tris = std::move(kept);
+            continue;
+        }
         if (clash[i] || def.group < 0 || def.group >= groups) {
             std::fprintf(stderr, "[coop-sigil] %s sigil %d not placed: %s\n", lv.code, i,
                          clash[i] ? "its part id or weak index is in use" : "no such node");
+            refuse(lv, i);
             continue;
         }
         // The triangles near the centre, and their commonest attribute (a fur one first): the sigil's attribute.
@@ -407,18 +462,49 @@ inline void patch(Live& lv) {
         static float dist[kMaxSurfaces];
         int nNear = 0;
         std::uint32_t entry = 0xFFFFFFFFu;  // an entry an earlier patch already wrote
+        const std::vector<std::uint32_t>* const told =
+            given().boss == _gameWorkChk(8) && i < static_cast<int>(given().tris.size()) && !given().tris[i].empty()
+                ? &given().tris[i]
+            : !sg.tris.empty() ? &sg.tris
+                               : nullptr;
+        const auto distance2 = [&](const Tri& t) {
+            float w[3], l[3];
+            worldCentre(lv.obj, t, w);
+            if (!toNode(lc, def.group, w, l))
+                return 1e30f;
+            const float dx = l[0] - def.offset[0], dy = l[1] - def.offset[1], dz = l[2] - def.offset[2];
+            return dx * dx + dy * dy + dz * dz;
+        };
+        float reach2 = def.radius * def.radius, nearest2 = 1e30f;  // the nearest fur
+        if (told == nullptr) {
+            forEachTri(collInfo, [&](const Tri& t) {
+                const std::uint32_t ai = t.attrIndex();
+                const std::uint64_t v = ai < nAttr ? rd64(attrs + ai * 16u) : 0u;
+                if ((v & 0x3000ULL) == 0x3000ULL && (v & (kWeakMask | kTrigMask)) == 0)
+                    nearest2 = std::min(nearest2, distance2(t));
+            });
+            if (nearest2 > reach2) {
+                if (lv.frames < kSearchEnd)
+                    continue;
+                const float reach = std::sqrt(nearest2) + 0.6f * def.radius;
+                reach2 = reach * reach;
+            }
+        }
         forEachTri(collInfo, [&](const Tri& t) {
             const std::uint32_t ai = t.attrIndex();
             if (nNear >= kMaxSurfaces || ai >= nAttr)
                 return;
-            float w[3], l[3];
-            worldCentre(lv.obj, t, w);
-            if (!toNode(lc, def.group, w, l))
-                return;
-            const float dx = l[0] - def.offset[0], dy = l[1] - def.offset[1], dz = l[2] - def.offset[2];
-            const float d2 = dx * dx + dy * dy + dz * dz;
-            if (d2 > def.radius * def.radius)
-                return;
+            float d2;
+            if (told != nullptr) {
+                const auto at = std::find(told->begin(), told->end(), t.packed());
+                if (at == told->end())
+                    return;
+                d2 = static_cast<float>(at - told->begin());
+            } else {
+                d2 = distance2(t);
+                if (d2 > reach2 * kWiden * kWiden)
+                    return;
+            }
             const std::uint64_t v = rd64(attrs + ai * 16u);
             if (isSigilAttr(sg, v))
                 entry = ai;
@@ -434,10 +520,12 @@ inline void patch(Live& lv) {
         if (entry == 0xFFFFFFFFu) {
             int bestScore = -1;
             for (int a = 0; a < nNear; ++a) {
+                if (told == nullptr && dist[a] > reach2)
+                    continue;
                 const std::uint32_t ai = near[a].attrIndex();
                 int n = 0;
                 for (int b = 0; b < nNear; ++b)
-                    n += near[b].attrIndex() == ai;
+                    n += near[b].attrIndex() == ai && (told != nullptr || dist[b] <= reach2);
                 const int score = n + (((rd64(attrs + ai * 16u) & 0x3000ULL) == 0x3000ULL) ? 10000 : 0);
                 if (score > bestScore) {
                     bestScore = score;
@@ -453,26 +541,37 @@ inline void patch(Live& lv) {
             if (base == 0xFFFFFFFFu || entry == 0xFFFFFFFFu) {
                 std::fprintf(stderr, "[coop-sigil] %s sigil %d not placed: %s\n", lv.code, i,
                              base == 0xFFFFFFFFu ? "no triangle near its centre" : "no free attribute entry");
+                refuse(lv, i);
                 continue;
             }
             const std::uint32_t at = attrs + entry * 16u;
             *::kernel::ps2mem::ps2ptr<std::uint64_t>(at) = sigilAttr(lv, sg, rd64(attrs + base * 16u));
             *::kernel::ps2mem::ps2ptr<std::uint64_t>(at + 8u) = rd64(attrs + base * 16u + 8u);
             refs[entry] = 1;
+            plainAttr()[i] = base;
         }
         used[i] = entry;
+        std::vector<std::uint32_t> on;
+        static int order[kMaxSurfaces];
+        for (int a = 0; a < nNear; ++a)
+            order[a] = a;
+        std::sort(order, order + nNear, [&](int a, int b) { return dist[a] < dist[b]; });
         float best = -1.0f;
-        for (int a = 0; a < nNear && sg.surfaces < kMaxSurfaces; ++a) {
+        for (int k = 0; k < nNear; ++k) {
+            const int a = order[k];
             const std::uint32_t ai = near[a].attrIndex();
-            if (ai != entry && ai != base)
+            if ((ai != entry && ai != base) || (told == nullptr && dist[a] > reach2 && sg.surfaces >= kFewTriangles))
                 continue;
             near[a].setAttrIndex(entry);
             ++sg.surfaces;
+            on.push_back(near[a].packed());
             if (best < 0.0f || dist[a] < best) {
                 best = dist[a];
                 sg.repPacked = near[a].packed();
+                std::swap(on.front(), on.back());
             }
         }
+        sg.tris = std::move(on);
         std::fprintf(stderr,
                      "[coop-sigil] %s obj 0x%08x: sigil %d on node %d, %d triangle(s), weak index %d, part id 0x%03x, "
                      "attribute %u = 0x%016llx (from %d)\n",
@@ -481,7 +580,6 @@ inline void patch(Live& lv) {
                      static_cast<unsigned long long>(rd64(attrs + entry * 16u)),
                      base == 0xFFFFFFFFu ? -1 : static_cast<int>(base));
     }
-    lv.placed = true;
 
     // The light and the proximity glow search only kWeakSearchGroup (the game's sigils are separate objects in
     // it); the colossus joins it so they find the retagged triangles.
@@ -498,7 +596,58 @@ inline void patch(Live& lv) {
     }
 }
 
+// Gives the sigils' triangles their own attribute back.
+inline void unpatch(Live& lv) {
+    const std::uint32_t collInfo = collInfoOf(lv.obj);
+    if (collInfo == 0)
+        return;
+    const std::uint32_t attrs = ::kernel::ps2mem::ps2ptr<::manager::CollisionDbHeader>(collInfo)->attributes.addr;
+    for (int i = 0; i < lv.count; ++i) {
+        Sigil& sg = lv.s[i];
+        const std::uint32_t entry = carrier(sg, collInfo);
+        if (entry == kNoAttr || plainAttr()[i] >= attrCount(collInfo))
+            continue;
+        forEachTri(collInfo, [&](const Tri& t) {
+            if (t.attrIndex() == entry)
+                t.setAttrIndex(plainAttr()[i]);
+        });
+        std::memset(::kernel::ps2mem::ps2ptr<std::uint8_t>(attrs + entry * 16u), 0, 16);
+        sg.surfaces = 0;
+    }
+}
+
 }  // namespace coop_sigils
+
+// The triangles of each extra sigil of `obj`; none for one not placed yet.
+// Name invented: not in the binary
+inline std::vector<std::vector<std::uint32_t>> coopSigilsPlaced(std::uint32_t obj) {
+    const coop_sigils::Live& lv = coop_sigils::live();
+    std::vector<std::vector<std::uint32_t>> out;
+    if (obj != 0 && lv.obj == obj)
+        for (int i = 0; i < lv.count; ++i)
+            out.push_back(lv.s[i].tris);
+    return out;
+}
+
+// Places the extra sigils of the story's colossus `boss` on these triangles, now or once it is up here; one without
+// triangles stays as it is.
+// Name invented: not in the binary
+inline void coopSigilsTake(int boss, const std::vector<std::vector<std::uint32_t>>& tris) {
+    namespace cs = coop_sigils;
+    cs::given() = {boss, tris};
+    cs::Live& lv = cs::live();
+    if (_gameWorkChk(8) != boss || ::kernel::platform::coop::groupFirst(::kernel::platform::coop::kBossGroup) != lv.obj)
+        return;
+    std::vector<std::vector<std::uint32_t>> here = coopSigilsPlaced(lv.obj), there = tris;
+    for (auto* const all : {&here, &there})
+        for (std::vector<std::uint32_t>& one : *all)
+            std::sort(one.begin(), one.end());
+    for (std::size_t i = 0; i < here.size() && i < there.size(); ++i)
+        if (!there[i].empty() && here[i] != there[i]) {
+            cs::unpatch(lv);
+            return;
+        }
+}
 
 inline bool coopSigilCentre(int i, float* out);
 
@@ -763,18 +912,17 @@ inline void coopSigilsGlow(std::uint32_t obj, std::uint32_t work) {
         ::gamecore::WeakPointEffectParams* const rec = ::kernel::ps2mem::ps2ptr<::gamecore::WeakPointEffectParams>(
             lv.record + static_cast<std::uint32_t>(i) * cs::kGlowRecordStride);
         alignas(16) float centre[4] = {0, 0, 0, 1.0f};
-        if (slot->active == 0) {
+        if (slot->active == 0 || lv.glowOn[i] != sg.repPacked) {
             std::memset(rec, 0, cs::kGlowRecordStride);
             rec->kind = sg.weakIdx - 1;
             std::memcpy(&rec->lightRangeScale, ::kernel::ps2mem::ps2ptr<const std::uint8_t>(p + 0x34u), 4);
             std::memcpy(&rec->lightIntensityScale, ::kernel::ps2mem::ps2ptr<const std::uint8_t>(p + 0x38u), 4);
-            // A node pointer (type 1): the sigil centre in its node's frame, so the glow rides that bone.
-            const CoopSigilDef& def = kCoopSigils[sg.def];
-            alignas(16) float quat[4] = {0.0f, 0.0f, 0.0f, 1.0f};
-            alignas(16) float pos[4] = {def.offset[0], def.offset[1], def.offset[2], 1.0f};
-            ::manager::SetGeometryPointerNodePosState(&rec->hitGeom, static_cast<std::int32_t>(obj), def.group, quat,
-                                                      pos);
+            // On the skin, as the game puts its own: the skin moves away from the node, and a glow that rides the node
+            // ends up inside the body.
             coopSigilCentre(i, centre);
+            const std::int32_t entry[2] = {static_cast<std::int32_t>(obj), static_cast<std::int32_t>(sg.repPacked)};
+            ::manager::GetGeometryPointerWithCollisionDBDataGlobalPoint(&rec->hitGeom, entry, centre);
+            lv.glowOn[i] = sg.repPacked;
         }
         const float f2 = rec->lightRangeScale, f3 = rec->lightIntensityScale;
         const bool was = slot->active != 0;

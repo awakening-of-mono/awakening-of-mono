@@ -16,6 +16,18 @@ it asks GitHub if there is a new version. You can turn that off.
 
 A copy you build yourself never looks for a new version.
 
+## Online co-op
+
+Online co-op is off unless you turn it on in the settings file. Nothing is sent until you host or join a game. Then:
+
+- The game asks a server on the internet for your device's public address. The server sees that address. It is run by
+  Cloudflare unless you name another one, or `none`, in `online_server`.
+- The invite and reply codes hold your device's network addresses, public and local. Send them only to the person you
+  play with.
+- The two games then talk to each other directly and encrypted, so each player's device knows the other's address. The
+  nickname you chose, your character and what your character does are sent. The host's device also sends its
+  game's progress to the others, who play in it.
+
 ## After a crash
 
 When the game crashes or freezes, it writes a report to a text file on your device. At the next start it may ask if you

@@ -621,6 +621,7 @@ inline void saveDeleteStart(MemoryCardWork* w, std::int32_t file) {
 // While a delete runs: true. Once its card command is done the list re-reads the card as a page switch
 // does, so the list state's savePageReading branch refills it.
 // Name invented: not in the binary
+inline void aom_netSaveDeleted(std::int32_t slot);  // link/bridges/net_world.h
 inline bool saveDeleteStep(MemoryCardWork* w) {
     auto& u = pauseSaveUi::listUi();
     if (!u.deleting)
@@ -629,6 +630,7 @@ inline bool saveDeleteStep(MemoryCardWork* w) {
         return true;
     u.deleting = false;
     saveCharacterClear(w->selectedFile);
+    aom_netSaveDeleted(w->selectedFile);
     savePageReading() = true;
     w->cardChanged = 0;
     w->ioCommand = 3;
@@ -2215,6 +2217,8 @@ inline void pauseListRowsDraw(const PauseListLayout& l) {
 
 // After the menu's draw: the host pages that run in the pause, the list's host rows, then the Skins window and the Item
 // page over them.
+inline void aom_netPauseDraw();  // link/bridges/net_pause.h
+
 // Name invented: not in the binary
 inline void pauseListDraw(const PauseListLayout& l) {
     recordsPauseFrame();
@@ -2223,6 +2227,7 @@ inline void pauseListDraw(const PauseListLayout& l) {
     pauseListRowsDraw(l);
     skinsWindowPauseFrame();
     itemMenuPauseDraw();
+    aom_netPauseDraw();
 }
 
 // Name invented: not in the binary

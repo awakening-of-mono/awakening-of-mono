@@ -13,6 +13,8 @@ uint64_t GetGeometryPointerCharColAttr(const void* geo);                        
 }
 namespace gamecore {
 std::int32_t nico_GetPlayerCharacterRidingHorseObject(uint64_t obj);  // 0x40111608
+struct ColCont2;
+inline bool aom_netPuppetGround(ColCont2* work, std::uint32_t obj);  // link/bridges/net_colossus.h
 }
 
 namespace gamecore {
@@ -109,11 +111,14 @@ inline void ColCont_Update(uint32_t work, uint32_t obj, bool colFlag) {
 
 // Exact port of ColCont2_Update (RETAIL GAMECORE 0x4015E5C0)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x40157B90 -- ColCont2 offsets; keeps the previous attribute at +8, skips the update while standing on the gcGlobalVar+0x2B4 object unmounted, and times the attribute's bit 0 at +0x24
+// UPGRADED: online -- the ground of another player is what its own machine says
 // UPGRADED: mods -- ColCont2_Update is hookable
 inline void ColCont2_Update(uint32_t workAddr, uint32_t obj) {
     AOM_MOD_HOOK(ColCont2_Update, workAddr, obj);
     using ::kernel::ps2mem::ps2ptr;
     ::gamecore::ColCont2* const work = ps2ptr<::gamecore::ColCont2>(workAddr);
+    if (::gamecore::aom_netPuppetGround(work, obj))
+        return;
     const std::int32_t horse = ::gamecore::nico_GetPlayerCharacterRidingHorseObject(static_cast<uint64_t>(obj));
     const uint32_t horseObj = static_cast<uint32_t>(static_cast<uint64_t>(static_cast<int64_t>(horse)));
     const uint32_t target = (horse != 0) ? horseObj : obj;  // movn s3,s2,s2

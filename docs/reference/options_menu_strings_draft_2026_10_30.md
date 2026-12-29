@@ -544,7 +544,9 @@ controller port 1. `{n}` is the player's number. The `_players` title heads the 
 missing (co-op); `_reconnect_all` is used when two are. The `coop_join_*` rows are the press-to-join screen
 (`src/link/bridges/coop_join.h`); `coop_down*`, `coop_revive_hint` and `coop_partner_down` are the co-op down
 indicator in each player's half (`src/link/bridges/coop_down.h`), where `{n}` is the seconds left or the downed
-player's number and `{button}` the grab button's picture. Machine translations (FR, DE, IT, ES, JA), no translator review.
+player's number and `{button}` the grab button's picture; `online_*` tell a guest online about the host's saves
+and the hub (`src/link/bridges/net_world.h`), and `horse_colour_*` are Agro's colours online
+(`src/gamecore/ui/skins_window_backend.h`). Machine translations (FR, DE, IT, ES, JA), no translator review.
 
 | key | EN | FR | DE | IT | ES | JA | origin |
 |---|---|---|---|---|---|---|---|
@@ -563,6 +565,33 @@ player's number and `{button}` the grab button's picture. Machine translations (
 | `coop_down_reviving` | Reviving… | Réanimation… | Wiederbelebung… | Rianimazione… | Reanimando… | 蘇生中… | NEW |
 | `coop_revive_hint` | Hold {button} to revive | Maintenez {button} pour réanimer | {button} gedrückt halten zum Wiederbeleben | Tieni premuto {button} per rianimare | Mantén {button} para reanimar | {button}長押しで蘇生 | NEW |
 | `coop_partner_down` | Player {n} is down | Joueur {n} est à terre | Spieler {n} ist am Boden | Giocatore {n} è a terra | Jugador {n} ha caído | プレイヤー{n}がダウン | NEW |
+| `online_garden_count` | Forbidden fruit: {n} of {m} players | Fruit défendu : {n} joueurs sur {m} | Verbotene Frucht: {n} von {m} Spielern | Frutto proibito: {n} giocatori su {m} | Fruta prohibida: {n} de {m} jugadores | 禁断の果実：{m}人中{n}人 | NEW |
+| `online_glider` | You all ate the forbidden fruit: {item} | Vous avez tous mangé le fruit défendu : {item} | Ihr habt alle die verbotene Frucht gegessen: {item} | Avete tutti mangiato il frutto proibito: {item} | Todos habéis comido la fruta prohibida: {item} | 全員が禁断の果実を食べた：{item} | NEW |
+| `online_host_saves` | Only the host saves the game | Seul l'hôte sauvegarde la partie | Nur der Host speichert das Spiel | Solo l'host salva la partita | Solo el anfitrión guarda la partida | セーブできるのはホストだけです | NEW |
+| `online_paused` | Player {n} paused the game | Joueur {n} a mis le jeu en pause | Spieler {n} hat das Spiel angehalten | Giocatore {n} ha messo in pausa | Jugador {n} ha pausado la partida | プレイヤー{n}がポーズしました | NEW (FR-JA machine translation, for review) |
+| `online_resumed` | Player {n} resumed the game | Joueur {n} a repris le jeu | Spieler {n} setzt das Spiel fort | Giocatore {n} ha ripreso la partita | Jugador {n} ha reanudado la partida | プレイヤー{n}が再開しました | NEW (FR-JA machine translation, for review) |
+| `online_hub_title` | Get ready | Préparez-vous | Bereit machen | Preparati | Prepárate | 準備 | NEW |
+| `online_hub_hint` | Start: Items and Skins. Skins: enter the host's game | Start : Objets et Apparences. Apparences : rejoindre la partie de l'hôte | Start: Gegenstände und Aussehen. Aussehen: Spiel des Hosts betreten | Start: Oggetti e Aspetti. Aspetti: entra nella partita dell'host | Start: Objetos y Aspectos. Aspectos: entrar en la partida del anfitrión | スタート：アイテムとスキン。スキン：ホストのゲームに入る | NEW |
+| `online_hub_enter` | Enter the host's game | Rejoindre la partie de l'hôte | Spiel des Hosts betreten | Entra nella partita dell'host | Entrar en la partida del anfitrión | ホストのゲームに入る | NEW |
+| `online_hub_line` | Leave this menu, and you join the host where they are. | Quittez ce menu pour rejoindre l'hôte là où il se trouve. | Verlasse dieses Menü, dann kommst du zum Host. | Esci da questo menu per raggiungere l'host dove si trova. | Sal de este menú para reunirte con el anfitrión donde esté. | このメニューを閉じると、ホストのいる場所に合流します。 | NEW |
+| `item_effect_online` | Online it only changes how you look. | En ligne, cela ne change que votre apparence. | Online ändert es nur dein Aussehen. | Online cambia solo il tuo aspetto. | En línea solo cambia tu aspecto. | オンラインでは見た目だけが変わります。 | NEW |
+| `online_character_line` | Who you play as online. The others see it too. The game loads for a moment. | Le personnage que vous jouez en ligne. Les autres le voient aussi. Un court chargement suit. | Deine Figur online. Die anderen sehen sie auch. Das Spiel lädt kurz. | Il personaggio che usi online. Lo vedono anche gli altri. Segue un breve caricamento. | El personaje con el que juegas en línea. Los demás también lo ven. El juego carga un momento. | オンラインで操作するキャラクター。ほかのプレイヤーにも見えます。少し読み込みが入ります。 | NEW |
+| `horse_colour_line` | Your horse's colour online. The others see it too. | La couleur de votre cheval en ligne. Les autres la voient aussi. | Die Farbe deines Pferdes online. Die anderen sehen sie auch. | Il colore del tuo cavallo online. Lo vedono anche gli altri. | El color de tu caballo en línea. Los demás también lo ven. | オンラインでの馬の色。ほかのプレイヤーにも見えます。 | NEW |
+| `horse_colour_own` | Agro's own | Celle d'Agro | Agros eigene | Quello di Agro | El de Agro | アグロ本来の色 | NEW |
+| `horse_colour_black` | Black | Noir | Schwarz | Nero | Negro | 黒 | NEW |
+| `horse_colour_bay` | Bay | Bai | Braun | Baio | Bayo | 鹿毛 | NEW |
+| `horse_colour_chestnut` | Chestnut | Alezan | Fuchs | Sauro | Alazán | 栗毛 | NEW |
+| `horse_colour_palomino` | Palomino | Palomino | Palomino | Palomino | Palomino | パロミノ | NEW |
+| `horse_colour_buckskin` | Buckskin | Isabelle | Falbe | Falbo | Bayo claro | 月毛 | NEW |
+| `horse_colour_grey` | Grey | Gris | Grau | Grigio | Gris | 芦毛 | NEW |
+| `horse_colour_white` | White | Blanc | Weiß | Bianco | Blanco | 白 | NEW |
+| `horse_colour_red` | Red | Rouge | Rot | Rosso | Rojo | 赤 | NEW |
+| `horse_colour_blue` | Blue | Bleu | Blau | Blu | Azul | 青 | NEW |
+| `horse_colour_green` | Green | Vert | Grün | Verde | Verde | 緑 | NEW |
+| `horse_colour_purple` | Purple | Violet | Lila | Viola | Morado | 紫 | NEW |
+| `horse_colour_pink` | Pink | Rose | Rosa | Rosa | Rosa | ピンク | NEW |
+| `horse_colour_gold` | Gold | Or | Gold | Oro | Dorado | 金 | NEW |
+| `online_save_kept` | You kept a copy of the host's save | Une copie de la sauvegarde de l'hôte est conservée | Eine Kopie des Host-Spielstands wurde behalten | Hai conservato una copia del salvataggio dell'host | Se ha guardado una copia de la partida del anfitrión | ホストのセーブデータのコピーを保存しました | NEW |
 | `coop_char_legend` | Change Character | Changer de personnage | Figur wechseln | Cambia personaggio | Cambiar personaje | キャラクター変更 | NEW |
 | `coop_char_choose` | Player {n}: choose a character. | Joueur {n} : choisissez un personnage. | Spieler {n}: Wähle eine Figur. | Giocatore {n}: scegli un personaggio. | Jugador {n}: elige un personaje. | プレイヤー{n}：キャラクターを選んでください。 | NEW |
 | `coop_char_p1_reload` | Player 1 changes character when the game is loaded again. Save now, and the game then loads that save. Continue? | Le joueur 1 change de personnage quand la partie est rechargée. Sauvegardez maintenant : la partie chargera ensuite cette sauvegarde. Continuer ? | Spieler 1 wechselt die Figur, wenn das Spiel neu geladen wird. Speichere jetzt, dann lädt das Spiel diesen Spielstand. Fortfahren? | Il giocatore 1 cambia personaggio quando la partita viene ricaricata. Salva ora: il gioco caricherà poi questo salvataggio. Continuare? | El jugador 1 cambia de personaje al volver a cargar la partida. Guarda ahora y el juego cargará esa partida. ¿Continuar? | プレイヤー1のキャラクターはロードし直すと変わります。今セーブすると、そのセーブデータをロードします。続けますか？ | NEW |
@@ -613,6 +642,7 @@ translator review.
 | `boss_rush_note_hard` | Falling ends the run. | Mourir met fin à la partie. | Der Tod beendet den Lauf. | Morire pone fine alla partita. | Morir termina la partida. | 倒れるとそこで終了します。 | NEW |
 | `boss_rush_note_coop` | The run ends when both players are down, or one is not revived in time. | La partie prend fin si les deux joueurs sont à terre ou si l'un n'est pas réanimé à temps. | Der Lauf endet, wenn beide Spieler am Boden sind oder einer nicht rechtzeitig wiederbelebt wird. | La partita finisce se entrambi i giocatori sono a terra o se uno non viene rianimato in tempo. | La partida termina si ambos jugadores caen o si uno no es reanimado a tiempo. | 2人とも倒れるか、倒れたプレイヤーが時間内に蘇生されないと終了します。 | NEW |
 | `boss_rush_note_coop_hard` | Colossi are tougher and have extra vital points. | Les colosses sont plus résistants et ont des points faibles en plus. | Die Kolosse sind zäher und haben zusätzliche Schwachstellen. | I colossi sono più resistenti e hanno punti vitali in più. | Los colosos son más resistentes y tienen puntos vitales adicionales. | 巨像がより手強く、急所が増えます。 | NEW (FR-JA machine translation, for review) |
+| `boss_rush_note_online` | The run ends when nobody is left standing. Whoever is not revived in time comes back weakened. | La partie prend fin quand plus personne n'est debout. Qui n'est pas réanimé à temps revient affaibli. | Der Lauf endet, wenn niemand mehr steht. Wer nicht rechtzeitig wiederbelebt wird, kehrt geschwächt zurück. | La partita finisce quando nessuno è più in piedi. Chi non viene rianimato in tempo torna indebolito. | La partida termina cuando nadie queda en pie. Quien no sea reanimado a tiempo vuelve debilitado. | 全員が倒れるとラン終了。時間内に助けられなかった者は弱った状態で戻ります。 | NEW (FR-JA machine translation, for review) |
 | `coop_difficulty_rule` | Colossi as in one-player Hard Mode. | Colosses comme dans le mode Difficile à un joueur. | Kolosse wie im Schweren Modus für einen Spieler. | Colossi come nella modalità Difficile a un giocatore. | Colosos como en el modo Difícil de un jugador. | 巨像は1人プレイのHARDモードと同じです。 | NEW (FR-JA machine translation, for review) |
 | `coop_difficulty_hard_rule` | Tougher, with extra vital points. | Plus résistants, avec des points faibles en plus. | Zäher, mit zusätzlichen Schwachstellen. | Più resistenti, con punti vitali in più. | Más resistentes, con puntos vitales adicionales. | より手強く、急所が増えます。 | NEW (FR-JA machine translation, for review) |
 | `title_colossus_records` | Records | Records | Rekorde | Record | Récords | 記録 | NEW |

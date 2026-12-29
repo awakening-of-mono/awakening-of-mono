@@ -87,6 +87,24 @@ struct HostWindowBackend {
         }
     }
 
+    // online_test: the copies share the screen, the first one large and the others in a column beside it.
+    static void shareScreen(int& ww, int& wh, int& px, int& py) {
+        int copies = 0;
+        const int copy = onlineTestCopy(&copies);
+        SDL_Rect screen{};
+        if (copy == 0 || copies < 2 || fixedWindow() || SDL_GetDisplayUsableBounds(0, &screen) != 0)
+            return;
+        // HOST CHOICE: the first window's part of the width, and the height a title bar takes.
+        constexpr float kLarge = 0.7f;
+        constexpr int kBar = 32;
+        const int large = static_cast<int>(static_cast<float>(screen.w) * kLarge);
+        ww = copy == 1 ? large : screen.w - large;
+        const int rows = copy == 1 ? 1 : copies - 1, each = screen.h / rows;
+        wh = each - kBar;
+        px = screen.x + (copy == 1 ? 0 : large);
+        py = screen.y + kBar + (copy == 1 ? 0 : (copy - 2) * each);
+    }
+
     // main: the new window. Applies display_mode, and returns the window's size after it.
     void attach(SDL_Window* win, int& ww, int& wh) {
         window = win;
@@ -140,7 +158,7 @@ struct HostWindowBackend {
     // At exit, and from tick().
     void saveGeometry() {
         dirtyAt = 0;
-        if (!seen || fixedWindow() || w < 64 || h < 64)
+        if (!seen || fixedWindow() || onlineTestCopy() != 0 || w < 64 || h < 64)
             return;
         auto put = [](const char* key, const char* env, const std::string& v) {
             const char* cur = setting(env);

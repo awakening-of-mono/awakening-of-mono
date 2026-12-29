@@ -46,7 +46,7 @@ public:
     void shutdown();
     Role role() const;
 
-    // Host: a new connection and its offer. Returns the peer id, or -1 (no free peer, or gathering timed out).
+    // Host: a new connection and its offer. Returns the peer id, or -1 (no free peer, or no address found).
     int hostCreateOffer(std::string& offer);
     bool hostAcceptAnswer(int peer, const std::string& answer);
     // Guest: the answer to the host's offer. The guest's single connection is peer 0.

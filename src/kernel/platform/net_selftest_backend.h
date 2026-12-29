@@ -11,5 +11,9 @@ namespace net {
 // Returns true on a pass. line: the whole result line, "[net-selftest] PASS ..." or "[net-selftest] FAIL ...".
 bool runSelfTest(uint64_t buildHash, std::string& line);
 
+// Two ends on every address of this machine, the host given the reply only after delayMs: longer than libjuice's own
+// 39.5 s needs the check timing CMakeLists.txt sets. Takes that long.
+bool runLateReplyTest(uint32_t delayMs, std::string& line);
+
 }  // namespace net
 }  // namespace kernel

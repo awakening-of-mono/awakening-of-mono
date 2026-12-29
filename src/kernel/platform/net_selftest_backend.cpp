@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -11,6 +12,7 @@
 #include <thread>
 
 #include "net_codec_backend.h"
+#include "net_invite_backend.h"
 #include "net_session_backend.h"
 #include "net_transport_backend.h"
 
@@ -60,6 +62,8 @@ struct GameSample {
 
 PlayerState samplePlayer() {
     PlayerState s;
+    s.ground = 0x5800000200001ull;
+    s.groundObject = {0x4A41AC46u, 7};
     s.pos[0] = -300.0f;
     s.pos[1] = 11.3f;
     s.pos[2] = -278.0f;
@@ -77,54 +81,57 @@ PlayerState samplePlayer() {
     s.maxHp = 100.0f;
     s.maxGrip = 100.0f;
     s.weaponType = 1;
-    s.heldItem = 3;
+    s.bodyNode = 21;
+    s.bodyPos[1] = 0.75f;
+    s.bodyQuat[0] = std::sin(0.2f);
+    s.bodyQuat[3] = std::cos(0.2f);
     s.gripFlags = 2;
-    s.attached = {12, 7};
-    s.attachedNode = 19;
-    s.attachedOffset[0] = 0.5f;
-    s.attachedOffset[1] = -1.25f;
-    s.attachedOffset[2] = 3.0f;
-    s.attachState = 1;
+    s.colossus = 3;
+    s.attached.state = 3;
+    for (uint32_t i = 0; i < 11; ++i)
+        s.attached.words[i] = 0x3F000000u + i * 0x10101u;
     s.ridingSlot = 7;
     s.down = 0;
     s.bleed = 0;
     s.reviveHold = 0;
-    s.flags = 0x1;
+    s.flags = kPlayerVisible | kPlayerHasHorse;
+    s.horsePos[0] = -305.5f;
+    s.horsePos[1] = 9.75f;
+    s.horsePos[2] = -281.25f;
+    s.horseQuat[1] = std::sin(0.4f);
+    s.horseQuat[3] = std::cos(0.4f);
+    s.horseMotion = 7;
+    s.horseFrame = 3.5f;
+    s.horseSpeed = 1.5f;
+    s.wear = 0x42;
+    s.horseColour = 11;
+    s.character = 1;
     return s;
 }
 
-WorldState sampleWorld() {
-    WorldState w;
-    w.flowState = 0;
-    w.gameMode = 2;
-    w.flags = 0x2;
-    w.segmentVariation = 1;
-    w.activeColossus = 3;
-    w.colossus = {40, 1};
-    w.colossusPos[0] = 1200.5f;
-    w.colossusPos[1] = 30.0f;
-    w.colossusPos[2] = -2200.75f;
-    w.colossusMotion = 9;
-    w.colossusFrame = 120.5f;
-    w.colossusLife = 0.75f;
-    w.colossusMaxLife = 1.0f;
-    w.partDamage = {0.1f, 0.0f, 0.4f, 0.25f};
-    for (int i = 0; i < 79; ++i) {
-        const float a = 0.01f * static_cast<float>(i);
-        w.bones.push_back({std::sin(a), 0.0f, 0.0f, std::cos(a)});
-    }
-    HorseState h;
-    h.id = {6, 2};
-    h.pos[0] = -310.0f;
-    h.pos[2] = -270.0f;
-    h.motion = 3;
-    h.frame = 4.0f;
-    h.rider = 0;
-    w.horses.push_back(h);
-    h.id = {6, 3};
-    h.rider = 7;
-    w.horses.push_back(h);
-    return w;
+ColossusState sampleColossus() {
+    ColossusState c;
+    c.boss = 3;
+    c.pos[0] = 1200.5f;
+    c.pos[1] = 30.0f;
+    c.pos[2] = -2200.75f;
+    c.quat[1] = std::sin(0.7f);
+    c.quat[3] = std::cos(0.7f);
+    c.motion = {0x89ABCDEFu, 41};
+    c.frame = 120.5f;
+    c.speed = 1.0f;
+    c.blendFrames = 10.0f;
+    c.controlMode = {0x12345678u, 2};
+    c.mode = {0xCAFEF00Du, 17};
+    c.modeCount = 250;
+    c.flags = kColossusModeStarted;
+    c.target = 2;
+    c.partDamage.assign(21, 0.0f);
+    c.partDamage[2] = 0.4f;
+    c.partDamage[20] = 100.0f;
+    c.arena = 0x20401u;
+    c.added = {{{0x89ABCDEFu, 7}, 3}, {}, {{0x01234567u, 260}, 255}};
+    return c;
 }
 
 float quatDot(const float* a, const float* b) {
@@ -151,26 +158,31 @@ void codecChecks(Checks& c, std::vector<GameSample>& game) {
     PingMsg pv;
     c.check(!decode(hb.data(), hb.size(), pv), "version refused");
 
-    const SnapshotAckMsg ack{MsgType::WorldSnapshot, kNoSlot, 77};
-    const HitMsg hit{1, {40, 1}, 3, 2, 1.25f, 0.5f, 1.1f, {1.0f, 2.0f, -3.5f}};
-    const PickupRequestMsg preq{2, 1, 37, 4};
-    const PickupGrantMsg pgr{2, 1, 37, 4, 1};
+    const SnapshotAckMsg ack{MsgType::ColossusSnapshot, 2, 77};
+    const HitMsg hit{1, 3, 2, 5, 1, 1.0f, 42.5f, {3, {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}}};
+    const PickupMsg pickup{2, 1, 37, 4, 1.5f, 4.0f};
     const ReviveProgressMsg rev{1, 2, 1.25f, 0};
     const KillRewardMsg kill{1, 3, 0x5};
-    const FightStartMsg fight{2, 3};
-    const CutsceneStartMsg cs{0, 1201};
-    const CutsceneEndMsg ce{1201, {-300.0f, 11.3f, -278.0f}, 1.5f};
-    const SaveMsg save{0, 14};
+    const SceneMsg scene{2, 1, 3, 1};
+    const WorldMsg world{WorldKind::Saved, kWorldPowers, 0x89ABCDEFu, Bytes(0x3C90, 0x5A), Bytes(512, 7)};
+    const VoiceMsg voice{2, 0x89ABCDEFu, 517};
+    const SigilsMsg sigils{1, 3, {{0x8C000049u, 0x21u}, {}, {7u}}};
+    const RushMsg rush{1, kRushRuns | kRushStands, 4, 1, 15, 15, kWorldPowers, {61.5f, 0.0f, 3.25f}};
+    c.check(roundTrip(rush), "Rush");
+    const PauseMsg pause{2, 1, 250};
+    c.check(roundTrip(pause), "Pause");
+    c.check(roundTrip(voice), "Voice");
+    c.check(roundTrip(sigils), "Sigils");
     c.check(roundTrip(ack), "SnapshotAck");
     c.check(roundTrip(hit), "Hit");
-    c.check(roundTrip(preq), "PickupRequest");
-    c.check(roundTrip(pgr), "PickupGrant");
+    c.check(roundTrip(pickup), "Pickup");
     c.check(roundTrip(rev), "ReviveProgress");
     c.check(roundTrip(kill), "KillReward");
-    c.check(roundTrip(fight), "FightStart");
-    c.check(roundTrip(cs), "CutsceneStart");
-    c.check(roundTrip(ce), "CutsceneEnd");
-    c.check(roundTrip(save), "Save");
+    c.check(roundTrip(scene), "Scene");
+    c.check(roundTrip(world), "World");
+    Bytes wb;
+    encode(world, wb);
+    c.check(wb.size() <= kMaxMessage, "World fits a message");
     auto add = [&game](MsgType t, auto msg) {
         GameSample g{t, {}};
         encode(msg, g.bytes);
@@ -178,14 +190,15 @@ void codecChecks(Checks& c, std::vector<GameSample>& game) {
     };
     add(MsgType::SnapshotAck, ack);
     add(MsgType::Hit, hit);
-    add(MsgType::PickupRequest, preq);
-    add(MsgType::PickupGrant, pgr);
+    add(MsgType::Pickup, pickup);
     add(MsgType::ReviveProgress, rev);
     add(MsgType::KillReward, kill);
-    add(MsgType::FightStart, fight);
-    add(MsgType::CutsceneStart, cs);
-    add(MsgType::CutsceneEnd, ce);
-    add(MsgType::Save, save);
+    add(MsgType::Scene, scene);
+    add(MsgType::World, world);
+    add(MsgType::Voice, voice);
+    add(MsgType::Sigils, sigils);
+    add(MsgType::Rush, rush);
+    add(MsgType::Pause, pause);
 
     // Player snapshot: quantisation error, a full snapshot and a delta.
     const PlayerState ps = samplePlayer();
@@ -194,19 +207,26 @@ void codecChecks(Checks& c, std::vector<GameSample>& game) {
     bool close = true;
     for (int i = 0; i < 3; ++i) {
         close = close && std::fabs(pd.pos[i] - ps.pos[i]) <= 0.5f / 256.0f + 1e-4f;
-        close = close && std::fabs(pd.attachedOffset[i] - ps.attachedOffset[i]) <= 0.5f / 1024.0f + 1e-6f;
+        close = close && std::fabs(pd.horsePos[i] - ps.horsePos[i]) <= 0.5f / 256.0f + 1e-4f;
     }
-    close = close && quatDot(pd.quat, ps.quat) > 0.99999f && pd.hp == ps.hp && pd.grip == ps.grip;
-    close = close && std::fabs(pd.frame - ps.frame) <= 0.5f / 64.0f && pd.attached == ps.attached;
+    close = close && quatDot(pd.quat, ps.quat) > 0.99999f && pd.hp == ps.hp && pd.grip == ps.grip &&
+            pd.wear == ps.wear && pd.ground == ps.ground && pd.groundObject == ps.groundObject &&
+            pd.horseColour == ps.horseColour && pd.character == ps.character;
+    close = close && quatDot(pd.horseQuat, ps.horseQuat) > 0.99999f && pd.horseMotion == ps.horseMotion;
+    close = close && std::fabs(pd.horseFrame - ps.horseFrame) <= 0.5f / 64.0f;
+    close = close && std::fabs(pd.horseSpeed - ps.horseSpeed) <= 0.5f / 1024.0f;
+    close = close && std::fabs(pd.frame - ps.frame) <= 0.5f / 64.0f && pd.attached == ps.attached &&
+            pd.colossus == ps.colossus && pd.bodyNode == ps.bodyNode && pd.bodyPos[1] == ps.bodyPos[1] &&
+            quatDot(pd.bodyQuat, ps.bodyQuat) > 0.99999f;
     c.check(close, "PlayerState quantisation");
     c.check(quantise(pd) == pq, "PlayerState requantise stable");
 
     Bytes full;
-    encodePlayerSnapshot(1, 10, kNoBaseline, nullptr, pq, full);
+    encodePlayerSnapshot(1, 10, 54321, kNoBaseline, nullptr, pq, full);
     SnapshotHeader h;
     PlayerStateQ back;
     c.check(decodePlayerSnapshot(full.data(), full.size(), nullptr, h, back) && back == pq && h.slot == 1 &&
-                h.sequence == 10 && h.baseline == kNoBaseline,
+                h.sequence == 10 && h.baseline == kNoBaseline && h.time == 54321,
             "PlayerSnapshot full");
     PlayerState ps2 = ps;
     ps2.pos[0] += 0.75f;
@@ -214,44 +234,48 @@ void codecChecks(Checks& c, std::vector<GameSample>& game) {
     ps2.frame += 1.0f;
     const PlayerStateQ pq2 = quantise(ps2);
     Bytes delta;
-    encodePlayerSnapshot(1, 11, 10, &pq, pq2, delta);
+    encodePlayerSnapshot(1, 11, 0, 10, &pq, pq2, delta);
     c.check(decodePlayerSnapshot(delta.data(), delta.size(), &pq, h, back) && back == pq2 && h.baseline == 10,
             "PlayerSnapshot delta");
     c.check(delta.size() < full.size() / 2, "PlayerSnapshot delta smaller");
     Bytes same;
-    encodePlayerSnapshot(1, 12, 11, &pq2, pq2, same);
-    c.check(same.size() == 10, "PlayerSnapshot unchanged = header + mask");  // 7 header bytes + 22 mask bits
+    encodePlayerSnapshot(1, 12, 0, 11, &pq2, pq2, same);
+    c.check(same.size() == 14, "PlayerSnapshot unchanged = header + mask");  // 9 header bytes + 34 mask bits
     c.check(!decodePlayerSnapshot(delta.data(), delta.size(), nullptr, h, back), "delta without baseline refused");
     game.push_back({MsgType::PlayerSnapshot, full});
 
-    // World snapshot: full, then three bones and the life changed.
-    const WorldState ws = sampleWorld();
-    const WorldStateQ wq = quantise(ws);
-    c.check(quantise(dequantise(wq)) == wq, "WorldState requantise stable");
-    Bytes wfull;
-    encodeWorldSnapshot(5, kNoBaseline, nullptr, wq, wfull);
-    WorldStateQ wback;
-    c.check(decodeWorldSnapshot(wfull.data(), wfull.size(), nullptr, h, wback) && wback == wq, "WorldSnapshot full");
-    WorldState ws2 = ws;
-    ws2.colossusLife = 0.5f;
-    for (int i : {3, 40, 78})
-        ws2.bones[i] = {0.0f, std::sin(0.3f), 0.0f, std::cos(0.3f)};
-    ws2.partDamage[2] = 0.6f;
-    const WorldStateQ wq2 = quantise(ws2);
-    Bytes wdelta;
-    encodeWorldSnapshot(6, 5, &wq, wq2, wdelta);
-    c.check(decodeWorldSnapshot(wdelta.data(), wdelta.size(), &wq, h, wback) && wback == wq2, "WorldSnapshot delta");
-    c.check(wdelta.size() < wfull.size() / 4, "WorldSnapshot delta smaller");
-    WorldState ws3 = ws2;
-    ws3.bones.resize(20);
-    ws3.horses.pop_back();
-    const WorldStateQ wq3 = quantise(ws3);
-    Bytes wshrink;
-    encodeWorldSnapshot(7, 6, &wq2, wq3, wshrink);
-    c.check(decodeWorldSnapshot(wshrink.data(), wshrink.size(), &wq2, h, wback) && wback == wq3,
-            "WorldSnapshot counts change");
-    GameSample g{MsgType::WorldSnapshot, wfull};
-    game.push_back(std::move(g));
+    // Colossus snapshot: full, then a strike on one part and a new mode.
+    const ColossusState cs1 = sampleColossus();
+    const ColossusStateQ cq = quantise(cs1);
+    const ColossusState cd = dequantise(cq);
+    c.check(quantise(cd) == cq && cd.motion == cs1.motion && cd.mode == cs1.mode && cd.modeCount == cs1.modeCount &&
+                cd.partDamage == cs1.partDamage && cd.added == cs1.added && cd.arena == cs1.arena &&
+                quatDot(cd.quat, cs1.quat) > 0.99999f,
+            "ColossusState quantisation");
+    Bytes cfull;
+    encodeColossusSnapshot(2, 5, 0, kNoBaseline, nullptr, cq, cfull);
+    ColossusStateQ cback;
+    c.check(decodeColossusSnapshot(cfull.data(), cfull.size(), nullptr, h, cback) && cback == cq && h.slot == 2,
+            "ColossusSnapshot full");
+    ColossusState cs2 = cs1;
+    cs2.partDamage[2] = 0.6f;
+    cs2.mode.row = 18;
+    ++cs2.modeCount;
+    const ColossusStateQ cq2 = quantise(cs2);
+    Bytes cdelta;
+    encodeColossusSnapshot(2, 6, 0, 5, &cq, cq2, cdelta);
+    c.check(decodeColossusSnapshot(cdelta.data(), cdelta.size(), &cq, h, cback) && cback == cq2,
+            "ColossusSnapshot delta");
+    c.check(cdelta.size() < cfull.size(), "ColossusSnapshot delta smaller");
+    ColossusState cs3 = cs2;
+    cs3.boss = 4;
+    cs3.partDamage.resize(2);
+    const ColossusStateQ cq3 = quantise(cs3);
+    Bytes cshrink;
+    encodeColossusSnapshot(2, 7, 0, 6, &cq2, cq3, cshrink);
+    c.check(decodeColossusSnapshot(cshrink.data(), cshrink.size(), &cq2, h, cback) && cback == cq3,
+            "ColossusSnapshot part count changes");
+    game.push_back({MsgType::ColossusSnapshot, cfull});
 
     // Sequences wrap and skip the no-baseline value; the ring finds what it holds.
     c.check(nextSequence(0xFFFE) == 0 && sequenceNewer(1, 0xFFFE) && !sequenceNewer(0xFFFE, 1), "sequence wrap");
@@ -306,11 +330,80 @@ bool pumpUntil(std::vector<Node*>& nodes, uint32_t timeoutMs, const std::functio
     }
 }
 
-bool connect(Node& host, Node& guest) {
+// As two players do it: an invite code one way, a reply code the other.
+bool connect(Node& host, Node& guest, uint32_t replyDelayMs = 0) {
     std::string offer, answer;
     const int peer = host.transport.hostCreateOffer(offer);
-    return peer >= 0 && guest.transport.guestAcceptOffer(offer, answer) &&
-           host.transport.hostAcceptAnswer(peer, answer);
+    if (peer < 0)
+        return false;
+    const uint32_t tag = inviteTagOf(offer);
+    Invite got;
+    if (decodeInvite(encodeInvite({InviteKind::Invite, tag, offer}), InviteKind::Invite, 0, got) != InviteError::None ||
+        !guest.transport.guestAcceptOffer(got.description, answer))
+        return false;
+    const std::string reply = encodeInvite({InviteKind::Reply, got.tag, answer});
+    if (replyDelayMs != 0)
+        std::this_thread::sleep_for(std::chrono::milliseconds(replyDelayMs));
+    return decodeInvite(reply, InviteKind::Reply, tag, got) == InviteError::None &&
+           host.transport.hostAcceptAnswer(peer, got.description);
+}
+
+void inviteChecks(Checks& c) {
+    const std::string print =
+        "00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF";
+    const std::string sdp = "v=0\r\na=setup:actpass\r\na=ice-ufrag:abCD\r\na=ice-pwd:0123456789abcdefghijkl\r\n"
+                            "a=fingerprint:sha-256 " +
+                            print +
+                            "\r\n"
+                            "a=candidate:1 1 UDP 2122317823 192.168.1.20 50000 typ host\r\n"
+                            "a=candidate:2 1 UDP 2122317567 2001:db8::8:800:200c:417a 50000 typ host\r\n"
+                            "a=candidate:3 1 TCP 1 192.168.1.20 9 typ host tcptype active\r\n"
+                            "a=candidate:4 1 UDP 1686109951 203.0.113.7 61000 typ srflx raddr 0.0.0.0 rport 0\r\n";
+    const uint32_t tag = inviteTagOf(sdp);
+    const std::string code = encodeInvite({InviteKind::Invite, tag, sdp});
+    Invite got;
+    auto err = [&got](const std::string& text, InviteKind kind = InviteKind::Invite, uint32_t expected = 0) {
+        return decodeInvite(text, kind, expected, got);
+    };
+    const bool round = !code.empty() && err(code) == InviteError::None && got.tag == tag;
+    c.check(round && got.description.find("a=ice-ufrag:abCD\r\n") != std::string::npos &&
+                got.description.find("a=ice-pwd:0123456789abcdefghijkl\r\n") != std::string::npos &&
+                got.description.find(print) != std::string::npos &&
+                got.description.find(" 192.168.1.20 50000 typ host\r\n") != std::string::npos &&
+                got.description.find(" 2001:db8:0:0:8:800:200c:417a 50000 typ host\r\n") != std::string::npos &&
+                got.description.find(" 203.0.113.7 61000 typ srflx\r\n") != std::string::npos &&
+                got.description.find("TCP") == std::string::npos,
+            "invite round trip");
+    c.check(encodeInvite({InviteKind::Invite, tag, got.description}) == code, "invite of a decoded invite");
+    c.check(err("here: \n" + code.substr(0, 60) + "\r\n" + code.substr(60) + "\nbye") == InviteError::None,
+            "invite inside a message");
+    std::string marked;
+    for (size_t i = 0; i < code.size(); ++i)
+        marked += (i != 0 && i % 40 == 0 ? "\n> \xE2\x80\x8B" : "") +
+                  std::string(1, static_cast<char>(std::tolower(code[i])));
+    c.check(err("[00:12, 27/12] Ana: `" + marked + "`\n[00:13, 27/12] Ana: here") == InviteError::None,
+            "invite as a chat changes it");
+    const std::string old = encodeInvite({InviteKind::Invite, tag, sdp, 1});
+    c.check(old.compare(0, 4, "AOM-") == 0 && err(old) == InviteError::None && got.format == 1 && got.tag == tag &&
+                err(old + "\n" + code) == InviteError::None && got.format == 2,
+            "invite of format 1");
+    c.check(err(code.substr(0, 90)) == InviteError::CutShort, "cut invite");
+    bool damaged = err("hello") == InviteError::NotACode && err("") == InviteError::NotACode;
+    for (size_t n = 4; n < code.size(); ++n)
+        damaged = damaged && err(code.substr(0, n)) != InviteError::None;
+    for (size_t i = 4; i < code.size(); ++i) {
+        std::string bad = code;
+        bad[i] = bad[i] == 'A' ? 'B' : 'A';
+        // The last letter also holds padding bits that no field reads.
+        damaged = damaged && (i + 1 == code.size() || err(bad) != InviteError::None);
+    }
+    c.check(damaged, "damaged invites refused");
+    const std::string reply = encodeInvite({InviteKind::Reply, tag, sdp});
+    c.check(err(reply) == InviteError::NotAnInvite && err(code, InviteKind::Reply, tag) == InviteError::OwnInvite &&
+                err(code, InviteKind::Reply, tag + 1) == InviteError::OtherHost &&
+                err(reply, InviteKind::Reply, tag + 1) == InviteError::OtherInvite &&
+                err(reply, InviteKind::Reply, tag) == InviteError::None,
+            "replies match their invite");
 }
 
 bool hasNotice(const Node& n, SessionNotice::Kind k, uint8_t slot) {
@@ -327,6 +420,7 @@ bool runSelfTest(uint64_t buildHash, std::string& line) {
     Checks c;
     std::vector<GameSample> game;
     codecChecks(c, game);
+    inviteChecks(c);
     const int codecPassed = c.passed, codecTotal = c.total;
 
     TransportConfig tc;
@@ -428,22 +522,22 @@ bool runSelfTest(uint64_t buildHash, std::string& line) {
     c.check(sent == expected && matched == expected, "game messages on both channels");
 
     // Snapshot stream over the wire: full, ack, then a delta against the acked one.
-    SnapshotSender<WorldStateQ> wsend;
-    SnapshotRing<WorldStateQ> wrecv;
-    const WorldStateQ w1 = quantise(sampleWorld());
-    WorldState w2s = sampleWorld();
-    w2s.colossusPos[1] += 2.0f;
-    w2s.bones[10] = {0.0f, 0.0f, std::sin(0.2f), std::cos(0.2f)};
-    const WorldStateQ w2 = quantise(w2s);
+    SnapshotSender<ColossusStateQ> wsend;
+    SnapshotRing<ColossusStateQ> wrecv;
+    const ColossusStateQ w1 = quantise(sampleColossus());
+    ColossusState w2s = sampleColossus();
+    w2s.pos[1] += 2.0f;
+    w2s.frame += 1.0f;
+    const ColossusStateQ w2 = quantise(w2s);
     bool stream = true;
-    for (const WorldStateQ* cur : {&w1, &w2}) {
+    for (const ColossusStateQ* cur : {&w1, &w2}) {
         uint16_t baseSeq = kNoBaseline;
-        const WorldStateQ* b = wsend.baseline(baseSeq);
+        const ColossusStateQ* b = wsend.baseline(baseSeq);
         const uint16_t seq = wsend.next;
         wsend.next = nextSequence(wsend.next);
         wsend.sent.put(seq, *cur);
         Bytes msg;
-        encodeWorldSnapshot(seq, baseSeq, b, *cur, msg);
+        encodeColossusSnapshot(0, seq, 0, baseSeq, b, *cur, msg);
         guests[1].messages.clear();
         host.messages.clear();
         stream = stream && host.session->sendTo(2, Channel::Unreliable, msg) &&
@@ -452,16 +546,16 @@ bool runSelfTest(uint64_t buildHash, std::string& line) {
             break;
         const GameMessage& m = guests[1].messages.front();
         SnapshotHeader sh;
-        WorldStateQ got;
+        ColossusStateQ got;
         stream = peekSnapshot(m.data.data(), m.data.size(), sh) && sh.sequence == seq &&
                  (cur == &w1 ? sh.baseline == kNoBaseline : sh.baseline == 0);
-        const WorldStateQ* rb = sh.baseline == kNoBaseline ? nullptr : wrecv.find(sh.baseline);
-        stream = stream && decodeWorldSnapshot(m.data.data(), m.data.size(), rb, sh, got) && got == *cur;
+        const ColossusStateQ* rb = sh.baseline == kNoBaseline ? nullptr : wrecv.find(sh.baseline);
+        stream = stream && decodeColossusSnapshot(m.data.data(), m.data.size(), rb, sh, got) && got == *cur;
         if (!stream)
             break;
         wrecv.put(sh.sequence, got);
         Bytes ackb;
-        encode(SnapshotAckMsg{MsgType::WorldSnapshot, kNoSlot, sh.sequence}, ackb);
+        encode(SnapshotAckMsg{MsgType::ColossusSnapshot, 0, sh.sequence}, ackb);
         stream = guests[1].session->sendTo(0, Channel::Unreliable, ackb) &&
                  pumpUntil(all, 3000, [&] { return !host.messages.empty(); });
         SnapshotAckMsg a;
@@ -522,6 +616,29 @@ bool runSelfTest(uint64_t buildHash, std::string& line) {
     }
     line = buf;
     return c.ok();
+}
+
+bool runLateReplyTest(uint32_t delayMs, std::string& line) {
+    TransportConfig tc;
+    SessionConfig sc;
+    sc.nickname = "Late";
+    Node host, guest;
+    bool ok = host.transport.start(Role::Host, tc) && guest.transport.start(Role::Guest, tc);
+    host.session = std::make_unique<Session>(host.transport, Role::Host, sc);
+    guest.session = std::make_unique<Session>(guest.transport, Role::Guest, sc);
+    std::vector<Node*> all{&host, &guest};
+    ok = ok && connect(host, guest, delayMs);
+    const uint32_t t0 = nowMs();
+    ok = ok && pumpUntil(all, 45000, [&] { return guest.session->localSlot() != kNoSlot; });
+    const uint32_t took = nowMs() - t0;
+    ok = ok && !pumpUntil(all, 5000, [&] { return !host.session->player(1).present; });
+    for (Node* n : all) {
+        n->session.reset();
+        n->transport.shutdown();
+    }
+    line = std::string("[net-late] ") + (ok ? "PASS" : "FAIL") + " reply given after " + std::to_string(delayMs) +
+           " ms, connected in " + std::to_string(took) + " ms";
+    return ok;
 }
 
 }  // namespace net

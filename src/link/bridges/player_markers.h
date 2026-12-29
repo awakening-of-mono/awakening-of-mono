@@ -12,6 +12,7 @@
 #include "coop_down.h"
 #include "net_puppet.h"
 #include "../../gamecore/boss/coop_colossus_target_backend.h"
+#include "../../gamecore/ui/boss_rush_backend.h"
 #include "../../kernel/isys/xff_import_backend.h"
 #include "../../kernel/platform/coop_down_backend.h"
 #include "../../kernel/platform/coop_view_backend.h"
@@ -72,7 +73,7 @@ inline void fillLocal(mk::List& l) {
     for (int p = 0; p < coop::kMaxPlayers; ++p) {
         mk::Entry e;
         e.id = p;
-        e.rgb = mk::inkOf(p);
+        e.rgb = mk::inkOf(aom_netInkOf(p));
         // Online: the remote player's network slot, until the session's nicknames reach the game.
         if (coop::isRemote(p))
             if (const int slot = net_puppet::netSlotOf(p); slot >= 0)
@@ -329,7 +330,8 @@ inline void draw(const mk::List& l, int viewer) {
 
 inline bool shown() {
     return mk::enabled() && ::kernel::platform::coopOn() && (coop::view().split || coop::localPlayers() < 2) &&
-           gcGlobal()->pauseGame == 0 && getDemoBarFade() >= 0.99f && ::gameflowState() == 0;
+           gcGlobal()->pauseGame == 0 && getDemoBarFade() >= 0.99f && ::gameflowState() == 0 &&
+           bossRush::resultsFrames() < 0 && bossRush::pictureFrames() < 0;
 }
 
 }  // namespace playerMarkers

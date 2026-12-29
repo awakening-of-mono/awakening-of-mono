@@ -520,9 +520,10 @@ struct NicoOverlay {
     }
 
     // Co-op (setting coop): puts the P2 character pack `blob` in normal group `group` (the borrowed stage's), or
-    // takes it away with an empty path, at once; the packs of other groups stay (skins: the parts pack's group).
+    // takes it away with an empty path, at once; the packs of other groups stay (skins: the parts pack's group). With
+    // `over` it goes over the character's own blob of the group, which is back once it is taken away.
     // Returns the header offsets of the pairs it changed, as switchCharacter does.
-    std::vector<uint32_t> setCoopPack(int group, const std::filesystem::path& blob) {
+    std::vector<uint32_t> setCoopPack(int group, const std::filesystem::path& blob, bool over = false) {
         std::lock_guard<std::recursive_mutex> lock(mu);
         std::vector<uint32_t> changed;
         if (nicoDisc().path.empty())
@@ -547,7 +548,7 @@ struct NicoOverlay {
             uint64_t next = slots.empty() ? nicoSize : slots.back().end();
             std::string why;
             for (const Slot& s : slots)
-                if (!s.tex && s.group == group)
+                if (!s.tex && s.group == group && !(over && s.character))
                     why = "group " + std::to_string(group) + " is " + s.blobPath + "'s";
             if (why.empty())
                 why = checkSlot(false, group, 0, blob, taken, next);

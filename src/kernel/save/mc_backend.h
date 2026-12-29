@@ -72,10 +72,11 @@ inline std::filesystem::path mcHostBase() {
     return platform::dataRootMoved() ? platform::dataRoot() / "saves" : std::filesystem::path(getMcSystem().basePath);
 }
 
-// The folder holding the card: saves/, or saves/coop/ in the co-op session (its own card).
+// The folder holding the card: saves/, or saves/coop/ in the co-op session and saves/online/ with online on (cards of
+// their own).
 inline std::filesystem::path mcHostCardBase() {
     const std::filesystem::path base = mcHostBase();
-    return platform::coopSession() ? base / "coop" : base;
+    return platform::coopSession() ? base / "coop" : platform::onlineOn() ? base / "online" : base;
 }
 
 // The folder of save page `page`: saves/pageNN.
@@ -347,7 +348,8 @@ inline int32_t iosMcMkDir(int32_t device, int32_t verbose, const char* dir) {
     std::error_code ec;
     if (std::filesystem::exists(p, ec))
         return kMcHostExists;
-    if ((platform::pcSaveUiEnabled() || platform::coopSession()) && p.parent_path() == mcHostRoot())
+    if ((platform::pcSaveUiEnabled() || platform::coopSession() || platform::onlineOn()) &&
+        p.parent_path() == mcHostRoot())
         std::filesystem::create_directories(p.parent_path(), ec);
     if (!std::filesystem::is_directory(p.parent_path(), ec))
         return kMcHostNoEntry;

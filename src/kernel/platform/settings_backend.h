@@ -346,6 +346,32 @@ struct SettingsBackend {
         {"coop", "AOM_COOP",
          "1: two-player split-screen co-op in every game, from the start (in development). 0: only in a game\n"
          "# started from the title's Co-op. Empty: 0."},
+        {"online", "AOM_ONLINE",
+         "1: online co-op for up to four players (in development), in every game, from the start, each on a\n"
+         "# device of their own. A window at the start hosts or joins a game with codes the players send each other\n"
+         "# (Ctrl+O opens it again). The players play in the host's game, which only the host\n"
+         "# saves, apart from the one-player saves.\n"
+         "# 0: off, and nothing is sent. Empty: 0."},
+        {"online_nickname", "AOM_ONLINE_NICKNAME",
+         "Online co-op only: the name the other players see, up to 24 letters. Empty: Host or Guest."},
+        {"online_item_powers", "AOM_ONLINE_ITEM_POWERS",
+         "Online co-op only, and only the host's counts: 1: masks and cloaks have their powers. 0: they only change\n"
+         "# how a player looks. The Online co-op window sets it too. Empty: 0."},
+        {"online_look", "AOM_ONLINE_LOOK",
+         "Online co-op only: your last mask, cloak, horse colour and character (0 Wander, 1 Mono), as four numbers. The\n"
+         "# Online co-op window and the pause menu set it. Empty: 0,0,0, and player_character's character."},
+        {"online_keep_save", "AOM_ONLINE_KEEP_SAVE",
+         "Online co-op only. All play in the host's game, and only the host saves it. 1: when the host saves, this\n"
+         "# device keeps a copy, which its player can load later to go on alone or to host. The Online co-op window\n"
+         "# sets it too. 0: no copy. Empty: 0."},
+        {"online_server", "AOM_ONLINE_SERVER",
+         "Online co-op only: the server that tells this device its address on the internet, asked when a code is\n"
+         "# made: stun:host:port, or turn:user:password@host:port, a relay for networks that allow no direct\n"
+         "# connection. More than one with commas. none: no server, for one network only.\n"
+         "# Empty: stun:stun.cloudflare.com:3478."},
+        {"online_test", "AOM_ONLINE_TEST",
+         "Online co-op on one device: which copy of the game this is, and of how many: 1/4 to 4/4. The copies share the\n"
+         "# screen, only the one in front is heard, and those that nobody plays follow the host. Empty: off."},
         {"coop_p1_character", "AOM_COOP_P1_CHARACTER",
          "Co-op only: the character player 1 last chose on the co-op join screen: wander, or the name of an\n"
          "# installed character (mono). Empty: wander."},
@@ -823,12 +849,46 @@ inline bool& coopSession() {
     return s;
 }
 
+// online: co-op with the second player on another device (link/bridges/net_puppet.h). Read once at start.
+inline bool onlineOn() {
+    static const bool s = [] {
+        const char* v = setting("AOM_ONLINE");
+        return v != nullptr && std::strcmp(v, "1") == 0;
+    }();
+    return s;
+}
+
+// online_test: which of `copies` copies on this device this one is, from 1; 0: the setting is off.
+inline int onlineTestCopy(int* copies = nullptr) {
+    static int of = 0;
+    static const int copy = [] {
+        const char* v = setting("AOM_ONLINE_TEST");
+        int n = 0;
+        return v != nullptr && std::sscanf(v, "%d/%d", &n, &of) == 2 && n >= 1 && n <= of && of <= 4 ? n : 0;
+    }();
+    if (copies != nullptr)
+        *copies = of;
+    return copy;
+}
+
+// online_item_powers: online, the host lets masks and cloaks keep their powers.
+inline bool onlineItemPowers() {
+    const char* v = setting("AOM_ONLINE_ITEM_POWERS");
+    return v != nullptr && std::strcmp(v, "1") == 0;
+}
+
+// online_keep_save: a guest keeps a copy of each save the host makes.
+inline bool onlineKeepSave() {
+    const char* v = setting("AOM_ONLINE_KEEP_SAVE");
+    return v != nullptr && std::strcmp(v, "1") == 0;
+}
+
 // coop: two-player split-screen co-op: the co-op session, or the
-// setting (read once at start), which forces it on from boot.
+// setting (read once at start), which forces it on from boot, as online does.
 inline bool coopOn() {
     static const bool s = [] {
         const char* v = setting("AOM_COOP");
-        return v != nullptr && std::strcmp(v, "1") == 0;
+        return (v != nullptr && std::strcmp(v, "1") == 0) || onlineOn();
     }();
     return s || coopSession();
 }

@@ -10,6 +10,9 @@ inline void saveCharacterLoaded(std::int32_t slot);  // same
 inline void aom_recordsSaveLoaded();                 // ui/colossus_records_backend.h
 inline void aom_achievementsSaved();                 // ui/achievements_triggers_backend.h
 inline void aom_achievementsLoaded();                // same
+inline std::uint32_t aom_netSaveHash(std::int32_t slot);              // link/bridges/net_world.h
+inline void aom_netSaved(std::int32_t slot, std::uint32_t replaces);  // same
+inline void aom_netSaveLoaded(std::int32_t slot);                     // same
 namespace achievements {
 inline void clearTaint();  // ui/achievements_backend.h
 }
@@ -38,12 +41,14 @@ inline int32_t kernel::mcHostCallHandler(std::uint32_t handler, int32_t work) {
     switch (::kernel::name_registry::functionOf(handler)) {
     case fn::gamecore::gStatMcSave: {
         const std::int32_t slot = aom_mcHostWorkSlot(work);
+        const std::uint32_t replaces = ::gamecore::aom_netSaveHash(slot);
         const std::int32_t r = ::gamecore::gStatMcSave(work);
         SDL_Log("[mc-host] save slot=%d result=%d image=0x%08x", slot, r, aom_mcHostImageHash());
         if (r == 0) {
             ::gamecore::aom_coopSaveRecordWrite(slot);
             ::gamecore::saveCharacterWrite(slot);
             ::gamecore::aom_achievementsSaved();
+            ::gamecore::aom_netSaved(slot, replaces);
         }
         return r;
     }
@@ -56,6 +61,7 @@ inline int32_t kernel::mcHostCallHandler(std::uint32_t handler, int32_t work) {
         if (r == 0) {
             ::aom::dbg::cutsceneTurboEndAtLoad();
             ::gamecore::aom_coopSaveRecordRead(slot);
+            ::gamecore::aom_netSaveLoaded(slot);
             ::gamecore::aom_recordsSaveLoaded();
             ::gamecore::saveCharacterLoaded(slot);
             ::gamecore::achievements::clearTaint();

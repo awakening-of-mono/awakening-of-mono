@@ -47,10 +47,15 @@ inline std::int32_t gStatGObjDispChk(int32_t obj) {
 
 // --- gStatGetOmakeStatAdrs ---
 
+bool aom_netWearPowerless();  // link/bridges/net_world.h
+
 // Exact port of gStatGetPlayerAccessoriesDamgeRaitoToPlayer (PREVIEW GAMECORE 0x40116D78)
+// UPGRADED: online -- 1 while the host keeps masks and cloaks to their looks
 // UPGRADED: mods -- gStatGetPlayerAccessoriesDamgeRaitoToPlayer is hookable
 inline float gStatGetPlayerAccessoriesDamgeRaitoToPlayer() {
     AOM_MOD_HOOK(gStatGetPlayerAccessoriesDamgeRaitoToPlayer);
+    if (aom_netWearPowerless())
+        return 1.0f;
     const uint32_t slotA = playerAccessoryCurA();
     const uint32_t slotB =
         *::kernel::ps2mem::ps2ptr<const uint32_t>(static_cast<std::uint32_t>(cell::gamecore::playerAccessoryCurB));
@@ -67,9 +72,12 @@ inline float gStatGetPlayerAccessoriesDamgeRaitoToPlayer() {
 }
 
 // Exact port of gStatGetPlayerAccessoriesDamgeRaitoToBoss (PREVIEW GAMECORE 0x40116DB0)
+// UPGRADED: online -- 1 while the host keeps masks and cloaks to their looks
 // UPGRADED: mods -- gStatGetPlayerAccessoriesDamgeRaitoToBoss is hookable
 inline float gStatGetPlayerAccessoriesDamgeRaitoToBoss() {
     AOM_MOD_HOOK(gStatGetPlayerAccessoriesDamgeRaitoToBoss);
+    if (aom_netWearPowerless())
+        return 1.0f;
     const uint32_t slotA = playerAccessoryCurA();
     const uint32_t slotB =
         *::kernel::ps2mem::ps2ptr<const uint32_t>(static_cast<std::uint32_t>(cell::gamecore::playerAccessoryCurB));
