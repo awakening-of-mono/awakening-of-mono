@@ -6150,9 +6150,9 @@ with its clouds painted on.</p>
 <h2 id="objects">Objects<a class="headerlink" href="#objects" title="Permanent link">&para;</a></h2>
 <p>Each object is lit in the display pass from its own position (<code>ExecGlobalLightMan</code>): the area's stage lights from
 the light-colour manager, plus the local light volumes it stands in.</p>
-<p>The result is used for more than drawing. <code>GetAmbientBrightnessOfLayoutObject</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/7a52d06408f2b92a7b15f229116425f06881ba08/src/manager/render/layout_sort.h#L202" title="The source on GitHub" aria-label="Source"></a>
+<p>The result is used for more than drawing. <code>GetAmbientBrightnessOfLayoutObject</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/66f2754da402e2ec3f10e7a968b0ca81b758a837/src/manager/render/layout_sort.h#L202" title="The source on GitHub" aria-label="Source"></a>
 turns the ambient part of an object's light into one brightness, and the sword asks for it when Wander holds it up
-(<code>computeDirectionDotProducts</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/7a52d06408f2b92a7b15f229116425f06881ba08/src/gamecore/player/direction_dot_products.h#L44" title="The source on GitHub" aria-label="Source"></a>).
+(<code>computeDirectionDotProducts</code> <a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/66f2754da402e2ec3f10e7a968b0ca81b758a837/src/gamecore/player/direction_dot_products.h#L44" title="The source on GitHub" aria-label="Source"></a>).
 The glow on the blade starts at a brightness of 0.735 and is full at 1.155; the rays start at 0.735 and are full at 1.26.
 So the sword shows nothing in the shrine's hall, a part of its light in front of the altar, and all of it
 outside. The Sword of the Sun skips the test and always shines fully.</p>

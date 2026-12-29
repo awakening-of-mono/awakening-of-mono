@@ -6432,7 +6432,7 @@ PC code that does the same job. On top of that come the PC's own additions, and 
 them to the Graphics Synthesizer, and small programs on a vector unit (VU1) turn and light the models on the way.
 The picture is drawn into a frame 512 × 448 pixels in size.</p>
 <p><strong>Here.</strong> The game's own display-list code still builds the same packets, and still hands them over in <code>iosDlSwap</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/7a52d06408f2b92a7b15f229116425f06881ba08/src/kernel/render/ios_dl.h#L207" title="The source on GitHub" aria-label="Source"></a>.
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/66f2754da402e2ec3f10e7a968b0ca81b758a837/src/kernel/render/ios_dl.h#L207" title="The source on GitHub" aria-label="Source"></a>.
 PC code reads them and draws them on the graphics card through bgfx, with Direct3D 11, Vulkan or OpenGL. The work
 of the vector unit's programs is done by PC code that reads the same packets.</p>
 <ul>

@@ -6781,6 +6781,10 @@ game's own textures.</p>
   use. The pack gets the archive's name. Adding one with a name the game already has asks before it replaces the old
   one, which stays until the new one is complete. <strong>Cancel</strong>, at any step, adds nothing: the pack in use before stays in
   use, and one that was to be replaced is still there. The same holds when there is not enough free space.</li>
+<li>Any usual <code>.zip</code> works, however it was packed: Deflate, Deflate64, BZip2, LZMA, XZ, PPMd or Zstandard. BZip2 and
+  above all PPMd take many times as long as Deflate to unpack. A <code>.zip</code> with a password or in several parts, a
+  <code>.7z</code> and a <code>.rar</code> are not read, nor is a file that takes more than 256 MB of memory to unpack; the game says which it
+  is. Pack those again as one <code>.zip</code>, with Deflate.</li>
 <li><strong>Remove</strong>, shown while a pack is chosen, takes that pack out of the game and frees its space.</li>
 <li>A pack made for PCSX2 for SCES-53326 works out of the box: PNG or DDS pictures, named as PCSX2 names them, in any
   folders inside the <code>.zip</code>. Only those pictures are added; a texture dump packed beside <code>replacements</code> is left out.</li>

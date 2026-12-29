@@ -6239,7 +6239,8 @@ system's document picker on Android). Choose either:</p>
 <p>The game checks <code>mod.json</code> as it does at startup, including <code>api</code> and <code>min_game_version</code>, and refuses the mod by
 reason if it would not load. An accepted mod is copied to <code>mods/&lt;id&gt;/</code>, named by its id whatever its folder or
 archive was called, and starts off. A mod with the same id is replaced, unless it is running: turn it off first. A
-zip may not hold a path outside itself, more than 20,000 files or more than 1 GB.</p>
+zip may not hold a path outside itself, more than 20,000 files or more than 1 GB. It can be packed with Deflate,
+Deflate64, BZip2, LZMA, XZ, PPMd or Zstandard, without a password and in one part.</p>
 <h2 id="where-mods-go">Where mods go<a class="headerlink" href="#where-mods-go" title="Permanent link">&para;</a></h2>
 <p>Mods live in a folder named <code>mods</code> in the game's data location: the folder that holds <code>game_data</code> and
 <code>aom_settings.ini</code>. That is the game's own folder, unless the game cannot write there. Then it is the user data
