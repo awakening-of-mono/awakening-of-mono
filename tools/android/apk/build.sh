@@ -139,7 +139,10 @@ EOV
     # versionCode = major*10^8 + minor*10^6 + patch*10^5 + commits since the tag (major<=20 keeps it < 2100000000).
     VCODE=$((VMAJ * 100000000 + VMIN * 1000000 + VPAT * 100000 + VCOMMITS))
     # AOM_APK_PACKAGE: another package name, installed beside the player's app with its own storage (measurements).
-    "$BT/aapt2.exe" link -I "$(hp "$JAR_ANDROID")" --manifest "$(hp "$HERE/AndroidManifest.xml")" $DEBUG \
+    # --rename-manifest-package leaves a provider's authority as it is.
+    sed "s/com\.cylfox\.awakeningofmono\.files/${AOM_APK_PACKAGE:-com.cylfox.awakeningofmono}.files/" \
+        "$HERE/AndroidManifest.xml" > "$OUT/stage/AndroidManifest.xml"
+    "$BT/aapt2.exe" link -I "$(hp "$JAR_ANDROID")" --manifest "$(hp "$OUT/stage/AndroidManifest.xml")" $DEBUG \
         ${AOM_APK_PACKAGE:+--rename-manifest-package "$AOM_APK_PACKAGE"} \
         --version-name "$VNAME" --version-code $VCODE \
         --min-sdk-version $API --target-sdk-version 35 -o "$(hp "$OUT/unsigned.apk")" "$(hp "$OUT/stage/res.zip")"

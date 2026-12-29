@@ -51,7 +51,8 @@ folder:
 | Windows | `%APPDATA%\AwakeningOfMono\data` |
 | Linux | `~/.local/share/AwakeningOfMono/data` |
 
-On Android it is the app's own storage, which nothing else can open: Add from file is the way in.
+On Android it is the app's own storage: use Add from file, or copy the mod's folder into `mods` in the
+[Files app](../play/saves.md#on-android) while the game is closed.
 
 The [Mods window](developer-mode.md) shows the folder in use on its second line.
 

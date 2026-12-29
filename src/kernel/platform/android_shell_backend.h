@@ -8,6 +8,7 @@
 #include <string>
 #if AOM_ANDROID_APK
 #include <android/log.h>
+#include <fcntl.h>
 #include <jni.h>
 #include <pthread.h>
 #include <sys/mman.h>
@@ -219,6 +220,35 @@ inline void androidArchivePreviousLog() {
     else if (std::remove(path) == 0)
         std::rename("aom_log.txt", path);
 }
+
+// The app's files provider (SaveProvider.java, a process of its own) changes nothing while byte 0 of .files_lock is
+// locked: the settings and records are written back whole from memory. It holds byte 1 while a copy is under way; this
+// waits up to 5 s for it, then locks byte 2 and the first file can be read. The locks end with the process. The
+// descriptor stays open: closing it would unlock.
+inline void androidLockPlayerFiles() {
+    const int fd = open(".files_lock", O_RDWR | O_CREAT | O_CLOEXEC, 0600);
+    if (fd < 0)
+        return;
+    const auto lock = [fd](int cmd, short type, off_t byte) {
+        struct flock l{};
+        l.l_type = type;
+        l.l_whence = SEEK_SET;
+        l.l_start = byte;
+        l.l_len = 1;
+        return fcntl(fd, cmd, &l) == 0;
+    };
+    bool running = false, idle = false;
+    for (int i = 0; i < 100 && !(running && idle); ++i) {
+        if (i != 0)
+            usleep(50000);
+        running = running || lock(F_SETLK, F_WRLCK, 0);
+        idle = running && lock(F_SETLK, F_WRLCK, 1);
+    }
+    const bool reading = lock(F_SETLKW, F_WRLCK, 2);  // held elsewhere only for the length of a rename
+    lock(F_SETLK, F_UNLCK, 1);
+    if (!running || !idle || !reading)
+        SDL_Log("[android] player files: locks %d %d, copy under way %d", running, reading, !idle);
+}
 #endif
 
 inline void androidShellInit() {
@@ -226,6 +256,7 @@ inline void androidShellInit() {
     // An app's stderr is /dev/null: it goes to aom_log.txt in the app's internal storage, which is also the
     // working directory (settings, saves).
     if (const char* dir = SDL_AndroidGetInternalStoragePath(); dir && chdir(dir) == 0) {
+        androidLockPlayerFiles();
         androidArchivePreviousLog();
         if (std::freopen("aom_log.txt", "w", stderr)) {
             std::setvbuf(stderr, nullptr, _IOLBF, 0);
