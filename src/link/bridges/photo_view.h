@@ -492,6 +492,34 @@ inline void aom_photoSpecialEffects() {
     delta = keptDelta;
 }
 
+// Full split, in the other half's scope: the special effects culled and faded by that half's camera. fallenLeafMain
+// draws its rings before renderParticleEffects sets each leaf's alpha, and skips a leaf whose alpha is negative, so the
+// leaves out of this camera's reach are marked first.
+inline void aom_coopOtherViewSpecialEffects() {
+    using ::kernel::ps2mem::ps2ptr;
+    const float* const eye = ::manager::iosgluGetCameraContext()->position;
+    std::int32_t last = 0;
+    for (std::int32_t o = ::kernel::isysGroupForFirst(
+             static_cast<std::int32_t>(reinterpret_cast<std::uintptr_t>(&gcGlobal()->specialEffectGroup)));
+         o != 0; o = ::kernel::isysGroupForNext(o)) {
+        last = o;
+        const auto* const obj = ps2ptr<SpecialEffectObj>(static_cast<std::uint32_t>(o));
+        if (::kernel::name_registry::functionOf(obj->def->updateFunc) !=
+            ::kernel::name_registry::fn::gamecore::fallenLeafMain)
+            continue;
+        const FallenLeafWork* const work = ps2ptr<FallenLeafWork>(static_cast<std::uint32_t>(obj->work));
+        const float reach = work->sys->editData->drawDistance;
+        SpecialEffectParticle* const leaf = work->particles.get();
+        for (std::int32_t i = 0; i < work->sys->particleCount; ++i) {
+            const float d[3] = {eye[0] - leaf[i].pos[0], eye[1] - leaf[i].pos[1], eye[2] - leaf[i].pos[2]};
+            leaf[i].alpha = d[0] * d[0] + d[1] * d[1] + d[2] * d[2] < reach * reach ? 0.0f : -1.0f;
+        }
+    }
+    if (last != 0)
+        ::kernel::isysGroupForExit(last);
+    aom_photoSpecialEffects();
+}
+
 // The draw steps of one tick, in the scheduler's order: st_gpframeinit's graphFrameInit (frame delta 0), the
 // camera, particle_task's ptclmanFrameInit, disp_particle_manager and the special effects, st_disp's
 // DispDispObjGroupModel, st_gpframefinish at the frozen fade and demo-bar values, and iFinish's texTransResolve.

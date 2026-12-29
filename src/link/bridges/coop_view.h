@@ -201,7 +201,8 @@ inline std::vector<std::pair<::manager::DispModelClass*, std::uint32_t>>& otherV
     return v;
 }
 
-inline void aom_photoParticleCamera();  // photo_view.h
+inline void aom_photoParticleCamera();          // photo_view.h
+inline void aom_coopOtherViewSpecialEffects();  // photo_view.h
 
 // Full split: what the particle simulation and its frame init made of the frame's camera, made again from the live
 // camera context for the other half's draw pass, and put back after it: the matrices that turn the cards to the
@@ -293,6 +294,7 @@ inline void aom_coopOtherViewDisp() {
     std::memcpy(keepPdm, pdm, sizeof(keepPdm));
     *delta = 0.0f;
     ::manager::disp_particle_manager();
+    aom_coopOtherViewSpecialEffects();
     std::vector<std::pair<::manager::DispModelClass*, std::uint32_t>>& packets = otherViewPackets();
     packets.clear();
     {

@@ -168,6 +168,7 @@ inline int32_t initgcchartest_check();  // boot/initgcchartest/chartest_boot_spa
 // Name invented: not in the binary
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x4010A820 -- ptclmanFrameInit at the loop head; doit_particle_manager
 // takes the whistle-area test and a second time step (gcGlobalVar+0x170)
+// UPGRADED: coop_split_render -- full split draws the special effects here only into this frame's half
 // UPGRADED: mods -- gameLoopPlayerAndEffects is hookable
 inline void gameLoopPlayerAndEffects() {
     AOM_MOD_HOOK(gameLoopPlayerAndEffects);
@@ -182,7 +183,10 @@ inline void gameLoopPlayerAndEffects() {
             outsideWhistleArea, gcGlobal()->gameDelta, gcGlobal()->systemDelta);
         ::manager::disp_particle_manager();
         gcGlobal()->particleTaskEndTick = static_cast<uint64_t>(::kernel::platform::iosGetTCountExtension());
-        updateSpecialEffectManager();
+        {
+            const ::kernel::platform::coop::DrawRoute route(::kernel::platform::coop::viewPlayer());
+            updateSpecialEffectManager();
+        }
         ::gamecore::scrRun();
     } while (true);
 }

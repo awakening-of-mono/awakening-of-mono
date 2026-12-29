@@ -4,6 +4,7 @@
 #include <cstring>  // std::memcpy / std::memset
 #include "../../kernel/math/vu0_intrinsics.h"
 #include "../../kernel/math/ios_math.h"  // ::kernel::iosGetSinCosf (0x40010DD8)
+#include "../../kernel/platform/coop_view_backend.h"
 #include "../../manager/geometry/layout_class_struct.h"
 #include "death_tentacle_work_struct.h"
 #include "fallen_leaf_work_struct.h"
@@ -379,6 +380,7 @@ inline void fallenLeafInit(uintptr_t effectObjAddr) {
 
 // Exact port of fallenLeafMain (RETAIL GAMECORE 0x40153140)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x4014E298 -- work fields +0x40, particle stride 0x80, camera context +0x5A0
+// UPGRADED: coop -- the group moves while either half's camera sees it, and draws when this frame's does
 // UPGRADED: mods -- fallenLeafMain is hookable
 inline void fallenLeafMain(uintptr_t effectObjAddr) {
     AOM_MOD_HOOK(fallenLeafMain, effectObjAddr);
@@ -450,6 +452,15 @@ inline void fallenLeafMain(uintptr_t effectObjAddr) {
     sys->activeCount = 0;
     sys->nodeDrawCount = 0;
 
+    // The other half's draw is aom_coopOtherViewSpecialEffects.
+    namespace coop = ::kernel::platform::coop;
+    const bool drawHere = clipped == 0;
+    if (coop::view().full && clipped != 0) {
+        const coop::OtherViewScope other(1 - coop::view().player);
+        clipped = static_cast<int32_t>(
+            ::manager::clipByMinMaxCube(minCorner, maxCorner, ::manager::iosgluGetCameraContext()->matrix5A0));
+    }
+
     if (clipped == 0) {
         int32_t particleIdx = 0;
 
@@ -486,6 +497,8 @@ inline void fallenLeafMain(uintptr_t effectObjAddr) {
             } while (nodeIdx < sys->nodeCount);
         }
 
+        if (!drawHere)
+            return;
         renderParticleEffectsVariant(static_cast<int32_t>(effectObjAddr), sysAddr,
                                      static_cast<int64_t>(static_cast<uint32_t>(particleArray)),
                                      static_cast<int64_t>(editData),

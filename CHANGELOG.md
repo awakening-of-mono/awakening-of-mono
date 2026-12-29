@@ -37,6 +37,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Fixed a crash in the final cutscenes with the big head on
 - Touch and mouse: on screens faster than 60 Hz, a tap or click in a menu is no longer lost
 - Frame rate Unlimited or Match Screen no longer makes the game far slower than 60 on a computer that cannot keep up, most of all in co-op
+- Co-op: Pelagia's lily pads no longer flicker when only one player looks at them
 - Time Attack: the HUD no longer jumps toward the middle of a wide screen when a colossus is hit
 - The ending: Dormin's eyes show while you control it
 - Subtitles no longer freeze the game for a moment when a new line appears, most noticeable at high resolutions
