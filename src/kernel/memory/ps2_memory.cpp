@@ -390,7 +390,7 @@ bool reserve() {
     const long page = sysconf(_SC_PAGESIZE);
 #endif
 #if defined(__ANDROID__) && AOM_ANDROID_APK
-    // No layout moves the globals. Where ART's large-object space covers them, it gives them up.
+    // No layout moves the globals. Where a space of ART covers them, they are taken from it.
     if (!s.globalsBorrowed) {
         const std::vector<hostmap::Span> spans = hostmap::read();
         const Region& g = kRegions[0];
