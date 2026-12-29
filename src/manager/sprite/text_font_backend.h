@@ -225,6 +225,14 @@ bgfx::TextureHandle textTextureString(const std::string& utf8, const std::string
                                       float nominalPx, uint32_t ink, bool leftAlign = false, bool menu = false,
                                       float wrapAt = 0.6f, int outline = -1);
 
+// textTextureString's raster made on a worker ahead of the string's first draw, for the same arguments. True
+// once the string needs no more work (its texture is made, or it cannot be drawn).
+bool textPrepareString(const std::string& utf8, const std::string& lang, int boxW, int boxH, float scale,
+                       float nominalPx, uint32_t ink, bool leftAlign = false, bool menu = false, float wrapAt = 0.6f,
+                       int outline = -1);
+// Once a frame: at most one raster of textPrepareString that is ready becomes its texture.
+void textPreparedTextures();
+
 // The advance width of utf8's widest line, spaces at either end included, in the units of nominalPx
 // (the line height, as textTextureString takes it); -1 on any failure.
 float textStringWidth(const std::string& utf8, const std::string& lang, float nominalPx, bool menu = false);

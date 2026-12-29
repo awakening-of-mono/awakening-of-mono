@@ -7,6 +7,7 @@
 #include <SDL.h>
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <climits>
 #include <cmath>
@@ -25,11 +26,12 @@
 #include "../../kernel/io/text_pack_backend.h"
 #include "../../kernel/platform/data_location_backend.h"
 #include "../../kernel/platform/settings_backend.h"
+#include "../asset/asset_jobs_backend.h"
 
 namespace manager {
 namespace {
 
-struct Font {
+struct Font : std::enable_shared_from_this<Font> {  // a TextJob on a worker keeps its font
     std::vector<unsigned char> data;
     stbtt_fontinfo info{};
     float ascent = 0, descent = 0, gap = 0;  // font units
@@ -138,8 +140,8 @@ bool initFont(const std::vector<unsigned char>& data, stbtt_fontinfo& info) {
     return a - d > 0;
 }
 
-std::unordered_map<std::string, std::unique_ptr<Font>>& loadedFonts() {
-    static std::unordered_map<std::string, std::unique_ptr<Font>> s;
+std::unordered_map<std::string, std::shared_ptr<Font>>& loadedFonts() {
+    static std::unordered_map<std::string, std::shared_ptr<Font>> s;
     return s;
 }
 
@@ -149,7 +151,7 @@ const Font* loadFontAt(const std::string& path) {
     const auto it = s_fonts.find(path);
     if (it != s_fonts.end())
         return it->second.get();
-    std::unique_ptr<Font> f(new Font);
+    auto f = std::make_shared<Font>();
     f->data = readFile(path);
     if (!initFont(f->data, f->info)) {
         logCannotLoad(path);
@@ -501,6 +503,127 @@ Fit layout(const Font& f, const std::vector<Line>& lines, float px, float availW
     }
     r.s *= 0.999f;
     return r;
+}
+
+// Glyph bitmap g (gw x gh) into the W x H alpha a at (ox, oy), each pixel the larger of the two.
+void blendGlyph(std::vector<uint8_t>& a, int W, int H, const unsigned char* g, int gw, int gh, int ox, int oy) {
+    const int x0 = std::max(0, -ox), x1 = std::min(gw, W - ox);
+    const int y0 = std::max(0, -oy), y1 = std::min(gh, H - oy);
+    for (int y = y0; y < y1; ++y) {
+        uint8_t* const d = a.data() + static_cast<ptrdiff_t>(oy + y) * W + ox;
+        const unsigned char* const src = g + static_cast<size_t>(y) * gw;
+        for (int x = x0; x < x1; ++x)
+            d[x] = std::max<uint8_t>(d[x], src[x]);
+    }
+}
+
+// The dark outline: the text alpha dilated by a disc of the radius with a one-pixel soft edge, at 0.85. Each pixel is
+// the largest v * w over the text pixels v around it, w = clamp(radius + 0.5 - distance, 0, 1). The discs' cores
+// (w = 1) go row by row. A soft offset is written only from a pixel whose neighbours one step nearer the target are
+// both lower: one that is not lower gives the target at least as much, being nearer.
+std::vector<uint8_t> dilateOutline(const std::vector<uint8_t>& a, int W, int H, int radius) {
+    std::vector<uint8_t> o(a.size(), 0);
+    struct Soft {
+        int dx, dy, level;
+    };
+    using Level = std::array<uint8_t, 256>;  // v -> its outline alpha at one weight
+    const auto level = [](float w) {
+        Level l;
+        for (int v = 0; v < 256; ++v)
+            l[v] = static_cast<uint8_t>(v * w * 0.85f + 0.5f);
+        return l;
+    };
+    std::vector<Level> levels;
+    std::vector<int> core(radius + 1, -1);  // by |dy|: the farthest dx of weight 1
+    std::vector<Soft> alongX, alongY, both;
+    std::map<int, int> levelOf;  // squared distance -> levels index
+    for (int dy = 0; dy <= radius; ++dy)
+        for (int dx = 0; dx <= radius; ++dx) {
+            const int d2 = dx * dx + dy * dy;
+            const float w = std::clamp(radius + 0.5f - std::sqrt(float(d2)), 0.0f, 1.0f);
+            if (w >= 1.0f) {
+                core[dy] = dx;
+            } else if (w > 0.0f) {
+                const auto at = levelOf.emplace(d2, static_cast<int>(levels.size()));
+                if (at.second)
+                    levels.push_back(level(w));
+                (dy == 0 ? alongX : dx == 0 ? alongY : both).push_back({dx, dy, at.first->second});
+            }
+        }
+    const Level full = level(1.0f);
+
+    std::vector<uint8_t> base(W + 4 * static_cast<size_t>(radius)), grown(base.size());
+    for (int y = 0; y < H; ++y) {
+        const uint8_t* const row = &a[static_cast<size_t>(y) * W];
+        int lo = 0, hi = W;
+        while (lo < hi && row[lo] == 0)
+            ++lo;
+        while (hi > lo && row[hi - 1] == 0)
+            --hi;
+        if (lo == hi)
+            continue;
+        // grown: the row's outline alpha spread k pixels to each side; index 2 * radius + x - lo.
+        const int n = hi - lo + 2 * radius;
+        std::fill(base.begin(), base.begin() + n + 2 * radius, uint8_t{0});
+        for (int x = lo; x < hi; ++x)
+            base[2 * radius + x - lo] = full[row[x]];
+        std::copy(base.begin(), base.begin() + n + 2 * radius, grown.begin());
+        const int x0 = std::max(0, lo - radius), x1 = std::min(W, hi + radius);
+        for (int dy = radius, k = 0; dy >= 0; --dy) {
+            if (core[dy] < 0)
+                continue;
+            while (k < core[dy]) {
+                ++k;
+                const uint8_t* const left = base.data() + radius - k;
+                const uint8_t* const right = base.data() + radius + k;
+                uint8_t* const d = grown.data() + radius;
+                for (int i = 0; i < n; ++i) {
+                    const uint8_t side = std::max(left[i], right[i]);
+                    d[i] = std::max(d[i], side);
+                }
+            }
+            for (const int yy : {y - dy, y + dy}) {
+                if (yy < 0 || yy >= H)
+                    continue;
+                uint8_t* const d = &o[static_cast<size_t>(yy) * W + x0];
+                const uint8_t* const src = grown.data() + 2 * radius + x0 - lo;
+                for (int i = 0; i < x1 - x0; ++i)
+                    d[i] = std::max(d[i], src[i]);
+            }
+        }
+
+        const uint8_t* const above = y > 0 ? row - W : nullptr;
+        const uint8_t* const below = y + 1 < H ? row + W : nullptr;
+        for (int x = lo; x < hi; ++x) {
+            const uint8_t v = row[x];
+            if (v == 0)
+                continue;
+            const int sx[2] = {x > 0 && row[x - 1] >= v ? 0 : -1, x + 1 < W && row[x + 1] >= v ? 0 : 1};
+            const int sy[2] = {above && above[x] >= v ? 0 : -1, below && below[x] >= v ? 0 : 1};
+            const auto put = [&](const Soft& t, int dirX, int dirY) {
+                const int xx = x + t.dx * dirX, yy = y + t.dy * dirY;
+                if (xx < 0 || xx >= W || yy < 0 || yy >= H)
+                    return;
+                uint8_t& d = o[static_cast<size_t>(yy) * W + xx];
+                d = std::max(d, levels[t.level][v]);
+            };
+            for (const int dirX : sx) {
+                if (dirX == 0)
+                    continue;
+                for (const Soft& t : alongX)
+                    put(t, dirX, 0);
+                for (const int dirY : sy)
+                    if (dirY != 0)
+                        for (const Soft& t : both)
+                            put(t, dirX, dirY);
+            }
+            for (const int dirY : sy)
+                if (dirY != 0)
+                    for (const Soft& t : alongY)
+                        put(t, 0, dirY);
+        }
+    }
+    return o;
 }
 
 std::unordered_map<std::string, std::unique_ptr<TextPack>>& packs() {
@@ -1025,16 +1148,7 @@ TextRaster textRasterize(const std::string& fontFile, const std::string& utf8, i
                 g.assign(static_cast<size_t>(gw) * gh, 0);
                 stbtt_MakeCodepointBitmapSubpixel(&f->info, g.data(), gw, gh, gw, s, s, shift, 0, cp);
                 const int ox = static_cast<int>(ix) + x0, oy = baseline + y0;
-                for (int y = 0; y < gh; ++y) {
-                    if (oy + y < 0 || oy + y >= H)
-                        continue;
-                    for (int xx = 0; xx < gw; ++xx) {
-                        if (ox + xx < 0 || ox + xx >= W)
-                            continue;
-                        uint8_t& d = a[static_cast<size_t>(oy + y) * W + ox + xx];
-                        d = std::max(d, g[static_cast<size_t>(y) * gw + xx]);
-                    }
-                }
+                blendGlyph(a, W, H, g.data(), gw, gh, ox, oy);
             }
             x += adv * s;
             if (i + 1 < l.size())
@@ -1042,33 +1156,7 @@ TextRaster textRasterize(const std::string& fontFile, const std::string& utf8, i
         }
     }
 
-    std::vector<uint8_t> o;
-    if (radius > 0) {
-        // Dark outline: the text alpha dilated by a disc of the radius with a one-pixel soft edge.
-        o.assign(a.size(), 0);
-        const int R = radius + 1;
-        for (int y = 0; y < H; ++y) {
-            for (int x = 0; x < W; ++x) {
-                float m = 0;
-                for (int dy = -R; dy <= R; ++dy) {
-                    const int yy = y + dy;
-                    if (yy < 0 || yy >= H)
-                        continue;
-                    for (int dx = -R; dx <= R; ++dx) {
-                        const int xx = x + dx;
-                        if (xx < 0 || xx >= W)
-                            continue;
-                        const uint8_t v = a[static_cast<size_t>(yy) * W + xx];
-                        if (v == 0)
-                            continue;
-                        const float w = std::clamp(radius + 0.5f - std::sqrt(float(dx * dx + dy * dy)), 0.0f, 1.0f);
-                        m = std::max(m, v * w);
-                    }
-                }
-                o[static_cast<size_t>(y) * W + x] = static_cast<uint8_t>(m * 0.85f + 0.5f);
-            }
-        }
-    }
+    const std::vector<uint8_t> o = radius > 0 ? dilateOutline(a, W, H, radius) : std::vector<uint8_t>();
 
     r.w = W;
     r.h = H;
@@ -1325,63 +1413,136 @@ struct CachedTex {
     bgfx::TextureHandle h = BGFX_INVALID_HANDLE;
     uint32_t retryAt = 0;  // SDL ticks; 0 = final
     uint32_t usedAt = 0;   // SDL ticks of its last lookup
+    size_t bytes = 0;
 };
 
-template <typename Make>
-bgfx::TextureHandle cachedRich(const std::string& key, float scale, Make make, bool retryOnFail) {
-    // Keyed by scale too: captions (window scale) and menus (display-pixel scale) share it. A resize
-    // leaves stale scales behind, dropped all at once past kMax entries.
-    // A string that changes every frame (the Time Attack timer's times) is a new texture every frame. Once the cache
-    // holds kSweepAt, the textures not drawn for kIdleMs go (at most every kSweepMs): left to pile up to kMax, they
-    // took bgfx's last texture handles and the timer's times were not drawn (playtest #83).
-    constexpr size_t kMax = 2048, kSweepAt = 256;
-    constexpr uint32_t kIdleMs = 2000, kSweepMs = 500;
-    static std::unordered_map<std::string, CachedTex> s_cache;
-    static uint32_t s_nextSweep = 0;
+// Keyed by scale too: captions (window scale) and menus (display-pixel scale) share it. A resize
+// leaves stale scales behind, dropped all at once past kMax entries.
+// A string that changes every frame (the Time Attack timer's times) is a new texture every frame. Once the cache
+// holds kSweepAt textures or kSweepBytes, those not drawn for kIdleMs go (at most every kSweepMs): left to pile up to
+// kMax, they took bgfx's last texture handles and the timer's times were not drawn (playtest #83).
+std::unordered_map<std::string, CachedTex>& richCache() {
+    static std::unordered_map<std::string, CachedTex> s;
+    return s;
+}
+size_t g_richBytes = 0;  // of its textures
+
+// A pool worker's normal priority during a job the game thread needs soon.
+struct RaisedWorker {
+    const bool on = tl_assetJobsSerial && texJobsOn();
+    RaisedWorker() {
+        if (on)
+            SDL_SetThreadPriority(SDL_THREAD_PRIORITY_NORMAL);
+    }
+    ~RaisedWorker() {
+        if (on)
+            SDL_SetThreadPriority(SDL_THREAD_PRIORITY_LOW);
+    }
+};
+
+// One textRasterizeRich call, read from the game thread's fonts and pictures: textJobRaster runs on any thread.
+struct TextJob {
+    std::shared_ptr<const Font> f;  // null: the call fails
+    RichText t;
+    int W = 0, H = 0;
+    float px = 0, wrapAt = 0;
+    bool outline = false, leftAlign = false;
+    uint32_t ink = 0;
+};
+
+// A texture asked for ahead of its first draw (textPrepareString): its raster is made on a worker.
+struct Ahead {
+    TextJob job;
+    TextRaster ras;
+    std::atomic<bool> done{false};
+    std::shared_ptr<JobGroup> run;
+};
+std::unordered_map<std::string, std::shared_ptr<Ahead>>& aheadJobs() {
+    static std::unordered_map<std::string, std::shared_ptr<Ahead>> s;
+    return s;
+}
+
+std::string richKey(const std::string& key, float scale) {
     char sc[24];
     std::snprintf(sc, sizeof(sc), "|s%g", scale);
-    const std::string ck = key + sc;
+    return key + sc;
+}
+
+bgfx::TextureHandle keepRich(const std::string& ck, TextRaster&& ras, bool retryOnFail) {
+    constexpr size_t kMax = 2048, kSweepAt = 256, kSweepBytes = size_t{128} << 20;
+    constexpr uint32_t kIdleMs = 2000, kSweepMs = 500;
+    static uint32_t s_nextSweep = 0;
+    auto& cache = richCache();
     const uint32_t now = SDL_GetTicks();
-    if (s_cache.size() >= kSweepAt && now >= s_nextSweep && s_cache.find(ck) == s_cache.end()) {
+    const auto drop = [](const CachedTex& c) {
+        if (bgfx::isValid(c.h))
+            bgfx::destroy(c.h);
+        g_richBytes -= c.bytes;
+    };
+    if ((cache.size() >= kSweepAt || g_richBytes >= kSweepBytes) && now >= s_nextSweep) {
         bool swept = false;
-        for (auto it = s_cache.begin(); it != s_cache.end();) {
+        for (auto it = cache.begin(); it != cache.end();) {
             if (now - it->second.usedAt <= kIdleMs) {
                 ++it;
                 continue;
             }
-            if (bgfx::isValid(it->second.h))
-                bgfx::destroy(it->second.h);
-            it = s_cache.erase(it);
+            drop(it->second);
+            it = cache.erase(it);
             swept = true;
         }
         if (swept)
             ++g_textTexturesDestroyed;
         s_nextSweep = now + kSweepMs;
     }
-    if (s_cache.size() >= kMax && s_cache.find(ck) == s_cache.end()) {
-        for (auto& kv : s_cache)
-            if (bgfx::isValid(kv.second.h))
-                bgfx::destroy(kv.second.h);
+    if (cache.size() >= kMax) {
+        for (auto& kv : cache)
+            drop(kv.second);
         ++g_textTexturesDestroyed;
-        s_cache.clear();
-    }
-    const auto it = s_cache.find(ck);
-    if (it != s_cache.end() && (it->second.retryAt == 0 || now < it->second.retryAt)) {
-        it->second.usedAt = now;
-        return it->second.h;
+        cache.clear();
     }
     CachedTex c;
     c.usedAt = now;
-    const TextRaster ras = make();
-    if (ras.valid())
+    const bool valid = ras.valid();
+    if (valid) {
+        // bgfx frees the pixels once they are uploaded.
+        auto* const px = new std::vector<uint8_t>(std::move(ras.rgba));
+        const bgfx::Memory* const mem = bgfx::makeRef(
+            px->data(), static_cast<uint32_t>(px->size()),
+            [](void*, void* owner) { delete static_cast<std::vector<uint8_t>*>(owner); }, px);
+        c.bytes = px->size();
         c.h = bgfx::createTexture2D(static_cast<uint16_t>(ras.w), static_cast<uint16_t>(ras.h), false, 1,
-                                    bgfx::TextureFormat::RGBA8, BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP,
-                                    bgfx::copy(ras.rgba.data(), static_cast<uint32_t>(ras.rgba.size())));
-    // A failure (no raster, or no texture handle or memory) is retried, not kept for the rest of the run.
-    if (!bgfx::isValid(c.h) && (retryOnFail || ras.valid()))
-        c.retryAt = std::max(1u, SDL_GetTicks() + 1000u);
-    s_cache[ck] = c;
+                                    bgfx::TextureFormat::RGBA8, BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP, mem);
+    }
+    if (!bgfx::isValid(c.h)) {
+        c.bytes = 0;
+        // A failure (no raster, or no texture handle or memory) is retried, not kept for the rest of the run.
+        if (retryOnFail || valid)
+            c.retryAt = std::max(1u, SDL_GetTicks() + 1000u);
+    }
+    g_richBytes += c.bytes;
+    CachedTex& slot = cache[ck];
+    drop(slot);
+    slot = c;
     return c.h;
+}
+
+template <typename Make>
+bgfx::TextureHandle cachedRich(const std::string& key, float scale, Make make, bool retryOnFail) {
+    const std::string ck = richKey(key, scale);
+    const uint32_t now = SDL_GetTicks();
+    const auto it = richCache().find(ck);
+    if (it != richCache().end() && (it->second.retryAt == 0 || now < it->second.retryAt)) {
+        it->second.usedAt = now;
+        return it->second.h;
+    }
+    if (const auto ah = aheadJobs().find(ck); ah != aheadJobs().end()) {
+        const std::shared_ptr<Ahead> a = ah->second;
+        aheadJobs().erase(ah);
+        // Never waited for: a busy machine can keep a low-priority worker off the processor for seconds.
+        if (a->done.load(std::memory_order_acquire))
+            return keepRich(ck, std::move(a->ras), retryOnFail);
+    }
+    return keepRich(ck, make(), retryOnFail);
 }
 
 }  // namespace
@@ -1398,50 +1559,67 @@ void textSetIconEpoch(TextIconEpoch epoch) {
     s_iconEpoch = epoch;
 }
 
-TextRaster textRasterizeRich(const std::string& fontFile, const std::string& utf8, int boxW, int boxH, float scale,
-                             float nominalPx, bool outline, uint32_t ink, bool leftAlign, float wrapAt) {
-    TextRaster r;
-    const Font* f = fontFor(fontFile, utf8);
-    const int W = static_cast<int>(std::lround(boxW * scale)), H = static_cast<int>(std::lround(boxH * scale));
-    if (!f || W <= 0 || H <= 0 || W > 8192 || H > 8192 || nominalPx <= 0)
-        return r;
-    RichText t;
-    if (!parseRich(*f, fontFile, utf8, t))
-        return r;
-    if (std::all_of(t.lines.begin(), t.lines.end(), [](const Line& l) { return l.empty(); }))
-        return r;
-    const RichMetrics m{*f, t};
+namespace {
 
-    const float px = nominalPx * scale;
-    const int radius = outline ? std::max(1, static_cast<int>(std::lround(px * 0.08f))) : 0;
+TextJob textJob(const std::string& fontFile, const std::string& utf8, int boxW, int boxH, float scale, float nominalPx,
+                bool outline, uint32_t ink, bool leftAlign, float wrapAt) {
+    TextJob j;
+    const Font* f = fontFor(fontFile, utf8);
+    j.W = static_cast<int>(std::lround(boxW * scale));
+    j.H = static_cast<int>(std::lround(boxH * scale));
+    if (!f || j.W <= 0 || j.H <= 0 || j.W > 8192 || j.H > 8192 || nominalPx <= 0)
+        return j;
+    if (!parseRich(*f, fontFile, utf8, j.t))
+        return j;
+    if (std::all_of(j.t.lines.begin(), j.t.lines.end(), [](const Line& l) { return l.empty(); }))
+        return j;
+    j.px = nominalPx * scale;
+    j.wrapAt = wrapAt;
+    j.outline = outline;
+    j.leftAlign = leftAlign;
+    j.ink = ink;
+    j.f = f->shared_from_this();
+    return j;
+}
+
+TextRaster textJobRaster(const TextJob& j) {
+    TextRaster r;
+    if (!j.f)
+        return r;
+    const Font* const f = j.f.get();
+    const RichText& t = j.t;
+    const RichMetrics m{*f, t};
+    const int W = j.W, H = j.H;
+    const uint32_t ink = j.ink;
+    const float px = j.px;
+    const int radius = j.outline ? std::max(1, static_cast<int>(std::lround(px * 0.08f))) : 0;
     const float pad = static_cast<float>(radius + 1);
-    const Fit fit = m.layout(px, W - 2 * pad, H - 2 * pad, wrapAt);
+    const Fit fit = m.layout(px, W - 2 * pad, H - 2 * pad, j.wrapAt);
     const float s = fit.s;
     const float lineAdv = (f->ascent - f->descent + f->gap) * s;
     const float blockH = fit.lines.size() * lineAdv - f->gap * s;
 
     std::vector<uint8_t> a(static_cast<size_t>(W) * H, 0);
-    std::vector<float> icon(static_cast<size_t>(W) * H * 4, 0.0f);  // premultiplied pictures
+    struct Placed {
+        const TextIcon* ic;
+        float x, top, w, h;
+        int x0, y0, x1, y1;
+    };
+    std::vector<Placed> placed;
     std::vector<unsigned char> g;
     for (size_t li = 0; li < fit.lines.size(); ++li) {
         const Line& l = fit.lines[li];
         const float top = (H - blockH) * 0.5f + li * lineAdv;
         const int baseline = static_cast<int>(std::lround(top + f->ascent * s));
-        float x = leftAlign ? pad : (W - m.width(l, s)) * 0.5f;
+        float x = j.leftAlign ? pad : (W - m.width(l, s)) * 0.5f;
         for (size_t i = 0; i < l.size(); ++i) {
             if (l[i] >= kIconBase) {
                 const TextIcon& ic = t.icons[l[i] - kIconBase];
                 const float iw = m.iconW(l[i], s), ih = (f->ascent - f->descent) * s;
-                const int x0 = static_cast<int>(std::floor(x)), y0 = static_cast<int>(std::floor(top));
-                const int x1 = static_cast<int>(std::ceil(x + iw)), y1 = static_cast<int>(std::ceil(top + ih));
-                for (int y = std::max(0, y0); y < std::min(H, y1); ++y)
-                    for (int xx = std::max(0, x0); xx < std::min(W, x1); ++xx) {
-                        float smp[4];
-                        sampleIcon(ic, (xx + 0.5f - x) * ic.w / iw, (y + 0.5f - top) * ic.h / ih, smp);
-                        float* d = &icon[(static_cast<size_t>(y) * W + xx) * 4];
-                        for (int k = 0; k < 4; ++k)
-                            d[k] = smp[k] + d[k] * (1 - smp[3]);
-                    }
+                placed.push_back({&ic, x, top, iw, ih, std::max(0, static_cast<int>(std::floor(x))),
+                                  std::max(0, static_cast<int>(std::floor(top))),
+                                  std::min(W, static_cast<int>(std::ceil(x + iw))),
+                                  std::min(H, static_cast<int>(std::ceil(top + ih)))});
                 x += iw;
                 continue;
             }
@@ -1457,16 +1635,7 @@ TextRaster textRasterizeRich(const std::string& fontFile, const std::string& utf
                 g.assign(static_cast<size_t>(gw) * gh, 0);
                 stbtt_MakeCodepointBitmapSubpixel(&f->info, g.data(), gw, gh, gw, s, s, shift, 0, cp);
                 const int ox = static_cast<int>(ix) + x0, oy = baseline + y0;
-                for (int y = 0; y < gh; ++y) {
-                    if (oy + y < 0 || oy + y >= H)
-                        continue;
-                    for (int xx = 0; xx < gw; ++xx) {
-                        if (ox + xx < 0 || ox + xx >= W)
-                            continue;
-                        uint8_t& d = a[static_cast<size_t>(oy + y) * W + ox + xx];
-                        d = std::max(d, g[static_cast<size_t>(y) * gw + xx]);
-                    }
-                }
+                blendGlyph(a, W, H, g.data(), gw, gh, ox, oy);
             }
             x += adv * s;
             if (i + 1 < l.size() && l[i + 1] < kIconBase)
@@ -1474,50 +1643,73 @@ TextRaster textRasterizeRich(const std::string& fontFile, const std::string& utf
         }
     }
 
-    std::vector<uint8_t> o;
-    if (radius > 0) {
-        o.assign(a.size(), 0);
-        const int R = radius + 1;
-        for (int y = 0; y < H; ++y) {
-            for (int x = 0; x < W; ++x) {
-                float mx = 0;
-                for (int dy = -R; dy <= R; ++dy) {
-                    const int yy = y + dy;
-                    if (yy < 0 || yy >= H)
-                        continue;
-                    for (int dx = -R; dx <= R; ++dx) {
-                        const int xx = x + dx;
-                        if (xx < 0 || xx >= W)
-                            continue;
-                        const uint8_t v = a[static_cast<size_t>(yy) * W + xx];
-                        if (v == 0)
-                            continue;
-                        const float w = std::clamp(radius + 0.5f - std::sqrt(float(dx * dx + dy * dy)), 0.0f, 1.0f);
-                        mx = std::max(mx, v * w);
-                    }
-                }
-                o[static_cast<size_t>(y) * W + x] = static_cast<uint8_t>(mx * 0.85f + 0.5f);
-            }
-        }
+    // The pictures, premultiplied, over the box that holds them all.
+    int bx0 = W, by0 = H, bx1 = 0, by1 = 0;
+    for (const Placed& p : placed) {
+        bx0 = std::min(bx0, p.x0);
+        by0 = std::min(by0, p.y0);
+        bx1 = std::max(bx1, p.x1);
+        by1 = std::max(by1, p.y1);
     }
+    const int bw = std::max(0, bx1 - bx0), bh = std::max(0, by1 - by0);
+    std::vector<float> icon(static_cast<size_t>(bw) * bh * 4, 0.0f);
+    for (const Placed& p : placed)
+        for (int y = p.y0; y < p.y1; ++y)
+            for (int xx = p.x0; xx < p.x1; ++xx) {
+                float smp[4];
+                sampleIcon(*p.ic, (xx + 0.5f - p.x) * p.ic->w / p.w, (y + 0.5f - p.top) * p.ic->h / p.h, smp);
+                float* d = &icon[(static_cast<size_t>(y - by0) * bw + (xx - bx0)) * 4];
+                for (int k = 0; k < 4; ++k)
+                    d[k] = smp[k] + d[k] * (1 - smp[3]);
+            }
 
     const float inkC[3] = {((ink >> 16) & 0xFF) / 255.0f, ((ink >> 8) & 0xFF) / 255.0f, (ink & 0xFF) / 255.0f};
-    r.w = W;
-    r.h = H;
-    r.rgba.resize(static_cast<size_t>(W) * H * 4);
-    for (size_t i = 0; i < a.size(); ++i) {
-        // Ink text over its dark outline, premultiplied, then the pictures over both.
-        const float ta = a[i] / 255.0f;
-        const float oa = o.empty() ? 0.0f : o[i] / 255.0f;
-        const float* ic = &icon[i * 4];
+    // Ink text over its dark outline, premultiplied, then the picture over both.
+    const auto pixel = [&inkC](uint8_t text, uint8_t outlined, const float ic[4], uint8_t* d) {
+        const float ta = text / 255.0f;
+        const float oa = outlined / 255.0f;
         const float pa = ic[3] + (ta + oa * (1 - ta)) * (1 - ic[3]);
         for (int k = 0; k < 3; ++k) {
             const float pc = ic[k] / 255.0f + inkC[k] * ta * (1 - ic[3]);
-            r.rgba[i * 4 + k] = static_cast<uint8_t>(std::clamp(pa > 0 ? pc / pa : 1.0f, 0.0f, 1.0f) * 255 + 0.5f);
+            d[k] = static_cast<uint8_t>(std::clamp(pa > 0 ? pc / pa : 1.0f, 0.0f, 1.0f) * 255 + 0.5f);
         }
-        r.rgba[i * 4 + 3] = static_cast<uint8_t>(std::clamp(pa, 0.0f, 1.0f) * 255 + 0.5f);
+        d[3] = static_cast<uint8_t>(std::clamp(pa, 0.0f, 1.0f) * 255 + 0.5f);
+    };
+    static const float kNoIcon[4] = {0, 0, 0, 0};
+    // The pixels of no text at each outline alpha, and those of full text, which hides the outline.
+    std::array<std::array<uint8_t, 4>, 256> bare;
+    for (int v = 0; v < 256; ++v)
+        pixel(0, static_cast<uint8_t>(v), kNoIcon, bare[v].data());
+    std::array<uint8_t, 4> solid;
+    pixel(255, 0, kNoIcon, solid.data());
+    r.w = W;
+    r.h = H;
+    r.rgba.resize(static_cast<size_t>(W) * H * 4);
+    const std::vector<uint8_t> o = radius > 0 ? dilateOutline(a, W, H, radius) : std::vector<uint8_t>();
+    for (int y = 0; y < H; ++y) {
+        const bool iconRow = y >= by0 && y < by1;
+        for (int x = 0; x < W; ++x) {
+            const size_t i = static_cast<size_t>(y) * W + x;
+            uint8_t* const d = &r.rgba[i * 4];
+            const uint8_t outlined = o.empty() ? uint8_t{0} : o[i];
+            if (iconRow && x >= bx0 && x < bx1)
+                pixel(a[i], outlined, &icon[(static_cast<size_t>(y - by0) * bw + (x - bx0)) * 4], d);
+            else if (a[i] == 0)
+                std::memcpy(d, bare[outlined].data(), 4);
+            else if (a[i] == 255)
+                std::memcpy(d, solid.data(), 4);
+            else
+                pixel(a[i], outlined, kNoIcon, d);
+        }
     }
     return r;
+}
+
+}  // namespace
+
+TextRaster textRasterizeRich(const std::string& fontFile, const std::string& utf8, int boxW, int boxH, float scale,
+                             float nominalPx, bool outline, uint32_t ink, bool leftAlign, float wrapAt) {
+    return textJobRaster(textJob(fontFile, utf8, boxW, boxH, scale, nominalPx, outline, ink, leftAlign, wrapAt));
 }
 
 bgfx::TextureHandle textTextureIcons(const std::string& key, const std::string& lang, int boxW, int boxH, float scale,
@@ -1584,27 +1776,90 @@ float textStringWrappedWidth(const std::string& utf8, const std::string& lang, i
     return w;
 }
 
+namespace {
+
+struct StringTex {
+    std::string utf8, font, key;
+    bool outline = false;
+};
+
+// What textTextureString draws and its cache key (without the scale); false when lang has no pack.
+bool stringTex(StringTex& t, const std::string& written, const std::string& lang, int boxW, int boxH, float nominalPx,
+               uint32_t ink, bool leftAlign, bool menu, float wrapAt, int outline) {
+    const TextPack* p = textPack(lang);
+    if (!p)
+        return false;
+    t.utf8 = s_tokenMap && written.find('{') != std::string::npos ? s_tokenMap(written) : written;
+    t.font = menu && !p->menuFont.empty() ? p->menuFont : p->font;
+    t.outline = outline < 0 ? p->outline && !menu : outline != 0;
+    char dims[64];
+    std::snprintf(dims, sizeof(dims), "|%dx%d|%g|%06x|%d%d|%g|%d", boxW, boxH, nominalPx, ink & 0xFFFFFFu,
+                  leftAlign ? 1 : 0, menu ? 1 : 0, wrapAt, t.outline ? 1 : 0);
+    t.key = t.utf8 + "|" + lang + dims;
+    if (t.font == kTextCaptionFont)
+        t.key += "|f" + std::to_string(textCaptionFontGeneration());
+    if (s_iconEpoch && t.utf8.find('{') != std::string::npos)
+        t.key += "|e" + std::to_string(s_iconEpoch());
+    return true;
+}
+
+}  // namespace
+
 bgfx::TextureHandle textTextureString(const std::string& written, const std::string& lang, int boxW, int boxH,
                                       float scale, float nominalPx, uint32_t ink, bool leftAlign, bool menu,
                                       float wrapAt, int outline) {
-    const std::string utf8 = s_tokenMap && written.find('{') != std::string::npos ? s_tokenMap(written) : written;
-    const TextPack* p = textPack(lang);
-    if (!p)
+    StringTex t;
+    if (!stringTex(t, written, lang, boxW, boxH, nominalPx, ink, leftAlign, menu, wrapAt, outline))
         return BGFX_INVALID_HANDLE;
-    const std::string& font = menu && !p->menuFont.empty() ? p->menuFont : p->font;
-    const bool ol = outline < 0 ? p->outline && !menu : outline != 0;
-    char dims[64];
-    std::snprintf(dims, sizeof(dims), "|%dx%d|%g|%06x|%d%d|%g|%d", boxW, boxH, nominalPx, ink & 0xFFFFFFu,
-                  leftAlign ? 1 : 0, menu ? 1 : 0, wrapAt, ol ? 1 : 0);
-    std::string ck = utf8 + "|" + lang + dims;
-    if (font == kTextCaptionFont)
-        ck += "|f" + std::to_string(textCaptionFontGeneration());
-    if (s_iconEpoch && utf8.find('{') != std::string::npos)
-        ck += "|e" + std::to_string(s_iconEpoch());
     return cachedRich(
-        ck, scale,
-        [&]() { return textRasterizeRich(font, utf8, boxW, boxH, scale, nominalPx, ol, ink, leftAlign, wrapAt); },
-        utf8.find('{') != std::string::npos);
+        t.key, scale,
+        [&]() {
+            return textRasterizeRich(t.font, t.utf8, boxW, boxH, scale, nominalPx, t.outline, ink, leftAlign, wrapAt);
+        },
+        t.utf8.find('{') != std::string::npos);
+}
+
+bool textPrepareString(const std::string& written, const std::string& lang, int boxW, int boxH, float scale,
+                       float nominalPx, uint32_t ink, bool leftAlign, bool menu, float wrapAt, int outline) {
+    StringTex t;
+    if (!stringTex(t, written, lang, boxW, boxH, nominalPx, ink, leftAlign, menu, wrapAt, outline))
+        return true;
+    const std::string ck = richKey(t.key, scale);
+    if (const auto it = richCache().find(ck); it != richCache().end()) {
+        it->second.usedAt = SDL_GetTicks();
+        return true;
+    }
+    auto& jobs = aheadJobs();
+    if (jobs.find(ck) != jobs.end())
+        return false;
+    constexpr size_t kMaxAhead = 8;
+    if (jobs.size() >= kMaxAhead)
+        return false;
+    auto a = std::make_shared<Ahead>();
+    a->job = textJob(t.font, t.utf8, boxW, boxH, scale, nominalPx, t.outline, ink, leftAlign, wrapAt);
+    if (!a->job.f)
+        return true;
+    Ahead* const raw = a.get();
+    a->run = std::make_shared<JobGroup>(1, [raw](size_t) {
+        const RaisedWorker raised;
+        raw->ras = textJobRaster(raw->job);
+        raw->done.store(true, std::memory_order_release);
+    });
+    jobs.emplace(ck, a);
+    texJobs().postTextures(std::shared_ptr<JobGroup>(a, a->run.get()), true);  // the group keeps a alive
+    return false;
+}
+
+void textPreparedTextures() {
+    auto& jobs = aheadJobs();
+    for (auto it = jobs.begin(); it != jobs.end(); ++it)
+        if (it->second->done.load(std::memory_order_acquire)) {
+            const std::string ck = it->first;
+            const std::shared_ptr<Ahead> a = it->second;
+            jobs.erase(it);
+            keepRich(ck, std::move(a->ras), false);
+            return;
+        }
 }
 
 float textStringWidth(const std::string& utf8, const std::string& lang, float nominalPx, bool menu) {

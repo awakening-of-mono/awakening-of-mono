@@ -1133,6 +1133,8 @@ inline void frameBegin() {
     uint32_t dispW = 0, dispH = 0, visW = 0;
     kernel::GsVramBackend::fitDisplay(s.width, s.height, dispW, dispH, &visW);
     kernel::getGsVramBackend().visibleW = visW;  // coop: a split half shows these columns of the display
+    if (!s.photoFrame)
+        kernel::getGsPath1Backend().captionsAhead();
     autoFitCamera(static_cast<uint64_t>(dispW) * 3 > static_cast<uint64_t>(dispH) * 4 + 3
                       ? static_cast<float>(dispW) * 3.0f / (static_cast<float>(dispH) * 4.0f)
                       : 1.0f);

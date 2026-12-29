@@ -295,11 +295,63 @@ extern "C" void aom_texTransRequestHost(int32_t texObj) {
 }
 
 #include "../../manager/sprite/caption_text_backend.h"
+#include "../../manager/sprite/tex_list_def_struct.h"
+#include "../../gamecore/ui/sprite_caption_table_struct.h"
 extern "C" uint16_t aom_captionTextHost(int32_t texObj, int32_t row, float hostW, float hostH, float maxW, float maxH,
                                         int32_t plateW, int32_t plateH, float* ink, float* drawW, float* drawH) {
     return ::manager::getCaptionTextBackend()
         .texture(static_cast<uint32_t>(texObj), row, hostW, hostH, maxW, maxH, plateW, plateH, ink, drawW, drawH)
         .idx;
+}
+
+extern "C" void aom_captionsAheadHost(bool (*size)(void*, int32_t, CaptionStripSize*), void* self) {
+    using ::kernel::ps2mem::isMapped;
+    using ::kernel::ps2mem::ps2ptr;
+    constexpr int kLinesAhead = 2;  // of each table
+    ::manager::getCaptionTextBackend().warmUp();
+    ::manager::textPreparedTextures();
+    // A packed reference's container, 0 while it is not loaded, as st_dispcaptiontable reads it.
+    const auto deref = [](uint32_t ref) {
+        if (!isMapped(ref, 4))
+            return 0u;
+        const auto tag = *ps2ptr<::kernel::ps2mem::BackRef<void>>(ref);
+        const uint32_t c = tag.back() != 0 ? ::manager::CaptionTextBackend::rd(ref - tag.back()) : 0u;
+        return c == static_cast<uint32_t>(::manager::DldSysUndefSymbol) || !isMapped(c, sizeof(::kernel::SheetHeader))
+                   ? 0u
+                   : c;
+    };
+    const auto rd = &::manager::CaptionTextBackend::rd;
+    for (uint32_t node = captionListHead(); node != 0 && isMapped(node, 28); node = rd(node + 24)) {
+        const uint32_t ref = rd(node), table = deref(ref);
+        if (table == 0)
+            continue;
+        const auto* const head = ps2ptr<::kernel::SheetHeader>(table);
+        const uint32_t first = (rd(ref) >> ::kernel::ps2mem::kBackRefIndexShift) & ::kernel::ps2mem::kBackRefIndexMask;
+        uint32_t entry = head->dataAdrs + first * head->type->recordSize;
+        int left = kLinesAhead;
+        for (int32_t k = static_cast<int32_t>(head->count); k > 0 && left > 0;
+             --k, entry += sizeof(::gamecore::SSpriteCaptionTable)) {
+            if (!isMapped(entry, sizeof(::gamecore::SSpriteCaptionTable)))
+                break;
+            const auto* const e = ps2ptr<::gamecore::SSpriteCaptionTable>(entry);
+            const uint32_t caption = deref(entry);
+            const uint32_t langs = caption != 0 ? ps2ptr<::kernel::SheetHeader>(caption)->dataAdrs : 0u;
+            const uint32_t langC =
+                langs != 0 ? deref(langs + static_cast<uint32_t>(::sheetFsLanguageCode) * 4u - 4u) : 0u;
+            const uint32_t def = langC != 0 ? ps2ptr<::kernel::SheetHeader>(langC)->dataAdrs : 0u;
+            const uint32_t texture =
+                isMapped(def, sizeof(::manager::TexListDef)) ? ps2ptr<::manager::TexListDef>(def)->texture : 0u;
+            CaptionStripSize s;
+            if (texture == 0 || !size(self, e->yOffset, &s))
+                continue;
+            bool made = false;
+            float ink = 1.0f, drawW = 0.0f, drawH = 0.0f;
+            ::manager::getCaptionTextBackend().texture(texture, e->priority, s.hostW, s.hostH, s.maxW, s.maxH, 0, 0,
+                                                       &ink, &drawW, &drawH, &made);
+            if (!made)
+                --left;
+        }
+    }
 }
 
 #include "../../manager/sprite/staff_roll_text_backend.h"

@@ -32,6 +32,12 @@
 // and the text is set inside it. bgfx::kInvalidHandle: draw the original strip.
 extern "C" uint16_t aom_captionTextHost(int32_t texObj, int32_t row, float hostW, float hostH, float maxW, float maxH,
                                         int32_t plateW, int32_t plateH, float* ink, float* drawW, float* drawH);
+// The strips the game's live caption tables show next (same file), each as aom_captionTextHost draws it: the first
+// rasters not made yet are started. size gives a strip's host size by its yOffset.
+struct CaptionStripSize {
+    float hostW, hostH, maxW, maxH;
+};
+extern "C" void aom_captionsAheadHost(bool (*size)(void* self, int32_t yOffset, CaptionStripSize* out), void* self);
 // Font-drawn staff roll (same file): the texture handle index for the staff-roll line `drawn`, whose
 // glyphs span gx0..gx1 from top gy (frame-buffer pixels, cells `cell` pixels), at `scale` host pixels
 // per frame-buffer pixel; box = x, y, w, h of the quad in frame-buffer pixels. bgfx::kInvalidHandle:
@@ -2631,6 +2637,42 @@ struct GsPath1Backend {
         return p;
     }
 
+    // The host size of a caption strip drawn over x0..x1, y0..y1 of the frame buffer.
+    bool captionStripSize(float x0, float y0, float x1, float y1, float& vw, float& vh, float& fbW, float& fbH,
+                          float& crop, CaptionStripSize& out) const {
+        float vx, vy, pw, ph;
+        if (!displayRect(vx, vy, vw, vh, pw, ph))
+            return false;
+        fbW = static_cast<float>(((displayScissor >> gsp1::SCISSOR_SCAX1_SHIFT) & gsp1::SCISSOR_MASK) + 1);
+        fbH = static_cast<float>(((displayScissor >> gsp1::SCISSOR_SCAY1_SHIFT) & gsp1::SCISSOR_MASK) + 1);
+        const float cx = (x0 + x1) * 0.5f;
+        // While split cuts the display (cropX), only its shown columns hold the text.
+        crop = getGsVramBackend().cropX() / vw * fbW;
+        out.hostW = (x1 - x0) / fbW * vw;
+        out.hostH = (y1 - y0) / fbH * vh;
+        out.maxW = 2.0f * std::max(0.0f, std::min(cx - crop, fbW - crop - cx)) / fbW * vw;
+        out.maxH = std::max(0.0f, std::min(y1, fbH)) / fbH * vh;
+        return true;
+    }
+
+    // Once a frame, before the tick: the coming subtitles are rasterised on a worker, so none waits for its raster.
+    void captionsAhead() {
+        if (!haveDisplayFrame)
+            return;
+        aom_captionsAheadHost(
+            [](void* self, int32_t yOffset, CaptionStripSize* out) {
+                // st_dispcaption's sprite: 512 x 64, centred across, its bottom edge yOffset above the screen's.
+                const auto& s = *static_cast<const GsPath1Backend*>(self);
+                float vw, vh, fbW, fbH, crop;
+                const uint64_t sc = s.displayScissor;
+                const float half = (((sc >> gsp1::SCISSOR_SCAX1_SHIFT) & gsp1::SCISSOR_MASK) + 1) * 0.5f;
+                const float y1 =
+                    static_cast<float>(((sc >> gsp1::SCISSOR_SCAY1_SHIFT) & gsp1::SCISSOR_MASK) + 1) - yOffset;
+                return s.captionStripSize(half - 256.0f, y1 - 64.0f, half + 256.0f, y1, vw, vh, fbW, fbH, crop, *out);
+            },
+            this);
+    }
+
     // A caption strip (st_dispcaption: one FST sprite, u 0..512 and v 64*row..+64 of the texture
     // the last texTransRequest packet left in TEX0_1) drawn from the font texture instead, when
     // aom_captionTextHost has one. Position, fade and blending stay the game's.
@@ -2644,19 +2686,12 @@ struct GsPath1Backend {
         if (p0.u != 8 || p1.u != 0x2008 || p0.v < 8 || (p0.v - 8) % 1024 != 0 || p1.v != p0.v + 1024)
             return false;
         const int32_t row = (p0.v - 8) / 1024;
-        float vx, vy, vw, vh, pw, ph;
-        if (!displayRect(vx, vy, vw, vh, pw, ph))
+        float vw, vh, fbW, fbH, crop;
+        CaptionStripSize strip;
+        if (p1.x <= p0.x || p1.y <= p0.y || !captionStripSize(p0.x, p0.y, p1.x, p1.y, vw, vh, fbW, fbH, crop, strip))
             return false;
-        const float fbW = static_cast<float>(((displayScissor >> gsp1::SCISSOR_SCAX1_SHIFT) & gsp1::SCISSOR_MASK) + 1);
-        const float fbH = static_cast<float>(((displayScissor >> gsp1::SCISSOR_SCAY1_SHIFT) & gsp1::SCISSOR_MASK) + 1);
-        if (p1.x <= p0.x || p1.y <= p0.y)
-            return false;
-        const float hostW = (p1.x - p0.x) / fbW * vw, hostH = (p1.y - p0.y) / fbH * vh;
+        const float hostW = strip.hostW, hostH = strip.hostH, maxW = strip.maxW, maxH = strip.maxH;
         const float cx = (p0.x + p1.x) * 0.5f;
-        // While split cuts the display (cropX), only its shown columns hold the text.
-        const float crop = getGsVramBackend().cropX() / vw * fbW;
-        const float maxW = 2.0f * std::max(0.0f, std::min(cx - crop, fbW - crop - cx)) / fbW * vw;
-        const float maxH = std::max(0.0f, std::min(p1.y, fbH)) / fbH * vh;
         float ink = 1.0f, drawW = hostW, drawH = hostH;
         const CaptionPlate* plate = nullptr;
         if (b.upload) {

@@ -50,6 +50,8 @@ struct CaptionTextBackend {
     std::unordered_map<uint32_t, uint32_t> pageByTex;  // texture object -> page hash
     std::set<uint64_t> probed;
     std::unordered_map<std::string, float> baseByFont;
+    std::unordered_map<std::string, float> heights;
+    bool warm = false;
 
     static uint32_t rd(uint32_t a) {
         return ::kernel::ps2mem::isMapped(a, 4) ? *::kernel::ps2mem::ps2ptr<uint32_t>(a) : 0u;
@@ -73,7 +75,7 @@ struct CaptionTextBackend {
             for (const auto& kv : p->strings) {
                 unsigned h = 0;
                 int row = 0;
-                if (std::sscanf(kv.first.c_str(), "C:%8x:%d", &h, &row) == 2)
+                if (kv.first.compare(0, 2, "C:") == 0 && std::sscanf(kv.first.c_str(), "C:%8x:%d", &h, &row) == 2)
                     s.insert(h);
             }
         }
@@ -140,6 +142,33 @@ struct CaptionTextBackend {
         return static_cast<float>(end && *end != 0 ? def : std::clamp(pct, 40, 150)) / 100.0f;
     }
 
+    // textStringWrappedHeight of an outlined caption, kept: a strip is drawn every frame.
+    float wrappedHeight(const std::string& drawn, const std::string& lang, int boxW, float scale, float nominal) {
+        char at[80];
+        std::snprintf(at, sizeof(at), "|%d|%a|%a|%u", boxW, scale, nominal, textCaptionFontGeneration());
+        const std::string id = drawn + "|" + lang + at;
+        const auto it = heights.find(id);
+        if (it != heights.end())
+            return it->second;
+        const float h = textStringWrappedHeight(drawn, lang, boxW, scale, nominal, false, 1);
+        if (drawn.find('{') != std::string::npos)  // its pictures may change
+            return h;
+        if (heights.size() >= 256)
+            heights.clear();
+        return heights[id] = h;
+    }
+
+    // Once, at the first displayed frame: what the first caption of the run would otherwise read while it is drawn.
+    void warmUp() {
+        if (warm)
+            return;
+        warm = true;
+        if (pageHashes.empty())
+            collectPageHashes();
+        if (const TextPack* const p = textPack(textLanguage(gameLanguage())))
+            baseFactor(*p);
+    }
+
     // hostW x hostH: the strip's size in host pixels; maxW x maxH: the largest rectangle with the
     // strip's horizontal centre and bottom edge that the display holds. *ink: the factor for the
     // vertex colour; *drawW x *drawH: the size to draw the texture at, in host pixels, with the
@@ -148,8 +177,14 @@ struct CaptionTextBackend {
     // in the PAL menu face); hostW x hostH is the plate, maxW x maxH the largest one with its centre and
     // bottom edge, and the text is drawn in the menu font, without an outline, inside it, at the
     // plate's size; *drawW x *drawH is the plate's.
+    // ahead: null, or the strip is not drawn yet: a subtitle's raster is started (textPrepareString), the handle is
+    // invalid and *ahead tells whether nothing is left to prepare.
     bgfx::TextureHandle texture(uint32_t texObj, int32_t row, float hostW, float hostH, float maxW, float maxH,
-                                int32_t plateW, int32_t plateH, float* ink, float* drawW, float* drawH) {
+                                int32_t plateW, int32_t plateH, float* ink, float* drawW, float* drawH,
+                                bool* ahead = nullptr) {
+        AOM_HOST_PROF(Caption);
+        if (ahead)
+            *ahead = true;
         const uint32_t page = pageOf(texObj);
         const std::string lang = textLanguage(gameLanguage());
         const std::string key = textCaptionKey(page, row);
@@ -163,7 +198,7 @@ struct CaptionTextBackend {
         if (player < 0 && ::kernel::platform::coop::playerObject(1) != 0)
             player = ::kernel::platform::coop::viewPlayer();
         std::string drawn = found ? textmenu::hintTokens(*text, false, player) : std::string();
-        if (found && owner >= 0) {
+        if (found && owner >= 0 && !ahead) {
             static std::string s_last;
             if (s_last != drawn) {
                 s_last = drawn;
@@ -171,7 +206,7 @@ struct CaptionTextBackend {
                         drawn.c_str());
             }
         }
-        const bool probe = AOM_DBG_ON(DiagText);
+        const bool probe = !ahead && AOM_DBG_ON(DiagText);
         textmenu::installTextIcons();
         if (probe &&
             probed.insert((uint64_t{texObj} << 32) | (uint64_t{page} << 8) | static_cast<uint8_t>(row)).second) {
@@ -181,6 +216,12 @@ struct CaptionTextBackend {
         }
         if (page == 0 || !found || hostW < 1.0f || hostH < 1.0f)
             return BGFX_INVALID_HANDLE;
+        if (ahead) {
+            // Only a drawn strip's art tells whether it has a plate; a subtitle has none.
+            const auto c = pack->category.find(key);
+            if (c == pack->category.end() || c->second != "subtitle")
+                return BGFX_INVALID_HANDLE;
+        }
         const float f = sizeFactor(*pack, key);
         *drawW = hostW;
         *drawH = hostH;
@@ -196,10 +237,16 @@ struct CaptionTextBackend {
         }
         const float nominal = kCaptionNominalPx * baseFactor(*pack);
         bgfx::TextureHandle h = BGFX_INVALID_HANDLE;
+        const auto drawText = [&](int boxW, int boxH, float scale, float wrapAt) {
+            if (ahead)
+                *ahead = textPrepareString(drawn, lang, boxW, boxH, scale, nominal, 0xFFFFFF, false, false, wrapAt, 1);
+            else
+                h = textTextureString(drawn, lang, boxW, boxH, scale, nominal, 0xFFFFFF, false, false, wrapAt, 1);
+        };
         if (f == 1.0f && latinPack(*pack) && hostW <= maxW + 0.5f) {
             const float scale = hostH / 64.0f;
             const int boxW = static_cast<int>(hostW / scale + 0.5f);
-            h = textTextureString(drawn, lang, boxW, 64, scale, nominal, 0xFFFFFF, false, false, 0.6f, 1);
+            drawText(boxW, 64, scale, 0.6f);
         } else {
             // The strip scaled by f, the text rendered at f times its pixel size, unshrunk: a line that
             // does not fit (the strip, or maxW when split shows only part of the display) wraps, and
@@ -207,12 +254,10 @@ struct CaptionTextBackend {
             const float scale = hostH / 64.0f * f;
             const int boxW =
                 std::max(1, static_cast<int>(std::min(std::round(hostW * f / scale), std::floor(maxW / scale))));
-            float boxH =
-                std::max(64.0f, std::ceil(textStringWrappedHeight(drawn, lang, boxW, scale, nominal, false, 1)));
+            float boxH = std::max(64.0f, std::ceil(wrappedHeight(drawn, lang, boxW, scale, nominal)));
             boxH = std::min(boxH, std::floor(maxH / scale));
             if (boxH >= 1.0f)
-                h = textTextureString(drawn, lang, boxW, static_cast<int>(boxH), scale, nominal, 0xFFFFFF, false, false,
-                                      1.0f, 1);
+                drawText(boxW, static_cast<int>(boxH), scale, 1.0f);
             *drawW = boxW * scale;
             *drawH = boxH * scale;
         }

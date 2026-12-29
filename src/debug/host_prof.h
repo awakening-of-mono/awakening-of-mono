@@ -30,6 +30,7 @@ enum class HostSec : int {
     Reflect,   // a mod water body's reflection: the mirrored draws' submits (inside Layered)
     ModPose,   // mod_colossus's pose window (hookPose): the rebuilt matrices, a rope's chain, foot IK, on_pose
     ModTick,   // kernel::platform::modsTick: every mod's on_tick and its observers, after the game's tick
+    Caption,   // CaptionTextBackend::texture: a caption strip's font texture, its raster included (inside P1Submit)
     Count
 };
 
@@ -110,9 +111,9 @@ inline void hostProfWrite() {
     std::FILE* f = std::fopen(p.path.c_str(), "w");
     if (!f)
         return;
-    static const char* const kNames[] = {"spu2",      "skin",     "p1_interp",   "p1_submit",   "layered",
-                                         "take_done", "take_run", "take_queued", "mesh_finish", "mesh_key",
-                                         "live_tex",  "reflectq", "reflect",     "modpose",     "modtick"};
+    static const char* const kNames[] = {"spu2",     "skin",        "p1_interp",   "p1_submit", "layered",  "take_done",
+                                         "take_run", "take_queued", "mesh_finish", "mesh_key",  "live_tex", "reflectq",
+                                         "reflect",  "modpose",     "modtick",     "caption"};
     static_assert(sizeof(kNames) / sizeof(kNames[0]) == static_cast<size_t>(HostSec::Count), "section names");
     std::fprintf(f, "frame");
     for (const char* n : kNames)
