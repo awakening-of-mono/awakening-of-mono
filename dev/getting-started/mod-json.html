@@ -6167,6 +6167,9 @@ the wrong type, a duplicate key or a missing required key refuses the mod, and t
 </tr>
 </tbody>
 </table>
+<p>The game loads a mod only when every folder that <code>groups</code>, <code>replace_groups</code> and <code>replace_tex_groups</code> name is there, with
+its <code>group.json</code> and the first file that lists. If not, the mod does not run, and the Mods page says it
+<a href="installing.html#build-first">has to be built first</a>: a mod can be shared without the files made from the game.</p>
 <h2 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">&para;</a></h2>
 <p>Each setting is an object with an <code>id</code> (<code>a-z</code>, <code>0-9</code> and <code>_</code>, different from the mod's other settings), a <code>type</code>
 and a <code>label</code> of 1 to 64 bytes, the text the Mods page shows. Per type:</p>

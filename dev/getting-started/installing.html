@@ -2284,6 +2284,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#build-first" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A mod that has to be built first
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#turning-a-mod-on" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6063,6 +6074,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#build-first" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A mod that has to be built first
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#turning-a-mod-on" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6216,6 +6238,21 @@ folder:</p>
 <p>The <a href="developer-mode.html">Mods window</a> shows the folder in use on its second line.</p>
 <p>A mod can also be installed by hand: put its folder inside <code>mods</code>, so that its <code>mod.json</code> is at
 <code>mods/&lt;id&gt;/mod.json</code>. The folder's name must be the mod's id. File names are case-sensitive on Linux.</p>
+<h2 id="build-first">A mod that has to be built first<a class="headerlink" href="#build-first" title="Permanent link">&para;</a></h2>
+<p>A mod may not hold files of the game, so one that changes them, or adds models made from them, can come without its
+asset groups: each player builds them once from their own copy of the game. Until then the Mods page says "It has to be
+built first", and the mod can't be turned on.</p>
+<ol>
+<li>Read the mod's readme: it names the script to run, such as <code>build_assets.py</code> or <code>make_mod.py</code>, and what it needs.
+   Most need <a href="https://www.python.org/downloads/">Python</a> 3.8 or newer.</li>
+<li>Run the script in the mod's folder inside <code>mods</code> (the <a href="developer-mode.html">Mods window</a> shows where that is). If it
+   can't find the game's files, give it the path of your <code>game_data</code> folder, the way the readme says.</li>
+<li>Start the game again and turn the mod on.</li>
+<li>Answer <strong>Restart Now</strong>, or start the game again yourself: the mod's models and ground come in with the next start.</li>
+</ol>
+<p>On Android the script can't run, and nothing else can open the game's storage: build the mod on a computer, pack its
+folder as a <code>.zip</code> with the <code>groups</code> folder in it, and use Add from file. That <code>.zip</code> holds files made from your copy
+of the game: keep it to yourself.</p>
 <h2 id="turning-a-mod-on">Turning a mod on<a class="headerlink" href="#turning-a-mod-on" title="Permanent link">&para;</a></h2>
 <p>A new mod starts off. Turn it on on the Mods page, in the <a href="developer-mode.html">Mods window</a> (F12 in developer mode),
 or by adding its id to <code>mods_enabled</code> in <code>aom_settings.ini</code>, with a comma between ids:</p>
