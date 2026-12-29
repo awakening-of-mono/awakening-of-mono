@@ -253,7 +253,7 @@ InstallResult unpackZip(const ZipSource& source, Unpacker& to, const std::atomic
         return s == ZipStatus::Cancelled ? InstallResult::Cancelled : InstallResult::BadPackage;
     std::uint64_t total = 0;
     for (const ZipEntry& e : entries)
-        if (e.unpacked > kMaxUnpacked || (total += e.unpacked) > kMaxUnpacked)
+        if ((e.method != 0 && e.method != 8) || e.unpacked > kMaxUnpacked || (total += e.unpacked) > kMaxUnpacked)
             return InstallResult::BadPackage;
     std::error_code ec;
     if (const fs::space_info s = fs::space(staging, ec); !ec && s.available < total + kSpareSpace)

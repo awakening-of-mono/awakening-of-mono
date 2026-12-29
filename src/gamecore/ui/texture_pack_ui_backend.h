@@ -196,6 +196,12 @@ private:
             return tr("texpack_why_unreadable");
         case ti::Why::NotAllowed:
             return tr("mods_why_not_allowed");
+        case ti::Why::Unsupported:
+            return tr("archive_why_packing");
+        case ti::Why::NeedsMemory:
+            return tr("archive_why_memory");
+        case ti::Why::OtherArchive:
+            return tr("archive_why_other");
         case ti::Why::NoTextures:
             return tr("texpack_why_no_textures");
         case ti::Why::NoSpace:

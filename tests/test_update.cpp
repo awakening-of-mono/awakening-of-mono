@@ -193,6 +193,8 @@ struct Item {
     std::string name, data;
     char type = '0';  // of a tar; '2' is a link to `data`
     unsigned mode = 0644;
+    int method = 0;  // of a .zip, with the bytes `packed`
+    std::string packed;
 };
 
 static void put(std::string& s, std::uint64_t v, int n) {
@@ -212,13 +214,15 @@ static std::string makeZip(const std::vector<Item>& items) {
     std::string z, dir;
     for (const Item& i : items) {
         const std::size_t at = z.size();
-        const std::string data = i.data;
+        const std::string data = i.method != 0 ? i.packed : i.data;
         std::string common;
         put(common, 20, 2);
-        put(common, 0, 8);
-        put(common, crc32(data), 4);
+        put(common, 0, 2);
+        put(common, i.method, 2);
+        put(common, 0, 4);
+        put(common, crc32(i.data), 4);
         put(common, data.size(), 4);
-        put(common, data.size(), 4);
+        put(common, i.data.size(), 4);
         put(common, i.name.size(), 2);
         put(common, 0, 2);
         put(z, 0x04034B50u, 4);
@@ -399,6 +403,15 @@ static void testArchives(const fs::path& dir) {
         for (std::size_t n = 0; n < whole.size(); n += whole.size() / 23) {
             writeFile(place.package(), whole.substr(0, n));
             check(unpackPackage(place, never) != InstallResult::Ok, kind + "cut short");
+        }
+        if (k.layout == Layout::WindowsZip) {
+            std::vector<Item> items = goodItems(k);
+            items[1].method = 12;
+            const char* const hex =
+                "425a6839314159265359cf15d97a0000039180400026031080200022069a7a10c08391e0cc82ee48a70a1219e2bb2f40";
+            for (const char* p = hex; *p != 0; p += 2)
+                items[1].packed += static_cast<char>(std::stoi(std::string(p, 2), nullptr, 16));
+            check(unpackOf(place, k, items) == InstallResult::BadPackage, kind + "a file packed with BZip2");
         }
         std::string flipped = whole;
         flipped[whole.find("new text")] ^= 1;

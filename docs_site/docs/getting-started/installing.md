@@ -38,7 +38,8 @@ system's document picker on Android). Choose either:
 The game checks `mod.json` as it does at startup, including `api` and `min_game_version`, and refuses the mod by
 reason if it would not load. An accepted mod is copied to `mods/<id>/`, named by its id whatever its folder or
 archive was called, and starts off. A mod with the same id is replaced, unless it is running: turn it off first. A
-zip may not hold a path outside itself, more than 20,000 files or more than 1 GB.
+zip may not hold a path outside itself, more than 20,000 files or more than 1 GB. It can be packed with Deflate,
+Deflate64, BZip2, LZMA, XZ, PPMd or Zstandard, without a password and in one part.
 
 ## Where mods go
 

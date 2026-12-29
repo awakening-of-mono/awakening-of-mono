@@ -27,6 +27,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Android: fixed a crash soon after the start on some phones with a Mali graphics chip
 - Controllers in XInput mode (ROG Ally, GameSir, 8BitDo and others) work on Windows, and a button that Steam also sends as a key counts once in menus
 - HUD: the health bar, weapon icon and colossus's bar stay in their corners on wide screens, however long the health bar is
+- Texture packs and mods: **Add from File** now opens a `.zip` packed with Deflate64, BZip2, LZMA, XZ, PPMd or Zstandard, and says so when a file is packed in a way the game cannot read instead of calling it damaged
 - Trees no longer flicker between the original and the replaced leaves with a texture pack
 - Windows: on a display with scaling above 100%, the game now draws at the display's real resolution instead of a smaller picture stretched to fit
 - Title: the old 2005 copyright line no longer flashes up when entering or leaving Options

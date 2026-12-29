@@ -4,6 +4,8 @@
 #include <array>
 #include <cstring>
 
+#include "zip_methods_backend.h"
+
 // bimg's miniz, its inflater only, under names of this file's own: bimg links two copies that clash once anything else
 // calls one.
 #define MINIZ_NO_STDIO
@@ -42,7 +44,7 @@ namespace {
 constexpr std::size_t kInBuffer = 256 * 1024;
 constexpr std::size_t kWindow = 256 * 1024;  // inflate's output ring: a power of two, 32 KB or more
 constexpr std::uint32_t kLocalSig = 0x04034B50u, kEntrySig = 0x02014B50u, kEndSig = 0x06054B50u,
-                        kEnd64Sig = 0x06064B50u, kLocator64Sig = 0x07064B50u;
+                        kEnd64Sig = 0x06064B50u, kLocator64Sig = 0x07064B50u, kSplitSig = 0x08074B50u;
 
 std::uint32_t u16(const unsigned char* p) {
     return static_cast<std::uint32_t>(p[0] | (p[1] << 8));
@@ -108,11 +110,13 @@ struct Directory {
 };
 
 ZipStatus findDirectory(const ZipSource& zip, Directory& d) {
-    unsigned char head[4] = {};
+    unsigned char head[6] = {};
     if (zip.size < 22)
         return ZipStatus::NotZip;
-    if (!readAt(zip, 0, head, 4))
+    if (!readAt(zip, 0, head, sizeof head))
         return ZipStatus::Unreadable;
+    if (otherArchive(head))
+        return ZipStatus::OtherArchive;
     const std::size_t n = static_cast<std::size_t>(std::min<std::uint64_t>(zip.size, 22 + 0xFFFF));
     std::vector<unsigned char> tail(n);
     if (!readAt(zip, zip.size - n, tail.data(), n))
@@ -122,7 +126,9 @@ ZipStatus findDirectory(const ZipSource& zip, Directory& d) {
         if (u32(&tail[n - back]) == kEndSig && 22 + u16(&tail[n - back + 20]) <= back)
             end = n - back;
     if (end == n)
-        return u32(head) == kLocalSig ? ZipStatus::Damaged : ZipStatus::NotZip;
+        return u32(head) == kLocalSig   ? ZipStatus::Damaged
+               : u32(head) == kSplitSig ? ZipStatus::Unsupported
+                                        : ZipStatus::NotZip;
     const unsigned char* const e = &tail[end];
     const std::uint64_t endAt = zip.size - n + end;
     std::uint64_t limit = endAt;
@@ -137,7 +143,9 @@ ZipStatus findDirectory(const ZipSource& zip, Directory& d) {
         split = u32(e64 + 16) != 0;
         limit = at;
     }
-    if (split || d.at > limit || d.size > limit - d.at)
+    if (split)
+        return ZipStatus::Unsupported;
+    if (d.at > limit || d.size > limit - d.at)
         return ZipStatus::Damaged;
     return d.count > kZipMaxEntries ? ZipStatus::NotAllowed : ZipStatus::Ok;
 }
@@ -204,20 +212,8 @@ bool zip64Fields(const unsigned char* extra, std::size_t n, ZipEntry& e) {
     return false;
 }
 
-// What a file unpacks to, counted against the size it may have.
-struct Out {
-    const std::function<bool(const void* data, std::size_t n)>& write;
-    std::uint64_t limit = 0, made = 0;
-    std::uint32_t crc = 0;
-    bool give(const unsigned char* d, std::size_t n) {
-        made += n;
-        crc = crcUpdate(crc, d, n);
-        return n == 0 || write(d, n);
-    }
-};
-
 // One deflate stream inside the `left` bytes at `at`; `left` ends as the bytes after the stream.
-ZipStatus inflate(const ZipSource& zip, std::uint64_t at, std::uint64_t& left, Out& o) {
+ZipStatus inflate(const ZipSource& zip, std::uint64_t at, std::uint64_t& left, ZipUnpacked& o) {
     std::vector<unsigned char> in(kInBuffer), ring(kWindow);
     const auto inflater = std::make_unique<tinfl_decompressor>();
     tinfl_init(inflater.get());
@@ -250,6 +246,16 @@ ZipStatus inflate(const ZipSource& zip, std::uint64_t at, std::uint64_t& left, O
 }
 
 }  // namespace
+
+bool ZipUnpacked::give(const unsigned char* d, std::size_t n) {
+    made += n;
+    crc = crcUpdate(crc, d, n);
+    return n == 0 || write(d, n);
+}
+
+bool otherArchive(const unsigned char* head) {
+    return std::memcmp(head, "7z\xBC\xAF\x27\x1C", 6) == 0 || std::memcmp(head, "Rar!\x1A\x07", 6) == 0;
+}
 
 bool zipSeekable(std::FILE* f) {
 #ifdef _WIN32
@@ -321,10 +327,8 @@ ZipStatus zipList(const ZipSource& zip, const std::function<bool(const std::stri
             continue;
         if (!zip64Fields(p + nameLen, extraLen, e) || e.packed > zip.size || e.local > zip.size)
             return ZipStatus::Damaged;
-        if ((flags & 1u) != 0)
-            return ZipStatus::NotAllowed;
-        if (e.method != 0 && e.method != 8)
-            return ZipStatus::Damaged;
+        if ((flags & 1u) != 0 || (e.method != 0 && e.method != 8 && !zipMethodKnown(e.method)))
+            return ZipStatus::Unsupported;
         if (e.unpacked > kZipMaxUnpacked || (total += e.unpacked) > kZipMaxUnpacked)
             return ZipStatus::NotAllowed;
         out.push_back(std::move(e));
@@ -345,7 +349,7 @@ ZipStatus zipUnpackEntry(const ZipSource& zip, const ZipEntry& e,
     std::uint64_t at = e.local + 30 + u16(h + 26) + u16(h + 28), left = e.packed;
     if (at > zip.size || left > zip.size - at || (e.method == 0 && e.packed != e.unpacked))
         return ZipStatus::Damaged;
-    Out o{write, e.unpacked};
+    ZipUnpacked o{write, e.unpacked};
     if (e.method == 0) {
         std::vector<unsigned char> in(kInBuffer);
         while (left != 0) {
@@ -357,10 +361,19 @@ ZipStatus zipUnpackEntry(const ZipSource& zip, const ZipEntry& e,
             if (!o.give(in.data(), have))
                 return ZipStatus::Stopped;
         }
-    } else if (const ZipStatus s = inflate(zip, at, left, o); s != ZipStatus::Ok) {
-        return s;
+    } else if (e.method == 8) {
+        if (const ZipStatus s = inflate(zip, at, left, o); s != ZipStatus::Ok)
+            return s;
+    } else {
+        ZipPacked in(zip, at, left, write);
+        if (const ZipStatus s = zipUnpackMethod(e.method, in, o); s != ZipStatus::Ok)
+            return s;
     }
     return o.made == e.unpacked && o.crc == e.crc ? ZipStatus::Ok : ZipStatus::Damaged;
+}
+
+bool zipSlowStart(const ZipEntry& e) {
+    return e.method == 12;
 }
 
 ZipStatus gzipUnpack(const ZipSource& gz, std::uint64_t maxUnpacked,
@@ -388,7 +401,7 @@ ZipStatus gzipUnpack(const ZipSource& gz, std::uint64_t maxUnpacked,
     if (at + 8 > gz.size)
         return ZipStatus::Damaged;
     std::uint64_t left = gz.size - 8 - at;
-    Out o{write, maxUnpacked};
+    ZipUnpacked o{write, maxUnpacked};
     if (const ZipStatus s = inflate(gz, at, left, o); s != ZipStatus::Ok)
         return s;
     if (!readAt(gz, gz.size - 8, end, 8))

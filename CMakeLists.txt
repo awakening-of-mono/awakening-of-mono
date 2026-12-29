@@ -441,6 +441,31 @@ endif()
 add_library(monocypher STATIC third_party/monocypher/monocypher.c third_party/monocypher/monocypher-ed25519.c)
 target_include_directories(monocypher PUBLIC ${CMAKE_SOURCE_DIR}/third_party/monocypher)
 
+# The ways of packing a .zip entry beside Deflate (src/kernel/platform/zip_methods_backend.cpp), vendored
+# unmodified but for zstd:
+# - third_party/7zip: LZMA, XZ and PPMd from the C folder of 7-Zip 26.06 (public domain), 7z2606-src.7z,
+#   SHA-256 e0364d39e8208557d939472c9a12d02ed1c12f45ca402e3b408bcaa63b36dd93
+# - third_party/bzip2: 1.0.8 (its own BSD-style licence), bzip2-1.0.8.tar.gz,
+#   SHA-256 ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269
+# - third_party/infback9: Deflate64, contrib/infback9 of zlib 1.4 (zlib), zlib-1.4.tar.gz,
+#   SHA-256 02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584
+# - third_party/zstd: 1.6.0 (BSD-3-Clause), zstd-1.6.0.tar.gz, its decoder in one file, written in
+#   build/single_file_libs by "combine.py -r ../../lib -o zstddeclib.c zstddeclib-in.c"; the AVX-512 code of
+#   its XXH3 is taken out (the check for secrets takes two of its lines for keys),
+#   SHA-256 2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8
+set(_aom_7z third_party/7zip)
+set(_aom_bz third_party/bzip2)
+add_library(zip_codecs STATIC
+    ${_aom_7z}/7zCrc.c ${_aom_7z}/7zCrcOpt.c ${_aom_7z}/Alloc.c ${_aom_7z}/Bra.c ${_aom_7z}/Bra86.c ${_aom_7z}/BraIA64.c
+    ${_aom_7z}/CpuArch.c ${_aom_7z}/Delta.c ${_aom_7z}/Lzma2Dec.c ${_aom_7z}/LzmaDec.c ${_aom_7z}/Ppmd8.c
+    ${_aom_7z}/Ppmd8Dec.c ${_aom_7z}/Sha256.c ${_aom_7z}/Sha256Opt.c ${_aom_7z}/Xz.c ${_aom_7z}/XzCrc64.c
+    ${_aom_7z}/XzCrc64Opt.c ${_aom_7z}/XzDec.c
+    ${_aom_bz}/blocksort.c ${_aom_bz}/bzlib.c ${_aom_bz}/compress.c ${_aom_bz}/crctable.c ${_aom_bz}/decompress.c
+    ${_aom_bz}/huffman.c ${_aom_bz}/randtable.c
+    third_party/infback9/infback9.c third_party/infback9/inftree9.c
+    third_party/zstd/zstddeclib.c)
+target_compile_definitions(zip_codecs PRIVATE Z7_ST BZ_NO_STDIO _CRT_SECURE_NO_WARNINGS)
+
 # Boost.Context 1.86.0 make_fcontext/jump_fcontext (BSL-1.0), vendored unmodified in third_party/boost_context:
 # the host fibers off Windows (src/kernel/platform/host_fiber_backend.h).
 if(NOT MSVC)
@@ -614,6 +639,7 @@ set(AOM_GAME_SOURCES
     src/kernel/io/character_convert_backend.cpp
     src/kernel/platform/file_picker_backend.cpp
     src/kernel/platform/zip_unpack_backend.cpp
+    src/kernel/platform/zip_methods_backend.cpp
     src/kernel/platform/mod_lua_backend.cpp
     src/kernel/platform/mod_data_lua_backend.cpp
     src/kernel/platform/mod_colossus_lua_backend.cpp
@@ -650,6 +676,7 @@ target_link_libraries(awakening_of_mono PRIVATE
     bimg_decode
     xbrz
     monocypher
+    zip_codecs
     imgui_lib
     sol2_lib
     LibDataChannel::LibDataChannelStatic
@@ -660,8 +687,7 @@ if(ANDROID AND NOT AOM_ANDROID_APK)
     # A shell executable: main() is the entry (android_shell_backend.h), not SDL_main called from SDLActivity.
     target_compile_definitions(awakening_of_mono PRIVATE SDL_MAIN_HANDLED)
 endif()
-# The Mods page's Add from file (mod_lua_backend.cpp) inflates a zip with bimg's copy of stb_image (its zlib
-# decoder, static in that file); test_kernel writes its test zip with bimg's miniz.
+# zip_unpack_backend.cpp inflates with bimg's miniz, and test_kernel writes its test archives with it.
 set(AOM_BIMG_3RDPARTY ${BIMG_DIR}/3rdparty)
 set(AOM_MINIZ_DIR ${BIMG_DIR}/3rdparty/tinyexr/deps)
 target_include_directories(awakening_of_mono PRIVATE ${AOM_TEXT_DEPS}/stb ${AOM_XXHASH_DIR} ${AOM_STB_VORBIS_DIR}
@@ -835,6 +861,11 @@ aom_licence(mbedtls "Mbed TLS 3.6.7, with Everest and p256-m" "Apache-2.0 or GPL
 aom_licence(xbrz "xBRZ 1.9, Copyright (C) Zenju" "GPL-3.0" https://sourceforge.net/projects/xbrz/ ${CMAKE_SOURCE_DIR}/third_party/xbrz/License.txt)
 aom_licence(monocypher "Monocypher 4.0.2" "BSD-2-Clause or CC0-1.0" https://monocypher.org
     ${CMAKE_SOURCE_DIR}/third_party/monocypher/LICENCE.md)
+aom_licence_in(7zip "7-Zip 26.06: LZMA, XZ and PPMd decoders" "public domain" https://www.7-zip.org
+    ${CMAKE_SOURCE_DIR}/third_party/7zip/lzma-sdk.txt "LZMA SDK is written and placed" "LZMA SDK Contents")
+aom_licence(bzip2 "bzip2 1.0.8" "bzip2 licence (BSD style)" https://sourceware.org/bzip2/ ${CMAKE_SOURCE_DIR}/third_party/bzip2/LICENSE)
+aom_licence(infback9 "infback9, of zlib 1.4" "zlib" ${_aom_gh}/madler/zlib ${CMAKE_SOURCE_DIR}/third_party/infback9/LICENSE)
+aom_licence(zstd "Zstandard 1.6.0" "BSD-3-Clause" ${_aom_gh}/facebook/zstd ${CMAKE_SOURCE_DIR}/third_party/zstd/LICENSE)
 aom_licence(smaa "SMAA" "MIT" ${_aom_gh}/iryoku/smaa ${CMAKE_SOURCE_DIR}/third_party/smaa/LICENSE.txt)
 if(NOT MSVC)
     aom_licence(boost_context "Boost.Context 1.86.0" "BSL-1.0" https://www.boost.org
@@ -976,10 +1007,12 @@ add_executable(test_kernel tests/test_kernel.cpp src/kernel/memory/ps2_memory.cp
     src/kernel/platform/mod_cutscene_lua_backend.cpp src/kernel/platform/mod_wildlife_lua_backend.cpp
     src/kernel/platform/mod_player_lua_backend.cpp src/kernel/platform/mod_ball_lua_backend.cpp
     src/kernel/platform/mod_photo_lua_backend.cpp src/kernel/platform/zip_unpack_backend.cpp
+    src/kernel/platform/zip_methods_backend.cpp
     src/kernel/render/imgui_bgfx_backend.cpp)
 target_compile_definitions(test_kernel PRIVATE _CRT_SECURE_NO_WARNINGS AOM_LUAI_MAXCCALLS=${AOM_LUAI_MAXCCALLS}
     AOM_TEST_MODS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/mods" AOM_MOD_HOOKS=1)
-target_link_libraries(test_kernel PRIVATE SDL2::SDL2-static SDL2::SDL2main bgfx bx bimg imgui_lib sol2_lib monocypher)
+target_link_libraries(test_kernel PRIVATE SDL2::SDL2-static SDL2::SDL2main bgfx bx bimg imgui_lib sol2_lib monocypher
+    zip_codecs)
 target_include_directories(test_kernel PRIVATE ${CMAKE_BINARY_DIR}/generated ${AOM_MINIZ_DIR} ${AOM_BIMG_3RDPARTY}
     ${AOM_XXHASH_DIR})
 if(MSVC)
@@ -1055,8 +1088,9 @@ add_executable(test_issue_url tests/test_issue_url.cpp)
 # The updater: signature, versions, archives, the swap and a full run against tests/update_test.py. The second one is
 # built as an official release, in which the environment changes nothing. The first is its own test package's program.
 foreach(_aom_update test_update test_update_release)
-    add_executable(${_aom_update} tests/test_update.cpp ${AOM_UPDATE_SOURCES} src/kernel/platform/zip_unpack_backend.cpp)
-    target_link_libraries(${_aom_update} PRIVATE SDL2::SDL2-static monocypher MbedTLS::MbedTLS)
+    add_executable(${_aom_update} tests/test_update.cpp ${AOM_UPDATE_SOURCES} src/kernel/platform/zip_unpack_backend.cpp
+        src/kernel/platform/zip_methods_backend.cpp)
+    target_link_libraries(${_aom_update} PRIVATE SDL2::SDL2-static monocypher zip_codecs MbedTLS::MbedTLS)
     target_include_directories(${_aom_update} PRIVATE ${AOM_BIMG_3RDPARTY} ${CMAKE_BINARY_DIR}/generated)
     target_compile_definitions(${_aom_update} PRIVATE SDL_MAIN_HANDLED)
 endforeach()

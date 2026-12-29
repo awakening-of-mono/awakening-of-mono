@@ -949,6 +949,8 @@ void test_boot() {
     PASS();
 }
 
+#include "test_texture_pack_install.h"
+
 // ==========================================
 // Mods: tests/mods/sample_mod and a few
 // written here, in a temporary mods folder, headless
@@ -1342,6 +1344,33 @@ void run() {
         CHECK(made && r.ok && r.id == "zipped" && statusOf("zipped").version == "2" &&
                   fs::is_regular_file(dir / "zipped" / "main.lua"),
               r.why.c_str());
+    }
+    TEST("mods: Add from file says why a zip cannot be read, and leaves nothing");
+    {
+        namespace tt = texpack_install_test;
+        const auto add = [&](const tt::Bytes& z) {
+            const fs::path zip = root / "incoming" / "bad.zip";
+            std::FILE* f = kernel::platform::dataOpen(zip, "wb");
+            std::fwrite(z.data(), 1, z.size(), f);
+            std::fclose(f);
+            return modsInstall(zip).reasonKey;
+        };
+        const tt::Bytes x = tt::noise(3000, 5);
+        tt::In unknown = tt::packedIn("mod.json", 14), whole = tt::packedIn("mod.json", 14);
+        unknown.method = 97;
+        whole.packed[60] ^= 1;
+        tt::Bytes seven = x;
+        std::memcpy(seven.data(), "7z\xBC\xAF\x27\x1C", 6);
+        const std::string k[] = {add(tt::makeZip({unknown})),
+                                 add(tt::makeZip({whole})),
+                                 add(seven),
+                                 add(x),
+                                 add(tt::makeZip({{"mod.json", x}, {"../out.txt", x}})),
+                                 add(tt::makeZip({tt::packedIn("a.txt", 98), tt::packedIn("b.txt", 95)}))};
+        CHECK(k[0] == "archive_why_packing" && k[1] == "mods_why_damaged" && k[2] == "archive_why_other" &&
+                  k[3] == "mods_why_not_zip" && k[4] == "mods_why_not_allowed" && k[5] == "mods_why_no_json" &&
+                  !fs::exists(root / "mod_install_tmp") && !fs::exists(root / "out.txt"),
+              (k[0] + " " + k[1] + " " + k[2] + " " + k[3] + " " + k[4] + " " + k[5]).c_str());
     }
     TEST("mods: mod.json settings, their values on the page, in mod_settings.txt and in Lua");
     {
@@ -1845,7 +1874,6 @@ void run() {
 // ==========================================
 // Main
 // ==========================================
-#include "test_texture_pack_install.h"
 #include "test_texture_pack_levels.h"
 #include "test_subtitle_font_install.h"
 #include "test_save_mods.h"

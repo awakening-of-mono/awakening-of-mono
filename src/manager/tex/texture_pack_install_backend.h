@@ -50,7 +50,20 @@ inline constexpr const char* kWorkFolder = ".adding";
 inline constexpr const char* kPreparedFolder = ".prepared";
 constexpr std::uint64_t kSpareBytes = 64ull << 20;  // left free on the volume beside the pack itself
 
-enum class Why { None, Cancelled, NotZip, Damaged, Unreadable, NotAllowed, NoTextures, NoSpace, Store };
+enum class Why {
+    None,
+    Cancelled,
+    NotZip,
+    Damaged,
+    Unreadable,
+    NotAllowed,
+    NoTextures,
+    NoSpace,
+    Store,
+    Unsupported,
+    NeedsMemory,
+    OtherArchive
+};
 
 // One Add: inspect(), then unpack() on the same job. The atomics are for the menu while a thread works; the rest is the
 // thread's until `finished`.
@@ -339,6 +352,13 @@ private:
     std::deque<Part> m_parts;
 };
 
+// A name like pack.zip.001: one part of an archive that 7-Zip has split.
+inline bool splitPart(const std::string& fileName) {
+    const std::size_t n = fileName.size();
+    return n > 8 && lower(fileName.substr(n - 8, 5)) == ".zip." &&
+           fileName.find_first_not_of("0123456789", n - 3) == std::string::npos;
+}
+
 inline Why whyOf(kp::ZipStatus s) {
     switch (s) {
     case kp::ZipStatus::Ok:
@@ -353,6 +373,12 @@ inline Why whyOf(kp::ZipStatus s) {
         return Why::NotAllowed;
     case kp::ZipStatus::Cancelled:
         return Why::Cancelled;
+    case kp::ZipStatus::Unsupported:
+        return Why::Unsupported;
+    case kp::ZipStatus::NeedsMemory:
+        return Why::NeedsMemory;
+    case kp::ZipStatus::OtherArchive:
+        return Why::OtherArchive;
     default:
         return Why::Store;
     }
@@ -361,12 +387,15 @@ inline const char* whyText(Why w) {
     static const char* const kText[] = {"done",
                                         "cancelled",
                                         "not a zip archive",
-                                        "damaged, or packed in a way the game does not read",
+                                        "damaged",
                                         "unreadable",
-                                        "holds a link, a path outside its own place or an encrypted file, or too much",
+                                        "holds a link or a path outside its own place, or too much",
                                         "no texture replacements in it",
                                         "not enough free space",
-                                        "could not be stored"};
+                                        "could not be stored",
+                                        "packed in a way the game cannot read, encrypted, or a part of a split archive",
+                                        "takes too much memory to unpack",
+                                        "a .7z or .rar archive"};
     return kText[static_cast<int>(w)];
 }
 
@@ -411,7 +440,8 @@ inline Why copyArchive([[maybe_unused]] Job& j, [[maybe_unused]] const fs::path&
             break;
         waited = 0;
         if (total == 0 && (n < 2 || buf[0] != 'P' || buf[1] != 'K'))
-            return Why::NotZip;
+            return n >= 6 && kp::otherArchive(reinterpret_cast<const unsigned char*>(buf.data())) ? Why::OtherArchive
+                                                                                                  : Why::NotZip;
         if (!w.write(buf.data(), static_cast<std::size_t>(n)))
             return errno == ENOSPC ? Why::NoSpace : Why::Store;
         total += static_cast<std::uint64_t>(n);
@@ -462,6 +492,8 @@ inline void inspect(Job& j, const fs::path& packs, const std::function<std::uint
                 return name.rfind("__MACOSX/", 0) != 0 && texpack::replacementFile(name.substr(name.rfind('/') + 1), k);
             },
             j.files, &j.cancel);
+        if ((st == kp::ZipStatus::Damaged || st == kp::ZipStatus::NotZip) && splitPart(j.fileName))
+            return Why::Unsupported;
         if (st != kp::ZipStatus::Ok)
             return whyOf(st);
         const std::string top = layOut(j.files, j.targets);

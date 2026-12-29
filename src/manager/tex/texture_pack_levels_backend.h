@@ -481,7 +481,7 @@ inline void prepare(Preparation& p, const std::vector<Item>& items, unsigned thr
 
 // The room for what prepare() will make of an archive's files, from the first bytes of each: of the files of one
 // texture only the one the loader takes counts, the first in its order (texenh::scanReplacements). One whose first
-// bytes cannot be read counts a third of its size.
+// bytes cannot be read, or not quickly, counts a third of its size.
 inline uint64_t copiesOf(const texinstall::Job& j) {
     std::vector<std::pair<std::vector<std::wstring>, size_t>> order(j.targets.size());
     for (size_t i = 0; i < order.size(); ++i) {
@@ -507,12 +507,13 @@ inline uint64_t copiesOf(const texinstall::Job& j) {
         const kp::ZipEntry& e = j.files[o.second];
         uint8_t head[256];
         size_t n = 0;
-        const kp::ZipStatus st = kp::zipUnpackEntry(j.zip, e, [&](const void* d, size_t got) {
-            got = std::min(got, sizeof head - n);
-            std::memcpy(head + n, d, got);
-            n += got;
-            return n < sizeof head;
-        });
+        const kp::ZipStatus st =
+            kp::zipSlowStart(e) ? kp::ZipStatus::Stopped : kp::zipUnpackEntry(j.zip, e, [&](const void* d, size_t got) {
+                got = std::min(got, sizeof head - n);
+                std::memcpy(head + n, d, got);
+                n += got;
+                return n < sizeof head && !j.cancel;
+            });
         Source s;
         uint32_t offset = 0;
         if (n < sizeof head && st != kp::ZipStatus::Ok)

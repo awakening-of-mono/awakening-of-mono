@@ -23,12 +23,12 @@ LANGS = ["EN", "FR", "DE", "IT", "ES", "JA"]
 
 
 def cells(line):
-    # A table row; "\|" inside a cell is a literal bar.
+    # A table row; "\|" inside a cell is a literal bar, "<br>" a line break.
     body = line.strip()
     if not (body.startswith("|") and body.endswith("|")):
         return None
     parts = re.split(r"(?<!\\)\|", body[1:-1])
-    return [p.strip().replace("\\|", "|") for p in parts]
+    return [p.strip().replace("\\|", "|").replace("<br>", "\n") for p in parts]
 
 
 def parse(path):
@@ -72,6 +72,8 @@ def cstr(s):
         ch = chr(b)
         if ch == "\\" or ch == '"':
             out.append("\\" + ch)
+        elif ch == "\n":
+            out.append("\\n")
         elif 0x20 <= b < 0x7F:
             out.append(ch)
         else:

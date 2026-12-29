@@ -32,20 +32,6 @@
 
 #include <SDL.h>
 #include <imgui.h>
-// Add from file's inflate: stb_image's zlib decoder, as static functions of this file only (bimg links two miniz copies
-// that clash once anything else calls one).
-#define STB_IMAGE_STATIC
-#define STB_IMAGE_IMPLEMENTATION
-#define STBI_ONLY_PNG
-#define STBI_NO_STDIO
-#ifdef _MSC_VER
-#pragma warning(push)
-#pragma warning(disable : 4505)
-#endif
-#include <stb/stb_image.h>
-#ifdef _MSC_VER
-#pragma warning(pop)
-#endif
 #include <imgui_internal.h>
 #include "mod_lua_include_backend.h"
 #include <sol/sol.hpp>
@@ -67,6 +53,7 @@
 #include "mod_wildlife_lua_backend.h"
 #include "settings_backend.h"
 #include "version_backend.h"
+#include "zip_unpack_backend.h"
 
 namespace kernel {
 namespace platform {
@@ -3924,147 +3911,68 @@ bool installPath(std::string& rel) {
     return true;
 }
 
-std::uint32_t zipCrc32(const unsigned char* d, std::size_t n) {
-    static const auto table = [] {
-        std::vector<std::uint32_t> t(256);
-        for (std::uint32_t i = 0; i < 256; ++i) {
-            std::uint32_t c = i;
-            for (int k = 0; k < 8; ++k)
-                c = (c & 1u) ? 0xEDB88320u ^ (c >> 1) : c >> 1;
-            t[i] = c;
-        }
-        return t;
-    }();
-    std::uint32_t c = 0xFFFFFFFFu;
-    for (std::size_t i = 0; i < n; ++i)
-        c = table[(c ^ d[i]) & 0xFFu] ^ (c >> 8);
-    return c ^ 0xFFFFFFFFu;
-}
-
-// A zip's stored and deflated files (no zip64, no encryption), each checked against its CRC-32.
 bool unzipTo(const fs::path& zip, const fs::path& dest, std::string& why, std::string& key) {
-    std::vector<unsigned char> data;
-    {
-        std::FILE* f = dataOpen(zip, "rb");
-        if (!f) {
-            why = "the file cannot be read";
-            key = "mods_why_unreadable";
-            return false;
-        }
-        unsigned char buf[65536];
-        std::size_t got;
-        while ((got = std::fread(buf, 1, sizeof buf, f)) > 0 && data.size() <= kModInstallMaxBytes)
-            data.insert(data.end(), buf, buf + got);
-        std::fclose(f);
-        if (data.size() > kModInstallMaxBytes) {
-            why = "the file is larger than 1 GB";
-            key = "mods_why_too_large";
-            return false;
-        }
-    }
-    const std::size_t size = data.size();
-    auto u16 = [&](std::size_t at) { return static_cast<std::uint32_t>(data[at] | (data[at + 1] << 8)); };
-    auto u32 = [&](std::size_t at) { return u16(at) | (u16(at + 2) << 16); };
-    std::size_t eocd = std::string::npos;
-    for (std::size_t back = 22; back <= size && back <= 22 + 0xFFFF; ++back)
-        if (u32(size - back) == 0x06054B50u) {
-            eocd = size - back;
-            break;
-        }
-    if (eocd == std::string::npos) {
-        why = "the file is not a zip archive";
-        key = "mods_why_damaged";
+    const auto refuse = [&](const char* text, const char* reason, const std::string& name = std::string()) {
+        why = text + (name.empty() ? name : " ('" + name + "')");
+        key = reason;
         return false;
-    }
-    const std::uint32_t count = u16(eocd + 10), cdSize = u32(eocd + 12), cdAt = u32(eocd + 16);
-    if (count == 0xFFFFu || cdAt == 0xFFFFFFFFu || static_cast<std::uint64_t>(cdAt) + cdSize > size) {
-        why = "the archive is damaged, or a zip64 archive the game does not read";
-        key = "mods_why_damaged";
-        return false;
-    }
-    if (count > kMaxInstallFiles) {
-        why = "the archive holds more than 20000 files";
-        key = "mods_why_not_allowed";
-        return false;
-    }
+    };
+    const auto refused = [&](ZipStatus s, const std::string& name = std::string()) {
+        switch (s) {
+        case ZipStatus::NotZip:
+            return refuse("the file is not a zip archive", "mods_why_not_zip", name);
+        case ZipStatus::OtherArchive:
+            return refuse("the file is a .7z or .rar archive", "archive_why_other", name);
+        case ZipStatus::Unreadable:
+            return refuse("the file cannot be read", "mods_why_unreadable", name);
+        case ZipStatus::NotAllowed:
+            return refuse("the archive holds a link or a file outside its own place, or too much",
+                          "mods_why_not_allowed", name);
+        case ZipStatus::Unsupported:
+            return refuse("the archive is encrypted, split or packed in a way the game does not read",
+                          "archive_why_packing", name);
+        case ZipStatus::NeedsMemory:
+            return refuse("a file in the archive takes too much memory to unpack", "archive_why_memory", name);
+        default:
+            return refuse("the archive is damaged", "mods_why_damaged", name);
+        }
+    };
+    const std::shared_ptr<std::FILE> f(dataOpen(zip, "rb"), [](std::FILE* p) {
+        if (p)
+            std::fclose(p);
+    });
+    if (!f)
+        return refused(ZipStatus::Unreadable);
+    const ZipSource source = zipFileSource(f);
+    if (source.size > kModInstallMaxBytes)
+        return refuse("the file is larger than 1 GB", "mods_why_too_large");
+    std::vector<ZipEntry> files;
+    if (const ZipStatus s = zipList(
+            source, [](const std::string& name) { return name.rfind("__MACOSX/", 0) != 0; }, files);
+        s != ZipStatus::Ok)
+        return refused(s);
+    if (files.size() > kMaxInstallFiles)
+        return refuse("the archive holds more than 20000 files", "mods_why_not_allowed");
     std::uint64_t total = 0;
-    std::size_t at = cdAt;
-    for (std::uint32_t i = 0; i < count; ++i) {
-        if (at + 46 > size || u32(at) != 0x02014B50u) {
-            why = "the archive is damaged";
-            key = "mods_why_damaged";
-            return false;
-        }
-        const std::uint32_t flags = u16(at + 8), method = u16(at + 10), crc = u32(at + 16);
-        const std::uint32_t packed = u32(at + 20), unpacked = u32(at + 24);
-        const std::uint32_t nameLen = u16(at + 28), extraLen = u16(at + 30), commentLen = u16(at + 32);
-        const std::uint32_t local = u32(at + 42);
-        if (at + 46 + nameLen > size) {
-            why = "the archive is damaged";
-            key = "mods_why_damaged";
-            return false;
-        }
-        std::string name(reinterpret_cast<const char*>(&data[at + 46]), nameLen);
-        at += 46 + nameLen + extraLen + commentLen;
-        if ((!name.empty() && name.back() == '/') || name.rfind("__MACOSX/", 0) == 0)
-            continue;
-        const std::string shown = name;
-        if (!installPath(name)) {
-            why = "the archive holds a file outside its own place ('" + shown + "')";
-            key = "mods_why_not_allowed";
-            return false;
-        }
-        if ((flags & 1u) != 0 || (method != 0 && method != 8)) {
-            why = "a file in the archive is encrypted or packed in a way the game does not read ('" + shown + "')";
-            key = "mods_why_not_allowed";
-            return false;
-        }
-        total += unpacked;
-        if (total > kModInstallMaxBytes) {
-            why = "the archive unpacks to more than 1 GB";
-            key = "mods_why_too_large";
-            return false;
-        }
-        if (static_cast<std::uint64_t>(local) + 30 > size || u32(local) != 0x04034B50u) {
-            why = "the archive is damaged";
-            key = "mods_why_damaged";
-            return false;
-        }
-        const std::uint64_t body = static_cast<std::uint64_t>(local) + 30 + u16(local + 26) + u16(local + 28);
-        if (body + packed > size) {
-            why = "the archive is damaged";
-            key = "mods_why_damaged";
-            return false;
-        }
-        std::vector<unsigned char> out(unpacked);
-        const char* const in = reinterpret_cast<const char*>(&data[static_cast<std::size_t>(body)]);
-        bool good = false;
-        if (method == 0) {
-            good = packed == unpacked;
-            if (good && unpacked != 0)
-                std::memcpy(out.data(), in, unpacked);
-        } else {
-            good = unpacked == 0 ||
-                   stbi_zlib_decode_noheader_buffer(reinterpret_cast<char*>(out.data()), static_cast<int>(unpacked), in,
-                                                    static_cast<int>(packed)) == static_cast<int>(unpacked);
-        }
-        if (!good || zipCrc32(out.data(), out.size()) != crc) {
-            why = "a file in the archive is damaged ('" + shown + "')";
-            key = "mods_why_damaged";
-            return false;
-        }
-        const fs::path file = dest / fs::u8path(name);
+    for (ZipEntry& e : files) {
+        if (!installPath(e.name))
+            return refused(ZipStatus::NotAllowed, e.name);
+        if ((total += e.unpacked) > kModInstallMaxBytes)
+            return refuse("the archive unpacks to more than 1 GB", "mods_why_too_large");
+    }
+    for (const ZipEntry& e : files) {
+        const fs::path file = dest / fs::u8path(e.name);
         std::error_code ec;
         fs::create_directories(file.parent_path(), ec);
-        std::FILE* f = dataOpen(file, "wb");
-        const bool wrote = f && std::fwrite(out.data(), 1, out.size(), f) == out.size();
-        if (f)
-            std::fclose(f);
-        if (!wrote) {
-            why = "a file could not be written ('" + shown + "')";
-            key = "mods_why_store";
-            return false;
-        }
+        std::FILE* const out = dataOpen(file, "wb");
+        const ZipStatus s = !out ? ZipStatus::Stopped : zipUnpackEntry(source, e, [&](const void* data, std::size_t n) {
+            return std::fwrite(data, 1, n, out) == n;
+        });
+        const bool closed = out && std::fclose(out) == 0;
+        if (s == ZipStatus::Stopped || (s == ZipStatus::Ok && !closed))
+            return refuse("a file could not be written", "mods_why_store", e.name);
+        if (s != ZipStatus::Ok)
+            return refused(s, e.name);
     }
     return true;
 }
