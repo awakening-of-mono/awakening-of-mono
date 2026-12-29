@@ -71,6 +71,7 @@
 #include "kernel/render/photo_image_draw_backend.h"
 #include "kernel/render/photo_save_backend.h"
 #include "kernel/render/camera_interp_backend.h"
+#include "kernel/platform/catch_up_backend.h"
 #include "kernel/platform/host_menu_cursor_backend.h"
 #include "kernel/ui/font_backend.h"
 #include "kernel/sound/sg2_voice.h"
@@ -1082,7 +1083,8 @@ inline void frameBegin() {
     manager::getGsMeshBackend().dropHeldTick();
     if (!s.photoFrame)
         kernel::getGsPath1Backend().hudDraws.clear();
-    manager::getGsMeshBackend().holdTicks = kernel::platform::frameInterpolation() && !s.photoFrame;
+    manager::getGsMeshBackend().holdTicks =
+        kernel::platform::frameInterpolation() && !kernel::platform::catchUp().on && !s.photoFrame;
     kernel::getGsVramBackend().twinAllowed = holdTwinAllowed();
     if (!s.graphReady)
         return;
@@ -1251,6 +1253,7 @@ inline int& hostDisplayRefreshHz() {
 // passes only the last presents (setQuietPass), so a display at or below the field rate drains a backlog.
 inline int blendSteps();
 inline bool blendRoomOnePicture();
+inline bool catchUpUpdate(std::int64_t now, std::int64_t field);
 // AOM_INTERP_CADENCE=0 (measurement control): a field is due at its bare edge, as before the cadence.
 inline bool paceCadence() {
     static const bool s_on = [] {
@@ -1275,6 +1278,10 @@ inline std::int64_t displayPacedFieldsDue() {
     HostVBlankClock& vb = hostVBlankClock();
     const std::int64_t freq = static_cast<std::int64_t>(::kernel::platform::getKernelPlatform().timer.perfFreq);
     vb.field = hz50 ? freq / 50 : freq * 1001 / 60000;
+    if (catchUpUpdate(static_cast<std::int64_t>(SDL_GetPerformanceCounter()), vb.field)) {
+        paced = {};
+        return -1;
+    }
     paced.field = vb.field;
     paced.refreshHz = refreshHz;
     // A late display frame (user, 2026-11-10): every due field is its own GP pass, back to back, at
@@ -1390,6 +1397,14 @@ inline bool quietPassDropsDraws() {
            !kernel::GsVramBackend::split().on && !kernel::platform::coop::view().full;
 }
 
+// The main thread's time in the GP pass being run, from notePass to its bgfx::frame(), without the pacing wait.
+struct PassTime {
+    std::int64_t begin = 0, waitBegin = 0;
+};
+inline PassTime& passTime() {
+    static PassTime t;
+    return t;
+}
 // frame_interpolation: the camera blend (kernel/render/camera_interp_backend.h). The field of the
 // display frame's GP pass `pass` of `due`.
 inline std::int64_t& passTickField() {
@@ -1398,6 +1413,7 @@ inline std::int64_t& passTickField() {
 }
 inline void notePass(std::int64_t pass, std::int64_t due) {
     const auto& paced = ::kernel::platform::displayPacing();
+    passTime().begin = static_cast<std::int64_t>(SDL_GetPerformanceCounter());
     kernel::getGsVramBackend().frameDropped = quietPass() && quietPassDropsDraws();
     passTickField() = paced.field != 0 ? paced.lastField - (due - 1 - pass) * paced.field : 0;
     kernel::cameraInterp().keyed = false;
@@ -1520,7 +1536,11 @@ inline void noteFrameSubmitted(std::uint32_t frameNo, bool scene) {
     BlendRoom& r = blendRoom();
     r.ringFrame[frameNo % BlendRoom::kRing] = frameNo;
     r.ringScene[frameNo % BlendRoom::kRing] = scene;
-    aom::dbg::frameTimingNoteRoom(frameNo, r.costMs, r.held ? 1u : r.ahead ? 2u : 0u);
+    aom::dbg::frameTimingNoteRoom(frameNo, r.costMs,
+                                  kernel::platform::catchUp().on ? 4u
+                                  : r.held                       ? 1u
+                                  : r.ahead                      ? 2u
+                                                                 : 0u);
     const bgfx::Stats* st = bgfx::getStats();
     if (st == nullptr || st->gpuTimerFreq <= 0 || st->gpuFrameNum == r.lastGpuFrame ||
         st->gpuTimeEnd <= st->gpuTimeBegin)
@@ -1539,6 +1559,20 @@ inline void noteFrameSubmitted(std::uint32_t frameNo, bool scene) {
         std::nth_element(s, s + BlendRoom::kSamples / 2, s + BlendRoom::kSamples);
         r.costMs = s[BlendRoom::kSamples / 2];
     }
+}
+// kernel/platform/catch_up_backend.h. AOM_CATCH_UP=0 (measurement control): never.
+inline bool catchUpUpdate(std::int64_t now, std::int64_t field) {
+    static const bool s_on = [] {
+        const char* v = std::getenv("AOM_CATCH_UP");
+        return !(v != nullptr && std::strcmp(v, "0") == 0);
+    }();
+    static std::int64_t s_last = 0;
+    const double toMs = 1000.0 / static_cast<double>(SDL_GetPerformanceFrequency());
+    const float since = s_last != 0 ? static_cast<float>(static_cast<double>(now - s_last) * toMs) : 0.0f;
+    s_last = now;
+    return s_on &&
+           kernel::platform::catchUp().update(since, static_cast<float>(static_cast<double>(field) * toMs),
+                                              blendRoom().costMs * (kernel::platform::coop::view().full ? 2.0f : 1.0f));
 }
 inline float blendRoomFree() {
     static const float s_free = [] {
@@ -3125,6 +3159,7 @@ inline void dlSwap() {
 #if defined(__ANDROID__) && AOM_ANDROID_APK
     ::kernel::platform::androidPerfWorkEnd();
 #endif
+    passTime().waitBegin = static_cast<std::int64_t>(SDL_GetPerformanceCounter());
     // Display pacing: the vsync'd swap is the only wait, and padRead never raised a VBlank early.
     const bool displayPaced = kernel::platform::displayPacing().field != 0;
     if (const HostVBlankClock& vb = hostVBlankClock(); vb.last != 0 && !displayPaced) {
@@ -3224,6 +3259,14 @@ inline void dlSwap() {
     if (dropDraws)
         bgfx::setDebug(kernel::bgfxDebugFlags());
     noteFrameSubmitted(bgfxFrameNo, !dropDraws);
+    {
+        // With the pacing off, bgfx::frame() may wait for the vblank too; the GPU's part is read from its timer.
+        const std::int64_t end =
+            displayPaced ? static_cast<std::int64_t>(SDL_GetPerformanceCounter()) : passTime().waitBegin;
+        kernel::platform::catchUp().notePass(static_cast<float>(static_cast<double>(end - passTime().begin) * 1000.0 /
+                                                                static_cast<double>(SDL_GetPerformanceFrequency())),
+                                             !quietPass());
+    }
 #if defined(__ANDROID__) && AOM_ANDROID_APK
     ::kernel::platform::androidPerfFrameDone(!quietPass(), displayPaced && s_refreshHz > 0
                                                                ? 1000000000LL / s_refreshHz

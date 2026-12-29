@@ -121,7 +121,8 @@ struct FrameTimingState {
     uint32_t paceDue = 255, paceShown = 0;
     float paceLagMs = 0.0f;
     // runtime::noteFrameSubmitted: the row's last bgfx frame number, the room's cost estimate (ms, -1 while unknown)
-    // and the room's state: 1 the blend tries held off, 2 blending ahead of the clock (runtime::blendRoomAhead), 0 else.
+    // and the room's state: 1 the blend tries held off, 2 blending ahead of the clock (runtime::blendRoomAhead),
+    // 4 run as with 60 (kernel::platform::CatchUp), 0 else.
     uint32_t bgfxFrame = 0, roomHeld = 0;
     float roomMs = -1.0f;
     char clockLine[128] = "";

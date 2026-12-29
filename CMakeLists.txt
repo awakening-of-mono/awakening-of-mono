@@ -1025,6 +1025,9 @@ if(WIN32)
     target_sources(test_window_scale PRIVATE src/kernel/platform/windows_dpi_backend.manifest)
 endif()
 
+# When a machine too slow for match or unlimited runs as with 60
+add_executable(test_catch_up tests/test_catch_up.cpp)
+
 # Which SDL driver takes which pad on Windows, with the system's answers faked (no pad needed)
 if(WIN32)
     add_executable(test_windows_pads tests/test_windows_pads.cpp)
