@@ -1,0 +1,36 @@
+{
+  "name": "awakening-of-mono-mods",
+  "publisher": "awakening-of-mono",
+  "displayName": "Awakening of Mono Mods",
+  "description": "Completion and checks for Awakening of Mono mods written in Lua.",
+  "version": "0.0.0",
+  "license": "GPL-3.0-only",
+  "icon": "icon.png",
+  "homepage": "https://github.com/awakening-of-mono/awakening-of-mono",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/awakening-of-mono/awakening-of-mono.git",
+    "directory": "mods_sdk/vscode"
+  },
+  "categories": ["Programming Languages"],
+  "engines": { "vscode": "^1.86.0" },
+  "main": "./extension.js",
+  "extensionDependencies": ["sumneko.lua"],
+  "activationEvents": [
+    "workspaceContains:mod.json",
+    "workspaceContains:*/mod.json"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "awakeningOfMono.setUp",
+        "title": "Set Up Lua for This Mod",
+        "category": "Awakening of Mono"
+      }
+    ]
+  }
+}

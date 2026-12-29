@@ -149,6 +149,13 @@ class Texts(unittest.TestCase):
             self.assertEqual(a['reddit']['body'].count('@everyone'), 1)
             self.assertNotIn('test version', json.dumps(a))
             self.assertEqual(run('notes', '--tag', 'v1.1.0', '--out', 'n.md').returncode, 0)
+            with open(os.path.join(d, 'n.md'), encoding='utf-8') as f:
+                n = f.read()
+            for part in ('`awakening_of_mono-1.1.0-blender-addon.zip`', '`awakening_of_mono-1.1.0-vscode.vsix`',
+                         'blob/v1.1.0/docs_site/docs/authoring-blender.md#the-add-on)',
+                         'blob/v1.1.0/docs_site/docs/getting-started/vscode.md)'):
+                self.assertIn(part, n)
+                self.assertNotIn(part, json.dumps(a))  # the announcement is for players
 
             def announced(tag):
                 r = run('draft', '--tag', tag, '--out', 'p.json', '--summary', 's.md')

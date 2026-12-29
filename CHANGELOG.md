@@ -13,6 +13,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Texture packs: large packs run much faster and look calmer in the distance. A pack without its own mipmaps is prepared once, with a progress window, before its first use
 - Subtitle Font: add your own font with **Add from File**, and take it out again with **Remove**
 - A new secret achievement
+- For mod makers: each release now has the [Blender add-on](docs_site/docs/authoring-blender.md) and a [VS Code extension](docs_site/docs/getting-started/vscode.md) to download next to the game
 
 ### Fixes
 

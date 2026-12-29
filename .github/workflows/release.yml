@@ -1,10 +1,11 @@
 # A release, started by pushing a v* tag:
 #
-#   prepare -> windows, linux, android -> publish -> docs, website, draft -> announce
+#   prepare -> windows, linux, android, addons -> publish -> docs, website, draft -> announce
 #
 # A pre-release (v1.2.3-rc.1) goes the same way, published and announced as a test version, but the website stays as it is.
 # Started by hand instead (Run workflow), it only builds test packages: nothing is signed with the release key, published
 # or announced.
+# addons packs what mod makers install in their own tools: the Blender add-on and the VS Code extension.
 # Everything after publish is here, not in a workflow of its own, because a release made with GITHUB_TOKEN starts none.
 #
 # Repository secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, UPDATE_SIGNING_KEY (.github/scripts/update_key.py
@@ -229,9 +230,43 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
+  addons:
+    name: Add-ons for Blender and VS Code
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      # A run started by hand has no version: 0.0.0-rc.<run> is one that no release has.
+      - name: Package
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          version=${VERSION:-0.0.0-rc.$GITHUB_RUN_NUMBER}
+          python tools/package_blender_addon.py --version "$version" --out out
+          python tools/package_vscode_extension.py --version "$version" --out out
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-addons
+          path: |
+            out/*.zip
+            out/*.vsix
+          if-no-files-found: error
+          compression-level: 0
+
   publish:
     name: Publish the release
-    needs: [prepare, windows, linux, android]
+    needs: [prepare, windows, linux, android, addons]
     if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -280,7 +315,7 @@ jobs:
           cd files
           version=${TAG#v}
           for file in windows-x86_64.zip linux-x86_64.AppImage linux-x86_64.tar.gz android-arm64.apk \
-            linux-x86_64-symbols.tar.gz android-arm64-symbols.zip; do
+            linux-x86_64-symbols.tar.gz android-arm64-symbols.zip blender-addon.zip vscode.vsix; do
             [ -s "awakening_of_mono-$version-$file" ] || { ls -l; echo "::error::No $file"; exit 1; }
           done
           sha256sum -- * >../SHA256SUMS.txt

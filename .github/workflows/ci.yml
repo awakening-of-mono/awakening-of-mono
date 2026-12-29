@@ -86,6 +86,14 @@ jobs:
           python tools/gen_mod_lua_annotations.py --check
           python tools/gen_mod_docs.py --check
 
+      # Any version will do: nothing here is published.
+      - name: Add-ons for Blender and VS Code
+        if: ${{ !cancelled() }}
+        run: |
+          python tools/package_blender_addon.py --version 0.0.0-rc.1 --out "$RUNNER_TEMP/addons"
+          python tools/package_vscode_extension.py --version 0.0.0-rc.1 --out "$RUNNER_TEMP/addons"
+          node --test tests/vscode_extension.test.js
+
       - name: Scripts of the issue reports and of the release
         if: ${{ !cancelled() }}
         run: |

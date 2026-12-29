@@ -161,10 +161,17 @@ def load(tag):
     return version, prerelease, body
 
 
+def addons_line(version, tag):
+    line = ('For mod makers: `awakening_of_mono-{0}-blender-addon.zip` is the '
+            '[Blender add-on](docs_site/docs/authoring-blender.md#the-add-on), and `awakening_of_mono-{0}-vscode.vsix` is the '
+            '[VS Code extension](docs_site/docs/getting-started/vscode.md).')
+    return absolute_links(line.format(version), tag)
+
+
 def notes(tag):
-    _, _, body = load(tag)
+    version, _, body = load(tag)
     return '\n'.join([
-        body, '', '---', '', api_line(tag, previous_release(tag)), '', NEEDS, '',
+        body, '', '---', '', api_line(tag, previous_release(tag)), '', addons_line(version, tag), '', NEEDS, '',
         'The builds are not signed, so Windows shows a warning: choose **More info**, then **Run anyway**. To check a file, '
         'compare it with `SHA256SUMS.txt` or run `gh attestation verify <the file> --repo %s`.' % REPO, ''])
 

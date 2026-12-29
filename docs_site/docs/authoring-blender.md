@@ -17,8 +17,11 @@ the import run from the command line.
 **Blender 5.3 or later.** The add-on is a Blender extension; it is tested on Blender 5.3.0, the newest release when
 it was made (its Python is 3.13).
 
-1. **Package it.** In the repository: `python tools/package_blender_addon.py` writes `dist/aom_colossus-<version>.zip`,
-   with the Python tools it runs inside it (no checkout is needed to use it).
+1. **Download it.** Get `awakening_of_mono-<version>-blender-addon.zip` from the
+   [Releases page](https://github.com/awakening-of-mono/awakening-of-mono/releases), and do not unpack it. The Python
+   tools it runs are inside.
+
+   To pack it from a checkout instead: `python tools/package_blender_addon.py` writes `dist/aom_colossus-<version>.zip`.
 2. **Install it.** Blender, Edit, Preferences, Get Extensions, the menu at the top right, **Install from Disk**, the
    zip. It appears as *Awakening of Mono Colossus*.
 3. **Point it at your game.** The first time Blender opens with the add-on (and whenever something is missing) a

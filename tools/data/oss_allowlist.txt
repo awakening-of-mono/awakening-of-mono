@@ -163,6 +163,7 @@
 + tools/new_mount_files/**
 + tools/pack_nico_group.py
 + tools/package_blender_addon.py
++ tools/package_vscode_extension.py
 + tools/read_game_assets.py
 + tools/repitch_voice.py
 + tools/route_test.py

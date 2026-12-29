@@ -108,6 +108,9 @@ you trust.**
 
 - [Playing with mods](docs_site/docs/play/mods.md)
 - [Making mods](docs_site/docs/mods/index.md)
+- [Blender add-on](docs_site/docs/authoring-blender.md#the-add-on) and
+  [VS Code extension](docs_site/docs/getting-started/vscode.md) for making mods: both are files of each release on the
+  [Releases page](https://github.com/awakening-of-mono/awakening-of-mono/releases)
 - [Mod policy](MOD_POLICY.md): mods must not contain the game's files
 
 ## Help and contributing

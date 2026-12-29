@@ -91,6 +91,8 @@ class Updates(unittest.TestCase):
 
     def test_manifest(self):
         self.packages('1.1.0')
+        for ending in ('blender-addon.zip', 'vscode.vsix'):  # beside the packages, and not for the updater
+            self.put('files/awakening_of_mono-1.1.0-' + ending, b'x')
         self.assertEqual(self.manifest('write', '--tag', 'v1.1.0', '--files', self.files)[0], 0)
         with open(self.path('files/update.json'), encoding='utf-8') as f:
             m = json.load(f)
