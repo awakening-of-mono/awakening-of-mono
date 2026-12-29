@@ -90,6 +90,8 @@ inline void OptionMenuStart(uintptr_t menuAnim, uintptr_t work2);  // ui/map_men
 inline void scrRun();
 inline void titleCoopDrawBegin(std::uint32_t cls);              // ui/title_coop_backend.h
 inline void titleCoopDraw(std::uint32_t cls);                   // same
+inline void titleVersionBegin();                                // ui/title_version_backend.h
+inline void titleVersionDraw(std::uint32_t layer);              // same
 inline void menuFadeTitleOptionsOpen();                         // ui/menu_fade_backend.h
 inline void menuFadeTitleOptionsDrawBegin(std::uint32_t list);  // same
 inline void menuFadeTitleOptionsDrawEnd(std::uint32_t list);    // same
@@ -97,6 +99,7 @@ inline void menuFadeTitleOptionsClosed(std::uint32_t list);     // same
 // Exact port of title_options (RETAIL GAMECORE 0x401CA168)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x401B1B10 -- keeps drawing the title menu while the options run
 // UPGRADED: coop -- the title list keeps its host rows (Co-op, Mods) while Options covers it
+// UPGRADED: options_ui -- the title's bottom line stays in the copyright note's place while Options covers the title
 // UPGRADED: menu_fade -- the title list fades out before Options fades in, and back in once Options has gone
 // UPGRADED: mods -- title_options is hookable
 inline void title_options(std::uint64_t menuObj) {
@@ -124,11 +127,13 @@ inline void title_options(std::uint64_t menuObj) {
             self, ::kernel::MakeStrHashValue(pm::ps2ptr<const char>(cell::gamecore::strTitleLogo)));  // "TITLE_LOGO"
         const std::uint32_t layer = cls->layers.addr + static_cast<std::uint32_t>(layerNo) * 0x44u;
         renderClearTimeDigits(pm::ps2ptr<::manager::SpriteMenuLayer>(layer)->fade);
+        titleVersionBegin();
         menuFadeTitleOptionsDrawBegin(list);
         titleCoopDrawBegin(clsAddr);
         aomcc_spriteMenu_execDraw(cls->drawFunc, static_cast<std::uint32_t>(self));
         titleCoopDraw(clsAddr);
         menuFadeTitleOptionsDrawEnd(list);
+        titleVersionDraw(list);
         scrRun();
     }
     menuFadeTitleOptionsClosed(list);

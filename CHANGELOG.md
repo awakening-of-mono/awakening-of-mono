@@ -27,6 +27,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Controllers in XInput mode (ROG Ally, GameSir, 8BitDo and others) work on Windows, and a button that Steam also sends as a key counts once in menus
 - Trees no longer flicker between the original and the replaced leaves with a texture pack
 - Windows: on a display with scaling above 100%, the game now draws at the display's real resolution instead of a smaller picture stretched to fit
+- Title: the old 2005 copyright line no longer flashes up when entering or leaving Options
 - Co-op split screen: fog, shadows, mist, arrow trails and water seen from below no longer flicker or change with where the other player looks
 - Vulkan: fixed undrawn or missing pictures that could show as flicker, mainly on screens above 60 Hz
 - Fixed a crash in the final cutscenes with the big head on
