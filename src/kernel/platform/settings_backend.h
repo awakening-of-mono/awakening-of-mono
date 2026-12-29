@@ -91,8 +91,8 @@ struct SettingsBackend {
          "# which ran half as many steps a second. 0: the game's per-step damping and wind at this frame rate,\n"
          "# so he hangs lower in the wind. Empty: 1."},
         {"lying_still", "AOM_LYING_STILL",
-         "1: Wander knocked out or dead lies still where he fell. 0: he creeps slowly across the ground,\n"
-         "# as on the PS2, twice as fast at this frame rate. Empty: 1."},
+         "1: Wander knocked out, dead or collapsed after a fight lies still where he fell. 0: he creeps across\n"
+         "# the ground, faster on a slope, as on the PS2 but at twice the rate at this frame rate. Empty: 1."},
         {"shot_flash", "AOM_SHOT_FLASH",
          "1: the glow before the last colossus's shot and the flash after it sit in front of the palm the\n"
          "# shot leaves from, on the shot's line. 0: off the hand, along the forearm, as on the PS2. Empty: 1."},

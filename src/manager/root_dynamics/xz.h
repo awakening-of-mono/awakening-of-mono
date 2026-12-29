@@ -6,6 +6,7 @@
 #include <cmath>
 #include "../../kernel/math/vu0_intrinsics.h"
 #include "../character/character_class_struct.h"
+#include "lying_still_backend.h"
 
 namespace kernel {
 void StabilizeToYRotQuaternion(float* quat);  // 1-arg, in-place (0x40010168)
@@ -95,6 +96,7 @@ void charrootdyn_getvelocity(float* out, const float* cur, const float* prev, fl
 
 // Exact port of xz (RETAIL MANAGER 0x4026CB38)
 // RETAIL-UPGRADE: replaces PREVIEW MANAGER 0x40267040 -- 0x88 slide record; a parent record drops the landing
+// UPGRADED: lying_still -- a player collapsed at the end of a fight is not pushed downhill by the ground he lies on
 // UPGRADED: mods -- xz is hookable
 // probe's foot offset, a kept landing is re-clipped from the found point, and the layout flag bits moved up by two
 inline void xz(int32_t obj, int32_t rootOffset, float interpRatio, float deltaTime, float invDeltaTime,
@@ -240,7 +242,10 @@ inline void xz(int32_t obj, int32_t rootOffset, float interpRatio, float deltaTi
                 reinterpret_cast<const std::uint8_t*>(&slideRecordRes->bossInfo), slideRadius);
         }
         store(prev, vmove_xyz(load(slideRecordRes->prevPos), vsub(load(slideRecordRes->prevPos), load(sphereOfs))));
+        alignas(16) float unpushed[4];
+        store(unpushed, vadd_xyz(load(pos), load(motionRootOffset)));
         store(pos, vmove_xyz(load(slideRecord), vsub(load(slideRecord), load(sphereOfs))));
+        ::manager::lying_still::holdOnSlope(ccObj, reinterpret_cast<float*>(pos), unpushed);
     } else {
         store(pos, vadd_xyz(load(pos), load(motionRootOffset)));
     }

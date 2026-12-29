@@ -28,6 +28,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Trees no longer flicker between the original and the replaced leaves with a texture pack
 - Windows: on a display with scaling above 100%, the game now draws at the display's real resolution instead of a smaller picture stretched to fit
 - Co-op split screen: fog, shadows, mist, arrow trails and water seen from below no longer flicker or change with where the other player looks
+- **Still When Down** also covers the collapse after a colossus falls: Wander no longer slides down a slope while he lies there, most visible in Boss Rush
 - Vulkan: fixed undrawn or missing pictures that could show as flicker, mainly on screens above 60 Hz
 - Fixed a crash in the final cutscenes with the big head on
 - Touch and mouse: on screens faster than 60 Hz, a tap or click in a menu is no longer lost

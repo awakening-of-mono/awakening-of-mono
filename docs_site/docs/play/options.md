@@ -147,7 +147,7 @@ One setting is not in Options, only in the settings file (see [Saves and setting
 | Button Legends | The line of buttons, and what they do, at the bottom of menus and popups. Off hides it everywhere; the buttons work the same | On |
 | Time Attack Anytime | Praying at an idol in the shrine offers its Time Attack in any game, on the difficulty you are playing. Off (original) offers it only in a game that has been cleared | Off (original) |
 | Hanging Sway | While he hangs, Wander swings and settles in the wind as in the original. Off, he hangs lower in the wind than in the original | On |
-| Still When Down | Knocked down or dead, Wander lies still where he fell. Off (original) lets him creep slowly across the ground | On |
+| Still When Down | Knocked down, dead or collapsed after a fight, Wander lies still where he fell. Off (original) lets him creep across the ground or slide down a slope | On |
 | Restored Items | Finishing [Boss Rush](extras/boss-rush.md) unlocks [two items](extras/restored-items.md) the original game never gives | On |
 | Crash Reports | After a crash, the next start offers to report it. No report is ever sent by itself (see [Crash reports](crash-reports.md)) | On |
 | Check for Updates | At each start the game looks on GitHub for a new version, and the title menu says when there is one (see [Updating](updating.md)) | On |

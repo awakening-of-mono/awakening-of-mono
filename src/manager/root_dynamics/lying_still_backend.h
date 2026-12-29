@@ -9,6 +9,10 @@
 // was made, and only while it is still his parent). Only the roundings go: the motion's root travel, a slip, a slide
 // and the parent carrying him are all in the probe's start, and a wall push, the slide collision moving him further
 // than its own rounding, is added back. Off, nothing changes.
+// Collapsed after a colossus falls (ControlMode_PLAYER_BATTLE_END) he is in the XZ step (xz, RETAIL MANAGER 0x4026CB38)
+// instead. Lying, his collision sphere reaches below the ground: each pass the slide collision pushes it out along the
+// ground's normal and the landing probe drops him straight down, so on a slope he slides downhill. With the setting on,
+// holdOnSlope undoes the sideways part of such a push.
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -44,15 +48,17 @@ inline Link* linkOf(const ::manager::CharacterClass* cc) {
 }
 
 inline bool lying(const ::manager::CharacterClass* cc) {
-    static std::uint32_t faint = 0, death = 0;
-    if (faint == 0 || death == 0) {
+    static std::uint32_t faint = 0, death = 0, battleEnd = 0;
+    if (faint == 0 || death == 0 || battleEnd == 0) {
         const std::uint32_t f = ::kernel::xff_import::resolveImport("ControlMode_PLAYER_FAINT");
         const std::uint32_t d = ::kernel::xff_import::resolveImport("ControlMode_PLAYER_DEATH");
+        const std::uint32_t b = ::kernel::xff_import::resolveImport("ControlMode_PLAYER_BATTLE_END");
         faint = f != 0 ? ::kernel::xff_import::rd32(f) : 0u;
         death = d != 0 ? ::kernel::xff_import::rd32(d) : 0u;
+        battleEnd = b != 0 ? ::kernel::xff_import::rd32(b) : 0u;
     }
     const std::uint32_t mode = cc->controlMode;
-    return mode != 0 && (mode == faint || mode == death);
+    return mode != 0 && (mode == faint || mode == death || mode == battleEnd);
 }
 
 inline bool active(const ::manager::CharacterClass* cc) {
@@ -117,6 +123,18 @@ inline void place(::manager::CharacterClass* cc, float* pos, const float* next, 
     }
     pos[0] = x;
     pos[2] = z;
+}
+
+// After xz's slide collision: x and z go back to `free` (the place without the collision) when the push is a ground's, no
+// more sideways than up. The push of a wall or a colossus is mostly sideways and stays.
+inline void holdOnSlope(const ::manager::CharacterClass* cc, float* pos, const float* free) {
+    if (!active(cc) || cc->layout.hasGeometryPointer == 0)
+        return;
+    const float dx = pos[0] - free[0], dy = pos[1] - free[1], dz = pos[2] - free[2];
+    if (dy < 0.0f || dx * dx + dz * dz > dy * dy)
+        return;
+    pos[0] = free[0];
+    pos[2] = free[2];
 }
 
 }  // namespace lying_still
