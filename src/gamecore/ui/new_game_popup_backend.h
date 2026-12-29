@@ -24,6 +24,8 @@ struct Row {
     std::string label;
     std::vector<std::string> values;  // as shown
     int cur = 0;
+    bool action = false;  // Confirm opens a list of the owner's (OnePlayer::takeAction): one value, no arrows
+    float gap = 0.0f;     // above it
 };
 
 constexpr float kLine = mui::kPopupBodyLine;
@@ -150,6 +152,7 @@ inline void logLegendWidths(const char* tag, const std::string& backKey, const c
 // letter colour. The window is sized for the entry with the most rules, so it does not change as the selection moves.
 // rows, when given: each entry's hit box for the mouse, its name with the cursor's room.
 constexpr float kRuleIndent = 11.0f, kRuleGap = 3.0f, kRuleColumnGap = 16.0f;
+constexpr float kNoteLine = mui::kPopupNoteLine, kNoteGap = 6.0f, kNoteAlpha = 0.8f;  // under the rows
 constexpr std::uint32_t kDrawbackInk = mui::kPopupWarnInk;
 
 struct Rule {
@@ -270,6 +273,10 @@ public:
         closeAt_ = -1.0f;
         result_ = Result::None;
         hits_.clear();
+        note_.clear();
+        warning_.clear();
+        warningShown_ = false;
+        action_ = -1;
         reader_.poll(true);
     }
     bool isOpen() const { return open_; }
@@ -282,6 +289,23 @@ public:
         }
     }
     const std::vector<Row>& rows() const { return rows_; }
+    std::vector<Row>& rows() { return rows_; }
+    void setTitle(std::string title) { title_ = std::move(title); }
+    // A note centred between the rows and Start, then its drawback; no room for the one not shown. The window's top is
+    // where it is with both, so the rows do not move as the drawback comes and goes.
+    void setNote(std::string note, std::string warning, bool warningShown) {
+        note_ = std::move(note);
+        warning_ = std::move(warning);
+        warningShown_ = warningShown;
+    }
+    // The action row Confirm was pressed on since the last call, or -1. The owner's list then has the input until
+    // resume.
+    int takeAction() {
+        const int a = action_;
+        action_ = -1;
+        return a;
+    }
+    void resume() { reader_.poll(true); }
     // What closed it, once it has faded out (then it is no longer open).
     Result result() const { return result_; }
     float alpha() const { return shown_ ? records::popMotion(t_, closeAt_).alpha : 0.0f; }
@@ -338,42 +362,68 @@ public:
         const float col = valueColW(rows_), cellW = valueCellW(col);
         const std::string start = pauseSaveText::text("ng_start");
         const float gridW = kCursorRoom + labelW + kLabelGap + cellW;
+        float gaps = 0.0f;
+        for (const Row& r : rows_)
+            gaps += r.gap;
+        const float leftW = std::max(gridW, kCursorRoom * 2.0f + mui::textWidth(start, kLine));
         mui::PopupContent at;
         at.placed = true;
         at.cy = 0.0f;
-        at.w = std::max({gridW, mui::textWidth(title_, kTitleLine), kCursorRoom * 2.0f + mui::textWidth(start, kLine)});
-        at.h = kTitleLine + kTitleGap + kLine * static_cast<float>(rows_.size()) + kStartGap + kLine;
+        at.w = std::max(leftW, mui::textWidth(title_, kTitleLine));
+        at.h = kTitleLine + kTitleGap + kLine * static_cast<float>(rows_.size()) + gaps + kStartGap + kLine;
+        std::vector<std::string> note, warning;
+        if (!note_.empty()) {
+            note = mui::wrapBalanced(note_, at.w, kNoteLine);
+            warning = mui::wrapBalanced(warning_, at.w, kNoteLine);
+            const float warningH = kNoteLine * static_cast<float>(warning.size());
+            at.h += kNoteGap + kNoteLine * static_cast<float>(note.size()) + (warningShown_ ? warningH : 0.0f);
+            at.cy = warningShown_ ? 0.0f : -warningH * 0.5f;
+        }
         const mui::PopupLaid laid = mui::drawPopup({}, {}, -1, ink, ctx, mui::popupBottomAbove(mui::kLegendY), at);
-        const float cx = (laid.content.x0 + laid.content.x1) * 0.5f;
+        const float gridX = (laid.content.x0 + laid.content.x1) * 0.5f;  // the title's, the rows' and Start's middle
         float y = laid.content.y0 + kTitleLine * 0.5f;
-        mui::drawText(title_, cx, y, kTitleLine, ink, mui::Align::Centre, 1.0f, ctx);
+        mui::drawText(title_, gridX, y, kTitleLine, ink, mui::Align::Centre, 1.0f, ctx);
         y += kTitleLine * 0.5f + kTitleGap + kLine * 0.5f;
-        const float left = cx - gridW * 0.5f + kCursorRoom;
+        const float left = gridX - gridW * 0.5f + kCursorRoom;
         const float cellX = left + labelW + kLabelGap;
         hits_.clear();
         for (std::size_t k = 0; k < rows_.size(); ++k) {
+            y += rows_[k].gap;
             const bool on = static_cast<int>(k) == sel_;
             const float a = on ? 1.0f : kUnselected;
             mui::drawText(rows_[k].label, left, y, kLine, ink, mui::Align::Left, a, ctx);
-            const CellHit h = drawValueCell(rows_[k], col, cellX, y, ink, a, true, ctx);
+            const CellHit h = drawValueCell(rows_[k], col, cellX, y, ink, a, !rows_[k].action, ctx);
             if (on && ctx.cursor)
                 ctx.cursor(left - mui::kPopupListCursorX, y, 1.0f, false, 1.0f);
             hits_.push_back({left - kCursorRoom, y - kLine * 0.5f, cellX + cellW, y + kLine * 0.5f, h.lx0 - 2.0f,
                              h.lx1 + 2.0f, h.rx0 - 2.0f, h.rx1 + 2.0f});
             y += kLine;
         }
+        if (!note.empty()) {
+            y += kNoteGap + (kNoteLine - kLine) * 0.5f;
+            for (const std::string& l : note) {
+                mui::drawText(l, gridX, y, kNoteLine, ink, mui::Align::Centre, kNoteAlpha, ctx);
+                y += kNoteLine;
+            }
+            if (warningShown_)
+                for (const std::string& l : warning) {
+                    mui::drawText(l, gridX, y, kNoteLine, kDrawbackInk, mui::Align::Centre, 1.0f, ctx);
+                    y += kNoteLine;
+                }
+            y += (kLine - kNoteLine) * 0.5f;
+        }
         y += kStartGap;
         const bool onStart = sel_ == static_cast<int>(rows_.size());
         const float startW = mui::textWidth(start, kLine);
-        mui::drawText(start, cx, y, kLine, ink, mui::Align::Centre, onStart ? 1.0f : kUnselected, ctx);
+        mui::drawText(start, gridX, y, kLine, ink, mui::Align::Centre, onStart ? 1.0f : kUnselected, ctx);
         if (onStart && ctx.cursor)
-            ctx.cursor(cx - startW * 0.5f - 10.0f, y, 1.0f, false, 1.0f);
-        hits_.push_back({cx - startW * 0.5f - kCursorRoom, y - kLine * 0.5f, cx + startW * 0.5f + kCursorRoom,
+            ctx.cursor(gridX - startW * 0.5f - 10.0f, y, 1.0f, false, 1.0f);
+        hits_.push_back({gridX - startW * 0.5f - kCursorRoom, y - kLine * 0.5f, gridX + startW * 0.5f + kCursorRoom,
                          y + kLine * 0.5f, 0, 0, 0, 0});
         std::vector<mui::LegendItem> legend = {confirmItem(),
                                                backItem(mui::inputToken(::kernel::platform::menuBackKey())),
                                                directionItem(pauseSaveText::text("ng_choose"), true)};
-        if (!onStart)
+        if (!onStart && !rows_[static_cast<std::size_t>(sel_)].action)
             legend.push_back(directionItem(pauseSaveText::text("legend_change"), false));
         mui::drawLegend(legend, pauseSaveUi::kLegendY, ink, ctx);
         logLegendWidths("ng-popup", mui::inputToken(::kernel::platform::menuBackKey()), "legend_change");
@@ -385,6 +435,11 @@ private:
         float lx0, lx1, rx0, rx1;  // its arrows
     };
     void confirm() {
+        if (sel_ < static_cast<int>(rows_.size()) && rows_[static_cast<std::size_t>(sel_)].action) {
+            action_ = sel_;
+            mui::playSound("SeList_decide");
+            return;
+        }
         if (sel_ < static_cast<int>(rows_.size())) {
             sel_ = static_cast<int>(rows_.size());
             mui::playSound("SeList_cursor");
@@ -417,7 +472,7 @@ private:
             }
             if (x < h.x0 || x >= h.x1)
                 continue;
-            if (static_cast<int>(k) == sel_ && k == rows_.size()) {
+            if (static_cast<int>(k) == sel_ && (k == rows_.size() || rows_[k].action)) {
                 confirm();
             } else if (static_cast<int>(k) != sel_) {
                 sel_ = static_cast<int>(k);
@@ -429,10 +484,11 @@ private:
         }
     }
 
-    std::string title_;
+    std::string title_, note_, warning_;
+    bool warningShown_ = false;
     std::vector<Row> rows_;
     std::vector<Hit> hits_;
-    int sel_ = 0;
+    int sel_ = 0, action_ = -1;
     bool open_ = false, shown_ = false;
     float t_ = 0.0f, closeAt_ = -1.0f;
     Result result_ = Result::None;

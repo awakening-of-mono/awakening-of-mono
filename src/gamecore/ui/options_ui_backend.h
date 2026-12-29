@@ -856,6 +856,8 @@ inline std::vector<Entry>& entries() {
         }
         pcExtra("title_crash_reports", "crash_reports", 0, kRowsPerPage + 3, "desc_crash_reports", "line_crash_reports",
                 "line_crash_reports");
+        pcExtra("title_new_game_plus", "new_game_plus", 0, kRowsPerPage + 4, "desc_new_game_plus",
+                "line_new_game_plus_off", "line_new_game_plus_on");
         if (updatesOn()) {
             pcExtra("title_check_updates", "check_updates", 1, kRowsPerPage + 3, "desc_check_updates",
                     "line_check_updates_off", "line_check_updates_on");

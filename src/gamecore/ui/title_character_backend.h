@@ -28,9 +28,11 @@
 #include "../../manager/sprite/menu_widgets_backend.h"
 #include "../../manager/sprite/sprite_menu_mouse_backend.h"
 #include "menu_fade_backend.h"
+#include "new_game_carry_backend.h"
 #include "new_game_popup_backend.h"
 #include "options_ui_strings.h"
 #include "pause_save_ui_backend.h"
+#include "skins_record_backend.h"
 
 extern "C" int32_t sheetFsLanguageCode;
 
@@ -85,7 +87,12 @@ struct State {
     std::uint32_t popupSelf = 0;
     void (*popupGo)(std::uint32_t self, bool hard) = nullptr;
     void (*popupBack)(std::uint32_t self) = nullptr;
-    int rowDiff = -1, rowChar = -1, rowCoat = -1;
+    int rowDiff = -1, rowChar = -1, rowCoat = -1, rowCarry = -1;
+    // The Keep Progress From row (new_game_plus): the cleared saves, the one picked (-1: None) and their list.
+    std::vector<ngCarry::Save> carrySaves;
+    int carry = -1;
+    ngCarry::List carryList;
+    std::string popupTitle;
     std::vector<int> coats;            // the Agro row's values, agro_coat::Coat numbers
     Uint32 hiddenAt = 0;               // when the lists under the popup were told to fade out
     std::uint32_t waitLayers[2] = {};  // the layers the popup waits to fade out
@@ -291,7 +298,9 @@ inline mui::DrawCtx popupCtx(std::uint32_t cls, float alpha) {
 }
 
 inline void drawCharacterPopup(State& s, std::uint32_t cls) {
-    s.popup.draw(popupCtx(cls, 1.0f), 0xFFFFFFu);
+    s.popup.draw(popupCtx(cls, 1.0f - s.carryList.alpha()), 0xFFFFFFu);
+    if (s.carryList.isOpen())
+        s.carryList.draw(popupCtx(cls, 1.0f), 0xFFFFFFu);
 }
 
 // TITLE_LOGO's layer number.
@@ -332,12 +341,18 @@ inline void showTitle(std::uint32_t self, bool list) {
 
 // The popup's rows: Difficulty (with `difficulty`, once the game is cleared: Hard Mode is unlocked), Character (a
 // second character installed) and Agro (skins, a coat besides Normal earned or held by a save on the card; only
-// those coats), each only with two or more values. Character starts on player_character's, Agro on Normal.
+// those coats), each only with two or more values, then Keep Progress From, apart (new_game_plus, one-player New
+// Game, with a save of a cleared game; it shows with its one value). Character starts on player_character's, Agro on
+// Normal.
 inline std::vector<ngPopup::Row> popupRows(State& s, bool difficulty) {
     std::vector<ngPopup::Row> rows;
-    s.rowDiff = s.rowChar = s.rowCoat = -1;
+    s.rowDiff = s.rowChar = s.rowCoat = s.rowCarry = -1;
     s.coats.clear();
-    if (difficulty && ::manager::mcGetGameClearFlag() != 0) {
+    s.carry = -1;
+    s.carrySaves.clear();
+    if (difficulty && ::kernel::platform::newGamePlus())
+        s.carrySaves = ngCarry::scan();
+    if (difficulty && (::manager::mcGetGameClearFlag() != 0 || !s.carrySaves.empty())) {
         s.rowDiff = static_cast<int>(rows.size());
         rows.push_back({text("ng_difficulty"), {text("records_mode_normal"), text("records_mode_hard")}, 0});
     }
@@ -362,7 +377,72 @@ inline std::vector<ngPopup::Row> popupRows(State& s, bool difficulty) {
         s.rowCoat = static_cast<int>(rows.size());
         rows.push_back(coat);
     }
+    if (!s.carrySaves.empty()) {
+        s.rowCarry = static_cast<int>(rows.size());
+        rows.push_back({text("ng_carry_over"), {text("ng_carry_nothing")}, 0, true, ngPopup::kStartGap});
+    }
     return rows;
+}
+
+// A save picked on the Keep Progress From list (-1: None): the rows take its values, or their own first ones back.
+inline void pickCarry(State& s, int pick) {
+    s.carry = pick;
+    std::vector<ngPopup::Row>& rows = s.popup.rows();
+    const ngCarry::Save* const save = pick >= 0 ? &s.carrySaves[static_cast<std::size_t>(pick)] : nullptr;
+    rows[static_cast<std::size_t>(s.rowCarry)].values = {save ? ngCarry::label(*save) : text("ng_carry_nothing")};
+    if (s.rowDiff >= 0)
+        rows[static_cast<std::size_t>(s.rowDiff)].cur = save && save->stat.gameHardMode != 0 ? 1 : 0;
+    if (s.rowChar >= 0) {
+        const auto at = save ? std::find(s.rows.begin(), s.rows.end(), save->character) : s.rows.end();
+        rows[static_cast<std::size_t>(s.rowChar)].cur =
+            at != s.rows.end() ? static_cast<int>(at - s.rows.begin()) : startRow(s);
+    }
+    if (s.rowCoat >= 0) {
+        const auto at = std::find(s.coats.begin(), s.coats.end(), save ? save->coat : 0);
+        rows[static_cast<std::size_t>(s.rowCoat)].cur =
+            at != s.coats.end() ? static_cast<int>(at - s.coats.begin()) : 0;
+    }
+    s.popup.setTitle(save ? text("ng_new_game_plus") : s.popupTitle);
+}
+
+inline bool hardChosen(const State& s) {
+    return s.rowDiff >= 0 && s.popup.rows()[static_cast<std::size_t>(s.rowDiff)].cur == 1;
+}
+
+// One frame of the popup and of the Keep Progress From list over it.
+inline void stepPopup(State& s) {
+    if (s.carryList.isOpen()) {
+        int pick = ngCarry::List::kCancelled;
+        if (s.carryList.update(pick) && pick != ngCarry::List::kCancelled)
+            pickCarry(s, pick);
+        s.popup.resume();
+    } else {
+        s.popup.update();
+        if (s.popup.isOpen() && s.popup.takeAction() == s.rowCarry && s.rowCarry >= 0)
+            s.carryList.open(s.carrySaves, s.carry, s.rows.size() > 1);
+    }
+    if (s.carry < 0) {
+        s.popup.setNote({}, {}, false);
+        return;
+    }
+    const ngCarry::Save& save = s.carrySaves[static_cast<std::size_t>(s.carry)];
+    s.popup.setNote(ngCarry::note(save), text("ng_carry_best_empty"), hardChosen(s) != (save.stat.gameHardMode != 0));
+}
+
+// Start with a save to carry over: st_opflow takes it at omakeStatInit (newGameCarryApply), and the rider wears its
+// look, for another character than the save's only once that one has earned it.
+inline void armCarry(State& s, const std::string& character) {
+    ngCarry::Pending& p = ngCarry::pending();
+    p.armed = s.carry >= 0;
+    if (!p.armed)
+        return;
+    p.save = s.carrySaves[static_cast<std::size_t>(s.carry)];
+    const std::string& look = p.save.look;
+    const bool earned =
+        character == p.save.character || look.empty() ||
+        (look == "clean" ? skins_record::untouchedUnlocked(character) : skins_record::possessedUnlocked(character));
+    ::kernel::riderLookChoice() = earned ? look : std::string();
+    ::kernel::skinsCacheEnsure(::kernel::riderLook());
 }
 
 // Opens the list on Bonus Material's layer, TITLE_LAYOUT3, as title_bonus opens it: the title list hidden,
@@ -505,10 +585,13 @@ inline bool titleCharacterAsk(std::uint32_t self, const std::string& title, bool
     s.popupSelf = self;
     s.popupGo = go;
     s.popupBack = back;
+    s.popupTitle = title;
+    ngCarry::pending().armed = false;
     s.popup.open(title, std::move(rows));
     hideTitle(s, self, hideList);
-    SDL_Log("[new-game] popup '%s': difficulty %d, character %d, agro %d", title.c_str(), s.rowDiff >= 0 ? 1 : 0,
-            s.rowChar >= 0 ? 1 : 0, s.rowCoat >= 0 ? 1 : 0);
+    SDL_Log("[new-game] popup '%s': difficulty %d, character %d, agro %d, saves to carry over %d", title.c_str(),
+            s.rowDiff >= 0 ? 1 : 0, s.rowChar >= 0 ? 1 : 0, s.rowCoat >= 0 ? 1 : 0,
+            static_cast<int>(s.carrySaves.size()));
     return true;
 }
 
@@ -531,7 +614,7 @@ inline bool titleCharacterPopupStep() {
     if (!s.popup.shown() && ((layerGone(s.popupSelf, s.waitLayers[0]) && layerGone(s.popupSelf, s.waitLayers[1])) ||
                              SDL_GetTicks() - s.hiddenAt >= kHideWaitMs))
         s.popup.show();
-    s.popup.update();
+    stepPopup(s);
     if (s.popup.isOpen())
         return true;
     const std::vector<ngPopup::Row>& rows = s.popup.rows();
@@ -541,13 +624,14 @@ inline bool titleCharacterPopupStep() {
             s.popupBack(s.popupSelf);
         return true;
     }
-    const bool hard = s.rowDiff >= 0 && rows[static_cast<std::size_t>(s.rowDiff)].cur == 1;
+    const bool hard = hardChosen(s);
     std::string name = "wander";
     if (s.rowChar >= 0) {
         name = s.rows[static_cast<std::size_t>(rows[static_cast<std::size_t>(s.rowChar)].cur)];
         ::kernel::platform::SettingsBackend::get().save("player_character", name);
     }
     switchInForce(name);
+    armCarry(s, name);
     int coat = -1;
     if (s.rowCoat >= 0) {
         coat = s.coats[static_cast<std::size_t>(rows[static_cast<std::size_t>(s.rowCoat)].cur)];

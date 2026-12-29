@@ -259,10 +259,17 @@ inline std::string effectLine(const Row& r, int player) {
     return buttonTokens(text(key), player);
 }
 
-// Owned and in this difficulty's list, or a mask or cloak being worn that the list lacks: the game wears it in either
-// difficulty, so the group's selection is that row.
+// An item of either difficulty's list, or one of the two the original never lists.
+inline bool listedAnywhere(int flag) {
+    return (flag != restoredItems::kTitansFlag && flag != restoredItems::kEyeFlag) || restoredItemListed(flag);
+}
+
+// Owned and in this difficulty's list, or with new_game_plus an item carried over from the other one's; or a mask or
+// cloak being worn that the list lacks: the game wears it in either difficulty, so the group's selection is that row.
 inline bool rowOffered(const ItemDef& d, std::uint32_t slot, std::uint32_t& offList) {
-    if (_omakeGetFlagChk(static_cast<std::uint32_t>(d.flag)) != 0 && (slot != zeroHash() || restoredItemListed(d.flag)))
+    if (_omakeGetFlagChk(static_cast<std::uint32_t>(d.flag)) != 0 &&
+        (slot != zeroHash() || restoredItemListed(d.flag) ||
+         (::kernel::platform::newGamePlus() && listedAnywhere(d.flag))))
         return true;
     const std::uint32_t bit = 1u << d.flag;
     if ((d.group == kMasks || d.group == kCloaks) && _omakeSelectFlagChk(d.flag) != 0)
@@ -627,6 +634,16 @@ inline void openPage(std::uint32_t obj, std::uint32_t cls, bool replay) {
 }
 
 }  // namespace itemMenu
+
+// The items a save's GET flags hold, of both difficulties (new_game_carry_backend.h).
+// Name invented: not in the binary
+inline int newGameCarryItemCount(const std::uint8_t* getFlags) {
+    int n = 0;
+    for (const itemMenu::ItemDef& d : itemMenu::kItems)
+        if (((getFlags[d.flag >> 3] >> (d.flag & 7)) & 1) != 0 && itemMenu::listedAnywhere(d.flag))
+            ++n;
+    return n;
+}
 
 // Name invented: not in the binary
 inline bool itemMenuEnabled() {

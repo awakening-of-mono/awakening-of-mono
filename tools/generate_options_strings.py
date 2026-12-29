@@ -78,8 +78,9 @@ def cstr(s):
             out.append(ch)
         else:
             out.append("\\x%02X" % b)
+    # A table cell spells a line break <br>.
+    text = "".join(out).replace("<br>", "\\n")
     # A hex escape swallows following hex digits; split the literal after one.
-    text = "".join(out)
     text = re.sub(r"(\\x[0-9A-F]{2})(?=[0-9A-Fa-f])", r'\1""', text)
     return '"' + text + '"'
 

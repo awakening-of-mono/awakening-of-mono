@@ -18,8 +18,9 @@ background at its next start, and she is on the list once it is done.
 | Difficulty | Normal, Hard | Once the game has been cleared |
 | Character | Wander, Mono | Once Mono is built |
 | Agro | The coats earned | Once a coat besides the usual one is earned (see [Skins](skins.md)) |
+| Keep Progress From | None, or a save to carry over (see [New Game+](new-game-plus.md)) | Once a save has a finished game |
 
-A row shows only when it has two or more choices, and with no row there is no list. Character starts on the last
+Each other row shows only when it has two or more choices, and with no row there is no list. Character starts on the last
 character chosen. **Start** begins the game; Back returns to the title screen with nothing changed. Hard Mode is
 chosen here: the title screen's own New Game (Hard Mode) row is not shown.
 

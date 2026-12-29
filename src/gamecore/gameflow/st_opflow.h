@@ -79,6 +79,7 @@ inline void pauseLoadAtTitle();            // ui/pause_save_ui_backend.h
 inline void titleCharacterReloadPlayer();  // ui/title_character_backend.h
 inline bool aom_bossRushSkipOpening();     // ui/boss_rush_backend.h
 inline void aom_skinsNewGameCoat();        // link/bridges/agro_coat.h
+inline void newGameCarryApply();           // ui/new_game_carry_backend.h
 
 // Exact port of st_opflow (RETAIL GAMECORE 0x4011CE68)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x40119CE0 -- backs up the option data, a PRESS_START BGM standby,
@@ -86,6 +87,7 @@ inline void aom_skinsNewGameCoat();        // link/bridges/agro_coat.h
 // UPGRADED: options_ui -- a file chosen through the pause menu's Load is loaded before the title, as its Load Game does
 // UPGRADED: player_character -- after the title, the player is loaded again if the title's Character menu changed it
 // UPGRADED: boss_rush -- a Boss Rush's New Game loads no OP2 and goes straight to the arm its Start skip takes
+// UPGRADED: new_game_plus -- New Game takes over the save picked on its popup's Keep Progress From row
 // UPGRADED: skins -- New Game writes the coat chosen at the title after the held-button coat, so OP2 shows it
 // UPGRADED: mods -- st_opflow is hookable
 //   onReady   -- a0: called once after the title stage cores load, then cleared.
@@ -423,6 +425,7 @@ inline void st_opflow(void (*onReady)(), int32_t* outResult) {
             const int32_t ico = static_cast<int32_t>(gstatBootMcChkExistIcoData());
             const std::int32_t hard = getGameHardMode();
             omakeStatInit(ico, nullptr, static_cast<uint32_t>(hard));
+            newGameCarryApply();
         }
         gStatLoadPlayerAccessories();
         const int32_t horseSel = opflowHorseSelect();

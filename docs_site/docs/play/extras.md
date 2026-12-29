@@ -18,6 +18,11 @@ own New Game and Load Game. See [Co-op](extras/coop.md).
 The thirty-one achievements of the PlayStation 3 release, and sixteen new ones that stay secret until earned, each
 shown by a small popup and listed with the date it was earned. See [Achievements](extras/achievements.md).
 
+## New Game+
+
+Start a new game with the health, grip, items, Time Attack and skins of a finished one, on either difficulty. See
+[New Game+](extras/new-game-plus.md).
+
 ## Restored items
 
 The Mask of the Titans and the Eye of the Colossus, two items the original game never gives, unlocked by finishing a

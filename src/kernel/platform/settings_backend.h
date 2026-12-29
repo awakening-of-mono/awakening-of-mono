@@ -420,6 +420,9 @@ struct SettingsBackend {
         {"boss_rush", "AOM_BOSS_RUSH",
          "1: once the game has been cleared, Extras offers a Boss Rush: the sixteen colossi in a row, in\n"
          "# Normal, Hard or Co-op, its times kept on the Records page. 0: off. Empty: 1."},
+        {"new_game_plus", "AOM_NEW_GAME_PLUS",
+         "1: New Game can carry over the health, grip, items, Time Attack and skins of a save whose game was\n"
+         "# cleared, on either difficulty. 0: a new game always starts with nothing, as on the PS2. Empty: 1."},
         {"ta_any_difficulty", "AOM_TA_ANY_DIFFICULTY",
          "1: praying at an idol in the Shrine of Worship offers its Time Attack in any game, on the difficulty\n"
          "# being played, with no clear needed. 0: only in a game cleared at least once, as on the PS2. Empty: 0."},
@@ -1842,6 +1845,12 @@ inline bool titleExitEnabled() {
 // boss_rush: on unless set to 0. Read on every use.
 inline bool bossRush() {
     const char* v = setting("AOM_BOSS_RUSH");
+    return !(v && std::strcmp(v, "0") == 0);
+}
+
+// new_game_plus: on unless set to 0. Read on every use.
+inline bool newGamePlus() {
+    const char* v = setting("AOM_NEW_GAME_PLUS");
     return !(v && std::strcmp(v, "0") == 0);
 }
 
