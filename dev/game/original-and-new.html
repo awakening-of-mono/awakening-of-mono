@@ -1087,6 +1087,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../play/extras/new-game-plus.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    New Game+
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../play/extras/boss-rush.html" class="md-nav__link">
         
   
@@ -6432,7 +6460,7 @@ PC code that does the same job. On top of that come the PC's own additions, and 
 them to the Graphics Synthesizer, and small programs on a vector unit (VU1) turn and light the models on the way.
 The picture is drawn into a frame 512 × 448 pixels in size.</p>
 <p><strong>Here.</strong> The game's own display-list code still builds the same packets, and still hands them over in <code>iosDlSwap</code>
-<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/89b9f39bf0e6ca3b34326718a3964d997c33a2f6/src/kernel/render/ios_dl.h#L207" title="The source on GitHub" aria-label="Source"></a>.
+<a class="aom-src" href="https://github.com/awakening-of-mono/awakening-of-mono/blob/23445fb4e59bbd410f3cd27b0c7b9ee084e1c719/src/kernel/render/ios_dl.h#L207" title="The source on GitHub" aria-label="Source"></a>.
 PC code reads them and draws them on the graphics card through bgfx, with Direct3D 11, Vulkan or OpenGL. The work
 of the vector unit's programs is done by PC code that reads the same packets.</p>
 <ul>
@@ -6563,6 +6591,11 @@ Options.</p>
 <td><code>restored_items</code></td>
 <td>General: Restored Items</td>
 <td>The <a href="../play/extras.html#restored-items">restored items</a> and stronger masks</td>
+</tr>
+<tr>
+<td><code>new_game_plus</code></td>
+<td>General: New Game+</td>
+<td>Keep Progress From at New Game (<a href="../play/extras.html#new-game">New Game+</a>), and carried items of the other difficulty in the grouped Item menu</td>
 </tr>
 <tr>
 <td><code>skins</code></td>
