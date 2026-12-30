@@ -42,7 +42,7 @@ vu0_ref::vec4f toRef(vec4f v) {
     return {v.x, v.y, v.z, v.w};
 }
 
-enum Op { ADD, SUB, MUL, ADD4, SUB4, MUL4, COMP, EXH, NOPS };
+enum Op { ADD, SUB, MUL, ADD4, SUB4, MUL4, ROWS, COMP, EXH, NOPS };
 struct Tally {
     uint64_t run[NOPS] = {}, bad[NOPS] = {};
 };
@@ -193,6 +193,21 @@ void checkCore(const uint32_t a[4], const uint32_t b[4]) {
         ++tl.bad[SUB4];
     if (!same4("vmul", vu0_ref::vmul(ra, rb), vu0::vmul(na, nb), in8, 8))
         ++tl.bad[MUL4];
+    // The same sum and products inside rows4n, which rounds another way: a * 1 + b * 1, and a times each lane of b.
+    const float zero[4] = {}, ones[4] = {1.0f, 1.0f, 0.0f, 0.0f};
+    const float by[16] = {bf[0], 0, 0, 0, bf[1], 0, 0, 0, bf[2], 0, 0, 0, bf[3], 0, 0, 0};
+    const vu0_ref::vec4f rz{};
+    float sum[4], prod[16];
+    vu0::detail_vu0::rows4n(sum, af, bf, zero, zero, ones, 1);
+    vu0::detail_vu0::rows4n(prod, af, zero, zero, zero, by, 4);
+    tl.run[ROWS] += 5;
+    if (!same4("rows4n sum", vu0_ref::mat4_mul_vec4(ra, rb, rz, rz, {1, 1, 0, 0}), {sum[0], sum[1], sum[2], sum[3]},
+               in8, 8))
+        ++tl.bad[ROWS];
+    for (int k = 0; k < 4; ++k)
+        if (!same4("rows4n product", vu0_ref::mat4_mul_vec4(ra, rz, rz, rz, {bf[k], 0, 0, 0}),
+                   {prod[4 * k], prod[4 * k + 1], prod[4 * k + 2], prod[4 * k + 3]}, in8, 8))
+            ++tl.bad[ROWS];
 }
 
 // Every public function built on the core, on three random vectors (plus a matrix for mat4_mul_vec4).
@@ -295,6 +310,7 @@ void line(const char* name, Op op) {
 void lines(bool composites) {
     line("ps2_fadd", ADD), line("ps2_fsub", SUB), line("ps2_fmul", MUL);
     line("vadd lanes", ADD4), line("vsub lanes", SUB4), line("vmul lanes", MUL4);
+    line("rows4n sums, products", ROWS);
     if (composites)
         line("composite results", COMP);
 }

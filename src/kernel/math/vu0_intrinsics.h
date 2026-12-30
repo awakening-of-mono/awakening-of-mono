@@ -261,6 +261,49 @@ inline void rows4n(float* out, const float* r0p, const float* r1p, const float* 
 #pragma fenv_access(off)
 #endif
 #undef AOM_VU0_FENCE
+#elif defined(__aarch64__)
+// The same with FPCR: RMode toward zero, and FZ, which flushes denormal operands and results to a zero of their sign, as
+// MXCSR's two bits do. NEON intrinsics, as sse2neon's _mm_cvttps_epi32 and _mm_setcsr do more than the instruction.
+// One pair of mode writes for all n vectors: an exponent 255 anywhere sends the whole call through rows4. The memory
+// clobbers keep the loads of v after the first write and the stores before the second, and every float operation lies
+// between the two.
+__attribute__((noinline)) inline void rows4n(float* out, const float* r0p, const float* r1p, const float* r2p,
+                                             const float* r3p, const float* vp, int n) {
+    const float32x4_t r0 = vld1q_f32(r0p), r1 = vld1q_f32(r1p), r2 = vld1q_f32(r2p), r3 = vld1q_f32(r3p);
+    const auto magnitude = [](float32x4_t f) { return vandq_u32(vreinterpretq_u32_f32(f), vdupq_n_u32(0x7FFFFFFFu)); };
+    uint32x4_t top = vmaxq_u32(vmaxq_u32(magnitude(r0), magnitude(r1)), vmaxq_u32(magnitude(r2), magnitude(r3)));
+    for (int i = 0; i < n; ++i)
+        top = vmaxq_u32(top, magnitude(vld1q_f32(vp + 4 * i)));
+    if (__builtin_expect(vmaxvq_u32(top) >= 0x7F800000u, 0)) {
+        for (int i = 0; i < n; ++i, vp += 4, out += 4)
+            _mm_storeu_ps(out, rows4(vreinterpretq_m128_f32(r0), vreinterpretq_m128_f32(r1), vreinterpretq_m128_f32(r2),
+                                     vreinterpretq_m128_f32(r3), _mm_set1_ps(vp[0]), _mm_set1_ps(vp[1]),
+                                     _mm_set1_ps(vp[2]), _mm_set1_ps(vp[3])));
+        return;
+    }
+    // align4, then the add.
+    const auto add = [](float32x4_t a, float32x4_t b) {
+        const uint32x4_t ua = vreinterpretq_u32_f32(a), ub = vreinterpretq_u32_f32(b), ex = vdupq_n_u32(0x7F800000u);
+        const uint32x4_t ea = vandq_u32(ua, ex), eb = vandq_u32(ub, ex);
+        const int32x4_t d = vreinterpretq_s32_u32(vshrq_n_u32(vabdq_u32(ea, eb), 23));
+        const uint32x4_t near = vshlq_u32(vdupq_n_u32(~0u), vsubq_s32(d, vdupq_n_s32(1)));
+        const uint32x4_t keep = vbslq_u32(vcgtq_s32(d, vdupq_n_s32(24)), vdupq_n_u32(0x80000000u), near);
+        return vaddq_f32(vreinterpretq_f32_u32(vandq_u32(ua, vorrq_u32(keep, vcgeq_u32(ea, eb)))),
+                         vreinterpretq_f32_u32(vandq_u32(ub, vorrq_u32(keep, vcgeq_u32(eb, ea)))));
+    };
+    uint64_t mode;
+    __asm__ volatile("mrs %0, fpcr" : "=r"(mode));
+    __asm__ volatile("msr fpcr, %0" : : "r"(mode | 0x01C00000u) : "memory");
+    for (int i = 0; i < n; ++i) {
+        const float32x4_t v = vld1q_f32(vp + 4 * i);
+        float32x4_t acc = vmulq_laneq_f32(r0, v, 0);
+        acc = add(acc, vmulq_laneq_f32(r1, v, 1));
+        acc = add(acc, vmulq_laneq_f32(r2, v, 2));
+        acc = add(acc, vmulq_laneq_f32(r3, v, 3));
+        vst1q_f32(out + 4 * i, acc);
+    }
+    __asm__ volatile("msr fpcr, %0" : : "r"(mode) : "memory");
+}
 #else
 inline void rows4n(float* out, const float* r0p, const float* r1p, const float* r2p, const float* r3p, const float* vp,
                    int n) {
