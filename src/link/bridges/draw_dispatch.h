@@ -9,6 +9,7 @@
 #include "../../gamecore/effects/projectile_trail.h"   // gamecore::renderProjectileTrail (RETAIL 0x40133A08)
 namespace gamecore {
 inline bool bridgeArchesHides(std::uint32_t obj);  // gamecore/stage/bridge_arches_backend.h
+inline bool aom_sheathedSwordHides(std::uint32_t obj);  // sheathed_sword.h
 }
 namespace manager {
 // Verified-body leaves used by the two bridges (declared with their canonical signatures).
@@ -104,6 +105,12 @@ extern "C" void aom_renderProjectileTrail(int32_t ctx, int32_t obj, uint32_t nod
 // Host glue, not a port: resolveDrawSlot's +0xd8 slot target. The one body,
 // manager::ClipLayoutObjModel, then host diagnostics read back from what it stored.
 extern "C" void aom_clipLayoutObjModel(int32_t obj) {
+    if (::gamecore::aom_sheathedSwordHides(static_cast<uint32_t>(obj))) {
+        const ::manager::LayoutClass* const lc =
+            ::manager::GetLayoutClass(::kernel::ps2mem::ps2ptr<uint8_t>(static_cast<uint32_t>(obj)));
+        ::kernel::ps2mem::ps2ptr<::manager::GeoDispClass>(static_cast<uint32_t>(lc->sortObj))->clipResult = -1.0f;
+        return;
+    }
     ::manager::ClipLayoutObjModel(obj);
     // terrain_far: what the bridge arches' stage laid out ahead of the game stays undrawn.
     if (::gamecore::bridgeArchesHides(static_cast<uint32_t>(obj))) {

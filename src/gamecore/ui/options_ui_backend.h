@@ -829,6 +829,8 @@ inline std::vector<Entry>& entries() {
                 "line_button_legends_off", "line_button_legends_on");
         pcExtra("title_lying_still", "lying_still", 1, kRowsPerPage + 1, "desc_lying_still", "line_lying_still_off",
                 "line_lying_still_on");
+        pcExtra("title_sheathed_sword", "sheathed_sword", 0, 2 * kRowsPerPage, "desc_sheathed_sword",
+                "line_sheathed_sword_off", "line_sheathed_sword_on");
         pcExtra("title_ta_any_difficulty", "ta_any_difficulty", 1, kRowsPerPage + 2, "desc_ta_any_difficulty",
                 "line_ta_any_difficulty_off", "line_ta_any_difficulty_on");
         v.back().def = 0;  // off by default: off is the PS2's rule

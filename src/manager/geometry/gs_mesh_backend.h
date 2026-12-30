@@ -71,6 +71,33 @@ struct GsMeshBackend {
     // A mod's imported colossus, by its layout class: its scale, which its skinned normals carry. Its light directions
     // are divided by it, so its sun is the same at every scale (hookLightScale: the light matrix is without it).
     std::unordered_map<uint32_t, float> importedLightScale;
+    // sheathed_sword: the name (an address) of the layout objects that draw without their blade, 0: none.
+    uint32_t hiltOnlyName = 0;
+    // A surface that lies wholly down the sheath.
+    static bool bladeSurface(const RenderSurface& rs) { return rs.srcMin[2] < -0.25f && rs.srcMax[2] < -0.03f; }
+    // A mod's sword can have hilt and blade in one surface: what lies deeper in the sheath is flattened to this depth.
+    static constexpr float kCutBladeZ = -0.11f;  // just below the guard of the game's first sword
+    static bool cutBladeOff(const ModelRenderer& mr, size_t i, ModelRenderer::SkinBlend& out) {
+        const RenderSurface& rs = mr.surface(i);
+        const uint32_t n = static_cast<uint32_t>(rs.srcVerts.size());
+        const bgfx::VertexLayout& layout = mr.vertexLayout();
+        if (n == 0 || layout.getStride() != sizeof(SkinnedVertex) || bgfx::getAvailTransientVertexBuffer(n, layout) < n)
+            return false;
+        bgfx::allocTransientVertexBuffer(&out.tvb, n, layout);
+        SkinnedVertex* const v = reinterpret_cast<SkinnedVertex*>(out.tvb.data);
+        for (uint32_t k = 0; k < n; ++k) {
+            const MeshVertex& s = rs.srcVerts[k];
+            uint32_t rgba;
+            std::memcpy(&rgba, s.color, sizeof(rgba));
+            v[k] = {s.px, s.py, std::max(s.pz, kCutBladeZ), s.nx, s.ny, s.nz, s.u, s.v, rgba, s.lit ? 1.0f : 0.0f};
+        }
+        out.surface = i;
+        out.slot = -1;
+        std::memcpy(out.box.lo, rs.srcMin, sizeof(out.box.lo));
+        std::memcpy(out.box.hi, rs.srcMax, sizeof(out.box.hi));
+        out.box.ok = true;
+        return true;
+    }
     // VU1 0x3D8..0x3DF (L rows, then C rows) as the last model light packet chained before the
     // current replay position left them. Microcode 9 (cloth) lights with them and chains no packet.
     std::array<float, 32> vuLightRows{};
@@ -2180,10 +2207,16 @@ struct GsMeshBackend {
         const size_t xfPasses = xfFrom >= 0 ? 2 : 1;
         const std::vector<FurDraw>* const order = !rigid && kp::furLayers() > 0 ? &furOrderOf(mr) : nullptr;
         const size_t draws = order != nullptr ? order->size() : mr.surfaceCount();
+        const bool hiltOnly =
+            hiltOnlyName != 0 && layoutObj != 0 &&
+            ::kernel::ps2mem::ps2ptr<::manager::LayoutClass>(static_cast<uint32_t>(layoutObj))->name.addr ==
+                hiltOnlyName;
         for (size_t k = 0; k < draws * xfPasses; ++k) {
             const size_t i = order != nullptr ? (*order)[k % draws].surface : k % draws;
             const bool xfOld = k >= draws;
             if (mr.surfaceLodLevel(i) != (xfOld ? xfFrom : lodLevel))
+                continue;
+            if (hiltOnly && bladeSurface(mr.surface(i)))
                 continue;
             const uint32_t rec = mr.surfaceRecordIndex(i);
             const int32_t surf = surfBase + static_cast<int32_t>(rec) * 0x120;
@@ -2373,6 +2406,7 @@ struct GsMeshBackend {
                 surfaceRecords.back().skinned = !rigid;
                 surfaceRecords.back().filmLayer = filmLayer;
                 surfaceRecords.back().eye = eye;
+                surfaceRecords.back().cutBlade = hiltOnly && mr.surface(i).srcMin[2] < -0.25f;
                 surfaceRecords.back().matBlock = matBlock;
                 surfaceRecords.back().xfadeT = xfT;
                 surfaceRecords.back().xfadeOut = xfOld;
@@ -2542,6 +2576,7 @@ struct GsMeshBackend {
         bool skinned = false;
         int32_t skinPair = -1;      // SkinInterp's pair, -1: drawn with the tick's vertices
         bool eye = false;           // eye glow: a boss_eye surface
+        bool cutBlade = false;      // sheathed_sword: cutBladeOff, and no second pass (it would draw the whole blade)
         bool filmLayer = false;     // a film overlay on layer 22 (filmFitP)
         float dissolveFade = 0.0f;  // smooth_dissolve: the fade of a dissolving model's vertex alpha, 0: none
         float sceneryFade = 0.0f;   // scenery_fade: its share of the vertex alpha's fade, 0: none
@@ -2973,8 +3008,12 @@ struct GsMeshBackend {
             return;
         }
         ModelRenderer& model = held != nullptr ? *held : it->second;
-        const SkinBlendScope blended(model, r.skinPair >= 0 ? skin.blend(r.skinPair, i, model, skinSlot, rigid.alpha)
-                                                            : nullptr);
+        ModelRenderer::SkinBlend cut;
+        if (r.cutBlade && !cutBladeOff(model, i, cut))
+            return;
+        const SkinBlendScope blended(model, r.cutBlade        ? &cut
+                                            : r.skinPair >= 0 ? skin.blend(r.skinPair, i, model, skinSlot, rigid.alpha)
+                                                              : nullptr);
         profLap(0);
         const bool noZ =
             step == kBandNone && ::kernel::GsVramBackend::ptclNoZDraws() && !model.surfaceWritesZ(i, state);
@@ -3099,7 +3138,7 @@ struct GsMeshBackend {
                                     skinSlot, mask1, maskFlags1, full,
                                     modelProgramFor(full, lit, lod, at, front, true));
             }
-            if (model.hasPass2(i) && (!bossTex || bgfx::isValid(mask2)) && !maskOnly) {
+            if (model.hasPass2(i) && (!bossTex || bgfx::isValid(mask2)) && !maskOnly && !r.cutBlade) {
                 if (clip != nullptr)
                     bgfx::setScissor(clip[0], clip[1], clip[2], clip[3]);
                 bandTest(false);
@@ -3166,7 +3205,7 @@ struct GsMeshBackend {
         }
         profLap(2);
         model.magLinear = false;
-        if (r.env.mode != EnvPass::kNone && model.hasEnvPass(i) && !maskOnly) {
+        if (r.env.mode != EnvPass::kNone && model.hasEnvPass(i) && !maskOnly && !r.cutBlade) {
             bandTest(false);
             submitEnvPass(model, i, mtx, state, view, r.env, skinSlot);
         }

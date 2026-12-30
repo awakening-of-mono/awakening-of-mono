@@ -228,7 +228,7 @@ public:
 
     // frame_interpolation (skin_interp_backend.h): applyWorldPalette keeps each slot's vertices in
     // RenderSurface::skinTick, and `skinBlend` names one surface and slot that the submits draw from
-    // the blend's vertices instead of the slot's.
+    // the blend's vertices instead of the slot's (slot -1: a rigid surface's, sheathed_sword's cut).
     static inline bool keepSkinTick = false;
     struct SkinBlend {
         size_t surface = 0;
@@ -240,8 +240,7 @@ public:
     };
     const SkinBlend* skinBlend = nullptr;
     const SkinBlend* blendOf(size_t index, int skinSlot) const {
-        return skinBlend && skinSlot >= 0 && skinBlend->surface == index && skinBlend->slot == skinSlot ? skinBlend
-                                                                                                        : nullptr;
+        return skinBlend && skinBlend->surface == index && skinBlend->slot == skinSlot ? skinBlend : nullptr;
     }
     const bgfx::VertexLayout& vertexLayout() const { return m_layout; }
 

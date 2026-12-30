@@ -150,6 +150,7 @@ One setting is not in Options, only in the settings file (see [Saves and setting
 | Time Attack Anytime | Praying at an idol in the shrine offers its Time Attack in any game, on the difficulty you are playing. Off (original) offers it only in a game that has been cleared | Off (original) |
 | Hanging Sway | While he hangs, Wander swings and settles in the wind as in the original. Off, he hangs lower in the wind than in the original | On |
 | Still When Down | Knocked down, dead or collapsed after a fight, Wander lies still where he fell. Off (original) lets him creep across the ground or slide down a slope | On |
+| Sword in Sheath | While Wander has another item or nothing in his hands, his sword is seen in its sheath. Off (original), it vanishes and the sheath is empty | On |
 | Restored Items | Finishing [Boss Rush](extras/boss-rush.md) unlocks [two items](extras/restored-items.md) the original game never gives | On |
 | New Game+ | New Game can [carry over](extras/new-game-plus.md) what you earned in a finished game, to either difficulty. Off (original), a new game always starts with nothing | On |
 | Crash Reports | After a crash, the next start offers to report it. No report is ever sent by itself (see [Crash reports](crash-reports.md)) | On |

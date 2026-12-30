@@ -29,6 +29,7 @@
 #include "bridges/cloth_dispatch.h"
 #include "bridges/skirt_bones.h"
 #include "bridges/cutscene_reach.h"
+#include "bridges/sheathed_sword.h"
 #include "bridges/ik_render_tail.h"
 #include "bridges/coop_second_pair.h"
 #include "bridges/coop_view.h"

@@ -93,6 +93,9 @@ struct SettingsBackend {
         {"lying_still", "AOM_LYING_STILL",
          "1: Wander knocked out, dead or collapsed after a fight lies still where he fell. 0: he creeps across\n"
          "# the ground, faster on a slope, as on the PS2 but at twice the rate at this frame rate. Empty: 1."},
+        {"sheathed_sword", "AOM_SHEATHED_SWORD",
+         "1: the sword rests in its sheath while Wander has another item, or nothing, in his hands. 0: it\n"
+         "# vanishes and the sheath is empty, as on the PS2. Empty: 1."},
         {"shot_flash", "AOM_SHOT_FLASH",
          "1: the glow before the last colossus's shot and the flash after it sit in front of the palm the\n"
          "# shot leaves from, on the shot's line. 0: off the hand, along the forearm, as on the PS2. Empty: 1."},
@@ -739,6 +742,18 @@ inline bool& lyingStillOn() {
     if (seen != settingsGeneration()) {
         seen = settingsGeneration();
         const char* v = setting("AOM_LYING_STILL");
+        s = !(v && *v && std::atoi(v) == 0);
+    }
+    return s;
+}
+
+// sheathed_sword (link/bridges/sheathed_sword.h), re-read after a save so the menus change it in place.
+inline bool sheathedSwordOn() {
+    static bool s = true;
+    static uint32_t seen = ~0u;
+    if (seen != settingsGeneration()) {
+        seen = settingsGeneration();
+        const char* v = setting("AOM_SHEATHED_SWORD");
         s = !(v && *v && std::atoi(v) == 0);
     }
     return s;

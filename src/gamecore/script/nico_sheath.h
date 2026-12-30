@@ -15,6 +15,7 @@
 
 namespace gamecore {
 extern std::uint8_t* const gcGlobalVar;  // GAMECORE sect 5, 0x40209000 (link_globals.cpp)
+inline void aom_sheathedSwordStep(std::uint32_t sheath);  // link/bridges/sheathed_sword.h
 }
 
 namespace kernel {
@@ -26,6 +27,7 @@ inline void SetQuaternionByAxisRotateV(float* q, int16_t angle, const float* axi
 // Exact port of nico_sheathScript (RETAIL GAMECORE 0x40196268)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x40188D40 -- a second ground probe, the pull toward the body and the left-shin
 // limit on foot; the retail angle constants; the loop waits while the frame time is 0
+// UPGRADED: sheathed_sword -- the equipped sword's resting copy is placed after the sheath
 // UPGRADED: mods -- nico_sheathScript is hookable
 inline void nico_sheathScript() {
     AOM_MOD_HOOK(nico_sheathScript);
@@ -1017,6 +1019,7 @@ inline void nico_sheathScript() {
 
         ::manager::UpdateLayoutClassSimpleGeometry(lc, gcGlobal()->gameDeltaInv);
         ::manager::FlushCollisionWork(static_cast<int32_t>(thr));
+        ::gamecore::aom_sheathedSwordStep(thr);
         ::gamecore::scrRun();
         // 0x401971d0..0x40197208: while the frame time gcGlobalVar+0x180 is 0, keep yielding.
         while (gcGlobal()->gameDelta == 0.0f)
