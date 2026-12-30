@@ -24,6 +24,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Android: fixed the black screen after choosing the game file or returning to the game, and a valid copy refused on newer Android versions
 - Android: the game stays in landscape when the phone is held upright
 - Android: the system bars no longer stay on screen after coming back from another app
+- Match Screen and Unlimited no longer drop to 60 pictures a second when the graphics card can make more, but not one for every refresh of the screen
 - Android: the game now starts on phones where it always said that system memory was in the way
 - Android: the game now starts on more devices where the message about system memory came back after every restart, and says whether a restart can help
 - Android: fixed a crash soon after the start on some phones with a Mali graphics chip

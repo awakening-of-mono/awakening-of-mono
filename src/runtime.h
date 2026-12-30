@@ -71,6 +71,7 @@
 #include "kernel/render/photo_image_draw_backend.h"
 #include "kernel/render/photo_save_backend.h"
 #include "kernel/render/camera_interp_backend.h"
+#include "kernel/render/blend_pace_backend.h"
 #include "kernel/platform/catch_up_backend.h"
 #include "kernel/platform/host_menu_cursor_backend.h"
 #include "kernel/ui/font_backend.h"
@@ -1261,6 +1262,9 @@ inline int& hostDisplayRefreshHz() {
 // passes only the last presents (setQuietPass), so a display at or below the field rate drains a backlog.
 inline int blendSteps();
 inline bool blendRoomOnePicture();
+inline std::int64_t blendPacePeriod();
+inline std::int64_t& blendPaceSlot();
+inline kernel::BlendPace& blendRoomPace();
 inline bool catchUpUpdate(std::int64_t now, std::int64_t field);
 // AOM_INTERP_CADENCE=0 (measurement control): a field is due at its bare edge, as before the cadence.
 inline bool paceCadence() {
@@ -1297,8 +1301,11 @@ inline std::int64_t displayPacedFieldsDue() {
     constexpr std::int64_t kMaxPasses = 4;
     // vsync off: the present does not wait, so Match Screen waits here for the display's refresh (the
     // field when the system does not report it); Unlimited does not wait at all.
-    const bool vsync = ::kernel::platform::hostVsync() || simHz != 0;
-    if (!vsync && ::kernel::platform::frameRateLimit() == ::kernel::platform::FrameRateLimit::MatchScreen) {
+    const bool vsync = simHz != 0 ? !aom::dbg::simulatedVsyncOff() : ::kernel::platform::hostVsync();
+    // The middle step (kernel/render/blend_pace_backend.h): each picture starts at its own time.
+    const std::int64_t slotPeriod = blendPacePeriod();
+    if (slotPeriod == 0 && !vsync &&
+        ::kernel::platform::frameRateLimit() == ::kernel::platform::FrameRateLimit::MatchScreen) {
         static std::int64_t s_nextFrame = 0;
         const std::int64_t period = refreshHz > 0 ? freq / refreshHz : vb.field;
         const std::int64_t t = static_cast<std::int64_t>(SDL_GetPerformanceCounter());
@@ -1313,7 +1320,24 @@ inline std::int64_t displayPacedFieldsDue() {
         }
         s_nextFrame += period;
     }
-    const std::int64_t now = static_cast<std::int64_t>(SDL_GetPerformanceCounter());
+    std::int64_t now = static_cast<std::int64_t>(SDL_GetPerformanceCounter());
+    std::int64_t& slot = blendPaceSlot();
+    if (slotPeriod == 0) {
+        slot = 0;
+    } else {
+        const bool first = slot == 0;
+        const float lagMs =
+            static_cast<float>(static_cast<double>(now - slot - slotPeriod) * 1000.0 / static_cast<double>(freq));
+        slot = first || now > slot + 2 * slotPeriod ? now : slot + slotPeriod;
+        if (!first)
+            blendRoomPace().noteStart(lagMs);
+        if (slot - now > freq / 500)
+            SDL_Delay(static_cast<std::uint32_t>((slot - now - freq / 1000) * 1000 / freq));
+        ::kernel::platform::hostSleepNear(slot);
+        while (static_cast<std::int64_t>(SDL_GetPerformanceCounter()) < slot) { /* busy-wait <2 ms */
+        }
+        now = slot;  // the picture is blended for the time it was due, not for when the loop came round
+    }
     // Display frames that have shown the held tick, its GP pass's included.
     static std::int64_t s_shown = 0;
     if (vb.last == 0) {
@@ -1327,7 +1351,8 @@ inline std::int64_t displayPacedFieldsDue() {
     const bool displayRate =
         vsync || ::kernel::platform::frameRateLimit() == ::kernel::platform::FrameRateLimit::MatchScreen;
     std::int64_t due = now > vb.last ? (now - vb.last) / vb.field : 0;
-    if (const int steps = paceCadence() && displayRate && refreshHz > 0 ? blendSteps() : 0; steps >= 2) {
+    if (const int steps = slotPeriod == 0 && paceCadence() && displayRate && refreshHz > 0 ? blendSteps() : 0;
+        steps >= 2) {
         const std::int64_t half = freq / refreshHz / 2;
         if (s_shown >= steps && due == 0 && now + half >= vb.last + vb.field)
             due = 1;
@@ -1346,7 +1371,7 @@ inline std::int64_t displayPacedFieldsDue() {
     const auto& vram = kernel::getGsVramBackend();
     const auto& bloom = manager::getBloomBackend();
     static std::int64_t s_lastReplay = 0;
-    if (due == 0 && refreshHz > 0 && vsync) {
+    if (due == 0 && refreshHz > 0 && vsync && slotPeriod == 0) {
         // A present that does not wait (AOM_NO_VSYNC with AOM_SIM_REFRESH_HZ) would replay the tick as
         // fast as the GPU runs: at most one replay per display refresh.
         const std::int64_t floor = s_lastReplay + freq / refreshHz - freq / 1000;
@@ -1372,7 +1397,7 @@ inline std::int64_t displayPacedFieldsDue() {
     }
     s_shown = due > 0 ? 1 : s_shown + 1;
     aom::dbg::frameTimingNoteDue(static_cast<std::uint32_t>(due));
-    paced.frameTime = static_cast<std::int64_t>(SDL_GetPerformanceCounter());
+    paced.frameTime = slotPeriod != 0 ? slot : static_cast<std::int64_t>(SDL_GetPerformanceCounter());
     paced.lastField = vb.last;
     paced.due = due;
     paced.refreshHz = refreshHz;
@@ -1508,6 +1533,7 @@ inline double blendRatio() {
 // clock a try raises) one try is let through every kProbeTicks ticks, and a miss within its first kProbeLen blended
 // ticks holds the tries off again. While held, a tick is shown once, as frame_rate 60 shows it: the display frames
 // between two fields present nothing (blendRoomOnePicture), so a GPU-bound tick does not also wait for a second present.
+// While held, pictures may still be drawn at a longer interval that fits (kernel/render/blend_pace_backend.h).
 // At a fractional ratio r (blendRatio) n is r, and a tick shown in fewer than floor(r) display frames, or drawn by a
 // quiet pass, is a miss. AOM_INTERP_ROOM=0: tried every kSnapTicks ticks and every display frame presents, as before.
 // AOM_INTERP_ROOM_FULL / _FREE, AOM_INTERP_ROOM_PRESENT=1 (a held tick presented again; measurement).
@@ -1527,6 +1553,9 @@ struct BlendRoom {
     bool probe = false;      // the try in progress is a probe
     bool ahead = false;      // blendRoomAhead: the held tick blends a display period ahead of the clock
     bool quietTick = false;  // the held tick was drawn by a quiet pass
+    kernel::BlendPace pace;
+    std::int64_t slot = 0;  // when the picture being drawn was due to start, 0 while `pace` is off
+    float passMs = 0.0f;    // from a tick's slot to its hand-over: follows a rise at once, a fall slowly
 };
 inline BlendRoom& blendRoom() {
     static BlendRoom r;
@@ -1546,6 +1575,7 @@ inline void noteFrameSubmitted(std::uint32_t frameNo, bool scene) {
     r.ringScene[frameNo % BlendRoom::kRing] = scene;
     aom::dbg::frameTimingNoteRoom(frameNo, r.costMs,
                                   kernel::platform::catchUp().on ? 4u
+                                  : r.pace.on                    ? 3u
                                   : r.held                       ? 1u
                                   : r.ahead                      ? 2u
                                                                  : 0u);
@@ -1621,6 +1651,62 @@ inline bool blendRoomHeld(float steps, bool missed) {
         r.bandTicks = 0;
     return r.held;
 }
+// Once a tick, after blendRoomHeld said `held`: whether pictures are drawn at BlendPace's interval. Not with split
+// screen, whose halves each key a tick, and not on Android, where it is not measured.
+// AOM_INTERP_PACE=0 (measurement control): a held tick is always shown once.
+inline bool blendPaceUpdate([[maybe_unused]] bool held) {
+#ifdef __ANDROID__
+    return false;
+#else
+    static const bool s_on = [] {
+        const char* v = std::getenv("AOM_INTERP_PACE");
+        return !(v != nullptr && std::strcmp(v, "0") == 0);
+    }();
+    BlendRoom& r = blendRoom();
+    const auto& view = kernel::platform::coop::view();
+    const auto& paced = ::kernel::platform::displayPacing();
+    const float perMs = static_cast<float>(::kernel::platform::getKernelPlatform().timer.perfFreq) / 1000.0f;
+    const bool vsync =
+        aom::dbg::simulatedRefreshHz() != 0 ? !aom::dbg::simulatedVsyncOff() : ::kernel::platform::hostVsync();
+    return r.pace.update(held && s_on && !view.full && !view.split, vsync, static_cast<float>(paced.refreshHz),
+                         r.costMs, static_cast<float>(paced.field) / perMs, r.passMs);
+#endif
+}
+// The interval on the performance counter, 0 while each refresh or each tick has its picture.
+inline std::int64_t blendPacePeriod() {
+    const kernel::BlendPace& p = blendRoom().pace;
+    return p.on ? static_cast<std::int64_t>(static_cast<double>(p.periodMs) / 1000.0 *
+                                            static_cast<double>(SDL_GetPerformanceFrequency()))
+                : 0;
+}
+inline kernel::BlendPace& blendRoomPace() {
+    return blendRoom().pace;
+}
+inline std::int64_t& blendPaceSlot() {
+    return blendRoom().slot;
+}
+// Before the bgfx::frame() that presents. A tick's picture takes milliseconds longer to get here than a replay's, so
+// every picture is handed over the longer time after its slot (BlendPace::handOverMs).
+inline void blendPaceHandOver(bool pass) {
+    BlendRoom& r = blendRoom();
+    const std::int64_t now = static_cast<std::int64_t>(SDL_GetPerformanceCounter());
+    const std::int64_t freq = static_cast<std::int64_t>(SDL_GetPerformanceFrequency());
+    const auto& paced = ::kernel::platform::displayPacing();
+    if (pass && paced.field > 0 && paced.due == 1) {
+        const float ms =
+            static_cast<float>(static_cast<double>(now - paced.frameTime) * 1000.0 / static_cast<double>(freq));
+        r.passMs += (ms - r.passMs) * (ms > r.passMs ? 0.25f : 0.02f);
+    }
+    if (r.slot == 0)
+        return;
+    const std::int64_t target = r.slot + static_cast<std::int64_t>(static_cast<double>(r.pace.handOverMs(r.passMs)) /
+                                                                   1000.0 * static_cast<double>(freq));
+    if (target - now > freq / 500)
+        SDL_Delay(static_cast<std::uint32_t>((target - now - freq / 1000) * 1000 / freq));
+    ::kernel::platform::hostSleepNear(target);
+    while (static_cast<std::int64_t>(SDL_GetPerformanceCounter()) < target) { /* busy-wait <2 ms */
+    }
+}
 // Once a tick at a fractional ratio r, after blendRoomHeld: the clock's blend leaves the tick's last display frame
 // between two ticks, so the tick's own picture is drawn again before the next pass (restoreHeldTickPicture), r + 1
 // pictures a field. While those would take more than kFree fields (the room measuring), the tick blends one display
@@ -1647,9 +1733,9 @@ inline void applyCamera(const float* view, const float* proj) {
 inline void applyBlendedCamera(bool replay) {
     auto& ci = kernel::cameraInterp();
     const float forced = kernel::cameraInterpForcedAlpha();
-    const int steps = forced >= 0.0f ? 0 : blendSteps();
+    const int steps = forced >= 0.0f ? 0 : blendRoom().pace.on ? 0 : blendSteps();
     const auto& paced = ::kernel::platform::displayPacing();
-    const bool fractional = forced < 0.0f && steps == 0 && blendRatio() > 0.0;
+    const bool fractional = forced < 0.0f && steps == 0 && !blendRoom().pace.on && blendRatio() > 0.0;
     const std::int64_t at =
         paced.frameTime +
         (fractional && blendRoom().ahead
@@ -1706,23 +1792,30 @@ inline void noteCameraTick(const std::uint8_t* ctx, const float* proj) {
     const int steps = blendSteps();
     const double ratio = steps > 0 ? 0.0 : blendRatio();
     BlendRoom& room = blendRoom();
-    const bool missed = steps > 0 && !ci.snapTick && ci.framesShown + 1 < static_cast<std::uint32_t>(steps);
-    const bool missedRatio =
-        ratio > 0.0 && !ci.snapTick && (ci.framesShown + 1 < static_cast<std::uint32_t>(ratio) || room.quietTick);
+    const bool wasPaced = room.pace.on;
+    const bool missed =
+        steps > 0 && !wasPaced && !ci.snapTick && ci.framesShown + 1 < static_cast<std::uint32_t>(steps);
+    const bool missedRatio = ratio > 0.0 && !wasPaced && !ci.snapTick &&
+                             (ci.framesShown + 1 < static_cast<std::uint32_t>(ratio) || room.quietTick);
     if (missed)
         ci.snapLeft = kSnapTicks;
     else if (ci.snapLeft > 0)
         --ci.snapLeft;
-    if (steps > 0 && blendRoomHeld(static_cast<float>(steps), missed))
+    const bool held = steps > 0     ? blendRoomHeld(static_cast<float>(steps), missed)
+                      : ratio > 0.0 ? blendRoomHeld(static_cast<float>(ratio), missedRatio)
+                                    : false;
+    if (steps > 0 && held)
         ci.snapLeft = std::max(ci.snapLeft, 1);
-    ci.snapTick = steps > 0 && ci.snapLeft > 0;
+    ci.snapTick = steps > 0 ? ci.snapLeft > 0 : held;
     room.ahead = false;
-    if (ratio > 0.0) {
-        ci.snapTick = blendRoomHeld(static_cast<float>(ratio), missedRatio);
+    if (ratio > 0.0)
         blendRoomAhead(ratio);
+    if (blendPaceUpdate(held)) {
+        ci.snapLeft = 0;
+        ci.snapTick = false;
     }
     room.quietTick = quietPass();
-    room.tryTicks = ci.snapTick ? 0 : room.tryTicks + 1;
+    room.tryTicks = ci.snapTick || room.pace.on ? 0 : room.tryTicks + 1;
     ci.offTick = false;
     ci.framesShown = 0;
     auto& rigid = manager::getGsMeshBackend().rigid;
@@ -1874,6 +1967,10 @@ inline void restoreHeldTickPicture() {
     if (!ci.offTick)
         return;
     ci.offTick = false;
+    // At BlendPace's interval most ticks end on an in-between picture, and drawing their own too would cost what the
+    // interval saves. The next tick then reads the in-between picture (commitTwins), less than a tick away.
+    if (blendRoom().pace.on)
+        return;
     if (!manager::getGsMeshBackend().tickHeld || !ci.keyed || kernel::platform::hostGetEnv("AOM_INTERP_NO_RESTORE"))
         return;
     ++ci.restores;
@@ -2011,6 +2108,7 @@ inline void presentAgain() {
 #if defined(__ANDROID__) && AOM_ANDROID_APK
     ::kernel::platform::androidPerfWorkEnd();
 #endif
+    blendPaceHandOver(false);
     noteFrameSubmitted(bgfx::frame(), scene);
 #if defined(__ANDROID__) && AOM_ANDROID_APK
     ::kernel::platform::androidPerfFrameDone(true,
@@ -3263,6 +3361,8 @@ inline void dlSwap() {
     const bool dropDraws = quietPass() && kernel::getGsVramBackend().frameDropped;
     if (dropDraws)
         bgfx::setDebug(kernel::bgfxDebugFlags() | BGFX_DEBUG_IFH);
+    if (!quietPass())
+        blendPaceHandOver(true);
     const uint32_t bgfxFrameNo = bgfx::frame();
     if (dropDraws)
         bgfx::setDebug(kernel::bgfxDebugFlags());

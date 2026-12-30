@@ -42,9 +42,14 @@ inline int simulatedRefreshHz() {
     }();
     return s_hz;
 }
+// AOM_SIM_VSYNC_OFF=1: the simulated display with VSync off: the pacing knows its rate, no present waits for it.
+inline bool simulatedVsyncOff() {
+    static const bool s_off = std::getenv("AOM_SIM_VSYNC_OFF") != nullptr;
+    return s_off;
+}
 inline void simulatedVblankWait() {
     const int s_hz = simulatedRefreshHz();
-    if (s_hz <= 0)
+    if (s_hz <= 0 || simulatedVsyncOff())
         return;
     static uint64_t s_next = 0;
     const uint64_t freq = SDL_GetPerformanceFrequency(), period = freq / static_cast<uint64_t>(s_hz);
@@ -122,7 +127,7 @@ struct FrameTimingState {
     float paceLagMs = 0.0f;
     // runtime::noteFrameSubmitted: the row's last bgfx frame number, the room's cost estimate (ms, -1 while unknown)
     // and the room's state: 1 the blend tries held off, 2 blending ahead of the clock (runtime::blendRoomAhead),
-    // 4 run as with 60 (kernel::platform::CatchUp), 0 else.
+    // 3 paced (kernel::BlendPace), 4 run as with 60 (kernel::platform::CatchUp), 0 else.
     uint32_t bgfxFrame = 0, roomHeld = 0;
     float roomMs = -1.0f;
     char clockLine[128] = "";
@@ -140,6 +145,7 @@ struct FrameTimingState {
         float lagMs;
         uint32_t bgfxFrame, gpuFrame, held;
         float roomMs;
+        double gpuEndMs;  // when the GPU finished gpu_frame, on its own clock
     };
     std::vector<Row> rows;
     // AOM_FRAME_TIMING_VIEWS=<path>: GPU ms per pass kind (view_kinds.h), one row per frame.
@@ -216,16 +222,19 @@ inline void frameTimingWrite() {
     std::fprintf(f, "%s\n", s.capsLine);
     if (s.clockLine[0] != 0)
         std::fprintf(f, "%s\n", s.clockLine);
-    std::fprintf(f, "frame,t_ms,frame_ms,events_ms,pad_ms,begin_ms,tick_ms,end_ms,preswap_ms,"
-                    "pace_ms,bgfxframe_ms,bgfx_cpu_ms,bgfx_gpu_ms,wait_render_ms,wait_submit_ms,"
-                    "draws,log_lines,mesh_builds,presented,kind,due,lag_ms,shown,bgfx_frame,gpu_frame,room_ms,held\n");
+    std::fprintf(
+        f,
+        "frame,t_ms,frame_ms,events_ms,pad_ms,begin_ms,tick_ms,end_ms,preswap_ms,"
+        "pace_ms,bgfxframe_ms,bgfx_cpu_ms,bgfx_gpu_ms,wait_render_ms,wait_submit_ms,"
+        "draws,log_lines,mesh_builds,presented,kind,due,lag_ms,shown,bgfx_frame,gpu_frame,room_ms,held,gpu_end_ms\n");
     for (const auto& r : s.rows) {
         std::fprintf(f,
                      "%u,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,"
-                     "%u,%u,%u,%u,%u,%u,%.3f,%u,%u,%u,%.3f,%u\n",
+                     "%u,%u,%u,%u,%u,%u,%.3f,%u,%u,%u,%.3f,%u,%.3f\n",
                      r.frame, r.tMs, r.frameMs, r.ph[1], r.ph[2], r.ph[3], r.ph[4], r.ph[5], r.ph[6], r.ph[7], r.ph[8],
                      r.bgfxCpuMs, r.bgfxGpuMs, r.waitRenderMs, r.waitSubmitMs, r.draws, r.logLines, r.meshBuilds,
-                     r.presented, r.kind, r.due, r.lagMs, r.shown, r.bgfxFrame, r.gpuFrame, r.roomMs, r.held);
+                     r.presented, r.kind, r.due, r.lagMs, r.shown, r.bgfxFrame, r.gpuFrame, r.roomMs, r.held,
+                     r.gpuEndMs);
     }
     std::fclose(f);
 }
@@ -322,6 +331,7 @@ inline void frameTimingEndFrame(uint32_t frameNo) {
         r.waitSubmitMs = static_cast<float>(st->waitSubmit * cpuMs);
         r.draws = st->numDraw;
         r.gpuFrame = st->gpuFrameNum;
+        r.gpuEndMs = static_cast<double>(st->gpuTimeEnd) * gpuMs;
         if (csv && !s.viewsPath.empty() && st->numViews > 0) {
             FrameTimingState::ViewRow vr{};
             vr.frame = frameNo;
@@ -399,6 +409,9 @@ inline void frameTimingNoteDue(uint32_t) {}
 inline void frameTimingNoteRoom(uint32_t, float, uint32_t) {}
 inline int simulatedRefreshHz() {
     return 0;
+}
+inline bool simulatedVsyncOff() {
+    return false;
 }
 inline void simulatedVblankWait() {}
 inline int tickReplays() {

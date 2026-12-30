@@ -1065,6 +1065,9 @@ if(WIN32)
     target_sources(test_window_scale PRIVATE src/kernel/platform/windows_dpi_backend.manifest)
 endif()
 
+# When and how often pictures are drawn between the full rate and one a tick
+add_executable(test_blend_pace tests/test_blend_pace.cpp)
+
 # When a machine too slow for match or unlimited runs as with 60
 add_executable(test_catch_up tests/test_catch_up.cpp)
 
