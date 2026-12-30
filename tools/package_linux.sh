@@ -300,9 +300,9 @@ cmd_pack() {
   mkdir -p "$app/usr/bin/assets" "$app/usr/share/applications" "$app/usr/share/icons/hicolor/256x256/apps"
   # Debug info only: the crash handler names frames from the dynamic symbol table (-rdynamic).
   "${strip[@]}" --strip-debug -o "$app/usr/bin/awakening_of_mono" "$build/awakening_of_mono"
-  # gameover: the re-rendered game-over images, encrypted. map: Sad Origami's map art.
+  # gameover: the re-rendered game-over images, encrypted. map: Sad Origami's map art. title: the Japanese title logo.
   local a
-  for a in text achievements licenses gameover map; do
+  for a in text achievements licenses gameover map title; do
     [ -d "$build/assets/$a" ] || die "$build/assets/$a missing"
     cp -r "$build/assets/$a" "$app/usr/bin/assets/$a"
   done

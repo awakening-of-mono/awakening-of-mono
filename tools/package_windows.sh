@@ -12,7 +12,7 @@
 # tools/build_pgo.sh --release (it trains on the disc, AOM_DISC_DIR), in build_pgo/. --no-pgo, on both build and pack,
 # is a release without the disc (CI): built as a test package is, in build_package/.
 # AOM_VS names the Visual Studio 2022 folder when it is not the one vswhere finds.
-# pack: the exe, in a release its PDB beside it (a crash report names its functions from it), assets/ text, achievements, licenses, gameover (the re-rendered game-over images, encrypted) and map (Sad Origami's map art),
+# pack: the exe, in a release its PDB beside it (a crash report names its functions from it), assets/ text, achievements, licenses, gameover (the re-rendered game-over images, encrypted), map (Sad Origami's map art) and title (the Japanese title logo),
 # README.txt. The exe links the Visual C++ runtime dynamically and it is not shipped: README.txt says where to get it.
 # Any import that is neither its nor Windows 10's refuses the package. The build machine's folders are masked in the packed
 # copy of a PDB (tools/pdb_paths.py). The finished zip is read back and refused if a game-over image is missing, if the exe
@@ -137,7 +137,7 @@ for dll in imports:
     elif not SYSTEM.match(dll):
         die(f"{exe} needs {dll}, which is neither Windows' nor the Visual C++ runtime's")
 print("needs the Visual C++ runtime:", ", ".join(sorted(runtime)))
-for folder in ("text", "achievements", "licenses", "gameover", "map"):
+for folder in ("text", "achievements", "licenses", "gameover", "map", "title"):
     if not os.path.isdir(f"{bin_dir}/assets/{folder}"):
         die(f"{bin_dir}/assets/{folder} missing")
     for f in sorted(os.listdir(f"{bin_dir}/assets/{folder}")):

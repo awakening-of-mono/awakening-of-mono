@@ -102,6 +102,9 @@
 + tools/data/map/map_bg.dds
 + tools/data/map/smoke_rend_set.dds
 
+# --- tools/: the Japanese title logo, the project's own redrawing ---
++ tools/data/title/title_logo_ja.png
+
 # --- tools/: the game's text, encrypted the same way; the tool that writes it needs the private text ---
 + tools/data/text/*.bin
 + tools/data/text/index.json

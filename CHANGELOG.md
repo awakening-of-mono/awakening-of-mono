@@ -14,6 +14,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Less processor work near large colossi, for effects and for texture uploads, which helps handhelds and slower computers most
 - Android: faster collision maths, most noticeable near large colossi
 - Map: the map, its paper and its clouds show in new, detailed pictures by Sad Origami. Options, General, **Map** switches back to the original
+- In Japanese, the title screen shows the game's name in Japanese
 - Subtitle Font: add your own font with **Add from File**, and take it out again with **Remove**
 - Android: your saves, settings, records, photos, fonts, texture packs and mods can be copied in and out with the system's Files app
 - New Game+: New Game can carry over the health, grip, items, Time Attack and skins of a finished save, on either difficulty. **New Game+** in Options turns it off

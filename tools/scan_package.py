@@ -8,8 +8,8 @@ character cache gets in; a data file must be what its extension says; and no ent
 build machine (a home folder, this user's folder, a private folder given, such as the checkout), in ASCII or UTF-16.
 A Windows release ships its PDBs (tools/pdb_paths.py takes the folders out of them): then each exe must have the PDB of its
 own link, named as the exe names it.
-The encrypted game-over images must all be there, as their index.json lists them, and so must the map art and the seven
-encrypted text packs, whose bytes must be random-looking. A plaintext text pack is not a file of the package.
+The encrypted game-over images must all be there, as their index.json lists them, and so must the map art, the Japanese
+title logo and the seven encrypted text packs, whose bytes must be random-looking. A plaintext text pack is not a file of the package.
 Exit 0 clean, 1 refused with each finding. Used by package_windows.sh, package_linux.sh and android/apk/build.sh.
 """
 import json
@@ -28,7 +28,7 @@ LANGUAGES = ("en", "fr", "de", "es", "it", "ja", "mul")  # the encrypted text pa
 MAP_ART = ("map_all", "map_bg", "smoke_rend_set")
 ASSETS = (rf"assets/(text/(OFL-[\w-]+\.txt|[\w-]+\.ttf|index\.json|({'|'.join(LANGUAGES)})\.bin)|achievements/\w+\.png"
           r"|licenses/(LICENSE-[\w-]+|THIRD_PARTY_NOTICES)\.txt|gameover/(index\.json|game_over_bg_\w+\.bin)"
-          rf"|map/({'|'.join(MAP_ART)})\.dds)")
+          rf"|map/({'|'.join(MAP_ART)})\.dds|title/title_logo_ja\.png)")
 EXES = r"awakening_of_mono"
 ALLOWED = {
     ".zip": rf"[^/]+/({EXES}\.(exe|pdb)|README\.txt|{ASSETS})",
@@ -112,6 +112,8 @@ def main():
         bad.append("assets/gameover/index.json: missing, or it lists no image")
     bad += [f"assets/gameover/{i}: listed in index.json, but missing or empty" for i in images or [] if not sizes.get(i)]
     bad += [f"assets/map/{m}.dds: missing or empty" for m in MAP_ART if not sizes.get(m + ".dds")]
+    if not sizes.get("title_logo_ja.png"):
+        bad.append("assets/title/title_logo_ja.png: missing or empty")
     if texts is None or set(texts) != set(LANGUAGES):
         bad.append(f"assets/text/index.json: missing, or it does not list exactly {', '.join(LANGUAGES)}")
     bad += [f"assets/text/{t}.bin: missing, empty or cut short" for t, n in (texts or {}).items()

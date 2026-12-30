@@ -8,6 +8,7 @@ tools/data/gameover/index.json text eol=lf
 tools/data/map/*.dds binary
 tools/data/text/*.bin binary
 tools/data/text/index.json text eol=lf
+tools/data/title/*.png binary
 *.desktop text eol=lf
 tools/patches/bgfx_gles_timer_query.patch text eol=lf
 tools/patches/bgfx_vk_quiet_frame_hold.patch text eol=lf

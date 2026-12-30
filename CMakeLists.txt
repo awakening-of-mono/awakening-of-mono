@@ -781,6 +781,13 @@ add_custom_target(aom_map_folder
         $<TARGET_FILE_DIR:awakening_of_mono>/assets/map)
 add_dependencies(awakening_of_mono aom_map_folder)
 
+# assets/title/ beside the exe: the Japanese title logo (src/manager/sprite/title_logo_backend.h), refreshed on every
+# build.
+add_custom_target(aom_title_folder
+    COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/tools/data/title
+        $<TARGET_FILE_DIR:awakening_of_mono>/assets/title)
+add_dependencies(awakening_of_mono aom_title_folder)
+
 # assets/achievements/ beside the exe: the coins the achievements popup and page draw, refreshed on every build.
 add_custom_target(aom_achievements_folder
     COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/tools/data/achievements

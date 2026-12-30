@@ -376,7 +376,8 @@ Mods can bring textures of their own, drawn over the pack's: see [Replacing the 
 
 **Language**, on the General tab (see [General](options.md#general)), offers English, French, German, Italian, Spanish
 and Japanese, and starts at the system's language. The European release has the first five; Japanese is new. Menus,
-subtitles and hints are drawn from a font, sharp at any resolution.
+subtitles and hints are drawn from a font, sharp at any resolution. In Japanese the title screen shows a redrawn
+Japanese logo, in both Interface Styles; a [texture pack](#texture-packs) that replaces the title logo wins over it.
 
 | Option | What it does | Starts at |
 |---|---|---|

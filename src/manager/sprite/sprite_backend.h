@@ -13,6 +13,7 @@
 #include "sprite_remaster_backend.h"
 #include "gameover_image_backend.h"
 #include "map_art_backend.h"
+#include "title_logo_backend.h"
 #include "../tex/nto_header_struct.h"
 
 #include <array>
@@ -430,8 +431,18 @@ struct SpriteBackend {
 
         // A remastered quad's [sprite-quad] line logs the page's UVs, so the log reads the same either way.
         const float pageU0 = u0, pageV0 = v0, pageU1 = u1, pageV1 = v1;
+        const titlelogo::Draw logo =
+            bgfx::isValid(tex) ? titlelogo::replace(spr, atlasW, atlasH, tex, px, py, u0, v0, u1, v1, samplerFlags)
+                               : titlelogo::Draw::AsIs;
+        if (logo == titlelogo::Draw::Nothing) {
+            // The packet still counts as host drawn, so the GS does not draw the game's own quad.
+            if (viewId == 0 || markHostPacket)
+                ::kernel::getGsPath1Backend().queueHostDraw([] {});
+            return;
+        }
         const bool remastered =
-            bgfx::isValid(tex) && spriteremaster::swap(spr, atlasW, atlasH, tex, u0, v0, u1, v1, samplerFlags);
+            logo == titlelogo::Draw::Replaced ||
+            (bgfx::isValid(tex) && spriteremaster::swap(spr, atlasW, atlasH, tex, u0, v0, u1, v1, samplerFlags));
         if (bgfx::isValid(tex) && !remastered)
             mapart::swap(static_cast<uint32_t>(spr.texture), mapMarks != 0, tex, samplerFlags);
 
