@@ -18,15 +18,14 @@ namespace hard {
 
 using ::kernel::ps2mem::ps2ptr;
 
-// A ControlMode_* export, the address found once and its value read from it.
+// A ControlMode_* export, looked up each time: the export moves when the player is loaded again.
 struct Mode {
     const char* name;
-    std::uint32_t addr = 0;
 };
-inline bool modeIs(Mode& m, std::uint32_t value) {
-    if (m.addr == 0 && !::kernel::xff2sym::resolveExternal(::kernel::MakeStrHashValue(m.name), m.addr))
-        return false;
-    return m.addr != 0 && ::kernel::xff_import::rd32(m.addr) == value;
+inline bool modeIs(const Mode& m, std::uint32_t value) {
+    std::uint32_t addr = 0;
+    return ::kernel::xff2sym::resolveExternal(::kernel::MakeStrHashValue(m.name), addr) && addr != 0 &&
+           ::kernel::xff_import::rd32(addr) == value;
 }
 
 inline bool objOk(std::uint32_t obj) {
