@@ -918,6 +918,21 @@ inline std::vector<Entry>& entries() {
         }
         {
             Entry e;
+            e.name = "title_button_icons";
+            e.kind = Kind::Arrows;
+            e.tab = 1, e.col = 0, e.row = 5;
+            e.labels = {"choice_auto", "choice_icons_playstation", "choice_icons_xbox", "choice_icons_nintendo",
+                        "choice_icons_gamecube"};
+            e.values = {"auto", "playstation", "xbox", "nintendo", "gamecube"};
+            e.key = "button_icons";
+            e.getFn = [] { return kb::buttonIconsChoice() + 1; };
+            e.desc = "desc_button_icons";
+            e.choiceDesc = {"line_button_icons_auto", "line_button_icons_fixed", "line_button_icons_fixed",
+                            "line_button_icons_fixed", "line_button_icons_gamecube"};
+            add(e);
+        }
+        {
+            Entry e;
             e.name = "title_vibration";
             e.tab = 1, e.col = 0, e.row = 2;
             e.labels = offOn;

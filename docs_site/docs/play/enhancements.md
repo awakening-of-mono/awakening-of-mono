@@ -81,6 +81,9 @@ Any controller the system presents as a game controller works. Playing alone, th
 
 A single Joy-Con is not supported: it has too few buttons.
 
+A controller that shows the wrong pictures, such as a PlayStation-style one that presents itself as an Xbox one: choose
+the right ones with **Button Icons** in Options, Controls.
+
 Buttons are matched by where they are, not by their letter. The bottom button is always the original's Cross: on a
 Switch controller that is the one marked B, and menus show B.
 

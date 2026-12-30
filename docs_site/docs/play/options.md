@@ -115,6 +115,7 @@ new to the game is prepared first, once, which can take a few minutes.
 | Control Style | **Original**: buttons and camera as designed, the camera turning back behind the hero on its own. **Modern**: triggers and shoulder buttons for actions, full control of the camera, and you aim where it looks. **Custom** is your own layout from Bindings | Original (asked at the first start) |
 | Bindings | Which button or key does each action, on a controller and on keyboard and mouse | |
 | Back Button | Triangle (original) or Circle goes back in menus. Confirm is always Cross; play is not affected | Triangle |
+| Button Icons | Which controller's buttons the menus and hints show: Auto (the controller used last), PlayStation, Xbox, Nintendo or GameCube. What each button does stays the same | Auto |
 | Vibration | On, Off | On |
 | Turn with Colossus | While the hero is on a colossus, the camera turns as the colossus turns. Off (original) leaves that to Camera Recentering | On |
 | Controller Light | A controller with a light bar shows its player's stamina in the colour of the stamina circle, pulsing faster as stamina runs low. 0% leaves the controller's own light | 100% |

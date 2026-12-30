@@ -318,11 +318,24 @@ inline SDL_JoystickID& lastPadInstanceCell() {
 // through the Wii U / Switch adapter, which SDL types UNKNOWN, by its vendor and product; Xbox for any other
 // (Xbox 360 / One / Series, other makes, unknown and virtual pads, and no pad at all). Taken from the pad
 // that pressed last, else the first attached pad, re-read on every call so a hot-plug switches at once. The
-// on-screen touch pad is a PlayStation one.
+// on-screen touch pad is a PlayStation one. button_icons names a family to show instead.
 enum PadFamily : int { kPadPlayStation, kPadXbox, kPadNintendo, kPadGameCube };
+// button_icons: the family whose pictures always show; -1 (auto): the pad's own.
+inline int buttonIconsChoice() {
+    const char* v = ::kernel::platform::setting("AOM_BUTTON_ICONS");
+    if (!v || !*v)
+        return -1;
+    static constexpr const char* kNames[] = {"playstation", "xbox", "nintendo", "gamecube"};
+    for (int i = kPadPlayStation; i <= kPadGameCube; ++i)
+        if (std::strcmp(v, kNames[i]) == 0)
+            return i;
+    return -1;
+}
 inline int padFamily() {
     if (touchpad::feed().pictures)
         return kPadPlayStation;
+    if (const int choice = buttonIconsChoice(); choice >= 0)
+        return choice;
     SDL_GameControllerType type = SDL_CONTROLLER_TYPE_UNKNOWN;
     const char* name = nullptr;
     Uint16 vendor = 0, product = 0;

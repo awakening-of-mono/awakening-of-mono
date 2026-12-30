@@ -19,6 +19,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - A new secret achievement
 - Stats: a new window under Bonus Material and in the pause menu counts what you do across every save: distances, climbs, arrows, deaths and how often each colossus fell. Counting starts with this version; **Stats** in Options turns it off
 - For mod makers: each release now has the [Blender add-on](docs_site/docs/authoring-blender.md) and a [VS Code extension](docs_site/docs/getting-started/vscode.md) to download next to the game
+- Button Icons: choose in Options, Controls, which controller's buttons the menus and hints show. Auto, the default, follows the controller you use
 
 ### Fixes
 

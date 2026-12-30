@@ -386,6 +386,9 @@ struct SettingsBackend {
          "Volume of the streamed ambient sound of each area, 0..100. Empty: 100."},
         {"volume_effects", "AOM_VOLUME_EFFECTS", "Volume of the sound effects, 0..100. Empty: 100."},
         {"volume_reverb", "AOM_VOLUME_REVERB", "Volume of the echo added to the sound, 0..100. Empty: 100."},
+        {"button_icons", "AOM_BUTTON_ICONS",
+         "The controller buttons the menus and hints show: auto (the controller used last), playstation,\n"
+         "# xbox, nintendo or gamecube. The on-screen controls keep their own. Empty: auto."},
         {"back_button", "AOM_BACK_BUTTON",
          "The button that goes back in the menus. circle: circle goes back and triangle does what\n"
          "# circle did; gameplay is unchanged. triangle: as on the PAL PS2. Empty: triangle."},
