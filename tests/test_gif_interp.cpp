@@ -347,7 +347,67 @@ static void testLocalCopy() {
     CHECK(ok);
 }
 
+// image() in random pieces against data64() a unit at a time: the same memory, clocks, generations and change count.
+static void testImageMatchesData64() {
+    using kernel::gslm::LocalMemory;
+    const uint32_t psms[] = {0, 1, 2, 10, 19, 20, 27, 36, 44};
+    uint32_t seed = 1;
+    const auto rnd = [&seed] {
+        seed = seed * 1664525u + 1013904223u;
+        return seed >> 8;
+    };
+    LocalMemory a, b;
+    uint64_t ca = 1, cb = 1;
+    a.clock = &ca;
+    b.clock = &cb;
+    std::vector<uint8_t> d(1 << 18);
+    for (int i = 0; i < 900; ++i) {
+        if (i % 3 == 0)  // the same data again leaves most pixels as they are
+            for (uint8_t& v : d)
+                v = static_cast<uint8_t>(rnd());
+        if (i % 50 == 20) {
+            a.snapshot();
+            b.snapshot();
+        }
+        if (i % 50 == 40) {
+            a.restoreSnapshot();
+            b.restoreSnapshot();
+        }
+        uint32_t psm = psms[rnd() % 9], rw = 1 + rnd() % 256, rh = 1 + rnd() % 64;
+        uint32_t x = rnd() % ((i & 8) ? 2048 : 64), y = rnd() % ((i & 8) ? 2048 : 64);
+        if (i & 1) {  // whole blocks
+            psm = (i & 2) ? 20 : 0;
+            rw = (rw & ~31u) + 32;
+            x &= ~31u;
+            if (i & 4)
+                y &= ~15u;
+        }
+        const uint64_t bitblt = (static_cast<uint64_t>(rnd() & 0x3FFF) << 32) |
+                                (static_cast<uint64_t>(rnd() % 17) << 48) | (static_cast<uint64_t>(psm) << 56);
+        const uint64_t pos = (static_cast<uint64_t>(x) << 32) | (static_cast<uint64_t>(y) << 48);
+        const uint64_t size = rw | (static_cast<uint64_t>(rh) << 32);
+        a.trxdir(bitblt, pos, size, 0);
+        b.trxdir(bitblt, pos, size, 0);
+        const size_t units = static_cast<size_t>(rw) * rh / 2 + 1;
+        for (size_t u = 0; u < units;) {
+            const size_t n = (std::min)(units - u, static_cast<size_t>((i & 16) ? 1 + rnd() % 300 : units));
+            a.image(&d[u * 8], n);
+            for (size_t k = 0; k < n; ++k) {
+                uint64_t v;
+                std::memcpy(&v, &d[(u + k) * 8], 8);
+                b.data64(v);
+            }
+            u += n;
+        }
+        CHECK(ca == cb && a.mut == b.mut && a.pageGen == b.pageGen && a.pageClock == b.pageClock);
+        if (i % 10 == 0)
+            CHECK(a.w == b.w);
+    }
+    CHECK(a.w == b.w && a.pixelsWritten == b.pixelsWritten);
+}
+
 int main() {
+    testImageMatchesData64();
     testAdSprite();
     testPackedStrip();
     testFanFlatAdc();

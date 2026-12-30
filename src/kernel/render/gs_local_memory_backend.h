@@ -4,6 +4,12 @@
 #include <cstring>
 #include <memory>
 #include <vector>
+#if defined(__aarch64__)
+#include "sse2neon.h"
+#undef __int64  // as kernel/math/vu0_intrinsics.h
+#else
+#include <emmintrin.h>
+#endif
 
 #include "../../manager/asset/gs_swizzle_backend.h"
 #include "gs_psm.h"
@@ -349,7 +355,7 @@ struct LocalMemory {
             return;
         switch (xfer.psm) {
         case PSMCT32:
-            imageRows<PSMCT32>(p, units);
+            imageBlocksRows<PSMCT32>(p, units);
             return;
         case PSMCT16:
             imageRows<PSMCT16>(p, units);
@@ -361,7 +367,7 @@ struct LocalMemory {
             imageRows<PSMT8>(p, units);
             return;
         case PSMT4:
-            imageRows<PSMT4>(p, units);
+            imageBlocksRows<PSMT4>(p, units);
             return;
         case PSMT8H:
             imageRows<PSMT8H>(p, units);
@@ -380,6 +386,120 @@ struct LocalMemory {
             }
             return;
         }
+    }
+
+    // One block's 64 words from its rows, `pitch` bytes apart: 8 x 8 CT32 pixels or 32 x 16 T4 pixels, in the places
+    // columnTable32 / columnTable4 give each pixel.
+    template <uint32_t PSM> static void swizzleBlock(__m128i* out, const uint8_t* src, size_t pitch) {
+        const auto row = [&](size_t y, size_t x) {
+            return _mm_loadu_si128(reinterpret_cast<const __m128i*>(src + y * pitch + x));
+        };
+        for (size_t c = 0; c < 4; ++c, out += 4) {
+            if constexpr (PSM == PSMCT32) {
+                const __m128i a = row(2 * c, 0), b = row(2 * c + 1, 0), d = row(2 * c, 16), e = row(2 * c + 1, 16);
+                out[0] = _mm_unpacklo_epi64(a, b);
+                out[1] = _mm_unpackhi_epi64(a, b);
+                out[2] = _mm_unpacklo_epi64(d, e);
+                out[3] = _mm_unpackhi_epi64(d, e);
+            } else {
+                // Rows y and y + 2 share bytes, y in the low nibbles; two of the four rows have the halves of each
+                // word swapped, the other two in every second column.
+                __m128i r[4] = {row(4 * c, 0), row(4 * c + 1, 0), row(4 * c + 2, 0), row(4 * c + 3, 0)};
+                for (size_t k = (c & 1) ? 0 : 2, n = 0; n < 2; ++k, ++n)
+                    r[k] = _mm_or_si128(_mm_slli_epi32(r[k], 16), _mm_srli_epi32(r[k], 16));
+                const __m128i low = _mm_set1_epi8(0x0F);
+                const auto even = [&](__m128i a, __m128i b) {
+                    return _mm_or_si128(_mm_and_si128(a, low), _mm_slli_epi16(_mm_and_si128(b, low), 4));
+                };
+                const auto odd = [&](__m128i a, __m128i b) {
+                    return _mm_or_si128(_mm_and_si128(_mm_srli_epi16(a, 4), low), _mm_andnot_si128(low, b));
+                };
+                const auto bytes = [](__m128i v) {  // the 4 x 4 bytes transposed
+                    v = _mm_unpacklo_epi8(v, _mm_srli_si128(v, 8));
+                    return _mm_unpacklo_epi8(v, _mm_srli_si128(v, 8));
+                };
+                const __m128i a = bytes(even(r[0], r[2])), b = bytes(odd(r[0], r[2]));
+                const __m128i d = bytes(even(r[1], r[3])), e = bytes(odd(r[1], r[3]));
+                const __m128i ab0 = _mm_unpacklo_epi32(a, b), ab1 = _mm_unpackhi_epi32(a, b);
+                const __m128i de0 = _mm_unpacklo_epi32(d, e), de1 = _mm_unpackhi_epi32(d, e);
+                out[0] = _mm_unpacklo_epi64(ab0, de0);
+                out[1] = _mm_unpackhi_epi64(ab0, de0);
+                out[2] = _mm_unpacklo_epi64(ab1, de1);
+                out[3] = _mm_unpackhi_epi64(ab1, de1);
+            }
+        }
+    }
+
+    // The rows of a block-aligned transfer that fill whole blocks, a row of blocks at a time, with the state imageRows
+    // leaves: the clock and each page's entry at its last pixel in row order, a page's generation and mut bumped once
+    // for each pixel that changes, and once for the first one ever written to a page. Returns the units it took.
+    template <uint32_t PSM> size_t imageBlocks(const uint8_t* p, size_t units) {
+        using namespace ::manager::gs_swizzle;
+        constexpr uint32_t kW = PSM == PSMCT32 ? 8 : 32, kH = PSM == PSMCT32 ? 8 : 16;
+        constexpr uint32_t kUnitPixels = PSM == PSMCT32 ? 2 : 16, kPageBlocks = PSM == PSMCT32 ? 8 : 4;
+        const uint32_t rw = xfer.rw, sx = xfer.sx;
+        if (xfer.x != 0 || rw % kW != 0 || sx % kW != 0 || sx + rw > 2048)
+            return 0;
+        const size_t pitch = rw / kUnitPixels * 8, rowUnits = static_cast<size_t>(rw / kUnitPixels) * kH;
+        size_t u = 0;
+        while (xfer.active && u + rowUnits <= units && xfer.y + kH <= xfer.rh && (xfer.sy + xfer.y) % kH == 0) {
+            const uint32_t y = (xfer.sy + xfer.y) & 2047;
+            const uint32_t rowBlk =
+                PSM == PSMCT32 ? xfer.bp + (y & ~0x1Fu) * xfer.bw : xfer.bp + ((y >> 2) & ~0x1Fu) * (xfer.bw >> 1);
+            const uint8_t* const bt = PSM == PSMCT32 ? blockTable32[(y >> 3) & 3] : blockTable4[(y >> 4) & 7];
+            const uint64_t lastRow = clock ? *clock + static_cast<uint64_t>(rw) * (kH - 1) : 0;
+            for (uint32_t x = 0; x < rw; x += kW) {
+                const uint32_t col = (sx + x) / kW;
+                const uint32_t blk = (rowBlk + (col / kPageBlocks) * 32 + bt[col % kPageBlocks]) & 0x3FFF;
+                const uint32_t pg = blk >> 5;
+                __m128i now[16];
+                swizzleBlock<PSM>(now, p + u * 8 + static_cast<size_t>(x / kUnitPixels) * 8, pitch);
+                uint32_t* const dst = &w[static_cast<size_t>(blk) << 6];
+                const uint32_t before = dst[0];
+                if (snap.on)
+                    keepPage(blk << 6, before);
+                __m128i sum = _mm_setzero_si128();
+                for (size_t i = 0; i < 16; ++i) {
+                    __m128i* const d = reinterpret_cast<__m128i*>(dst) + i;
+                    const __m128i old = _mm_loadu_si128(d);
+                    _mm_storeu_si128(d, now[i]);
+                    if constexpr (PSM == PSMCT32) {
+                        sum = _mm_add_epi32(sum, _mm_add_epi32(_mm_cmpeq_epi32(old, now[i]), _mm_set1_epi32(1)));
+                    } else {
+                        __m128i diff = _mm_xor_si128(old, now[i]);
+                        diff = _mm_or_si128(diff, _mm_srli_epi16(diff, 1));
+                        diff = _mm_and_si128(_mm_or_si128(diff, _mm_srli_epi16(diff, 2)), _mm_set1_epi8(0x11));
+                        diff = _mm_and_si128(_mm_add_epi8(diff, _mm_srli_epi16(diff, 4)), _mm_set1_epi8(0x0F));
+                        sum = _mm_add_epi32(sum, _mm_sad_epu8(diff, _mm_setzero_si128()));
+                    }
+                }
+                alignas(16) uint32_t part[4];
+                _mm_store_si128(reinterpret_cast<__m128i*>(part), sum);
+                uint32_t changes = part[0] + part[1] + part[2] + part[3];
+                const uint32_t firstMask = PSM == PSMCT32 ? ~0u : 0xFu;
+                if (pageGen[pg] == 0 && ((before ^ dst[0]) & firstMask) == 0)
+                    ++changes;
+                pageGen[pg] += changes;
+                mut += changes;
+                if (clock)
+                    pageClock[pg] = lastRow + x + kW;
+            }
+            if (clock)
+                *clock += static_cast<uint64_t>(rw) * kH;
+            pixelsWritten += rw * kH;
+            u += rowUnits;
+            xfer.y += kH;
+            if (xfer.y == xfer.rh)
+                xfer.active = false;
+        }
+        return u;
+    }
+
+    // The whole blocks with imageBlocks, the rest with imageRows.
+    template <uint32_t PSM> void imageBlocksRows(const uint8_t* p, size_t units) {
+        const size_t done = imageBlocks<PSM>(p, units);
+        if (xfer.active && done < units)
+            imageRows<PSM>(p + 8 * done, units - done);
     }
 
     template <uint32_t PSM> void imageRows(const uint8_t* p, size_t units) {

@@ -84,6 +84,13 @@ struct Interp {
         bs.clear();
     }
     uint32_t packet = 0;
+    // The state the last primitive of `emitOut` was drawn with, until a register write or a transfer that can change
+    // what emit reads (emitKnown false). emitClock: that FRAME's entry of drawnAt.
+    bool emitKnown = false;
+    uint16_t emitAttr = 0;
+    size_t emitCount = 0;
+    const std::vector<Batch>* emitOut = nullptr;
+    uint64_t* emitClock = nullptr;
     bool suppressKicks = false;  // the host already drew this packet another way
     Counters cnt;
 
@@ -155,6 +162,7 @@ struct Interp {
     void writeReg(uint8_t r, uint64_t v) {
         switch (r) {
         case R_PRIM:
+            emitKnown = emitKnown && reg[R_PRIM] == (v & PRIM_MASK);
             reg[R_PRIM] = v & PRIM_MASK;
             wrote[R_PRIM] = true;
             qn = 0;  // a PRIM write restarts the vertex queue
@@ -193,6 +201,7 @@ struct Interp {
             // TEX2 rewrites TEX0's PSM and CLUT fields and loads the CLUT as a TEX0 write would.
             const uint8_t t = r == R_TEX2_1 ? R_TEX0_1 : R_TEX0_2;
             const uint64_t mask = (0x3Full << 20) | (~0ull << 37);
+            emitKnown = false;
             reg[t] = (reg[t] & ~mask) | (v & mask);
             wrote[t] = true;
             if (lm)
@@ -201,18 +210,22 @@ struct Interp {
         }
         case R_TEX0_1:
         case R_TEX0_2:
+            emitKnown = false;
             if (lm)
                 lm->texWrite(v);
             break;
         case R_TRXDIR:
+            emitKnown = false;
             if (lm)
                 lm->trxdir(reg[R_BITBLTBUF], reg[R_TRXPOS], reg[R_TRXREG], v);
             break;
         case R_HWREG:
+            emitKnown = false;
             if (lm)
                 lm->data64(v);
             break;
         default:
+            emitKnown = emitKnown && r < 0x64 && reg[r] == v;
             break;
         }
         if (r < 0x64) {
@@ -326,78 +339,95 @@ struct Interp {
         ++cnt.kicks;
         if (suppressKicks || out == nullptr)
             return;
-        const bool ctxt2 = (attr & PRIM_CTXT) != 0;
-        uint8_t topo;
-        switch (type) {
-        case P_POINT:
-            topo = P_POINT;
-            break;
-        case P_LINE:
-        case P_LINESTRIP:
-            topo = P_LINE;
-            break;
-        case P_SPRITE:
-            topo = P_SPRITE;
-            break;
-        default:
-            topo = P_TRI;
-            break;
-        }
-        const uint16_t key = static_cast<uint16_t>((attr & PRIM_ATTR_MASK) | topo);
-        const uint64_t alpha = reg[ctxt2 ? R_ALPHA_2 : R_ALPHA_1];
-        const uint64_t test = reg[ctxt2 ? R_TEST_2 : R_TEST_1];
-        const uint64_t frame = reg[ctxt2 ? R_FRAME_2 : R_FRAME_1];
-        const uint64_t zbuf = reg[ctxt2 ? R_ZBUF_2 : R_ZBUF_1];
-        const uint64_t tex0 = reg[ctxt2 ? R_TEX0_2 : R_TEX0_1];
-        const uint64_t sc = reg[ctxt2 ? R_SCISSOR_2 : R_SCISSOR_1];
-        const uint64_t ofs = reg[ctxt2 ? R_XYOFFSET_2 : R_XYOFFSET_1];
-        const uint64_t fba = reg[ctxt2 ? R_FBA_2 : R_FBA_1];
-        std::shared_ptr<const gslm::Decoded> upload;
-        if (attr & PRIM_TME) {
-            const uint32_t tbp = static_cast<uint32_t>(tex0 & TEX0_TBP0_MASK);
-            uint64_t at = 0;
-            if ((tbp & 31) == 0) {
-                const auto it =
-                    drawnAt.find(((tbp >> 5) << 6) | static_cast<uint32_t>((tex0 >> TEX0_TBW_SHIFT) & TEX0_TBW_MASK));
-                if (it != drawnAt.end())
-                    at = it->second;
-            }
-            if (!wantsUpload || wantsUpload(tex0, at))
-                upload = uploadFor(tex0, reg[R_TEXA]);
-        }
-        if (lm && lm->clock)
-            drawnAt[static_cast<uint32_t>(((frame & FRAME_FBP_MASK) << 6) |
-                                          ((frame >> FRAME_FBW_SHIFT) & FRAME_FBW_MASK))] = ++*lm->clock;
-        Batch* b = out->empty() ? nullptr : &out->back();
-        if (!b || b->prim != key || b->alpha != alpha || b->test != test || b->frame != frame || b->zbuf != zbuf ||
-            b->tex0 != tex0 || b->scissor != sc || b->xyoffset != ofs || b->pabe != reg[R_PABE] || b->fba != fba ||
-            b->fogcol != reg[R_FOGCOL] || b->packet != packet || b->clamp != reg[ctxt2 ? R_CLAMP_2 : R_CLAMP_1] ||
-            b->tex1 != reg[ctxt2 ? 0x15 : 0x14] || b->texa != reg[0x3B] || b->colclamp != reg[0x46] ||
-            b->upload != upload) {
-            out->push_back(Batch{});
+        Batch* b;
+        if (emitKnown && emitAttr == attr && emitOut == out && emitCount == out->size()) {
             b = &out->back();
-            if (!spareVerts.empty()) {
-                b->verts.swap(spareVerts.back());
-                spareVerts.pop_back();
+            if (emitClock)
+                *emitClock = ++*lm->clock;
+        } else {
+            const bool ctxt2 = (attr & PRIM_CTXT) != 0;
+            uint8_t topo;
+            switch (type) {
+            case P_POINT:
+                topo = P_POINT;
+                break;
+            case P_LINE:
+            case P_LINESTRIP:
+                topo = P_LINE;
+                break;
+            case P_SPRITE:
+                topo = P_SPRITE;
+                break;
+            default:
+                topo = P_TRI;
+                break;
             }
-            b->topo = topo;
-            b->prim = key;
-            b->alpha = alpha;
-            b->test = test;
-            b->frame = frame;
-            b->zbuf = zbuf;
-            b->tex0 = tex0;
-            b->scissor = sc;
-            b->xyoffset = ofs;
-            b->pabe = reg[R_PABE];
-            b->fba = fba;
-            b->fogcol = reg[R_FOGCOL];
-            b->packet = packet;
-            b->clamp = reg[ctxt2 ? R_CLAMP_2 : R_CLAMP_1];
-            b->tex1 = reg[ctxt2 ? 0x15 : 0x14];
-            b->texa = reg[0x3B];
-            b->colclamp = reg[0x46];
-            b->upload = upload;
+            const uint16_t key = static_cast<uint16_t>((attr & PRIM_ATTR_MASK) | topo);
+            const uint64_t alpha = reg[ctxt2 ? R_ALPHA_2 : R_ALPHA_1];
+            const uint64_t test = reg[ctxt2 ? R_TEST_2 : R_TEST_1];
+            const uint64_t frame = reg[ctxt2 ? R_FRAME_2 : R_FRAME_1];
+            const uint64_t zbuf = reg[ctxt2 ? R_ZBUF_2 : R_ZBUF_1];
+            const uint64_t tex0 = reg[ctxt2 ? R_TEX0_2 : R_TEX0_1];
+            const uint64_t sc = reg[ctxt2 ? R_SCISSOR_2 : R_SCISSOR_1];
+            const uint64_t ofs = reg[ctxt2 ? R_XYOFFSET_2 : R_XYOFFSET_1];
+            const uint64_t fba = reg[ctxt2 ? R_FBA_2 : R_FBA_1];
+            std::shared_ptr<const gslm::Decoded> upload;
+            uint32_t texKey = ~0u;
+            if (attr & PRIM_TME) {
+                const uint32_t tbp = static_cast<uint32_t>(tex0 & TEX0_TBP0_MASK);
+                uint64_t at = 0;
+                if ((tbp & 31) == 0) {
+                    texKey = ((tbp >> 5) << 6) | static_cast<uint32_t>((tex0 >> TEX0_TBW_SHIFT) & TEX0_TBW_MASK);
+                    const auto it = drawnAt.find(texKey);
+                    if (it != drawnAt.end())
+                        at = it->second;
+                }
+                if (!wantsUpload || wantsUpload(tex0, at))
+                    upload = uploadFor(tex0, reg[R_TEXA]);
+            }
+            const uint32_t frameKey =
+                static_cast<uint32_t>(((frame & FRAME_FBP_MASK) << 6) | ((frame >> FRAME_FBW_SHIFT) & FRAME_FBW_MASK));
+            emitClock = nullptr;
+            if (lm && lm->clock) {
+                emitClock = &drawnAt[frameKey];
+                *emitClock = ++*lm->clock;
+            }
+            b = out->empty() ? nullptr : &out->back();
+            if (!b || b->prim != key || b->alpha != alpha || b->test != test || b->frame != frame || b->zbuf != zbuf ||
+                b->tex0 != tex0 || b->scissor != sc || b->xyoffset != ofs || b->pabe != reg[R_PABE] || b->fba != fba ||
+                b->fogcol != reg[R_FOGCOL] || b->packet != packet || b->clamp != reg[ctxt2 ? R_CLAMP_2 : R_CLAMP_1] ||
+                b->tex1 != reg[ctxt2 ? 0x15 : 0x14] || b->texa != reg[0x3B] || b->colclamp != reg[0x46] ||
+                b->upload != upload) {
+                out->push_back(Batch{});
+                b = &out->back();
+                if (!spareVerts.empty()) {
+                    b->verts.swap(spareVerts.back());
+                    spareVerts.pop_back();
+                }
+                b->topo = topo;
+                b->prim = key;
+                b->alpha = alpha;
+                b->test = test;
+                b->frame = frame;
+                b->zbuf = zbuf;
+                b->tex0 = tex0;
+                b->scissor = sc;
+                b->xyoffset = ofs;
+                b->pabe = reg[R_PABE];
+                b->fba = fba;
+                b->fogcol = reg[R_FOGCOL];
+                b->packet = packet;
+                b->clamp = reg[ctxt2 ? R_CLAMP_2 : R_CLAMP_1];
+                b->tex1 = reg[ctxt2 ? 0x15 : 0x14];
+                b->texa = reg[0x3B];
+                b->colclamp = reg[0x46];
+                b->upload = upload;
+            }
+            // A primitive that samples its own target sees its clock move, so the next one decides again.
+            emitKnown = texKey != frameKey;
+            emitAttr = attr;
+            emitOut = out;
+            emitCount = out->size();
         }
         const int n = needed(type);
         Vertex tri[3];
@@ -472,6 +502,7 @@ struct Interp {
             break;
         }
         default:  // IMAGE: NLOOP data qwords
+            emitKnown = false;
             if (lm)
                 lm->image(q, 2);
             ++gif.idx;
@@ -620,6 +651,7 @@ struct Interp {
         uint32_t asr[2] = {0, 0};
         int sp = 0;
         packet = addr;
+        emitKnown = false;
         std::memset(wrote, 0, sizeof(wrote));
         vif = Vif{};
         gif = Gif{};
@@ -691,6 +723,7 @@ struct Interp {
                 if (lm && vif.directWords >= 4 && vif.qfill == 0 && gif.inTag && gif.flg >= 2 && qwc * 4 - i >= 4) {
                     const uint32_t n =
                         (std::min)((std::min)(vif.directWords / 4, (qwc * 4 - i) / 4), gif.nloop - gif.idx);
+                    emitKnown = false;
                     lm->image(mem(data + i * 4), 2u * n);
                     vif.directWords -= 4 * n;
                     cnt.directQw += n;
@@ -698,6 +731,13 @@ struct Interp {
                     if (gif.idx >= gif.nloop)
                         gif.inTag = false;
                     i += 4 * n;
+                    continue;
+                }
+                if (vif.directWords >= 4 && vif.qfill == 0 && qwc * 4 - i >= 4) {
+                    ++cnt.directQw;
+                    vif.directWords -= 4;
+                    gifQword(mem(data + i * 4));
+                    i += 4;
                     continue;
                 }
                 if (!vifWord(rd32(data + i * 4))) {

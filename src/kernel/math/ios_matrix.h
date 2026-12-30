@@ -342,16 +342,10 @@ inline void iosMulCurrentMatrixL(const Mat4& input) {
 //   current = INPUT x CURRENT: new row i = ACC chain vf1*in_i.x + vf2*in_i.y + vf3*in_i.z + vf4*in_i.w.
 inline void iosMulCurrentMatrixR(const Mat4& input) {
     AOM_MOD_HOOK(iosMulCurrentMatrixR, input);
-    namespace lane = ::vu0::detail_vu0;
     auto& s = getMatrixState();
-    const __m128 r0 = _mm_loadu_ps(s.current.m[0]), r1 = _mm_loadu_ps(s.current.m[1]);
-    const __m128 r2 = _mm_loadu_ps(s.current.m[2]), r3 = _mm_loadu_ps(s.current.m[3]);
     Mat4 result;
-    for (int i = 0; i < 4; i++) {
-        const float* in = input.m[i];
-        _mm_storeu_ps(result.m[i],
-                      lane::rows4(r0, r1, r2, r3, lane::bc(in[0]), lane::bc(in[1]), lane::bc(in[2]), lane::bc(in[3])));
-    }
+    ::vu0::detail_vu0::rows4n(result.m[0], s.current.m[0], s.current.m[1], s.current.m[2], s.current.m[3], input.m[0],
+                              4);
     s.current = result;
 }
 
@@ -744,12 +738,9 @@ inline void iosSetTransCurrentMatrix(const Mat4& mat) {
 //   Reads only the first qword at a0, and ignores its w: row3 += t.x*row0 + t.y*row1 + t.z*row2.
 inline void iosTransCurrentMatrix(const Mat4& mat) {
     AOM_MOD_HOOK(iosTransCurrentMatrix, mat);
-    namespace lane = ::vu0::detail_vu0;
     Mat4& m = getMatrixState().current;
-    const float* t = &mat.m[0][0];
-    _mm_storeu_ps(m.m[3],
-                  lane::rows4(_mm_loadu_ps(m.m[0]), _mm_loadu_ps(m.m[1]), _mm_loadu_ps(m.m[2]), _mm_loadu_ps(m.m[3]),
-                              lane::bc(t[0]), lane::bc(t[1]), lane::bc(t[2]), lane::bc(1.0f)));
+    const float t[4] = {mat.m[0][0], mat.m[0][1], mat.m[0][2], 1.0f};
+    ::vu0::detail_vu0::rows4n(m.m[3], m.m[0], m.m[1], m.m[2], m.m[3], t, 1);
 }
 
 // Replaces iosTransGP (0x40015BF0): trigger GS path transfer

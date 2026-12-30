@@ -236,6 +236,16 @@ void checkComposites(Rng& r, const std::vector<uint32_t>& sp) {
     if (!same4("mat4_mul_vec4", vu0_ref::mat4_mul_vec4(toRef(m0), toRef(m1), toRef(m2), toRef(m3), ra),
                vu0::mat4_mul_vec4(m0, m1, m2, m3, a), u, 28))
         ++bad;
+    // Four vectors in one call, a special one among them.
+    float many[16];
+    const vec4f vs[4] = {a, b, c, m3};
+    vu0::detail_vu0::rows4n(many, &m0.x, &m1.x, &m2.x, &c.x, &vs[0].x, 4);
+    for (int i = 0; i < 4; ++i) {
+        ++run;
+        const vec4f got{many[4 * i], many[4 * i + 1], many[4 * i + 2], many[4 * i + 3]};
+        if (!same4("rows4n", vu0_ref::mat4_mul_vec4(toRef(m0), toRef(m1), toRef(m2), rc, toRef(vs[i])), got, u, 28))
+            ++bad;
+    }
     ++run;
     if (!same4("normalize3", vu0_ref::normalize3(ra), vu0::normalize3(a), u, 4))
         ++bad;

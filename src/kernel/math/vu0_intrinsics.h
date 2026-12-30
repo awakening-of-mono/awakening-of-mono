@@ -173,27 +173,24 @@ AOM_FORCEINLINE __m128 roundToZero4(__m128d lo, __m128d hi) {
         _mm_or_si128(_mm_andnot_si128(_mm_and_si128(special, _mm_set1_epi32(0x7FFFFFFF)), _mm_castps_si128(f)),
                      _mm_and_si128(over, _mm_set1_epi32(0x7F7FFFFF))));
 }
-// The mask that keeps one guard bit of the smaller operand: ~0 << (d - 1) for d in 1..24 (2^(d-1)
-// built through the float exponent), the sign alone for d >= 25, all bits for d <= 0.
-AOM_FORCEINLINE __m128i alignMask4(__m128i d) {
-    const __m128i zero = _mm_setzero_si128();
-    __m128i s = _mm_sub_epi32(d, _mm_set1_epi32(1));
-    s = _mm_and_si128(s, _mm_cmpgt_epi32(s, zero));
-    const __m128i big = _mm_cmpgt_epi32(d, _mm_set1_epi32(24));
-    s = _mm_andnot_si128(big, s);
-    const __m128i pow2 = _mm_cvttps_epi32(_mm_castsi128_ps(_mm_slli_epi32(_mm_add_epi32(s, _mm_set1_epi32(127)), 23)));
-    return _mm_or_si128(_mm_andnot_si128(big, _mm_sub_epi32(zero, pow2)),
-                        _mm_and_si128(big, _mm_set1_epi32(static_cast<int>(0x80000000u))));
+// The operand with the smaller exponent keeps one guard bit: it is cut by ~0 << (n - 1) for an exponent distance n of
+// 1..24 (2^(n-1) built through the float exponent) and to its sign for n >= 25.
+AOM_FORCEINLINE void align4(__m128i& ua, __m128i& ub) {
+    const __m128i ex = _mm_set1_epi32(0x7F800000), zero = _mm_setzero_si128();
+    const __m128i d = _mm_srai_epi32(_mm_sub_epi32(_mm_and_si128(ua, ex), _mm_and_si128(ub, ex)), 23);
+    const __m128i neg = _mm_cmpgt_epi32(zero, d);
+    const __m128i n = _mm_sub_epi32(_mm_xor_si128(d, neg), neg);
+    const __m128i pow2 = _mm_cvttps_epi32(_mm_castsi128_ps(_mm_slli_epi32(_mm_add_epi32(n, _mm_set1_epi32(126)), 23)));
+    const __m128i big = _mm_srli_epi32(_mm_cmpgt_epi32(n, _mm_set1_epi32(24)), 1);
+    const __m128i keep = _mm_andnot_si128(big, _mm_sub_epi32(zero, pow2));
+    ua = _mm_and_si128(ua, _mm_or_si128(keep, _mm_cmpgt_epi32(d, _mm_set1_epi32(-1))));
+    ub = _mm_and_si128(ub, _mm_or_si128(keep, _mm_cmpgt_epi32(_mm_set1_epi32(1), d)));
 }
 // ps2_fadd, ps2_fsub and ps2_fmul on four lanes. addFlushed4: of operands flush4 leaves alone, as every result of
 // these is (roundToZero4 returns no exponent 255 and no denormal).
 AOM_FORCEINLINE __m128 addFlushed4(__m128 a, __m128 b) {
     __m128i ua = _mm_castps_si128(a), ub = _mm_castps_si128(b);
-    const __m128i ff = _mm_set1_epi32(0xFF);
-    const __m128i diff =
-        _mm_sub_epi32(_mm_and_si128(_mm_srli_epi32(ua, 23), ff), _mm_and_si128(_mm_srli_epi32(ub, 23), ff));
-    ub = _mm_and_si128(ub, alignMask4(diff));
-    ua = _mm_and_si128(ua, alignMask4(_mm_sub_epi32(_mm_setzero_si128(), diff)));
+    align4(ua, ub);
     const __m128 fa = _mm_castsi128_ps(ua), fb = _mm_castsi128_ps(ub);
     return roundToZero4(_mm_add_pd(_mm_cvtps_pd(fa), _mm_cvtps_pd(fb)),
                         _mm_add_pd(_mm_cvtps_pd(_mm_movehl_ps(fa, fa)), _mm_cvtps_pd(_mm_movehl_ps(fb, fb))));
@@ -216,6 +213,63 @@ AOM_FORCEINLINE __m128 madd4(__m128 acc, __m128 a, __m128 b) {
 AOM_FORCEINLINE __m128 rows4(__m128 r0, __m128 r1, __m128 r2, __m128 r3, __m128 x, __m128 y, __m128 z, __m128 w) {
     return addFlushed4(addFlushed4(addFlushed4(mul4(r0, x), mul4(r1, y)), mul4(r2, z)), mul4(r3, w));
 }
+#if defined(_M_X64) || defined(__x86_64__)
+// rows4 for n vectors, out[i] = r0 * v[i].x + r1 * v[i].y + r2 * v[i].z + r3 * v[i].w, with the CPU itself rounding
+// toward zero and flushing denormals: the same bits, as mulps / addps then give roundToZero4's result (overflow
+// +-FLT_MAX, underflow +-0). Exponent 255, which they take as inf / NaN, goes through rows4. noinline, and the
+// fences: no float operation may move across the mode changes.
+#ifdef _MSC_VER
+#pragma fenv_access(on)
+#define AOM_VU0_FENCE(v) _ReadWriteBarrier()
+__declspec(noinline)
+#else
+#define AOM_VU0_FENCE(v) __asm__ volatile("" : "+x"(v))
+__attribute__((noinline))
+#endif
+inline void rows4n(float* out, const float* r0p, const float* r1p, const float* r2p, const float* r3p, const float* vp,
+                   int n) {
+    __m128 r0 = _mm_loadu_ps(r0p), r1 = _mm_loadu_ps(r1p), r2 = _mm_loadu_ps(r2p), r3 = _mm_loadu_ps(r3p);
+    const __m128i ex = _mm_set1_epi32(0x7F800000);
+    auto special = [&](__m128 f) { return _mm_cmpeq_epi32(_mm_and_si128(_mm_castps_si128(f), ex), ex); };
+    const __m128i rowsBad =
+        _mm_or_si128(_mm_or_si128(special(r0), special(r1)), _mm_or_si128(special(r2), special(r3)));
+    const unsigned mode = _mm_getcsr();
+    for (int i = 0; i < n; ++i, vp += 4, out += 4) {
+        __m128 v = _mm_loadu_ps(vp);
+        if (_mm_movemask_epi8(_mm_or_si128(rowsBad, special(v))) != 0) {
+            _mm_storeu_ps(out, rows4(r0, r1, r2, r3, _mm_set1_ps(vp[0]), _mm_set1_ps(vp[1]), _mm_set1_ps(vp[2]),
+                                     _mm_set1_ps(vp[3])));
+            continue;
+        }
+        _mm_setcsr(mode | 0xE040u);  // round toward zero, flush to zero, denormals are zero
+        AOM_VU0_FENCE(v);
+        auto add = [](__m128 a, __m128 b) {
+            __m128i ua = _mm_castps_si128(a), ub = _mm_castps_si128(b);
+            align4(ua, ub);
+            return _mm_add_ps(_mm_castsi128_ps(ua), _mm_castsi128_ps(ub));
+        };
+        __m128 acc = _mm_mul_ps(r0, _mm_shuffle_ps(v, v, _MM_SHUFFLE(0, 0, 0, 0)));
+        acc = add(acc, _mm_mul_ps(r1, _mm_shuffle_ps(v, v, _MM_SHUFFLE(1, 1, 1, 1))));
+        acc = add(acc, _mm_mul_ps(r2, _mm_shuffle_ps(v, v, _MM_SHUFFLE(2, 2, 2, 2))));
+        acc = add(acc, _mm_mul_ps(r3, _mm_shuffle_ps(v, v, _MM_SHUFFLE(3, 3, 3, 3))));
+        _mm_storeu_ps(out, acc);
+        AOM_VU0_FENCE(acc);
+        _mm_setcsr(mode);
+    }
+}
+#ifdef _MSC_VER
+#pragma fenv_access(off)
+#endif
+#undef AOM_VU0_FENCE
+#else
+inline void rows4n(float* out, const float* r0p, const float* r1p, const float* r2p, const float* r3p, const float* vp,
+                   int n) {
+    const __m128 r0 = _mm_loadu_ps(r0p), r1 = _mm_loadu_ps(r1p), r2 = _mm_loadu_ps(r2p), r3 = _mm_loadu_ps(r3p);
+    for (int i = 0; i < n; ++i, vp += 4, out += 4)
+        _mm_storeu_ps(
+            out, rows4(r0, r1, r2, r3, _mm_set1_ps(vp[0]), _mm_set1_ps(vp[1]), _mm_set1_ps(vp[2]), _mm_set1_ps(vp[3])));
+}
+#endif
 AOM_FORCEINLINE __m128 msub4(__m128 acc, __m128 a, __m128 b) {
     return sub4(acc, mul4(a, b));
 }
@@ -760,8 +814,9 @@ inline vec4f lerp(vec4f a, vec4f b, float t) {
 // mat4_mul_vec4: multiply 4x4 matrix (4 row vectors) by vec4
 // This is the common VU0 pattern: vmulabc.x + vmaddabc.y + vmaddabc.z + vmaddbc.w
 inline vec4f mat4_mul_vec4(vec4f row0, vec4f row1, vec4f row2, vec4f row3, vec4f v) {
-    using namespace detail_vu0;
-    return vec(rows4(m128(row0), m128(row1), m128(row2), m128(row3), bc(v.x), bc(v.y), bc(v.z), bc(v.w)));
+    vec4f out;
+    detail_vu0::rows4n(&out.x, &row0.x, &row1.x, &row2.x, &row3.x, &v.x, 1);
+    return out;
 }
 
 // quat_rotate: rotate vector by quaternion (Hamilton product)
