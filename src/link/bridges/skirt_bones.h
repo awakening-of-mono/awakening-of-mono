@@ -30,6 +30,13 @@ inline int32_t GAMEUTIL_get_player_obj();  // GAMECORE 0x40108BD0
 }  // namespace gamecore
 
 namespace aom_skirt {
+struct State;
+}
+namespace aom_reach {
+inline void sheath_on_skirt(uint8_t* cc, const aom_skirt::State& skirt);  // cutscene_reach.h
+}
+
+namespace aom_skirt {
 
 using V3 = std::array<float, 3>;
 constexpr int kMaxChains = 8, kLinks = 4, kNodes = kLinks + 1;
@@ -818,6 +825,54 @@ inline V3 swing_part(const V3& v, const V3& u, const V3& t, float w) {
     return turn(v, mul(ax, 1.0f / s), w * std::atan2(s, dot(u, t)));
 }
 
+inline V3 out_of_round(const V3& p, const V3& a, const V3& b, float r) {
+    const V3 d = sub(b, a);
+    const float t = fmn(fmx(dot(sub(p, a), d) / fmx(dot(d, d), 1e-9f), 0.0f), 1.0f);
+    const V3 q = add(a, mul(d, t)), o = sub(p, q);
+    const float l = len(o);
+    return l >= r || l < 1e-6f ? p : add(q, mul(o, r / l));
+}
+
+// The poses above hang the strands along the pelvis, which stands the skirt up like a tent once the body lies down.
+// Lying, the cloth is on the legs instead: a front or side strand goes with its own leg as the bind sets it there, a
+// back strand with both, drawn in to `slack` off the skin, and above the floor (taken from the body's lowest joint).
+inline void lie_down(const V3 (*K)[kNodes], int C, uint32_t world, const V3 (*leg)[3], const V3 (*legRest)[3],
+                     const SkirtParams& P, V3 (*X)[kNodes]) {
+    float ground = 1e30f;
+    for (int b = 0; b < 29; ++b)
+        ground = fmn(ground, mat_at(world, b)[13]);
+    ground -= 0.03f;
+    static constexpr float kSeat[kNodes] = {1.0f, 0.9f, 0.5f, 0.0f, 0.0f};
+    static constexpr int kOwn[6] = {1, 0, 1, 0, 1, 0};
+    for (int c = 0; c < C; ++c)
+        for (int j = 1; j < kNodes; ++j) {
+            const float slack = 0.02f + 0.07f * (1.0f - static_cast<float>(j) / kLinks);
+            const auto on_leg = [&](int g) {
+                const V3 u = unit(sub(legRest[g][1], legRest[g][0])), t = unit(sub(leg[g][1], leg[g][0]));
+                const V3 v = sub(K[c][j], legRest[g][0]);
+                V3 p = add(leg[g][0], swing_part(v, u, t, 1.0f));
+                const float below = dot(v, u) - len(sub(legRest[g][1], legRest[g][0]));
+                const V3 u2 = swing_part(unit(sub(legRest[g][2], legRest[g][1])), u, t, 1.0f);
+                const float w = fmn(fmx(below / 0.1f + 0.5f, 0.0f), 1.0f);
+                p = add(leg[g][1], swing_part(sub(p, leg[g][1]), u2, unit(sub(leg[g][2], leg[g][1])), w));
+                const V3 &a = w > 0.5f ? leg[g][1] : leg[g][0], &b = w > 0.5f ? leg[g][2] : leg[g][1];
+                const float most = (w > 0.5f ? P.shin : P.thigh) + slack;
+                const V3 ab = unit(sub(b, a)), q = add(a, mul(ab, dot(sub(p, a), ab)));
+                const float l = len(sub(p, q));
+                return l > most ? add(q, mul(sub(p, q), most / l)) : p;
+            };
+            V3 p = c == 2 || c == 3 ? mul(add(on_leg(0), on_leg(1)), 0.5f) : on_leg(kOwn[c % 6]);
+            if (c == 2 || c == 3)  // the seat stays with the pelvis
+                p = add(p, mul(sub(K[c][j], p), kSeat[j]));
+            for (int g = 0; g < 2; ++g) {
+                p = out_of_round(p, leg[g][0], leg[g][1], P.thigh);
+                p = out_of_round(p, leg[g][1], leg[g][2], P.shin);
+            }
+            p[1] = fmx(p[1], ground);
+            X[c][j] = p;
+        }
+}
+
 inline void step_skirt(uint8_t* cc, State& st, SkirtState& sk) {
     ::manager::CharacterClass* const ccObj = reinterpret_cast<::manager::CharacterClass*>(cc);
     static const SkirtParams P;
@@ -1077,6 +1132,24 @@ inline void step_skirt(uint8_t* cc, State& st, SkirtState& sk) {
     for (int c = 0; c < C; ++c)
         for (int j = 1; j < kNodes; ++j)
             X[c][j] = add(X[c][j - 1], mul(unit(sub(X[c][j], X[c][j - 1])), Ls[c][j - 1]));
+
+    // 5. a body lying down in a cutscene
+    float lying = ccObj->demoMotionMode == 1 ? fmn(fmx((0.8f - axisU[1]) / 0.35f, 0.0f), 1.0f) : 0.0f;
+    lying = lying * lying * (3.0f - 2.0f * lying) * (1.0f - seat);
+    float full[kMaxChains][kLinks];
+    if (lying > 0.0f) {
+        V3 lie[kMaxChains][kNodes];
+        lie_down(K, C, world, leg, legRest, P, lie);
+        for (int c = 0; c < C; ++c)
+            for (int j = 1; j < kNodes; ++j) {
+                full[c][j - 1] = Ls[c][j - 1] + (L0[c][j - 1] - Ls[c][j - 1]) * lying;
+                X[c][j] = add(X[c][j], mul(sub(lie[c][j], X[c][j]), lying));
+            }
+        Ls = full;
+        for (int c = 0; c < C; ++c)
+            for (int j = 1; j < kNodes; ++j)
+                X[c][j] = add(X[c][j - 1], mul(unit(sub(X[c][j], X[c][j - 1])), Ls[c][j - 1]));
+    }
 
     // the bones: each rest matrix swung from its bind segment onto the posed one, at the posed joint
     for (int c = 0; c < C; ++c)
@@ -1398,6 +1471,7 @@ inline void step(uint8_t* cc) {
         if (r[i].legs) {
             static std::map<const uint8_t*, SkirtState> s_skirt;
             step_skirt(cc, st, s_skirt[cc]);
+            aom_reach::sheath_on_skirt(cc, st);
         } else {
             step_rig(cc, r[i], st);
         }

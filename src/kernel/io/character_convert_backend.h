@@ -7,6 +7,7 @@
 #include <filesystem>
 #include <functional>
 #include <string>
+#include <vector>
 
 namespace kernel {
 namespace character {
@@ -113,6 +114,17 @@ std::string convertCharacterLook(const std::string& look, const std::string& nam
                                  const LogFn& log);
 // The look's stamp: a look built from another build of the character (its .converter) is stale.
 std::string characterLookStamp(const std::string& look, const std::string& name, const std::string& characterStamp);
+
+// The parents and local offsets of the disc's player skeleton: its bones, then its option nodes.
+struct PlayerJoints {
+    struct Joint {
+        int32_t parent;
+        float offset[3];
+    };
+    std::vector<Joint> bones, options;
+};
+// Empty on success, else why not.
+std::string readPlayerJoints(const ReadFn& read, PlayerJoints& out);
 
 // Co-op pair of two characters: P2's one-stage pack (stage 5) beside P1's character. p1Dir / p2Dir: a converted
 // character's folder, or empty for the disc's Wander. Empty on success, else why not.

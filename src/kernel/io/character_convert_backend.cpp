@@ -8172,6 +8172,29 @@ std::string convert(const Recipe& recipe, const ReadFn& read, const std::filesys
     }
 }
 
+std::string readPlayerJoints(const ReadFn& read, PlayerJoints& out) {
+    try {
+        Source src(read);
+        const Bytes& skb = fileOf(src.ents(monoRecipe().skelGroup), "skel/player_A.skb");
+        const SkbLayout l = skbLayout(skb);
+        const auto joint = [&](size_t rec, size_t parentAt) {
+            PlayerJoints::Joint j;
+            j.parent = static_cast<int32_t>(u32(skb, rec + parentAt));
+            for (int k = 0; k < 3; ++k)
+                j.offset[k] = static_cast<float>(f32(skb, rec + 16 + 4 * k));
+            return j;
+        };
+        out = {};
+        for (const uint32_t rec : l.bones)
+            out.bones.push_back(joint(rec, 0x38));
+        for (const auto& o : l.opts)
+            out.options.push_back(joint(o.first, 0x30));
+        return {};
+    } catch (const std::exception& e) {
+        return e.what();
+    }
+}
+
 std::string riderLookStamp(const std::string& look) {
     return "aom-rider-look 1 wander " + look + " RETAIL PAL SCES_533.26\n";
 }

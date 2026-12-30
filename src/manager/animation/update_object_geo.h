@@ -9,6 +9,9 @@
 #include "../geometry/layout_class_struct.h"
 #include "object_animation_frame_struct.h"
 
+extern "C" void aomcc_cutscene_prop_placed(int32_t child, int32_t parent, int32_t node, const float* pos,
+                                           const float* quat);  // link_bridges.h
+
 // Wind-subsystem forward-decls (canonical: effects/wind.h)
 // These match the actual MIPS call sites in updateSEGeo/updateWindGeo/updateWindBoxGeo.
 #ifndef WIND_EXTERN_DECLS
@@ -84,6 +87,7 @@ void isysAddGroupWithLinkParamThunk(int32_t obj, int32_t groupId);
 
 // Exact port of updateObjectGeo (RETAIL MANAGER 0x402898A0)
 // RETAIL-UPGRADE: replaces PREVIEW MANAGER 0x402815A8 -- t2 collision latch argument, ClipPoint visibility test
+// UPGRADED: player_character -- a prop stuck in a converted character's body tells the arms where it is
 // UPGRADED: mods -- updateObjectGeo is hookable
 inline void updateObjectGeo(int32_t stackParam1, int32_t obj1, int32_t layoutIndexOrPtr, uint8_t* layoutBase,
                             float deltaTime, int32_t collisionLatch) {
@@ -157,6 +161,8 @@ inline void updateObjectGeo(int32_t stackParam1, int32_t obj1, int32_t layoutInd
     acc = vmaddabc_y(acc, load(matrixSrc + 4), vf8);
     acc = vmaddabc_z(acc, load(matrixSrc + 8), vf8);
     store(posOut, vmaddbc_w(acc, load(matrixSrc + 12), vf8));
+    aomcc_cutscene_prop_placed(stackParam1, parentObj, nodeIndex, reinterpret_cast<const float*>(posOut),
+                               reinterpret_cast<const float*>(quatOut));
 
     ::manager::LayoutClass* scaleSource = ::manager::GetLayoutClass(ps2ptr<uint8_t>(static_cast<uint32_t>(parentObj)));
     vec4f vf5 = load(scaleSource->scale);

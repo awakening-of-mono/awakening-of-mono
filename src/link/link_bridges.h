@@ -28,6 +28,7 @@
 #include "bridges/frontend_mc_save.h"
 #include "bridges/cloth_dispatch.h"
 #include "bridges/skirt_bones.h"
+#include "bridges/cutscene_reach.h"
 #include "bridges/ik_render_tail.h"
 #include "bridges/coop_second_pair.h"
 #include "bridges/coop_view.h"

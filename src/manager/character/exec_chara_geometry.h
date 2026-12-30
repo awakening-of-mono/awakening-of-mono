@@ -19,11 +19,13 @@ extern "C" void aomcc_rawcw_skipUnmapped(const char* cell, std::uint32_t ps2Code
 
 inline uint64_t GetMotionColSphereInfo(void* output, uint32_t* chainPtr, float radius);
 extern "C" void aomcc_skirt_bones_step(uint8_t* cc);          // link_bridges.h
+extern "C" void aomcc_cutscene_reach_step(uint8_t* cc);       // link_bridges.h
 extern "C" void aomcc_big_head_apply(uint8_t* cc, int step);  // link_bridges.h
 
 // Exact port of ExecCharaGeometry (RETAIL MANAGER 0x40244BE0)
 // RETAIL-UPGRADE: replaces PREVIEW MANAGER 0x40240868 -- motion flag bit 26 (not 24) gates the sphere blend; a grip attack on the named layout object keeps the rest vector
 // UPGRADED: player_character -- the skirt bones appended after the motion's 29 are posed by spring chains before the palettes are built
+// UPGRADED: player_character -- in cutscene motions the arms are bent so the hands meet the sheath as Wander's do
 // UPGRADED: big_head -- scales the head's palette entry while the cheat is on
 // UPGRADED: mods -- ExecCharaGeometry is hookable
 inline void ExecCharaGeometry(int64_t charObj, void* viewPos) {
@@ -655,6 +657,7 @@ inline void ExecCharaGeometry(int64_t charObj, void* viewPos) {
                 ccObj->motionMatrixValid = 0;
             }
 
+            aomcc_cutscene_reach_step(cc);
             aomcc_skirt_bones_step(cc);
             UpdateLayoutClassGeometry((&ccObj->layout));
             {

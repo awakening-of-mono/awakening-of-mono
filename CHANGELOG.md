@@ -40,6 +40,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Fixed a crash in the final cutscenes with the big head on
 - Touch and mouse: on screens faster than 60 Hz, a tap or click in a menu is no longer lost
 - Frame rate Unlimited or Match Screen no longer makes the game far slower than 60 on a computer that cannot keep up, most of all in co-op
+- Playing as Mono: in the cutscenes the sword goes into its sheath, her hands meet the arrow and the captain's sword, and her dress no longer stands up when she lies down
 - Co-op: Pelagia's lily pads no longer flicker when only one player looks at them
 - Time Attack: the HUD no longer jumps toward the middle of a wide screen when a colossus is hit
 - The ending: Dormin's eyes show while you control it
