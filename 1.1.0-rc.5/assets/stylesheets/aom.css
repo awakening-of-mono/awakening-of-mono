@@ -1,0 +1,2156 @@
+/* The landing page's look (awakening-of-mono-site, global.css), carried over to the documentation:
+   - night ground #0b0d10 under a sky lit at the top, menu white #f2f2f2, rows dimmed to 0.72;
+   - every box and control wears the game's popup frame: a 2 px line in #a39e95, 7 px corners, and a hard shadow
+     only to the right and below; no divider lines: spacing, weight and fills separate things;
+   - the header is the landing page's, solid on the ground: the mark, the sections, the icon links;
+   - the menus' text shadow on letters; the selected row at full white, no cursor, no glow, no motion;
+   - accents in the colours of the landing page's sketches (scripts/sketch_kit.mjs);
+   - code in the landing page's code panel and its five palettes (code.css).
+   Only CSS, the OFL font and the project's own mark (assets/images/FONTS.txt): no game art. */
+
+@font-face {
+  font-family: "Libertinus Sans";
+  src: url("../fonts/LibertinusSans-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Libertinus Sans";
+  src: url("../fonts/LibertinusSans-Italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Libertinus Sans";
+  src: url("../fonts/LibertinusSans-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* The landing page's 1180 px container, in rem so the three columns keep their share where Material enlarges the
+   type (100em and up). */
+:root {
+  --aom-page: 59rem;
+  --aom-radius: 7px;
+  --aom-radius-small: 4px;
+  --aom-gap: 12px;
+  --md-text-font: "Libertinus Sans";
+  --md-code-font: ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
+}
+
+/* ---------------------------------------------------------------- the two themes */
+
+[data-md-color-scheme="slate"] {
+  color-scheme: dark;
+  --aom-ink: 242, 242, 242;
+  --aom-lit: #f4f4f4;
+  --aom-ground: #0b0d10;
+  --aom-window: rgba(0, 0, 0, 0.5);
+  --aom-popup: #0b0d10;
+  /* The landing video's poster, blurred, its colour raised 2.2x, then darkened only as far as each area needs
+     (40% in the shadows, more in the sky) for dimmed letters to keep 4.5:1 on every pixel. */
+  --aom-sky: url("../images/bg_dark.jpg") 45% 50% / cover no-repeat;
+  --aom-frame: #a39e95;
+  --aom-frame-shadow: #25251f;
+  --aom-soft: rgba(225, 225, 225, 0.3);
+  --aom-rule: rgba(225, 225, 225, 0.14);
+  --aom-text-shadow: 0 2px 2px rgba(0, 0, 0, 0.85);
+  --aom-code-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
+  --aom-code-bg: rgba(0, 0, 0, 0.45);
+  --aom-button: rgba(0, 0, 0, 0.5);
+  --aom-button-hover: rgba(60, 62, 66, 0.7);
+  --aom-teal: 47, 174, 152;
+  --aom-amber: 196, 146, 58;
+  --aom-rose: 217, 101, 159;
+  --aom-blue: 111, 143, 224;
+  /* The home grid's two extra topic colours, apart from the sketch's four. */
+  --aom-azure: 110, 186, 240;
+  --aom-lime: 162, 198, 82;
+  --md-hue: 200;
+}
+[data-md-color-scheme="default"] {
+  color-scheme: light;
+  --aom-ink: 16, 18, 20;
+  --aom-lit: #000000;
+  --aom-ground: #ecebe6;
+  --aom-window: rgba(255, 255, 255, 0.82);
+  --aom-popup: #fbfaf7;
+  /* The same poster, blurred and mixed 41% toward mist: dimmed letters keep 4.6:1 on its darkest pixel. */
+  --aom-sky: url("../images/bg_light.jpg") 45% 50% / cover no-repeat;
+  --aom-frame: #a39e95;
+  --aom-frame-shadow: #c3beb3;
+  --aom-soft: rgba(16, 18, 20, 0.25);
+  --aom-rule: rgba(16, 18, 20, 0.12);
+  --aom-text-shadow: none;
+  --aom-code-shadow: none;
+  --aom-code-bg: #ffffff;
+  --aom-button: rgba(255, 255, 255, 0.7);
+  --aom-button-hover: #ffffff;
+  /* The sketch colours darkened in their own hue to 4.6:1 on the lightest ground under a tag's tint. */
+  --aom-teal: 5, 110, 92;
+  --aom-amber: 128, 90, 8;
+  --aom-rose: 162, 59, 112;
+  --aom-blue: 60, 92, 182;
+  --aom-azure: 14, 98, 158;
+  --aom-lime: 72, 102, 12;
+}
+
+[data-md-color-scheme="slate"],
+[data-md-color-scheme="default"] {
+  --md-default-bg-color: var(--aom-ground);
+  --md-default-fg-color: rgba(var(--aom-ink), 0.92);
+  --md-default-fg-color--light: rgba(var(--aom-ink), 0.72);
+  --md-default-fg-color--lighter: rgba(var(--aom-ink), 0.5);
+  --md-default-fg-color--lightest: var(--aom-rule);
+  --md-primary-fg-color: transparent;
+  --md-primary-fg-color--light: rgba(var(--aom-ink), 0.72);
+  --md-primary-fg-color--dark: rgba(var(--aom-ink), 1);
+  --md-primary-bg-color: rgba(var(--aom-ink), 1);
+  --md-primary-bg-color--light: rgba(var(--aom-ink), 0.5);
+  --md-accent-fg-color: var(--aom-lit);
+  --md-accent-fg-color--transparent: rgba(var(--aom-ink), 0.1);
+  --md-accent-bg-color: var(--aom-ground);
+  --md-typeset-color: rgba(var(--aom-ink), 0.92);
+  --md-typeset-a-color: rgba(var(--aom-ink), 1);
+  --md-typeset-table-color: var(--aom-soft);
+  --md-typeset-table-color--light: rgba(var(--aom-ink), 0.06);
+  --md-code-bg-color: var(--aom-code-bg);
+  --md-code-fg-color: rgba(var(--aom-ink), 0.92);
+  --md-footer-bg-color: transparent;
+  --md-footer-bg-color--dark: transparent;
+  --md-footer-fg-color: rgba(var(--aom-ink), 1);
+  --md-footer-fg-color--light: rgba(var(--aom-ink), 0.72);
+  --md-footer-fg-color--lighter: rgba(var(--aom-ink), 0.5);
+  --md-shadow-z1: none;
+  --md-shadow-z2: none;
+  --md-shadow-z3: none;
+  --md-admonition-bg-color: transparent;
+  --md-admonition-fg-color: rgba(var(--aom-ink), 0.92);
+}
+
+body {
+  background: var(--aom-sky) fixed, var(--aom-ground);
+}
+
+/* The popup frame, shared by every box below. */
+.md-header,
+.md-content,
+.md-typeset table:not([class]),
+.md-typeset .admonition,
+.md-typeset details,
+.md-typeset .mermaid,
+.aom-filter__input,
+.md-search__form,
+.aom-tip,
+.md-top {
+  border: 2px solid var(--aom-frame);
+  border-radius: var(--aom-radius);
+  box-shadow: 2px 2px 0 var(--aom-frame-shadow);
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+label:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--aom-lit);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- the header: the landing page's */
+
+/* Its sizes are the landing page's pixels at Material's 20 px rem: 34 px mark, 15 px sections, 20 px icons. */
+.md-header {
+  --aom-dim: rgba(var(--aom-ink), 0.9);
+  top: var(--aom-gap);
+  width: min(
+    var(--aom-page),
+    calc(100% - max(16px, env(safe-area-inset-left, 0px)) - max(16px, env(safe-area-inset-right, 0px)))
+  );
+  margin: var(--aom-gap) auto 0;
+  padding: 6px 8px 6px 12px;
+  color: rgba(var(--aom-ink), 1);
+  background: var(--aom-ground);
+  transition: none;
+}
+/* The gap above the floating header shows the sky, not the text scrolling under it. A fixed background on
+   a fixed box lines up with the body's, so the strip and the sticky titles below are seamless. */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  height: calc(var(--aom-gap) + 2px);
+  background: var(--aom-sky) fixed, var(--aom-ground);
+  pointer-events: none;
+}
+.md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link,
+.md-nav--secondary .md-nav__title {
+  background: var(--aom-sky) fixed, var(--aom-ground);
+  box-shadow: none;
+}
+.md-nav__title,
+.md-nav__link,
+.md-footer__title,
+.md-search-result__meta {
+  font-weight: 700;
+}
+/* The sides take what they need and the sections sit as near the middle as that leaves. */
+.aom-header__inner {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+}
+.aom-mark {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-self: start;
+  text-decoration: none;
+}
+.aom-mark__eye {
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+}
+.aom-mark__word {
+  width: auto;
+  height: 0.9rem;
+}
+[data-md-color-scheme="slate"] .aom-mark__word--on-light,
+[data-md-color-scheme="default"] .aom-mark__word--on-dark {
+  display: none;
+}
+.aom-nav {
+  display: flex;
+  justify-content: center;
+}
+.aom-header .md-tabs {
+  z-index: auto;
+  width: auto;
+  overflow: visible;
+  color: inherit;
+  background: transparent;
+}
+.aom-header .md-tabs > .md-grid {
+  max-width: none;
+  margin: 0;
+}
+.aom-header .md-tabs__list {
+  gap: 0.2rem;
+  margin: 0;
+}
+.aom-header .md-tabs__item {
+  height: auto;
+  padding: 0;
+}
+/* The others dimmed, this one white; no cursor anywhere in the navigation. */
+.aom-header .md-tabs__link {
+  margin: 0;
+  padding: 0.4rem 0.5rem 0.4rem 1rem;
+  font-size: 0.75rem;
+  line-height: 1.55;
+  color: var(--aom-dim);
+  opacity: 1;
+  transition: none;
+}
+.aom-header .md-tabs__link:hover,
+.aom-header .md-tabs__item--active .md-tabs__link {
+  color: var(--aom-lit);
+}
+.aom-header .md-tabs__link:focus-visible,
+.aom-header .aom-navbtn:focus-visible {
+  outline-offset: -2px;
+}
+.aom-navbtn {
+  display: none;
+  align-items: center;
+  gap: 0.3rem;
+  height: 1.8rem;
+  padding: 0 0.4rem;
+  font-size: 0.7rem;
+  color: var(--aom-dim);
+  text-shadow: var(--aom-text-shadow);
+  cursor: pointer;
+}
+.aom-navbtn svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+.aom-navbtn:hover,
+[data-md-toggle="drawer"]:checked ~ .md-header .aom-navbtn {
+  color: var(--aom-lit);
+}
+.aom-ext {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  justify-self: end;
+}
+.aom-ext > .aom-ext__link,
+.aom-ext .md-header__button:not([hidden]) {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0.4rem;
+  color: var(--aom-dim);
+  text-decoration: none;
+  opacity: 1;
+  transition: none;
+}
+.aom-ext > .aom-ext__link:hover,
+.aom-ext .md-header__button:hover {
+  color: var(--aom-lit);
+}
+.aom-ext svg,
+.aom-ext .md-header__button.md-icon svg {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
+}
+.aom-ext svg.aom-stroke,
+.aom-icon svg.aom-stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+/* A link with no address yet (Reddit): dimmed, not a link. */
+.aom-soon,
+.aom-ext > .aom-soon:hover,
+.aom-links > .aom-soon:hover {
+  color: var(--aom-dim);
+  opacity: 0.55;
+  cursor: default;
+}
+/* The theme stays beside search while it is open: search opens below the header, not in its place. */
+.aom-ext .md-header__option,
+[data-md-toggle="search"]:checked ~ .md-header .aom-ext .md-header__option {
+  max-width: none;
+  opacity: 1;
+  transition: none;
+}
+/* The game and mod API versions, as small framed tags: on a line under the header, on its right edge, and in the
+   footer. The line scrolls away with the page, under the sticky header, so it never lies over the text. */
+.aom-versions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0 0 0.8rem;
+}
+.aom-under {
+  width: min(
+    var(--aom-page),
+    calc(100% - max(16px, env(safe-area-inset-left, 0px)) - max(16px, env(safe-area-inset-right, 0px)))
+  );
+  margin: 8px auto 0;
+}
+.aom-under .aom-versions {
+  justify-content: flex-end;
+  margin: 0;
+}
+.aom-under + .md-container .md-main__inner {
+  margin-top: 0.6rem;
+}
+.aom-version {
+  padding: 0.05em 0.55em;
+  font-size: 0.65rem;
+  font-weight: 400;
+  line-height: 1.6;
+  white-space: nowrap;
+  color: rgba(var(--aom-ink), 0.72);
+  background: var(--aom-button);
+  border: 2px solid var(--aom-frame);
+  border-radius: var(--aom-radius-small);
+  cursor: help;
+}
+.aom-version b {
+  color: rgba(var(--aom-ink), 1);
+}
+/* Narrower than Material's tabs, the sections open in the drawer under a Menu button; then the wordmark goes (the
+   landing page's 600 px), then the word Menu, whose room the seven icons need. */
+@media screen and (max-width: 76.2344em) {
+  .aom-header__inner {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .aom-nav {
+    justify-content: flex-start;
+  }
+  .aom-navbtn {
+    display: flex;
+  }
+}
+@media screen and (max-width: 51.25em) {
+  .aom-mark__word {
+    height: 0.7rem;
+  }
+}
+@media screen and (max-width: 37.5em) {
+  .aom-mark__word {
+    display: none !important;
+  }
+}
+@media screen and (max-width: 27.5em) {
+  .aom-navbtn span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media screen and (max-width: 25.1875em) {
+  .aom-ext > .aom-ext__link,
+  .aom-ext .md-header__button:not([hidden]) {
+    padding: 0.4rem 0.25rem;
+  }
+}
+@media screen and (max-width: 22.4375em) {
+  .aom-ext > .aom-ext__link,
+  .aom-ext .md-header__button:not([hidden]) {
+    padding: 0.4rem 0.1rem;
+  }
+}
+
+/* ---------------------------------------------------------------- the window */
+
+/* The header's gutter at every width: the page, its sidebars and the footer line up on the header's edges. */
+.md-grid {
+  max-width: min(
+    var(--aom-page),
+    calc(100% - max(16px, env(safe-area-inset-left, 0px)) - max(16px, env(safe-area-inset-right, 0px)))
+  );
+}
+.md-main__inner {
+  margin-top: 1.2rem;
+}
+/* Below the floating header, not under it: its frame, padding and a section's line. */
+@media screen and (min-width: 76.25em) {
+  .md-sidebar {
+    top: calc(2 * var(--aom-gap) + 16px + 1.9625rem);
+  }
+}
+.md-typeset :target {
+  --md-scroll-margin: calc(3 * var(--aom-gap) + 16px + 1.9625rem);
+}
+.md-content {
+  background: var(--aom-window);
+  margin-bottom: 1.2rem;
+}
+.md-sidebar__scrollwrap {
+  scrollbar-color: var(--aom-soft) transparent;
+}
+/* Room between the page window and the table of contents, its selector included. */
+@media screen and (min-width: 60em) {
+  .md-sidebar--secondary .md-nav--secondary {
+    padding-left: 1.2rem;
+  }
+}
+/* The drawer on narrow screens: a popup window on the ground. */
+@media screen and (max-width: 76.2344em) {
+  .md-sidebar--primary {
+    background: var(--aom-popup);
+    border-right: 2px solid var(--aom-frame);
+  }
+  .md-nav--primary .md-nav__title[for="__drawer"] {
+    color: rgba(var(--aom-ink), 1);
+    background: var(--aom-ground);
+  }
+  .md-nav--primary .md-nav__item {
+    border-top: 0;
+  }
+  .md-nav--primary .md-nav__title ~ .md-nav__list {
+    box-shadow: none;
+  }
+  .md-nav__title .md-logo img {
+    border-radius: 50%;
+  }
+}
+
+/* ---------------------------------------------------------------- the list: navigation */
+
+.md-nav__link {
+  color: rgba(var(--aom-ink), 0.72);
+  text-shadow: var(--aom-text-shadow);
+}
+.md-nav__link:hover,
+.md-nav__link:focus {
+  color: var(--aom-lit);
+}
+.md-nav__item .md-nav__link--active,
+.md-nav__link--active > .md-ellipsis {
+  color: var(--aom-lit);
+}
+/* Section titles read as headings: small capitals, spaced, full white. */
+@media screen and (min-width: 76.25em) {
+  .md-nav--primary .md-nav__item--section > .md-nav__link,
+  .md-nav--primary .md-nav__item--section > .md-nav__container > .md-nav__link {
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--aom-lit);
+  }
+}
+/* The landing's selector beside the page you are on, and in the table of contents beside the section you are
+   reading; it does not move. */
+.md-nav--primary .md-nav__link--active,
+.md-nav--secondary .md-nav__link--active {
+  position: relative;
+}
+.md-nav--primary .md-nav__link--active::before,
+.md-nav--secondary .md-nav__link--active::before {
+  content: "";
+  position: absolute;
+  left: -0.8em;
+  top: 50%;
+  border-style: solid;
+  border-width: 0.3em 0 0.3em 0.45em;
+  border-color: transparent transparent transparent currentColor;
+  transform: translateY(-50%);
+}
+@media screen and (max-width: 76.2344em) {
+  .md-nav--primary .md-nav__link--active::before {
+    left: 0.25rem;
+  }
+}
+/* No motion anywhere in the navigation: the drawer, its levels, the sections and back to top appear in place. */
+.md-header *,
+.md-sidebar,
+.md-sidebar *,
+.md-overlay,
+.md-top {
+  transition: none !important;
+}
+.md-nav__title {
+  color: rgba(var(--aom-ink), 1);
+  text-shadow: var(--aom-text-shadow);
+}
+
+/* ---------------------------------------------------------------- letters */
+
+.md-typeset {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  text-shadow: var(--aom-text-shadow);
+}
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3,
+.md-typeset h4 {
+  font-weight: 700;
+  color: rgba(var(--aom-ink), 1);
+  letter-spacing: -0.01em;
+}
+/* Display 24 : Row 18 : Option 16 : Heading 14 (text_roles_backend.h) */
+.md-typeset h1 {
+  font-size: 2em;
+  line-height: 1.08;
+  margin-bottom: 0.8em;
+}
+/* The home page's title is the landing page's stacked logo, centred at its width; the name stays as hidden text. */
+.md-typeset h1.aom-hero {
+  width: min(620px, 100%);
+  margin: 0.4em auto 1em;
+}
+.aom-hero__logo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+[data-md-color-scheme="slate"] .aom-hero__logo--on-light,
+[data-md-color-scheme="default"] .aom-hero__logo--on-dark {
+  display: none;
+}
+.aom-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* No rules anywhere: a heading stands out by its size, weight and the space above it. */
+.md-typeset h2 {
+  margin-top: 1.9em;
+  font-size: 1.5em;
+  line-height: 1.2;
+}
+.md-typeset h3 {
+  font-size: 1.2em;
+}
+.md-typeset h4 {
+  font-size: 1em;
+  color: rgba(var(--aom-ink), 0.82);
+}
+.md-typeset hr {
+  border-bottom: 0;
+}
+.md-typeset a {
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--aom-ink), 0.45);
+  text-underline-offset: 0.18em;
+}
+.md-typeset a:hover,
+.md-typeset a:focus {
+  color: var(--aom-lit);
+  text-decoration-color: currentColor;
+}
+.md-typeset .headerlink {
+  text-decoration: none;
+  color: rgba(var(--aom-ink), 0.5);
+}
+/* Bullets: the landing page's small cursor, at 0.7. */
+.md-typeset ul:not([class]) > li {
+  list-style: none;
+  position: relative;
+}
+.md-typeset ul:not([class]) > li::before {
+  content: "";
+  position: absolute;
+  left: -1.1em;
+  top: 0.53em;
+  border-style: solid;
+  border-width: 0.28em 0 0.28em 0.42em;
+  border-color: transparent transparent transparent rgba(var(--aom-ink), 0.7);
+}
+.md-typeset .task-list-item::before,
+.md-typeset .grid.cards > ul > li::before {
+  content: none;
+}
+.md-typeset code {
+  font-size: 0.82em;
+  border-radius: var(--aom-radius-small);
+  text-shadow: var(--aom-code-shadow);
+}
+.md-typeset :not(pre) > code {
+  background: rgba(var(--aom-ink), 0.08);
+}
+
+/* ---------------------------------------------------------------- tables: the landing page's requirement rows */
+
+.md-typeset table:not([class]) {
+  font-size: 0.8rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  background: var(--aom-window);
+}
+/* The header row by its weight and full white, the rows by stripes: the first body row is striped so the header
+   stands apart from it. */
+.md-typeset table:not([class]) th {
+  font-weight: 700;
+  color: rgba(var(--aom-ink), 1);
+  background: transparent;
+}
+.md-typeset table:not([class]) td {
+  color: rgba(var(--aom-ink), 0.82);
+  border-top: 0;
+  vertical-align: top;
+}
+.md-typeset table:not([class]) tbody tr:nth-child(odd) {
+  background: rgba(var(--aom-ink), 0.04);
+}
+.md-typeset table:not([class]) tbody tr {
+  transition: color 0.15s;
+}
+.md-typeset table:not([class]) tbody tr:hover {
+  background: rgba(var(--aom-ink), 0.1);
+  box-shadow: none;
+}
+.md-typeset table:not([class]) tbody tr:hover td {
+  color: var(--aom-lit);
+}
+.md-typeset table:not([class]) th,
+.md-typeset table:not([class]) td {
+  padding: 0.45em 0.9em;
+  line-height: 1.5;
+}
+.md-typeset table:not([class]) code {
+  background: transparent;
+  padding: 0;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+.md-typeset table:not([class]) td:first-child code {
+  white-space: nowrap;
+}
+.md-typeset .aom-tag {
+  display: inline-block;
+  margin-left: 0.4em;
+  padding: 0 0.5em;
+  font-size: 0.85em;
+  font-weight: 700;
+  line-height: 1.5;
+  color: rgba(var(--aom-ink), 0.72);
+  border: 2px solid var(--aom-frame);
+  border-radius: var(--aom-radius-small);
+  white-space: nowrap;
+}
+.md-typeset .aom-tag--flag {
+  margin: 0 0.3em 0.2em 0;
+  font-size: 0.95em;
+}
+.md-typeset li > .aom-tag--flag:first-child {
+  margin: 0 0.1em 0 0;
+}
+/* Accents: the landing page's sketch colours, one meaning each:
+   teal = promised or recommended (Core, tip), amber = take care (Experimental, Hot, May yield, warning),
+   rose = going away or failing (Deprecated, danger), blue = information (types, Optional, Function pointer, the dot
+   of a described function, note). The modules are names, not states, so they keep the letters' colour.
+   A tag's tint stays at 0.05 so the dark rose keeps 4.5:1 under the lit top of the sky. */
+.md-typeset .aom-type,
+.md-typeset .aom-type a {
+  color: rgb(var(--aom-blue));
+  text-decoration-color: rgba(var(--aom-blue), 0.45);
+}
+.md-typeset .aom-tag--core {
+  --aom-accent: var(--aom-teal);
+}
+.md-typeset .aom-tag--experimental,
+.md-typeset .aom-tag--hot,
+.md-typeset .aom-tag--may-yield {
+  --aom-accent: var(--aom-amber);
+}
+.md-typeset .aom-tag--deprecated {
+  --aom-accent: var(--aom-rose);
+}
+.md-typeset .aom-tag--optional,
+.md-typeset .aom-tag--function-pointer {
+  --aom-accent: var(--aom-blue);
+}
+.md-typeset .aom-tag--core,
+.md-typeset .aom-tag--experimental,
+.md-typeset .aom-tag--hot,
+.md-typeset .aom-tag--may-yield,
+.md-typeset .aom-tag--deprecated,
+.md-typeset .aom-tag--optional,
+.md-typeset .aom-tag--function-pointer {
+  color: rgb(var(--aom-accent));
+  border-color: rgba(var(--aom-accent), 0.6);
+  background: rgba(var(--aom-accent), 0.05);
+}
+.md-typeset .aom-mod {
+  font-size: 0.9em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+/* The hover tip of a tag (assets/javascripts/tips.js): the landing page's language list window. */
+.md-typeset [data-tip] {
+  cursor: help;
+}
+.aom-tip {
+  position: fixed;
+  z-index: 10;
+  max-width: 18rem;
+  padding: 0.45em 0.7em;
+  font-family: var(--md-text-font-family);
+  font-size: 0.7rem;
+  line-height: 1.45;
+  color: rgba(var(--aom-ink), 0.92);
+  background: var(--aom-popup);
+  text-shadow: var(--aom-text-shadow);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.aom-tip--on {
+  opacity: 1;
+}
+/* Hookable functions: a dot after a name that has a description (its hover tip), and the source link. */
+.md-typeset .aom-noted {
+  cursor: help;
+}
+.md-typeset .aom-noted::after {
+  content: "";
+  display: inline-block;
+  width: 0.4em;
+  height: 0.4em;
+  margin-left: 0.35em;
+  vertical-align: 0.2em;
+  border-radius: 50%;
+  background: rgb(var(--aom-blue));
+}
+.md-typeset a.aom-src {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.2em;
+  background-color: rgba(var(--aom-ink), 0.6);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: background-color 0.15s;
+}
+.md-typeset a.aom-src:hover,
+.md-typeset a.aom-src:focus {
+  background-color: var(--aom-lit);
+}
+/* The home page's grid of cards: the landing page's tiles, lit like its buttons on hover; only the icon and the title
+   take a sketch colour. Keyed by the card's link: a card leading to a top-level section takes the colour the landing
+   page gives a section of that kind (Play amber, How the game works rose, Mods blue, Contributing teal); the others
+   keep two neighbours apart in three and in two columns (Getting started teal, Tutorials amber, API reference rose,
+   Hookable functions rose, Game data blue, Formats amber). The hover ground is too light for a coloured title, so it
+   turns white there, as a link does. */
+.md-typeset .grid.cards {
+  margin-top: 2.4em;
+  margin-bottom: 2.4em;
+}
+/* The home grid on 6 or 4 tracks, two per tile, so a lone last tile (or a last pair) sits centred under the row
+   above. The wrapper is the container: a grid cannot query its own width. */
+.aom-home-cards {
+  container-type: inline-size;
+}
+@container (min-width: 49rem) {
+  .md-typeset .aom-home-cards .grid.cards {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .md-typeset .aom-home-cards .grid.cards > ul > li {
+    grid-column: span 2;
+  }
+  .md-typeset .aom-home-cards .grid.cards > ul > li:last-child:nth-child(3n + 1) {
+    grid-column: 3 / span 2;
+  }
+  .md-typeset .aom-home-cards .grid.cards > ul > li:nth-last-child(2):nth-child(3n + 1) {
+    grid-column: 2 / span 2;
+  }
+}
+@container (min-width: 32.4rem) and (max-width: 48.99rem) {
+  .md-typeset .aom-home-cards .grid.cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .md-typeset .aom-home-cards .grid.cards > ul > li {
+    grid-column: span 2;
+  }
+  .md-typeset .aom-home-cards .grid.cards > ul > li:last-child:nth-child(2n + 1) {
+    grid-column: 2 / span 2;
+  }
+}
+/* Open tiles: nothing drawn around an item at rest, a faint fill under the pointer. */
+.md-typeset .grid.cards > ul > li,
+.md-typeset .grid.cards > ol > li,
+.md-typeset .grid > .card {
+  border: 0;
+  border-radius: var(--aom-radius);
+  background: transparent;
+  box-shadow: none;
+  transition: background-color 0.15s;
+}
+.md-typeset .grid.cards > ul > li:hover,
+.md-typeset .grid.cards > ol > li:hover,
+.md-typeset .grid > .card:hover,
+.md-typeset .grid.cards > ul > li:focus-within {
+  border: 0;
+  background: rgba(var(--aom-ink), 0.07);
+  box-shadow: none;
+}
+/* The landing's selector, beside the title of the tile under the pointer or the keyboard. */
+.md-typeset .grid.cards > ul > li:hover::before,
+.md-typeset .grid.cards > ul > li:focus-within::before {
+  content: "";
+  position: absolute;
+  left: 0.3em;
+  top: calc(0.8rem + 0.8em);
+  border-style: solid;
+  border-width: 0.3em 0 0.3em 0.45em;
+  border-color: transparent transparent transparent var(--aom-lit);
+  transform: translateY(-50%);
+}
+/* Icon colour by topic: playing, the original game, learning mods, the mod reference, the project. */
+.md-typeset .grid.cards > ul > li:has(> p:first-child a[href*="play/"]) {
+  --aom-accent: var(--aom-teal);
+}
+.md-typeset .grid.cards > ul > li:has(> p:first-child a[href*="game/"]) {
+  --aom-accent: var(--aom-azure);
+}
+.md-typeset .grid.cards > ul > li:has(> p:first-child a[href*="mods/"]),
+.md-typeset .grid.cards > ul > li:has(> p:first-child a[href*="getting-started/"]),
+.md-typeset .grid.cards > ul > li:has(> p:first-child a[href*="tutorials/"]) {
+  --aom-accent: var(--aom-amber);
+}
+.md-typeset .grid.cards > ul > li:has(> p:first-child a[href*="reference/api/"]),
+.md-typeset .grid.cards > ul > li:has(> p:first-child a[href*="reference/functions/"]),
+.md-typeset .grid.cards > ul > li:has(> p:first-child a[href*="reference/data/"]),
+.md-typeset .grid.cards > ul > li:has(> p:first-child a[href*="formats."]) {
+  --aom-accent: var(--aom-rose);
+}
+.md-typeset .grid.cards > ul > li:has(> p:first-child a[href*="contributing/"]),
+.md-typeset .grid.cards > ul > li:has(> p:first-child a[href*="port/"]) {
+  --aom-accent: var(--aom-lime);
+}
+.md-typeset .grid.cards > ul > li > p:first-child,
+.md-typeset .grid.cards > ul > li > p:first-child a {
+  color: var(--aom-lit);
+}
+.md-typeset .grid.cards .lg {
+  height: 1.6em;
+  width: 1.6em;
+  vertical-align: -0.45em;
+  margin-right: 0.3em;
+  color: rgb(var(--aom-accent, var(--aom-ink)));
+}
+/* The description sits right under the title: the rule between them goes, with its space. */
+.md-typeset .grid.cards > ul > li > hr {
+  display: none;
+}
+.md-typeset .grid.cards > ul > li > p:first-child {
+  margin-bottom: 0.4em;
+}
+.md-typeset .grid.cards > ul > li > hr + p {
+  margin-top: 0;
+}
+.md-typeset .grid.cards a {
+  text-decoration: none;
+}
+.md-typeset .grid.cards li > p:first-child a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.md-typeset .grid.cards > ul > li {
+  position: relative;
+}
+.md-typeset .grid.cards > ul > li > p {
+  color: rgba(var(--aom-ink), 0.84);
+}
+.md-typeset .aom-dim {
+  color: rgba(var(--aom-ink), 0.5);
+}
+
+/* The filter of a long table. */
+.aom-filter__input {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  margin: 0 0 0.8em;
+  padding: 0.45em 0.7em;
+  font: inherit;
+  font-size: 0.8rem;
+  color: rgba(var(--aom-ink), 1);
+  background: var(--aom-button);
+}
+.aom-filter__input::placeholder {
+  color: rgba(var(--aom-ink), 0.6);
+}
+.aom-filter__input:hover,
+.aom-filter__input:focus {
+  background: var(--aom-button-hover);
+}
+.aom-filter__count {
+  font-size: 0.75rem;
+  color: rgba(var(--aom-ink), 0.6);
+  margin: -0.4em 0 0.8em;
+}
+
+/* The long generated tables fill the window; only the arguments wrap. */
+.aom-filter .md-typeset__table {
+  display: block;
+  width: 100%;
+}
+.md-typeset .aom-filter table:not([class]) {
+  display: table;
+  width: 100%;
+}
+/* Narrow enough to fit the 1180 px page beside the navigation: Material's 5rem header minimum goes, cells pad less. */
+.aom-filter table:not([class]) th,
+.aom-filter table:not([class]) td {
+  padding-left: 0.6em;
+  padding-right: 0.6em;
+}
+.aom-filter table:not([class]) th {
+  min-width: 0;
+}
+.aom-filter table:not([class]) td:first-child {
+  min-width: 13em;
+}
+.aom-filter table:not([class]) td:first-child code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.aom-filter table:not([class]) td:nth-child(3) code {
+  white-space: nowrap;
+}
+.aom-filter table:not([class]) td:nth-child(n+4) {
+  font-size: 0.9em;
+}
+
+/* ---------------------------------------------------------------- notes: the landing page's FAQ window */
+
+/* A note's type shows before it is read: its frame, a faint fill over the whole box, and its title and icon take the
+   type's colour, with the tags' meanings (blue = information: note, abstract, info, question; teal = recommended:
+   tip, success, example; amber = take care: warning; rose = failing: danger, failure, bug). No band and no rule
+   under the title. A box of no listed type keeps the neutral frame. The fill stays at 0.08 so the dark rose title
+   keeps 5.2:1. */
+.md-typeset :is(.admonition, details):is(.note, .abstract, .summary, .tldr, .info, .todo, .question, .help, .faq) {
+  --aom-accent: var(--aom-blue);
+  --aom-fill: 0.08;
+}
+.md-typeset :is(.admonition, details):is(.tip, .hint, .important, .success, .check, .done, .example) {
+  --aom-accent: var(--aom-teal);
+  --aom-fill: 0.08;
+}
+.md-typeset :is(.admonition, details):is(.warning, .caution, .attention) {
+  --aom-accent: var(--aom-amber);
+  --aom-fill: 0.08;
+}
+.md-typeset :is(.admonition, details):is(.danger, .error, .failure, .fail, .missing, .bug) {
+  --aom-accent: var(--aom-rose);
+  --aom-fill: 0.08;
+}
+.md-typeset .admonition,
+.md-typeset details {
+  font-size: 0.8rem;
+  background-color: var(--aom-window);
+  background-image: linear-gradient(rgba(var(--aom-accent, var(--aom-ink)), var(--aom-fill, 0)), rgba(var(--aom-accent, var(--aom-ink)), var(--aom-fill, 0)));
+  border-color: rgb(var(--aom-accent, 163, 158, 149)) !important;
+}
+/* A link across the page's width, with the banana before it and an arrow after: where to get mods. */
+.md-typeset .aom-banner {
+  --aom-accent: 242, 208, 75;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 1.2rem 0;
+  padding: 0.7rem 0.9rem;
+  color: rgba(var(--aom-ink), 0.92);
+  text-decoration: none;
+  background: linear-gradient(rgba(var(--aom-accent), 0.14), rgba(var(--aom-accent), 0.14)), var(--aom-window);
+  border: 2px solid rgb(var(--aom-accent));
+  border-radius: var(--aom-radius);
+  box-shadow: 2px 2px 0 var(--aom-frame-shadow);
+}
+[data-md-color-scheme="default"] .aom-banner {
+  --aom-accent: 140, 108, 0 !important;
+}
+.md-typeset .aom-banner:hover {
+  background: linear-gradient(rgba(var(--aom-accent), 0.24), rgba(var(--aom-accent), 0.24)), var(--aom-window);
+}
+.aom-banner > span {
+  flex: 1;
+  font-size: 0.8rem;
+}
+.md-typeset .aom-banner strong {
+  display: block;
+  font-size: 1rem;
+  color: rgb(var(--aom-accent));
+}
+.aom-banner::before,
+.aom-banner::after {
+  content: "";
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  background: rgb(var(--aom-accent));
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.aom-banner::before {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M18.25 0.50C18.36 0.84 18.73 1.91 18.88 2.54C19.02 3.16 19.00 3.89 19.15 4.24C19.29 4.59 19.48 4.33 19.75 4.63C20.01 4.93 20.44 5.37 20.76 6.02C21.08 6.68 21.50 7.54 21.69 8.57C21.88 9.59 22.05 10.88 21.89 12.17C21.73 13.46 21.38 14.99 20.73 16.32C20.07 17.64 19.08 19.05 17.96 20.10C16.84 21.15 15.36 22.06 14.00 22.62C12.64 23.19 11.09 23.43 9.79 23.50C8.49 23.57 7.21 23.29 6.21 23.02C5.20 22.75 4.37 22.25 3.75 21.87C3.12 21.48 2.72 21.01 2.45 20.70C2.18 20.40 2.17 20.16 2.11 20.05L2.79 17.31C2.87 17.24 3.00 17.05 3.27 16.85C3.54 16.64 3.96 16.38 4.39 16.08C4.82 15.78 5.35 15.42 5.82 15.04C6.30 14.66 6.81 14.22 7.26 13.80C7.71 13.38 8.13 12.92 8.54 12.51C8.95 12.10 9.31 11.71 9.72 11.33C10.12 10.95 10.54 10.61 10.97 10.22C11.40 9.84 11.87 9.45 12.31 9.02C12.75 8.59 13.20 8.12 13.59 7.67C13.98 7.22 14.34 6.72 14.64 6.32C14.95 5.92 15.21 5.52 15.42 5.27C15.62 5.03 15.87 5.11 15.88 4.84C15.88 4.56 15.62 4.05 15.43 3.62C15.23 3.19 14.81 2.47 14.69 2.24ZM17.37 6.76C17.44 6.89 17.69 7.15 17.79 7.55C17.88 7.96 18.07 8.52 17.95 9.21C17.84 9.89 17.47 10.88 17.12 11.67C16.77 12.45 16.33 13.21 15.84 13.91C15.35 14.60 14.78 15.26 14.16 15.85C13.55 16.45 12.87 16.99 12.15 17.45C11.43 17.91 10.65 18.32 9.86 18.64C9.06 18.96 8.06 19.28 7.37 19.37C6.68 19.45 6.13 19.25 5.73 19.14C5.32 19.02 5.08 18.77 4.95 18.69L4.95 18.69C5.07 18.61 5.35 18.37 5.70 18.18C6.06 17.98 6.50 17.75 7.09 17.53C7.67 17.32 8.53 17.17 9.21 16.90C9.89 16.62 10.55 16.27 11.16 15.88C11.77 15.48 12.35 15.02 12.88 14.52C13.40 14.01 13.89 13.45 14.31 12.85C14.73 12.26 15.11 11.61 15.41 10.95C15.71 10.28 15.90 9.43 16.13 8.85C16.37 8.28 16.62 7.84 16.83 7.49C17.04 7.14 17.28 6.88 17.37 6.76Z'/%3E%3C/svg%3E");
+}
+.aom-banner::after {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Cpath d='M4 12h15M13 5l7 7-7 7'/%3E%3C/svg%3E");
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.md-typeset .admonition-title,
+.md-typeset summary {
+  padding-top: 0.6rem;
+  padding-bottom: 0.2rem;
+  font-weight: 700;
+  color: rgb(var(--aom-accent, var(--aom-ink)));
+  background: transparent !important;
+  border: none;
+}
+.md-typeset .admonition-title::before,
+.md-typeset summary::before {
+  top: calc(0.625em + 0.2rem);
+  background-color: rgb(var(--aom-accent, var(--aom-ink))) !important;
+}
+.md-typeset summary::after {
+  top: calc(0.625em + 0.2rem);
+  background-color: rgba(var(--aom-ink), 0.72);
+}
+.md-typeset details:not([open]) > summary {
+  padding-bottom: 0.6rem;
+}
+.md-typeset details[open] > summary::after,
+.md-typeset summary:hover::after {
+  background-color: var(--aom-lit);
+}
+
+/* ---------------------------------------------------------------- diagrams: Mermaid */
+
+/* A diagram sits in a window of the page's own frame, in three colours at most: boxes and actors azure (a faint
+   fill under white letters, an azure border), arrows, messages and step numbers lime, sequence notes amber. */
+[data-md-color-scheme="slate"],
+[data-md-color-scheme="default"] {
+  --md-mermaid-font-family: var(--md-text-font-family);
+  --md-mermaid-edge-color: rgb(var(--aom-lime));
+  --md-mermaid-node-bg-color: rgba(var(--aom-azure), 0.1);
+  --md-mermaid-node-fg-color: rgb(var(--aom-azure));
+  --md-mermaid-label-bg-color: var(--aom-ground);
+  --md-mermaid-label-fg-color: rgba(var(--aom-ink), 0.92);
+  --md-mermaid-sequence-actor-bg-color: rgba(var(--aom-azure), 0.1);
+  --md-mermaid-sequence-actor-fg-color: rgba(var(--aom-ink), 0.92);
+  --md-mermaid-sequence-actor-border-color: rgb(var(--aom-azure));
+  --md-mermaid-sequence-actor-line-color: var(--aom-soft);
+  --md-mermaid-sequence-actorman-bg-color: rgba(var(--aom-azure), 0.1);
+  --md-mermaid-sequence-actorman-line-color: rgb(var(--aom-azure));
+  --md-mermaid-sequence-box-bg-color: rgba(var(--aom-ink), 0.03);
+  --md-mermaid-sequence-box-fg-color: rgba(var(--aom-ink), 0.82);
+  --md-mermaid-sequence-label-bg-color: var(--aom-ground);
+  --md-mermaid-sequence-label-fg-color: rgba(var(--aom-ink), 0.82);
+  --md-mermaid-sequence-loop-bg-color: rgba(var(--aom-ink), 0.03);
+  --md-mermaid-sequence-loop-border-color: var(--aom-soft);
+  --md-mermaid-sequence-loop-fg-color: rgba(var(--aom-ink), 0.82);
+  --md-mermaid-sequence-message-fg-color: rgba(var(--aom-ink), 0.92);
+  --md-mermaid-sequence-message-line-color: rgb(var(--aom-lime));
+  --md-mermaid-sequence-note-bg-color: rgba(var(--aom-amber), 0.1);
+  --md-mermaid-sequence-note-border-color: rgb(var(--aom-amber));
+  --md-mermaid-sequence-note-fg-color: rgba(var(--aom-ink), 0.92);
+  --md-mermaid-sequence-number-bg-color: rgb(var(--aom-lime));
+  --md-mermaid-sequence-number-fg-color: var(--aom-ground);
+}
+.md-typeset .mermaid {
+  margin: 1em 0;
+  padding: 1em;
+  text-align: center;
+  background: var(--aom-window);
+  overflow-x: auto;
+}
+
+/* ---------------------------------------------------------------- the legend and the footer */
+
+.md-typeset kbd,
+.aom-legend kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 1.7em;
+  height: 1.7em;
+  padding: 0 0.4em;
+  font-family: var(--md-text-font-family);
+  font-weight: 700;
+  font-size: 0.8em;
+  line-height: 1;
+  vertical-align: 0.1em;
+  margin: 0 0.15em;
+  color: rgba(var(--aom-ink), 1);
+  background: var(--aom-button);
+  border: 2px solid var(--aom-frame);
+  border-radius: var(--aom-radius-small);
+  box-shadow: 2px 2px 0 var(--aom-frame-shadow);
+}
+/* The footer: the landing page's (global.css footer), centred, set apart by space alone. */
+.md-footer-meta {
+  padding: 1.3rem 0 1.7rem;
+  background: transparent;
+}
+.md-footer-meta__inner {
+  flex-direction: column;
+  align-items: stretch;
+}
+.md-copyright {
+  --aom-dim: rgba(var(--aom-ink), 0.72);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  font-size: 0.7rem;
+  line-height: 1.55;
+  text-align: center;
+  color: rgba(var(--aom-ink), 0.96);
+}
+.md-copyright p {
+  max-width: 62em;
+  margin: 6px auto 0;
+}
+html .md-footer-meta.md-typeset .md-copyright a {
+  color: inherit;
+}
+html .md-footer-meta.md-typeset .md-copyright a:hover {
+  color: var(--aom-lit);
+}
+.md-copyright .aom-made {
+  margin-bottom: 18px;
+  font-size: clamp(0.95rem, 2.2vw, 1.2rem);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--aom-lit);
+  text-shadow: var(--aom-text-shadow);
+}
+.aom-footer-docs {
+  margin-top: 18px;
+}
+/* The project's links: the landing page footer's framed icon buttons. */
+.aom-links {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 0.8rem;
+}
+.aom-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  color: var(--aom-dim);
+  background: var(--aom-button);
+  border: 2px solid var(--aom-frame);
+  border-radius: var(--aom-radius);
+  box-shadow: 2px 2px 0 var(--aom-frame-shadow);
+}
+.aom-icon:not(.aom-soon):hover,
+.aom-icon:focus-visible {
+  color: var(--aom-lit);
+}
+.aom-icon svg {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
+}
+.aom-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1.4rem;
+  margin: 0 0 1.8rem;
+  font-weight: 700;
+  font-size: 0.75rem;
+  color: rgba(var(--aom-ink), 1);
+  text-shadow: var(--aom-text-shadow);
+}
+.aom-legend__item {
+  display: inline-flex;
+  align-items: center;
+}
+.aom-legend__item kbd {
+  margin-right: 0.4em;
+  vertical-align: 0;
+}
+/* Previous and Next: plain menu text like the header's sections, the arrow in the same colour, on the gutter. */
+.md-footer__inner {
+  gap: var(--aom-gap);
+  padding: 0.4rem 0;
+}
+.md-footer__link,
+.md-footer__link:hover,
+.md-footer__link:focus {
+  opacity: 1;
+}
+.md-footer__link {
+  margin-top: 0.6rem;
+  margin-bottom: 0.6rem;
+  color: rgba(var(--aom-ink), 0.72);
+  text-shadow: var(--aom-text-shadow);
+}
+.md-footer__link:hover,
+.md-footer__link:focus-visible {
+  color: var(--aom-lit);
+}
+.md-footer__link--prev .md-footer__button {
+  margin-left: 0;
+  padding-left: 0;
+}
+.md-footer__link--next .md-footer__button {
+  margin-right: 0;
+  padding-right: 0;
+}
+/* Material keeps 2.4rem beside the title for an arrow with its outer padding; the arrow here has 1.8rem. */
+.md-footer__title {
+  max-width: calc(100% - 1.8rem);
+  font-size: 0.85rem;
+}
+.md-footer__direction {
+  font-weight: 400;
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------- search */
+
+/* The field is the filter's; wide, it opens in a popup window under the header's right end, and narrow, Material's
+   full-screen panel keeps it at the top. */
+.md-search__form,
+[data-md-toggle="search"]:checked ~ .md-header .md-search__form {
+  background: var(--aom-button);
+  border-radius: var(--aom-radius);
+  box-shadow: 2px 2px 0 var(--aom-frame-shadow);
+}
+.md-search__form:hover {
+  background: var(--aom-button-hover);
+}
+.md-search__input::placeholder {
+  color: rgba(var(--aom-ink), 0.6);
+}
+.md-search__scrollwrap,
+.md-search-result {
+  background: var(--aom-popup);
+}
+.md-search-result__meta {
+  color: rgba(var(--aom-ink), 0.72);
+  background: transparent;
+}
+.md-search-result__item {
+  box-shadow: none;
+}
+.md-search-result__link:hover,
+.md-search-result__link:focus,
+.md-search-result__link[data-md-state="active"] {
+  background: var(--aom-button-hover);
+}
+.md-search-result mark {
+  color: var(--aom-lit);
+  text-decoration: underline;
+}
+.md-typeset mark {
+  background: rgba(var(--aom-ink), 0.18);
+  color: inherit;
+}
+@media screen and (min-width: 60em) {
+  .aom-header .md-search {
+    position: static;
+    padding: 0;
+  }
+  .aom-header .md-search__inner,
+  [data-md-toggle="search"]:checked ~ .md-header .aom-ext .md-search__inner {
+    position: absolute;
+    top: calc(100% + 2px + var(--aom-gap));
+    right: -2px;
+    z-index: 2;
+    float: none;
+    width: min(34.4rem, calc(100% + 4px));
+    padding: 0.6rem;
+    background: var(--aom-popup);
+    border: 2px solid var(--aom-frame);
+    border-radius: var(--aom-radius);
+    box-shadow: 2px 2px 0 var(--aom-frame-shadow);
+  }
+  .aom-header .md-search__inner {
+    visibility: hidden;
+  }
+  [data-md-toggle="search"]:checked ~ .md-header .md-search__inner {
+    visibility: visible;
+  }
+  .aom-header .md-search__form {
+    height: 2rem;
+  }
+  .aom-header .md-search__output {
+    position: static;
+    width: auto;
+    margin-top: 0.6rem;
+    opacity: 1;
+  }
+  .aom-header .md-search__scrollwrap {
+    width: auto;
+  }
+  [data-md-toggle="search"]:checked ~ .md-header .md-search__scrollwrap {
+    max-height: calc(100vh - 10rem);
+  }
+}
+@media screen and (max-width: 59.9844em) {
+  .md-search__form {
+    height: 2.2rem;
+    margin: 0.6rem max(16px, env(safe-area-inset-left, 0px));
+  }
+  .md-search__input {
+    height: 100%;
+  }
+  .md-search__icon[for="__search"],
+  .md-search__options {
+    top: 0.4rem;
+  }
+  .md-search__output {
+    top: 3.4rem;
+  }
+}
+
+/* Back to top: a framed arrow button at the bottom right, like the landing's video button, shown whenever the
+   page is scrolled down (top.js), not only while scrolling up as Material does. The label stays for screen readers. */
+.md-top,
+.md-top[hidden] {
+  /* Material writes an inline top under its header. */
+  top: auto !important;
+  left: auto;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  z-index: 3;
+  /* Flex, not grid: the hidden label is a text node, and a grid gives it a row of its own under the arrow. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  font-size: 0;
+  color: rgba(var(--aom-ink), 0.9);
+  background: var(--aom-ground);
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+[dir] .md-top {
+  margin: 0;
+}
+.md-top svg {
+  display: block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.md-top:hover,
+.md-top:focus {
+  color: var(--aom-lit);
+  background: var(--aom-button-hover);
+}
+.md-top.aom-top--off {
+  visibility: hidden;
+}
+/* A picture with labels (contributing/docs.md, "Pictures"). The labels are page text: a plain list after the image.
+   The figure's style attribute holds the picture's ratio and, for label N, its place (--pinN: top right bottom left,
+   the edge at its line's end, growing away from it) and its colour (--keyN). Group N of the svg is that label's line
+   and dots; a rect in it outlines an area. Up to 8 labels. In a figure narrower than 31rem the list stands under the picture and the lines go.
+   The labels keep the dark popup in both themes, as the picture does. */
+.md-typeset :is(.aom-shot, .aom-panels) {
+  container: aom-figure / inline-size;
+  position: relative;
+  width: 100%;
+  margin: 1.2em 0;
+}
+.md-typeset :is(.aom-shot, .aom-panels) p {
+  margin: 0;
+}
+.md-typeset :is(.aom-shot, .aom-panels) img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--ratio);
+  border: 2px solid var(--aom-frame);
+  border-radius: var(--aom-radius);
+  box-shadow: 2px 2px 0 var(--aom-frame-shadow);
+}
+.md-typeset .aom-shot svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  fill: none;
+  stroke: #f2f2f2;
+  stroke-width: 2px;
+  filter: drop-shadow(0 0 1px #0b0d10) drop-shadow(0 0 1px #0b0d10);
+}
+.md-typeset .aom-shot svg * {
+  vector-effect: non-scaling-stroke;
+}
+.md-typeset .aom-shot svg path {
+  display: none;
+}
+.md-typeset .aom-shot svg circle {
+  r: 20px;
+  fill: var(--key);
+}
+.md-typeset .aom-shot svg rect {
+  stroke: var(--key);
+  stroke-width: 3px;
+}
+.md-typeset .aom-shot ul:not([class]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+.md-typeset .aom-shot ul:not([class]) > li {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0;
+  padding: 0.18rem 0.4rem 0.18rem 1.2rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: left;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  text-shadow: none;
+  color: #f2f2f2;
+  background: #0b0d10;
+  border: 2px solid var(--aom-frame);
+  border-radius: var(--aom-radius-small);
+}
+.md-typeset .aom-shot ul:not([class]) > li::before {
+  left: 0.4rem;
+  top: calc(50% - 0.25rem);
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 0;
+  background: var(--key);
+  forced-color-adjust: none;
+}
+.md-typeset .aom-shot :is(li, g):nth-of-type(1) { --pin: var(--pin1); --key: var(--key1); }
+.md-typeset .aom-shot :is(li, g):nth-of-type(2) { --pin: var(--pin2); --key: var(--key2); }
+.md-typeset .aom-shot :is(li, g):nth-of-type(3) { --pin: var(--pin3); --key: var(--key3); }
+.md-typeset .aom-shot :is(li, g):nth-of-type(4) { --pin: var(--pin4); --key: var(--key4); }
+.md-typeset .aom-shot :is(li, g):nth-of-type(5) { --pin: var(--pin5); --key: var(--key5); }
+.md-typeset .aom-shot :is(li, g):nth-of-type(6) { --pin: var(--pin6); --key: var(--key6); }
+.md-typeset .aom-shot :is(li, g):nth-of-type(7) { --pin: var(--pin7); --key: var(--key7); }
+.md-typeset .aom-shot :is(li, g):nth-of-type(8) { --pin: var(--pin8); --key: var(--key8); }
+.md-typeset :is(.aom-shot, .aom-panels) figcaption {
+  max-width: none;
+  margin: 0.6em 0 0;
+  font-style: normal;
+  text-align: left;
+  color: rgba(var(--aom-ink), 0.72);
+}
+@container aom-figure (min-width: 31rem) {
+  .md-typeset .aom-shot svg path {
+    display: inline;
+  }
+  .md-typeset .aom-shot svg circle {
+    r: 8px;
+  }
+  .md-typeset .aom-shot ul:not([class]) {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    aspect-ratio: var(--ratio);
+    margin: 0;
+    pointer-events: none;
+  }
+  .md-typeset .aom-shot ul:not([class]) > li {
+    position: absolute;
+    inset: var(--pin);
+    translate: 0 -50%;
+    pointer-events: auto;
+  }
+}
+/* The larger view of a content picture (assets/javascripts/zoom.js): its button stands in the picture's top right corner,
+   or where data-button says. The dialog fills the window: a bar, the picture as large as the space and its own
+   pixels (--limit) allow, and in a group the panel's sentence. */
+.md-typeset .aom-zoom__button {
+  box-sizing: border-box;
+  position: relative;
+  display: block;
+  flex: none;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  color: rgba(var(--aom-ink), 1);
+  background: var(--aom-popup);
+  border: 2px solid var(--aom-frame);
+  border-radius: var(--aom-radius-small);
+  cursor: pointer;
+}
+.md-typeset .aom-zoom__button:hover {
+  border-color: rgba(var(--aom-ink), 1);
+}
+.md-typeset .aom-zoom__button:disabled {
+  color: rgba(var(--aom-ink), 0.3);
+  border-color: var(--aom-frame);
+  cursor: default;
+}
+.md-typeset .aom-zoom__button::before {
+  content: "";
+  display: block;
+  width: 55%;
+  height: 55%;
+  margin: auto;
+  background: currentcolor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+  forced-color-adjust: none;
+}
+.md-typeset .aom-zoom__open {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Cpath d='M14 3h7v7M21 3l-8 8M10 21H3v-7M3 21l8-8'/%3E%3C/svg%3E");
+  --edge: 0.3rem;
+  position: absolute;
+  z-index: 1;
+  inset: var(--edge) var(--edge) auto auto;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: #fff;
+  background: rgba(11, 13, 16, 0.55);
+  border-color: rgba(255, 255, 255, 0.45);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  scroll-margin: 6rem 0;
+}
+.md-typeset .aom-zoom__open:is(:hover, :focus-visible) {
+  background: rgba(11, 13, 16, 0.88);
+  border-color: #fff;
+}
+/* The area to touch is larger than the button, which hides as little of the picture as it can. */
+.md-typeset .aom-zoom__open::after {
+  content: "";
+  position: absolute;
+  inset: calc(-0.3rem - 2px);
+}
+.md-typeset figure[data-button="top left"] .aom-zoom__open,
+.md-typeset img[data-button="top left"] ~ .aom-zoom__open {
+  inset: var(--edge) auto auto var(--edge);
+}
+.md-typeset figure[data-button="top"] .aom-zoom__open,
+.md-typeset img[data-button="top"] ~ .aom-zoom__open {
+  inset: var(--edge) auto auto calc(50% - 0.75rem);
+}
+.md-typeset figure[data-button="bottom left"] .aom-zoom__open,
+.md-typeset img[data-button="bottom left"] ~ .aom-zoom__open {
+  inset: auto auto var(--edge) var(--edge);
+}
+.md-typeset figure[data-button="bottom"] .aom-zoom__open,
+.md-typeset img[data-button="bottom"] ~ .aom-zoom__open {
+  inset: auto auto var(--edge) calc(50% - 0.75rem);
+}
+.md-typeset figure[data-button="bottom right"] .aom-zoom__open,
+.md-typeset img[data-button="bottom right"] ~ .aom-zoom__open {
+  inset: auto var(--edge) var(--edge) auto;
+}
+@container aom-figure (max-width: 30.99rem) {
+  .md-typeset .aom-zoom__open {
+    --edge: 0.2rem;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .md-typeset .aom-zoom__open::after {
+    inset: calc(-0.2rem - 2px) calc(-0.2rem - 2px) -0.75rem -0.75rem;
+  }
+  .md-typeset figure[data-button="phone bottom right"] .aom-zoom__open {
+    inset: auto var(--edge) var(--edge) auto;
+  }
+}
+.md-typeset .aom-shot p:has(> .aom-zoom__open),
+.md-typeset .aom-zoom__alone {
+  position: relative;
+}
+.md-typeset .aom-zoom__previous {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Cpath d='M15 4l-8 8 8 8'/%3E%3C/svg%3E");
+}
+.md-typeset .aom-zoom__next {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Cpath d='M9 4l8 8-8 8'/%3E%3C/svg%3E");
+}
+.md-typeset .aom-zoom__close {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E");
+  grid-column: 3;
+  justify-self: end;
+}
+.aom-zoomed[open] {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0.6rem;
+  overflow: hidden;
+  color: rgba(var(--aom-ink), 1);
+  background: none;
+  border: 0;
+}
+.aom-zoomed::backdrop {
+  background: rgba(0, 0, 0, 0.85);
+}
+html:has(> body > .aom-zoomed[open]) {
+  overflow: hidden;
+}
+/* The page keeps its place when its scrollbar goes. */
+body:has(> .aom-zoomed[open]) {
+  padding-right: var(--aom-scrollbar, 0);
+}
+.aom-zoomed__bar {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(2.2rem, 1fr) auto minmax(2.2rem, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+}
+.aom-zoomed__nav {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+/* Titles share one cell, as sentences and pictures do: the largest sets its size and nothing moves from one to the next. */
+.aom-zoomed__titles,
+.aom-zoomed__notes {
+  display: grid;
+  min-width: 0;
+  color: rgba(var(--aom-ink), 1);
+  background: var(--aom-popup);
+  border: 2px solid var(--aom-frame);
+  border-radius: var(--aom-radius-small);
+}
+.aom-zoomed__titles {
+  flex: 1;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.aom-zoomed__title {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+.aom-zoomed__count {
+  font-variant-numeric: tabular-nums;
+}
+.aom-zoomed__notes {
+  flex: none;
+  align-self: center;
+  max-width: min(100%, 45rem);
+  max-height: 30%;
+  padding: 0.3rem 0.7rem;
+  overflow: auto;
+  box-sizing: border-box;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+.aom-zoomed__note {
+  grid-area: 1 / 1;
+}
+:is(.aom-zoomed__title, .aom-zoomed__note, .aom-zoomed__sheet):not(.aom-zoomed--now) {
+  visibility: hidden;
+}
+.aom-zoomed__stage {
+  container-type: size;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+}
+.md-typeset .aom-zoomed__view {
+  --shown: 100% !important;
+  width: min(100cqw - 2px, (100cqh - 2px) * (var(--ratio, 16 / 9)), var(--limit, 100cqw));
+  margin: 0;
+  touch-action: pan-y pinch-zoom;
+}
+.aom-zoomed__sheets {
+  display: grid;
+}
+.aom-zoomed__sheet {
+  grid-area: 1 / 1;
+  position: relative;
+  min-width: 0;
+}
+.md-typeset .aom-zoomed__view img {
+  max-width: none;
+  object-fit: fill !important;
+}
+.md-typeset .aom-zoomed__view:not(.aom-numbered) ul:not([class]) > li {
+  font-size: clamp(0.8rem, 1.7cqi, 1.5rem);
+  padding: 0.22em 0.5em 0.22em 1.5em;
+}
+.md-typeset .aom-zoomed__view:not(.aom-numbered) ul:not([class]) > li::before {
+  left: 0.5em;
+  top: calc(50% - 0.31em);
+  width: 0.62em;
+  height: 0.62em;
+}
+/* The numbered picture's list needs a column of its own. */
+@media (min-width: 50.01em) and (min-height: 30.01em) and (orientation: landscape) {
+  .md-typeset .aom-zoomed__view.aom-numbered {
+    container-type: normal;
+    display: grid;
+    grid-template-columns: min(100cqw - 21rem, (100cqh - 2px) * (var(--ratio)), var(--limit, 100cqw)) 20rem;
+    gap: 1rem;
+    width: auto;
+  }
+  .md-typeset .aom-zoomed__view.aom-numbered ul:not([class]) {
+    align-self: start;
+    box-sizing: border-box;
+    max-height: calc(100cqh - 2px);
+    margin: 0;
+    padding: 0.4rem 0.7rem;
+    overflow: auto;
+    background: var(--aom-popup);
+    border: 2px solid var(--aom-frame);
+    border-radius: var(--aom-radius-small);
+  }
+}
+/* A small or upright window. A group keeps each picture whole. A single picture is larger than the window and is moved
+   about in it, and its labels stay in sight as a list under it or, in a low window, beside it. */
+@media (max-width: 50em), (max-height: 30em), (orientation: portrait) {
+  .aom-zoomed[open] {
+    padding: 0.4rem;
+    gap: 0.4rem;
+  }
+  .aom-zoomed--group .aom-zoomed__bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .aom-zoomed--group .aom-zoomed__nav {
+    grid-column: 1;
+    gap: 0.3rem;
+  }
+  .aom-zoomed--group .aom-zoom__close {
+    grid-column: 2;
+  }
+  .aom-zoomed__stage:has(> .aom-shot) {
+    container-type: normal;
+    display: flex;
+    flex-direction: column;
+  }
+  .md-typeset .aom-zoomed__view.aom-shot {
+    container-type: normal;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.4rem;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    touch-action: auto;
+  }
+  /* A drawing has no pixels to run out of, but its numbers need no more than this. */
+  .aom-zoomed__view.aom-diagram {
+    --limit: 36rem;
+  }
+  .aom-shot > .aom-zoomed__sheets {
+    display: block;
+    container-type: size;
+    flex: 1;
+    max-height: calc(max(var(--limit, 100vw), 100vw) / (var(--phone, var(--ratio))));
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .aom-shot > .aom-zoomed__sheets > .aom-zoomed__sheet {
+    width: max(100cqw - 4px, (100cqh - 4px) * (var(--phone, var(--ratio))) * var(--map, 1));
+    margin: auto;
+    overflow: hidden;
+  }
+  .md-typeset .aom-shot > .aom-zoomed__sheets > .aom-zoomed__sheet > * {
+    width: calc(100% / var(--map, 1));
+    max-width: none;
+  }
+  .md-typeset .aom-zoomed__view.aom-shot:not(.aom-numbered) svg circle {
+    r: 11px;
+  }
+  .md-typeset .aom-zoomed__view.aom-shot ul:not([class]) {
+    flex: none;
+    max-height: 45%;
+    margin: 0;
+    overflow: auto;
+  }
+  .md-typeset .aom-zoomed__view.aom-numbered ul:not([class]) {
+    padding: 0.3rem 0.6rem;
+    background: var(--aom-popup);
+    border: 2px solid var(--aom-frame);
+    border-radius: var(--aom-radius-small);
+  }
+  .md-typeset .aom-zoomed__view:not(.aom-numbered) ul:not([class]) > li {
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 50em) and (orientation: landscape), (max-height: 30em) and (orientation: landscape) {
+  .aom-zoomed__notes {
+    display: none;
+  }
+  .aom-zoomed[open]:not(.aom-zoomed--group) {
+    flex-direction: row-reverse;
+  }
+  .aom-zoomed:not(.aom-zoomed--group) .aom-zoomed__bar {
+    display: block;
+  }
+  .md-typeset .aom-zoomed__view.aom-shot {
+    flex-direction: row;
+  }
+  .aom-shot > .aom-zoomed__sheets {
+    max-height: none;
+  }
+  .aom-shot > .aom-zoomed__sheets > .aom-zoomed__sheet {
+    width: max(100cqw - 4px, min(55rem * var(--map, 1), var(--limit, 100rem) * var(--map, 1)));
+  }
+  .md-typeset .aom-zoomed__view.aom-shot ul:not([class]) {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    max-width: 9rem;
+    max-height: none;
+  }
+  .md-typeset .aom-zoomed__view.aom-numbered ul:not([class]) {
+    max-width: 14rem;
+  }
+}
+@media print {
+  .md-typeset .aom-zoom__button {
+    display: none;
+  }
+}
+/* A list with a small picture for some of its items (contributing/docs.md, "Pictures"): the picture stands right of its
+   text, in a narrow column under it. An item without a picture is an ordinary one. */
+.md-typeset .aom-gallery {
+  container: aom-figure / inline-size;
+}
+.md-typeset .aom-gallery li {
+  margin-bottom: 0.8rem;
+}
+.md-typeset .aom-gallery li > p {
+  margin: 0;
+}
+.md-typeset .aom-gallery .aom-zoom__alone {
+  max-width: 13rem;
+}
+.md-typeset .aom-gallery img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 13rem;
+  height: auto;
+  margin-top: 0.4rem;
+  aspect-ratio: 16 / 9;
+  border: 2px solid var(--aom-frame);
+  border-radius: var(--aom-radius);
+  box-shadow: 2px 2px 0 var(--aom-frame-shadow);
+}
+@container aom-figure (min-width: 31rem) {
+  .md-typeset .aom-gallery li:has(> p > img) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 13rem;
+    gap: 0 0.8rem;
+  }
+  .md-typeset .aom-gallery img {
+    margin-top: 0.2rem;
+  }
+}
+/* A diagram: the same figure with a drawing (the svg with role="img") in the picture's place. It follows the theme, its
+   labels too. Group N of the drawing holds label N's shapes and takes its colour; the rest is drawn in the ink. */
+.md-typeset .aom-diagram {
+  --ink: rgba(var(--aom-ink), 1);
+}
+.md-typeset .aom-diagram svg[role="img"] {
+  position: static;
+  display: block;
+  box-sizing: border-box;
+  background: var(--aom-popup);
+  border: 2px solid var(--aom-frame);
+  border-radius: var(--aom-radius);
+  box-shadow: 2px 2px 0 var(--aom-frame-shadow);
+  stroke: rgba(var(--aom-ink), 0.4);
+  filter: none;
+  /* --phone: the ratio without the label row at the bottom, which a narrow figure does not need. */
+  aspect-ratio: var(--phone, var(--ratio));
+}
+/* --room: an empty strip for the button at the top of a narrow figure's drawing, where the button is large beside it. */
+@container aom-figure (max-width: 30.99rem) {
+  .md-typeset figure[style*="--room"] svg[role="img"] {
+    aspect-ratio: auto;
+    height: calc(100cqw / (var(--phone, var(--ratio))) + var(--room));
+    padding-top: var(--room);
+  }
+  .md-typeset figure[style*="--room"] svg[aria-hidden] {
+    top: var(--room);
+  }
+}
+.md-typeset .aom-diagram svg[role="img"] :is(path, rect) {
+  display: inline;
+  stroke: inherit;
+  stroke-width: inherit;
+}
+.md-typeset .aom-diagram svg[role="img"] g {
+  stroke: var(--key);
+  stroke-width: 4px;
+}
+.md-typeset .aom-diagram svg[role="img"] text {
+  font-size: 48px;
+  fill: var(--ink);
+  stroke: none;
+  text-anchor: middle;
+}
+.md-typeset .aom-diagram svg[aria-hidden] {
+  stroke: var(--ink);
+  filter: drop-shadow(0 0 1px var(--aom-popup)) drop-shadow(0 0 1px var(--aom-popup));
+}
+.md-typeset .aom-diagram ul:not([class]) > li {
+  color: var(--ink);
+  background: var(--aom-popup);
+}
+@container aom-figure (min-width: 31rem) {
+  /* Keeps the longest label off the frame. */
+  .md-typeset .aom-diagram ul:not([class]) {
+    box-sizing: border-box;
+    border: solid transparent;
+    border-width: 0 0.4rem;
+  }
+  .md-typeset .aom-diagram svg[role="img"] {
+    aspect-ratio: var(--ratio);
+  }
+  .md-typeset .aom-diagram svg[role="img"] text {
+    font-size: 30px;
+  }
+}
+/* A picture with numbered dots: group 1 of the svg holds every dot, each a circle with its number after it, in one
+   colour (--key1). The numbers need no translation; the list says what they are, beside the picture, or under it in a
+   narrow figure. The picture is small, so a capture of 560 pixels is sharp in it. */
+.md-typeset .aom-numbered p {
+  position: relative;
+}
+.md-typeset .aom-numbered svg circle {
+  r: var(--dot, 40px);
+  stroke: #0b0d10;
+}
+.md-typeset .aom-numbered svg text {
+  font-size: calc(23px + 0.575 * var(--dot, 40px));
+  font-weight: 700;
+  fill: #0b0d10;
+  text-shadow: none;
+  stroke: none;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.md-typeset .aom-numbered ul:not([class]) {
+  display: block;
+  position: static;
+  width: auto;
+  aspect-ratio: auto;
+}
+.md-typeset .aom-numbered ul:not([class]) > li {
+  position: static;
+  translate: none;
+  padding: 0.1rem 0;
+  font-weight: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+.md-typeset .aom-numbered ul:not([class]) > li::before {
+  content: none;
+}
+@container aom-figure (min-width: 31rem) {
+  .md-typeset .aom-numbered p:has(img) {
+    float: left;
+    width: 60%;
+    margin-right: 1rem;
+  }
+  .md-typeset .aom-numbered ul:not([class]) {
+    overflow: hidden;
+  }
+  .md-typeset .aom-numbered figcaption {
+    clear: both;
+    padding-top: 0.6em;
+    margin: 0;
+  }
+}
+.md-typeset .aom-panels img {
+  max-width: var(--shown, 100%);
+  margin: 0;
+}
+/* An outline over a panel's picture: a polygon in an svg after it. */
+.md-typeset .aom-panels p {
+  position: relative;
+}
+.md-typeset .aom-panels svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  fill: none;
+  stroke: #ffe128;
+  stroke-width: 3px;
+  filter: drop-shadow(0 0 1px #0b0d10) drop-shadow(0 0 1px #0b0d10);
+}
+.md-typeset .aom-panels svg * {
+  vector-effect: non-scaling-stroke;
+}
+/* Two pictures in one panel, such as a step and the map of what it changed: the panel takes the whole row. */
+.md-typeset .aom-panels p:has(> img ~ img) {
+  display: grid;
+  gap: 0.6rem;
+}
+.md-typeset .aom-panels p:has(> img:only-of-type) {
+  max-width: var(--shown, 100%);
+}
+.md-typeset .aom-panels p:has(> img ~ img) > .aom-zoom__open {
+  position: relative;
+  inset: auto;
+  place-self: start end;
+  margin: var(--edge);
+}
+.md-typeset .aom-panels p > img ~ img,
+.md-typeset .aom-panels p > .aom-zoom__open ~ .aom-zoom__open {
+  grid-area: 2 / 1;
+}
+.md-typeset .aom-panels p > img:has(~ img),
+.md-typeset .aom-panels p > .aom-zoom__open:has(~ .aom-zoom__open) {
+  grid-area: 1 / 1;
+}
+@container aom-figure (min-width: 31rem) {
+  .md-typeset .aom-panels li:has(> p > img ~ img) {
+    grid-column: 1 / -1;
+  }
+  .md-typeset .aom-panels p:has(> img ~ img) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .md-typeset .aom-panels p > img ~ img,
+  .md-typeset .aom-panels p > .aom-zoom__open ~ .aom-zoom__open {
+    grid-area: 1 / 2;
+  }
+}
+.md-typeset .aom-panels [id] {
+  scroll-margin-top: var(--md-scroll-margin);
+}
+/* Pictures to compare: a list in which each item is a panel, its title in bold, its picture and, if it needs one, a
+   sentence. Two in a row (--columns for another number), under each other in a narrow figure. A numbered list shows its
+   numbers. The rows are shared, so the pictures of a row line up when one title takes two lines. */
+.md-typeset .aom-panels :is(ul, ol):not([class]) {
+  display: grid;
+  gap: 0 0.6rem;
+  margin: 0;
+  padding: 0;
+  counter-reset: aom-panel;
+}
+.md-typeset .aom-panels :is(ul, ol):not([class]) > li {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  min-width: 0;
+  margin: 0 0 0.8rem;
+  padding: 0;
+  text-align: left;
+  counter-increment: aom-panel;
+}
+.md-typeset .aom-panels :is(ul, ol):not([class]) > li::before {
+  content: none;
+}
+.md-typeset .aom-panels li > p:first-child {
+  align-self: end;
+  margin-bottom: 0.3rem;
+  line-height: 1.3;
+}
+.md-typeset .aom-panels ol > li > p:first-child::before {
+  content: counter(aom-panel) ". ";
+  font-weight: 700;
+}
+.md-typeset .aom-panels li > p:nth-child(3) {
+  margin-top: 0.4rem;
+}
+.md-typeset .aom-panels figcaption {
+  margin-top: 0;
+}
+@container aom-figure (min-width: 31rem) {
+  .md-typeset .aom-panels :is(ul, ol):not([class]) {
+    grid-template-columns: repeat(var(--columns, 2), minmax(0, 1fr));
+  }
+}
