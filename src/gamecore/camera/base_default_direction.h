@@ -97,14 +97,12 @@ inline int32_t get_base_default_direction(void* outDir, int32_t* a1, int32_t* a2
     // --- Mode 2: axis-angle to quaternion --- (0x401B9550)
     if (dirKind == ::gamecore::kCameraBaseDirFocusNode) {
         int32_t call1 = static_cast<int32_t>(reinterpret_cast<uintptr_t>(getCameraObjById(baseDirObj, ctrlBlock)));
-        // GAMEUTIL_get_node_quaternion_posi_by_id_extend (MANAGER 0x40204448):
-        // GetSkeletonFocusNode's own canonical ABI takes the ADDRESS of the packed node ref,
-        // not the value -- s3 already holds that address (loaded from data+0xA4).
+        // GetSkeletonFocusNode takes the address of the packed node ref, not its value.
         int32_t a3_val =
             ::manager::GetSkeletonFocusNode(::kernel::ps2mem::ps2ptr<uint32_t>(static_cast<std::uint32_t>(nodeRef)));
         uint8_t sp_buf[32];
         int32_t result = ::manager::GAMEUTIL_get_node_quaternion_posi_by_id_extend(
-            reinterpret_cast<float*>(sp_buf), reinterpret_cast<float*>(sp_buf + 16), a3_val, call1, 1, 1);
+            reinterpret_cast<float*>(sp_buf), reinterpret_cast<float*>(sp_buf + 16), call1, a3_val, 1, 1);
         if (result != 1)
             return 0;
 
