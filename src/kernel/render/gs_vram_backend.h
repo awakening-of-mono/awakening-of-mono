@@ -4268,6 +4268,16 @@ struct GsVramBackend {
         y = presentOwn ? static_cast<uint16_t>((winH - h) / 2) : 0;
     }
 
+    // Where the whole display lies in the window, for a view that draws over the presented picture: clip space and
+    // display pixels (GsPath1Backend::displayRect) map onto this rectangle.
+    void overlayRect(uint16_t& x, uint16_t& y, uint16_t& w, uint16_t& h) const {
+        x = y = 0;
+        w = winW;
+        h = winH;
+        if (active && presentOwn && dispW != 0 && dispH != 0)
+            presentRectIn(0, winW, x, y, w, h);
+    }
+
     // What present() reads: dispTex, or its antialiased copy (PostAa).
     bgfx::TextureHandle presentTex = BGFX_INVALID_HANDLE;
     // Display pacing (frame_interpolation): a display frame with no GP pass presents the last frame's

@@ -739,6 +739,17 @@ struct SpriteBackend {
         // hud_size: a display pixel's NDC, as vertex() maps it: x0, per x, y0, per y.
         const std::array<float, 4> hudNdc = {vx / winW * 2.0f - 1.0f, ndcPerPx, 1.0f - vy / winH * 2.0f,
                                              -vh / fbH / winH * 2.0f};
+        // Display pixels to the target's: a view of its own draws over the window, where the display is presented at
+        // another place and size (GsVramBackend::overlayRect), and a scissor is in the target's pixels.
+        uint16_t ox = 0, oy = 0, ow = fullW, oh = static_cast<uint16_t>(winH);
+        if (viewId != 0)
+            gsv.overlayRect(ox, oy, ow, oh);
+        auto scissor = [ox, oy, kx = ow / winW, ky = oh / winH](int x0, int y0, int x1, int y1) {
+            const long l = std::lround(x0 * kx), t = std::lround(y0 * ky);
+            bgfx::setScissor(static_cast<uint16_t>(ox + l), static_cast<uint16_t>(oy + t),
+                             static_cast<uint16_t>(std::lround(x1 * kx) - l),
+                             static_cast<uint16_t>(std::lround(y1 * ky) - t));
+        };
         // clip: the view holds the game camera, so the quad (already in clip space) takes the
         // path-1 clip-space programs instead of cancelling the camera with its inverse.
         // tileW: the width of the tile row the quad is in (0: none); the row repeats at that period
@@ -746,7 +757,7 @@ struct SpriteBackend {
         auto submit = [this, quad0 = quad, state, tex0 = tex, sampler0 = samplerFlags, sx, sy, sw, sh, group, groupIdx,
                        sideE, cornerE, hudBox, withPlayerHud, playerAx, hudNdc, sides, fbW, fbH, fullW, ndcPerPx,
                        fillQuad, fillN, fillSampler, tileRect, flatQuad, flatN, textSwap, noteReplaced, amp,
-                       reach = sideReach > 0](bgfx::ViewId view, bool clip, float tileW) {
+                       reach = sideReach > 0, scissor](bgfx::ViewId view, bool clip, float tileW) {
             std::array<render::Vertex, 6> quad = quad0;
             bgfx::TextureHandle tex = tex0;
             uint32_t samplerFlags = sampler0;
@@ -781,9 +792,9 @@ struct SpriteBackend {
             bx::mtxIdentity(mtx);
             bgfx::setTransform(mtx);
             if (reach || sides || hudBox || shift != 0.0f || (group && group->image))
-                bgfx::setScissor(0, sy, fullW, sh);
+                scissor(0, sy, fullW, sy + sh);
             else
-                bgfx::setScissor(sx, sy, sw, sh);
+                scissor(sx, sy, sx + sw, sy + sh);
             bgfx::setVertexBuffer(0, &tvb);
             bgfx::setState(state);
             const auto& p1 = ::kernel::getGsPath1Backend();
@@ -810,7 +821,7 @@ struct SpriteBackend {
                 for (uint32_t i = 0; i < n; ++i)
                     v[i].x += dx * ndcPerPx;
                 bgfx::setTransform(mtx);
-                bgfx::setScissor(x0, sy, static_cast<uint16_t>(x1 - x0), sh);
+                scissor(x0, sy, x1, sy + sh);
                 bgfx::setVertexBuffer(0, &tvb);
                 bgfx::setState(state);
                 bgfx::setTexture(0, s_texColor, tex, sampler);
@@ -828,7 +839,7 @@ struct SpriteBackend {
                 bgfx::allocTransientVertexBuffer(&tvb, static_cast<uint32_t>(flatN), render::Vertex::layout);
                 std::memcpy(tvb.data, flatQuad.data(), static_cast<size_t>(flatN) * sizeof(render::Vertex));
                 bgfx::setTransform(mtx);
-                bgfx::setScissor(0, sy, fullW, sh);
+                scissor(0, sy, fullW, sy + sh);
                 bgfx::setVertexBuffer(0, &tvb);
                 bgfx::setState(state);
                 AOM_DBG_DRAW(view, state, static_cast<uint32_t>(flatN));
