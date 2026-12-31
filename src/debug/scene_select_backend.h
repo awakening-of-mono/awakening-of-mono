@@ -443,8 +443,9 @@ inline bool sceneParse(const char* s, SceneKind& kind, std::int32_t& row) {
     return row >= 0;
 }
 
-// Once per frame: the AOM_SCENE_SELECT hook (fires the first ready frame at or after
-// AOM_SCENE_SELECT_AFTER, default 3300), the pending request, and a log of the flow it starts.
+// Once per frame: the AOM_SCENE_SELECT hook (fires the first ready frame at or after AOM_SCENE_SELECT_AFTER, default
+// 3300; with AOM_SCENE_SELECT_FORCE=1 at that frame, whatever is on screen), the pending request, and a log of the flow
+// it starts.
 inline void sceneSelectTick() {
     SceneRequest& r = sceneRequest();
     ++r.frames;
@@ -452,6 +453,7 @@ inline void sceneSelectTick() {
     static long after = 3300;
     static SceneKind envKind = SceneKind::Opening;
     static std::int32_t envRow = -1;
+    static const bool force = std::getenv("AOM_SCENE_SELECT_FORCE") != nullptr;
     if (armed < 0) {
         armed = 0;
         const char* e = std::getenv("AOM_SCENE_SELECT");
@@ -473,12 +475,12 @@ inline void sceneSelectTick() {
                     r.frames);
         logged = true;
     }
-    if (armed == 1 && r.frames >= after && r.phase == 0 && sceneStartable() && bossSheetCount() > 0) {
+    if (armed == 1 && r.frames >= after && r.phase == 0 && (force || sceneStartable()) && bossSheetCount() > 0) {
         armed = 0;
         SDL_Log("[scene-select] AOM_SCENE_SELECT %s %d at frame %ld", sceneKindName(envKind), envRow, r.frames);
         sceneQueue(envKind, envRow);
     }
-    if (r.phase == 1 && sceneStartable())
+    if (r.phase == 1 && (force || sceneStartable()))
         sceneFire(r);
     else if (r.phase == 2)
         sceneDeathTick(r);

@@ -141,13 +141,14 @@ inline void gstatBootMcCurSetLastSaveOmakeStat() {
 }
 
 inline void bootMemoryCardSaveScriptNoBlock(void* savePoint);  // 0x40160A00, boot/boot_scripts.h
-inline void aom_coopNoteSaver(std::uint32_t checkObj);         // link/bridges/coop_shrine.h
+inline bool aom_coopNoteSaver(std::uint32_t checkObj);         // link/bridges/coop_shrine.h
 // Exact port of mc_save_scr_begin (PREVIEW GAMECORE 0x4015BEF0)
-// UPGRADED: coop -- notes the player whose pray opened the save menu
+// UPGRADED: coop -- notes the player whose pray opened the save menu; a pray while one is up opens no second one
 // UPGRADED: mods -- mc_save_scr_begin is hookable
 inline void mc_save_scr_begin(uintptr_t saverObj) {
     AOM_MOD_HOOK(mc_save_scr_begin, saverObj);
-    aom_coopNoteSaver(static_cast<std::uint32_t>(saverObj));
+    if (!aom_coopNoteSaver(static_cast<std::uint32_t>(saverObj)))
+        return;
     uint32_t statRefWord;
     uintptr_t gameObj;
     uint32_t relOffset;

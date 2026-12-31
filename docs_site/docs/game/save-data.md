@@ -97,9 +97,14 @@ creates it and writes all `0x37C00` bytes at once. On the console the first word
 address and the rest is whatever was in memory; Awakening of Mono writes a handle for the worker and then zeros.
 Every byte the game later reads is written again before it is read, so these bytes carry nothing.
 
+The worker writes a save in pieces, and marks its record empty first. On the console, pulling the card out in the middle
+loses that save, the old one included. Awakening of Mono makes the changes in a copy of the main file, which takes its
+place once every piece is written: a save that fails leaves the old one as it was.
+
 !!! warning "A main file of the wrong size is replaced"
     When the save worker finds no main file, or one whose size is not exactly `0x37C00`, it deletes it and makes a
-    new one. That empties all ten saves. A tool that edits the file must keep its size.
+    new one. That empties all ten saves. A tool that edits the file must keep its size. Awakening of Mono first keeps
+    the old file as `save_damaged.bak`, beside the `BESCES-53326nico` folder.
 
 ## Records
 

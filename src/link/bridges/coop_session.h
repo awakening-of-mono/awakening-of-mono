@@ -127,10 +127,9 @@ inline void aom_coopSaveRecordWrite(std::int32_t slot) {
     }
     const std::filesystem::path path = D::recordPath();
     std::vector<std::uint8_t> file(D::loadoutOffset(D::kSlots), 0);
-    {
-        std::ifstream in(path, std::ios::binary);
-        if (in)
-            in.read(reinterpret_cast<char*>(file.data()), static_cast<std::streamsize>(file.size()));
+    if (!::kernel::mcHostReadRecords(path, file.data(), file.size())) {
+        SDL_Log("[coop] save record: cannot read %s", ::kernel::platform::dataPathToUtf8(path).c_str());
+        return;
     }
     D::Record rec{D::kMagic, D::kVersion, D::imageHash(), maxHp, maxGrip, {}, 0, 0, {}};
     aom_coopCharacterHashes(rec.character);
@@ -151,15 +150,20 @@ inline void aom_coopSaveRecordWrite(std::int32_t slot) {
         std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
         out.write(reinterpret_cast<const char*>(file.data()), static_cast<std::streamsize>(file.size()));
         if (!out) {
-            SDL_Log("[coop] save record: cannot write %s", tmp.generic_string().c_str());
+            SDL_Log("[coop] save record: cannot write %s", ::kernel::platform::dataPathToUtf8(tmp).c_str());
             return;
         }
     }
+    ::kernel::mcHostSaveStep("co-op record made");
     std::error_code ec;
-    std::filesystem::rename(tmp, path, ec);
+    ::kernel::mcHostRetry([&] {
+        std::filesystem::rename(tmp, path, ec);
+        return !ec;
+    });
+    ::kernel::mcHostSaveStep("co-op record in place");
     SDL_Log("[coop] save record slot=%d: P2 max HP %.1f grip %.1f, co-op %s, image=0x%08x -> %s%s",
             static_cast<int>(slot), maxHp, maxGrip, rec.coopHard != 0 ? "hard" : "normal", rec.imageHash,
-            path.generic_string().c_str(), ec ? " (rename failed)" : "");
+            ::kernel::platform::dataPathToUtf8(path).c_str(), ec ? " (rename failed)" : "");
 }
 
 // After gStatMcLoad read `slot` (result 0) in the session: P2's growth from the record when it was written

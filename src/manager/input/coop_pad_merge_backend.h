@@ -13,6 +13,7 @@
 #include <cstring>
 #include "../../kernel/kernel_decls.h"
 #include "../../kernel/pad/pad.h"
+#include "../../kernel/platform/coop_context_backend.h"
 #include "../../kernel/platform/settings_backend.h"
 #include "pad_manager_data.h"
 
@@ -80,8 +81,12 @@ inline int& coopMenuOwner() {
 // After FlushPadHistory: merge port 1's block into block 0.
 inline void coopPadMergeApply() {
     using namespace coop_pad_detail;
-    if (!::kernel::platform::coopOn() || !::kernel::getPadSystem().fed(1))  // no second controller
+    if (!::kernel::platform::coopOn())
         return;
+    if (!::kernel::getPadSystem().fed(1)) {  // no second controller: a menu it drove answers to the first one
+        ::kernel::platform::coop::padUntagPlayer(1);
+        return;
+    }
     Snapshot& s = snapshot();
     PadManagerChannel* const c0 = padManagerData();
     const PadManagerChannel* const c1 = c0 + 1;

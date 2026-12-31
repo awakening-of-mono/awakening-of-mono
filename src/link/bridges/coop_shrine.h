@@ -34,6 +34,47 @@ inline State& state() {
     return s;
 }
 
+// The prays that asked for a save menu while one was up: they opened none and end with it.
+struct Asked {
+    bool waits[::kernel::platform::coop::kLocalPlayers] = {};
+    bool pending = false;  // a menu was asked for and has not started yet, since `at`
+    std::int32_t at = 0;
+};
+inline Asked& asked() {
+    static Asked a;
+    return a;
+}
+
+// Frames in which a menu that was asked for starts; past them it never will.
+inline constexpr std::int32_t kMenuStartFrames = 30;
+
+inline bool menuUp() {
+    const Asked& a = asked();
+    return ::kernel::platform::coop::state().saveMenu != 0 || (a.pending && ::vIntrCount() - a.at < kMenuStartFrames);
+}
+
+// The save menu is over: every other player who prayed for it gets up too. SCRPlayerPrayEnd lasts one frame and a
+// pray still in its first motion passes it over, so the reviver's tick raises it until the pray is over.
+inline void endPrays(int saver) {
+    namespace coop = ::kernel::platform::coop;
+    Asked& a = asked();
+    for (int p = 0; p < coop::kLocalPlayers; ++p) {
+        const bool waits = a.waits[p];
+        a.waits[p] = false;
+        const std::uint32_t obj = p == 0 ? coop::groupFirst(coop::kPlayerGroup) : coop::playerObject(p);
+        const ::manager::CharacterClass* const cc =
+            obj != 0 ? ::manager::GetCharacterClass(::kernel::ps2mem::ps2ptr<std::uint8_t>(obj)) : nullptr;
+        if (cc == nullptr || !coopDown::modeIs(reinterpret_cast<const std::uint8_t*>(cc), "ControlMode_PLAYER_PRAY") ||
+            !(waits || (p != saver && coopDown::motionIs(cc, "_pray_loop."))))
+            continue;
+        coopDown::Reviver& r = coopDown::reviver(p);
+        r.obj = obj;
+        r.praying = false;
+        r.ending = true;
+        SDL_Log("[coop-shrine] player %d's pray ends with the save menu", p + 1);
+    }
+}
+
 // Player 2 back where it prayed, its orientation kept, its camera reset behind it.
 inline void putP2(const float* pos, const float* q) {
     namespace coop = ::kernel::platform::coop;
@@ -111,11 +152,14 @@ inline void aom_coopShrinePick(int player, const std::string& name) {
 }
 
 // mc_save_scr_begin (the check object's CHECK_NML row, run in player 1's context whoever prayed): the save
-// menu belongs to the player in PRAY, player 1 when both or neither are.
-inline void aom_coopNoteSaver(std::uint32_t checkObj) {
+// menu belongs to the player in PRAY, player 1 when both or neither are. False while a save menu is up: a second one
+// would share its work block, and its card requests would find mcMsgQueue's one place taken and stop the game (a lone
+// sender iosSendMsg blocks is never woken).
+inline bool aom_coopNoteSaver(std::uint32_t checkObj) {
     namespace coop = ::kernel::platform::coop;
+    namespace D = coop_shrine_detail;
     if (coop::playerObject(1) == 0)
-        return;
+        return true;
     auto praying = [](std::uint32_t obj) {
         const std::uint8_t* const cc =
             obj != 0
@@ -124,10 +168,20 @@ inline void aom_coopNoteSaver(std::uint32_t checkObj) {
         return cc != nullptr && coopDown::modeIs(cc, "ControlMode_PLAYER_PRAY");
     };
     const bool p1 = praying(coop::groupFirst(coop::kPlayerGroup)), p2 = praying(coop::playerObject(1));
+    if (D::menuUp()) {
+        D::asked().waits[0] = D::asked().waits[0] || p1;
+        D::asked().waits[1] = D::asked().waits[1] || p2;
+        SDL_Log("[coop-shrine] check object 0x%08x: a save menu is up already", static_cast<unsigned>(checkObj));
+        return false;
+    }
+    D::asked() = D::Asked{};
+    D::asked().pending = true;
+    D::asked().at = ::vIntrCount();
     coop::hints().saver = (p2 && !p1) ? 1 : 0;
     SDL_Log("[coop-shrine] check object 0x%08x opens the save menu: player 1 %s, player 2 %s -> player %d's",
             static_cast<unsigned>(checkObj), p1 ? "prays" : "does not pray", p2 ? "prays" : "does not pray",
             coop::hints().saver + 1);
+    return true;
 }
 
 // aom_coopSaveRecordWrite: the menu saved file `slot`.
@@ -140,6 +194,8 @@ inline void aom_coopShrineSaved(std::int32_t slot) {
 inline int coopSaveMenuBegin(std::uint32_t self) {
     namespace coop = ::kernel::platform::coop;
     coop_shrine_detail::state() = coop_shrine_detail::State{};
+    coop_shrine_detail::asked().pending = false;
+    coop::state().saveMenu = self;
     for (int p = 0; p < 2; ++p)
         coop_shrine_detail::state().inPlay[p] = coopCharacter(p);
     const int saver = coop::playerObject(1) != 0 ? coop::hints().saver : -1;
@@ -159,6 +215,9 @@ inline void coopSaveMenuEnd(std::uint32_t self, int saver) {
     namespace coop = ::kernel::platform::coop;
     namespace D = coop_shrine_detail;
     coop::padUntagObject(self);
+    coop::state().saveMenu = 0;
+    if (coop::playerObject(1) != 0)
+        D::endPrays(saver);
     coop::hints().saver = -1;
     D::State s = D::state();
     D::state() = D::State{};

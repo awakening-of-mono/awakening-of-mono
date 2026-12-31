@@ -42,6 +42,7 @@ struct State {
     int padTagCount = 0;
     int padPlayer = -1;  // the pad block the running thread reads; -1: the active player's
     std::int32_t padOwnerEe = 0;
+    std::uint32_t saveMenu = 0;  // the save menu's object while one is up (link/bridges/coop_shrine.h)
     void (*swapCells)(int from, int to) = nullptr;  // set by the gamecore registration
 };
 
@@ -85,6 +86,17 @@ inline void padUntagObject(std::uint32_t obj) {
     }
 }
 
+// That player's pad is gone: the menus it drove read block 0 like any other, which every pad left is merged into.
+inline void padUntagPlayer(int player) {
+    State& s = state();
+    for (int i = 0; i < s.padTagCount;) {
+        if (s.padTags[i].player == player)
+            s.padTags[i] = s.padTags[--s.padTagCount];
+        else
+            ++i;
+    }
+}
+
 inline bool padTagObject(std::uint32_t obj, int player) {
     State& s = state();
     padUntagObject(obj);
@@ -98,6 +110,8 @@ inline bool padTagObject(std::uint32_t obj, int player) {
 // run as that player. A registered player or horse keeps its tag; unregistering owns those.
 inline void forgetObject(std::uint32_t obj) {
     State& s = state();
+    if (obj != 0 && s.saveMenu == obj)
+        s.saveMenu = 0;
     if (s.padTagCount != 0 && obj != 0)
         padUntagObject(obj);
     if (s.tagCount == 0 || obj == 0)

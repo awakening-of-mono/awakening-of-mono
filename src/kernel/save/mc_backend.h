@@ -10,6 +10,14 @@
 #include <system_error>
 #include <vector>
 
+#ifdef _WIN32
+#include <io.h>
+#else
+#include <unistd.h>
+#endif
+
+#include <SDL.h>
+
 #include "../kernel_decls.h"
 #include "../platform/settings_backend.h"
 
@@ -21,6 +29,7 @@ extern "C" int32_t LoaderSysPrintf(const char* fmt, ...);
 // The KERNEL table's status codes for the sceMc2 results the host card can produce.
 constexpr int32_t kMcHostOk = 0;        // SCE_OK
 constexpr int32_t kMcHostNoDevice = 1;  // SCE_ENODEV 0x13
+constexpr int32_t kMcHostBroken = 4;    // SCE_EFILE_BROKEN 0x9002
 constexpr int32_t kMcHostNoEntry = 6;   // SCE_ENOENT 0x02
 constexpr int32_t kMcHostExists = 7;    // SCE_EEXIST 0x11
 constexpr int32_t kMcHostOther = 8;     // every unlisted code, and "no match"
@@ -67,9 +76,43 @@ inline void mcHostSetPage(int32_t page) {
     SDL_Log("[mc-host] page %d/%d", static_cast<int>(page), static_cast<int>(mcHostPageCount()));
 }
 
-// saves/ under the working folder, or in the data location when that is not the exe's folder.
-inline std::filesystem::path mcHostBase() {
-    return platform::dataRootMoved() ? platform::dataRoot() / "saves" : std::filesystem::path(getMcSystem().basePath);
+// A save of either card, on any page or on none, lies under `base` (a saves/ folder).
+inline bool mcHostHasSaves(const std::filesystem::path& base) {
+    namespace fs = std::filesystem;
+    static constexpr const char* name = "BESCES-53326nico";  // mcSaveDirName, asked for before the modules are loaded
+    std::error_code ec;
+    for (const fs::path& card : {base, base / "coop"}) {
+        if (fs::exists(card / name / name, ec))
+            return true;
+        for (fs::directory_iterator it(card, ec), end; !ec && it != end; it.increment(ec))
+            if (std::error_code none; fs::exists(it->path() / name / name, none))
+                return true;
+    }
+    return false;
+}
+
+// saves/ in the data location. A working folder elsewhere that holds saves keeps them in use: versions up to 1.1.0
+// kept them there. Automated runs stay in their working folder. Decided once a run.
+inline const std::filesystem::path& mcHostBase() {
+    static const std::filesystem::path base = [] {
+        namespace fs = std::filesystem;
+        const fs::path working = getMcSystem().basePath;
+        fs::path at = platform::dataRoot() / "saves";
+        bool automated = std::getenv("AOM_HEADLESS") != nullptr || std::getenv("AOM_HIDDEN_WINDOW") != nullptr;
+#if AOM_DEBUG_TOOLS
+        // AOM_SAVES_AS_PLAYER=1: an automated run finds its saves as a player's does.
+        if (const char* v = std::getenv("AOM_SAVES_AS_PLAYER"); v != nullptr && *v == '1')
+            automated = false;
+#endif
+        if (!platform::dataRootMoved() && (automated || mcHostHasSaves(working)))
+            at = working;
+        std::error_code ec;
+        fs::create_directories(at, ec);
+        if (!automated)
+            SDL_Log("[mc-host] saves in %s", platform::dataPathToUtf8(fs::absolute(at, ec)).c_str());
+        return at;
+    }();
+    return base;
 }
 
 // The folder holding the card: saves/, or saves/coop/ in the co-op session (its own card).
@@ -140,6 +183,255 @@ inline bool mcHostNameMatches(const char* pat, const char* name) {
     return *pat == '\0';
 }
 
+// Another program (a virus scanner, a backup, a file sync) can hold a file for a moment: `attempt` again for up to a
+// second until it is true. One list or save makes many card requests: for three seconds after the second ran out for one,
+// the next ones are tried once.
+template <class Attempt> inline bool mcHostRetry(Attempt attempt) {
+    static std::uint64_t waitAgain = 0;
+    const std::uint64_t start = SDL_GetTicks64();
+    while (!attempt()) {
+        const std::uint64_t now = SDL_GetTicks64();
+        if (start < waitAgain || now - start >= 1000) {
+            waitAgain = now + 3000;
+            return false;
+        }
+        SDL_Delay(50);
+    }
+    return true;
+}
+
+// The start of a file of the host's own records, one for each save slot. False when it is there and cannot be read: to
+// write it then would empty the other slots' records.
+inline bool mcHostReadRecords(const std::filesystem::path& p, void* out, std::size_t size) {
+    std::error_code ec;
+    if (!std::filesystem::exists(p, ec) && !ec)
+        return true;
+    return mcHostRetry([&] {
+        std::FILE* f = platform::dataOpen(p, "rb");
+        if (!f)
+            return false;
+        std::fread(out, 1, size, f);
+        const bool ok = std::ferror(f) == 0;
+        std::fclose(f);
+        return ok;
+    });
+}
+
+// AOM_SAVE_STOP_AT=<save>:<step>: the process ends at that step of that save, to test what is left on the card.
+inline void mcHostSaveStep([[maybe_unused]] const char* what, [[maybe_unused]] bool begins = false) {
+#if AOM_DEBUG_TOOLS
+    static const char* const at = std::getenv("AOM_SAVE_STOP_AT");
+    static int save = 0, step = 0;
+    if (at == nullptr)
+        return;
+    if (begins) {
+        ++save;
+        step = 0;
+    }
+    ++step;
+    SDL_Log("[mc-host] save %d step %d: %s", save, step, what);
+    int atSave = 0, atStep = 0;
+    if (std::sscanf(at, "%d:%d", &atSave, &atStep) == 2 && save == atSave && step == atStep)
+        std::_Exit(77);
+#endif
+}
+
+// A save being made (pc_save_ui): mcManager's save worker writes the main file in pieces, the slot marked empty first,
+// so the pieces go to a copy beside the save folder, which replaces the main file once every one of them is written.
+struct McHostStage {
+    bool on = false;
+    std::filesystem::path main, copy;
+    std::int32_t savedSlot = -1;  // the slot whose image gStatMcSave wrote
+};
+inline McHostStage& mcHostStage() {
+    static McHostStage s;
+    return s;
+}
+
+// The file a card path's reads and writes reach.
+inline const std::filesystem::path& mcHostStaged(const std::filesystem::path& p) {
+    const McHostStage& s = mcHostStage();
+    return s.on && p == s.main ? s.copy : p;
+}
+
+// What follows a save of `slot` that is on the card: the host's own records of it (link/bridges/frontend_mc_save.h).
+inline void mcHostSlotSaved(std::int32_t slot);
+
+inline bool mcHostRestore();
+
+// Before the save worker. False: the main file cannot be copied, *result is the error and the worker must not run.
+inline bool mcHostSaveBegin(int32_t* result) {
+    McHostStage& s = mcHostStage();
+    s = McHostStage{};
+    if (!platform::pcSaveUiEnabled())
+        return true;
+    const char* const name = ps2mem::ps2ptr<const char>(cell::manager::mcSaveDirName);
+    std::error_code ec;
+    std::filesystem::create_directories(mcHostRoot(), ec);
+    s.main = mcHostRoot() / name / name;
+    s.copy = mcHostRoot() / "save.tmp";
+    mcHostSaveStep("begins", true);
+    const bool ready = mcHostRetry([&] {
+        if (!mcHostRestore())
+            return false;
+        std::filesystem::remove(s.copy, ec);
+        if (!std::filesystem::exists(s.main, ec))
+            return !ec;
+        return std::filesystem::copy_file(s.main, s.copy, ec);
+    });
+    if (!ready) {
+        SDL_Log("[mc-host] save: the card file cannot be copied (%s)", ec.message().c_str());
+        std::filesystem::remove(s.copy, ec);
+        *result = kMcHostOther;
+        return false;
+    }
+    s.on = true;
+    mcHostSaveStep("copy made");
+    return true;
+}
+
+inline bool mcHostFlush(const std::filesystem::path& p) {
+    std::FILE* f = platform::dataOpen(p, "r+b");
+    if (!f)
+        return false;
+#ifdef _WIN32
+    const bool ok = _commit(_fileno(f)) == 0;
+#else
+    const bool ok = fsync(fileno(f)) == 0;
+#endif
+    return std::fclose(f) == 0 && ok;
+}
+
+inline bool mcHostReadAll(const std::filesystem::path& p, std::vector<std::uint8_t>& out) {
+    std::error_code ec;
+    const std::uintmax_t size = std::filesystem::file_size(p, ec);
+    std::FILE* f = ec ? nullptr : platform::dataOpen(p, "rb");
+    if (!f)
+        return false;
+    out.resize(static_cast<std::size_t>(size));
+    const bool ok = std::fread(out.data(), 1, out.size(), f) == out.size();
+    std::fclose(f);
+    return ok;
+}
+
+// `bytes` over the start of the file `p`, and on the disk.
+inline bool mcHostPut(const std::filesystem::path& p, const char* mode, const std::uint8_t* bytes, std::size_t size) {
+    constexpr std::size_t kPiece = 0x5800;
+    std::FILE* f = platform::dataOpen(p, mode);
+    if (!f)
+        return false;
+    std::setvbuf(f, nullptr, _IONBF, 0);
+    bool ok = true;
+    for (std::size_t at = 0; ok && at < size; at += kPiece) {
+        const std::size_t n = std::min(kPiece, size - at);
+        ok = std::fwrite(bytes + at, 1, n, f) == n;
+        mcHostSaveStep("a piece written over");
+    }
+    ok = std::fclose(f) == 0 && ok;
+    return ok && mcHostFlush(p);
+}
+
+// Windows does not replace a file another program has open, even only to read it, but lets it be written. Such a card
+// file is written over in place, and until that is done this file beside the save folder holds the bytes before, the
+// bytes after, and a hash of both.
+inline std::filesystem::path mcHostJournal() {
+    return mcHostRoot() / "save_restore.bak";
+}
+
+inline std::uint64_t mcHostJournalHash(const std::uint8_t* p, std::size_t n) {
+    std::uint64_t h = 14695981039346656037ull;
+    for (std::size_t i = 0; i < n; ++i)
+        h = (h ^ p[i]) * 1099511628211ull;
+    return h;
+}
+
+// Ends a write over that was cut short: the card file gets its bytes from before. False while that cannot be done: the
+// card file is part one save and part another. A card file that is not such a mix was finished, or saved to since.
+inline bool mcHostRestore() {
+    const char* const name = ps2mem::ps2ptr<const char>(cell::manager::mcSaveDirName);
+    const std::filesystem::path main = mcHostRoot() / name / name, journal = mcHostJournal();
+    std::error_code ec;
+    if (!std::filesystem::exists(journal, ec))
+        return true;
+    std::vector<std::uint8_t> j, now;
+    if (!mcHostReadAll(journal, j))
+        return false;
+    const std::size_t half = j.size() >= 8 ? (j.size() - 8) / 2 : 0;
+    std::uint64_t hash = 0;
+    if (half != 0)
+        std::memcpy(&hash, j.data() + 2 * half, 8);
+    // Not whole: it was cut short itself, before the card file was touched.
+    bool mixed = half != 0 && j.size() == 2 * half + 8 && hash == mcHostJournalHash(j.data(), 2 * half);
+    if (mixed) {
+        if (!mcHostReadAll(main, now))
+            return !std::filesystem::exists(main, ec) && !ec;
+        const std::uint8_t *const before = j.data(), *const after = before + half;
+        mixed = now.size() == half && std::memcmp(now.data(), before, half) != 0 &&
+                std::memcmp(now.data(), after, half) != 0;
+        for (std::size_t i = 0; mixed && i < half; ++i)
+            mixed = now[i] == before[i] || now[i] == after[i];
+        if (mixed) {
+            if (!mcHostPut(main, "r+b", before, half))
+                return false;
+            SDL_Log("[mc-host] the card file is back as it was before a save that was cut short");
+        }
+    }
+    std::filesystem::remove(journal, ec);
+    return true;
+}
+
+inline bool mcHostWriteOver(const std::filesystem::path& from, const std::filesystem::path& to) {
+    std::vector<std::uint8_t> next, j;
+    if (!mcHostReadAll(from, next) || !mcHostReadAll(to, j) || next.empty() || next.size() != j.size())
+        return false;
+    j.insert(j.end(), next.begin(), next.end());
+    const std::uint64_t hash = mcHostJournalHash(j.data(), j.size());
+    j.insert(j.end(), reinterpret_cast<const std::uint8_t*>(&hash), reinterpret_cast<const std::uint8_t*>(&hash) + 8);
+    const std::filesystem::path journal = mcHostJournal();
+    std::error_code ec;
+    if (!mcHostPut(journal, "wb", j.data(), j.size())) {
+        std::filesystem::remove(journal, ec);
+        return false;
+    }
+    if (!mcHostPut(to, "r+b", next.data(), next.size())) {
+        mcHostRestore();
+        return false;
+    }
+    std::filesystem::remove(journal, ec);
+    return true;
+}
+
+// After the save worker: the copy replaces the main file when *result is 0; else the card stays as it was.
+inline void mcHostSaveEnd(int32_t* result) {
+    McHostStage s = mcHostStage();
+    mcHostStage() = McHostStage{};
+    if (!s.on)
+        return;
+    std::error_code ec;
+    if (*result == kMcHostOk) {
+        // A main file of another size, which the worker began anew, is kept beside the save folder.
+        const std::uintmax_t old = std::filesystem::file_size(s.main, ec);
+        if (!ec && old != 0 && old != std::filesystem::file_size(s.copy, ec))
+            std::filesystem::copy_file(s.main, mcHostRoot() / "save_damaged.bak",
+                                       std::filesystem::copy_options::overwrite_existing, ec);
+        const bool placed = mcHostFlush(s.copy) && (mcHostRetry([&] {
+                                                        mcHostSaveStep("the copy replaces the card file");
+                                                        std::filesystem::rename(s.copy, s.main, ec);
+                                                        return !ec;
+                                                    }) ||
+                                                    mcHostWriteOver(s.copy, s.main));
+        if (!placed) {
+            SDL_Log("[mc-host] save: the card file cannot be replaced (%s)", ec.message().c_str());
+            *result = kMcHostOther;
+        }
+    }
+    mcHostSaveStep("the card file is in place");
+    std::filesystem::remove(s.copy, ec);
+    if (*result == kMcHostOk && s.savedSlot >= 0)
+        mcHostSlotSaved(s.savedSlot);
+    mcHostSaveStep("ended");
+}
+
 // UNRECOVERABLE: card latency. The iosMc* host equivalents below do their IO synchronously, so
 //   every mcManager command is served before the requester's first wait-cell spin; on the PS2
 //   sceMc2ReadFile and its siblings block for IOP card time the image does not contain. CHOICE:
@@ -152,6 +444,7 @@ inline int32_t iosMcCreateFile(int32_t device, int32_t verbose, const char* name
     std::filesystem::path p;
     if (!mcHostPath(device, name, p))
         return kMcHostNoDevice;
+    p = std::filesystem::path(mcHostStaged(p));
     std::error_code ec;
     if (std::filesystem::exists(p, ec))
         return kMcHostExists;
@@ -161,6 +454,7 @@ inline int32_t iosMcCreateFile(int32_t device, int32_t verbose, const char* name
     if (!f)
         return kMcHostOther;
     std::fclose(f);
+    mcHostSaveStep("file made");
     return kMcHostOk;
 }
 
@@ -180,7 +474,7 @@ inline int32_t iosMcGetDir(int32_t device, int32_t verbose, int32_t name, int32_
     std::filesystem::path p;
     if (!mcHostPath(device, cardName, p))
         return kMcHostNoDevice;
-    const std::string pattern = p.filename().string();
+    const std::string pattern = platform::dataPathToUtf8(p.filename());
     const std::filesystem::path dir = p.parent_path();
     std::error_code ec;
     if (!std::filesystem::is_directory(dir, ec))
@@ -189,7 +483,7 @@ inline int32_t iosMcGetDir(int32_t device, int32_t verbose, int32_t name, int32_
     std::vector<std::filesystem::directory_entry> matched;
     std::filesystem::directory_iterator it(dir, ec), end;
     for (; !ec && it != end; it.increment(ec)) {
-        if (mcHostNameMatches(pattern.c_str(), it->path().filename().string().c_str())) {
+        if (mcHostNameMatches(pattern.c_str(), platform::dataPathToUtf8(it->path().filename()).c_str())) {
             matched.push_back(*it);
         }
     }
@@ -205,8 +499,10 @@ inline int32_t iosMcGetDir(int32_t device, int32_t verbose, int32_t name, int32_
          i < matched.size() && written < maxEntries; ++i, ++written) {
         std::uint8_t* const e = out + static_cast<std::size_t>(written) * 56;
         std::memset(e, 0, 56);
-        const std::string nm = matched[i].path().filename().string();
+        const std::string nm = platform::dataPathToUtf8(matched[i].path().filename());
         const int32_t size = matched[i].is_regular_file(ec) ? static_cast<int32_t>(matched[i].file_size(ec)) : 0;
+        if (ec)  // a main file of another size is made anew
+            return kMcHostOther;
         std::memcpy(e + 16, &size, 4);
         std::memcpy(e + 24, nm.data(), std::min<std::size_t>(nm.size(), 31));
     }
@@ -238,6 +534,7 @@ inline int32_t iosMcDeleteFile(int32_t device, int32_t verbose, const char* name
     std::filesystem::path p;
     if (!mcHostPath(device, name, p))
         return kMcHostNoDevice;
+    p = std::filesystem::path(mcHostStaged(p));
     std::error_code ec;
     if (!std::filesystem::exists(p, ec))
         return kMcHostNoEntry;
@@ -246,21 +543,31 @@ inline int32_t iosMcDeleteFile(int32_t device, int32_t verbose, const char* name
 
 // Host equivalent of iosMcReadFile (PREVIEW KERNEL 0x400043D0): sceMc2ReadFile(name, buffer,
 // offset, size). A short read is still a non-negative sceMc2 result, so it returns 0 and leaves
-// the rest of the buffer as it was.
+// the rest of the buffer as it was. A file that is there and cannot be read is a broken one, not an empty card:
+// st_mcBootChk goes on to the title with it, and would ask again for ever on any code it does not know.
 inline int32_t iosMcReadFile(int32_t device, int32_t verbose, const char* name, void* buffer, int32_t offset,
                              int32_t size) {
     mcHostVerbose(verbose);
     std::filesystem::path p;
     if (!mcHostPath(device, name, p))
         return kMcHostNoDevice;
-    std::FILE* f = platform::dataOpen(p, "rb");
-    if (!f)
+    p = std::filesystem::path(mcHostStaged(p));
+    std::error_code ec;
+    if (!std::filesystem::exists(p, ec) && !ec)
         return kMcHostNoEntry;
-    if (std::fseek(f, offset, SEEK_SET) == 0 && size > 0) {
-        std::fread(buffer, 1, static_cast<std::size_t>(size), f);
-    }
-    std::fclose(f);
-    return kMcHostOk;
+    const bool ok = mcHostRetry([&] {
+        if (platform::pcSaveUiEnabled() && !mcHostStage().on && !mcHostRestore())
+            return false;
+        std::FILE* f = platform::dataOpen(p, "rb");
+        if (!f)
+            return false;
+        if (std::fseek(f, offset, SEEK_SET) == 0 && size > 0)
+            std::fread(buffer, 1, static_cast<std::size_t>(size), f);
+        const bool read = std::ferror(f) == 0;
+        std::fclose(f);
+        return read;
+    });
+    return ok ? kMcHostOk : kMcHostBroken;
 }
 
 // Host equivalent of iosMcWriteFile (PREVIEW KERNEL 0x400044C8): sceMc2WriteFile(name, buffer,
@@ -271,6 +578,7 @@ inline int32_t iosMcWriteFile(int32_t device, int32_t verbose, const char* name,
     std::filesystem::path p;
     if (!mcHostPath(device, name, p))
         return kMcHostNoDevice;
+    p = std::filesystem::path(mcHostStaged(p));
     std::FILE* f = platform::dataOpen(p, "r+b");
     if (!f)
         return kMcHostNoEntry;
@@ -279,6 +587,7 @@ inline int32_t iosMcWriteFile(int32_t device, int32_t verbose, const char* name,
         ok = std::fwrite(buffer, 1, static_cast<std::size_t>(size), f) == static_cast<std::size_t>(size);
     }
     ok = (std::fclose(f) == 0) && ok;
+    mcHostSaveStep("part written");
     return ok ? kMcHostOk : kMcHostOther;
 }
 

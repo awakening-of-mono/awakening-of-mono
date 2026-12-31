@@ -50,7 +50,8 @@ hangs over the partner.
 </figcaption>
 </figure>
 
-- Either player can pray at a shrine to save; the save menu then follows that player's controller. A player can
+- Either player can pray at a shrine to save; the save menu then follows that player's controller, and a partner who
+  prays too gets up when it closes. A player can
   change character there: player 2's change comes in as the menu closes, player 1's through a save that the game
   then loads.
 - The pause map shows the partner's trail and position, and where a downed player lies.

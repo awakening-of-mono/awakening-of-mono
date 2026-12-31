@@ -15,7 +15,11 @@ game cannot write in its own folder does it use the system's place for an app's 
 | Linux | `~/.local/share/AwakeningOfMono/data` |
 | Android | The app's own storage, which the [Files app](#on-android) opens |
 
-Once the game data has been imported in one of the two, the game keeps using that one.
+Once the game data has been imported in one of the two, the game keeps using that one. If it can no longer write there,
+a save says that it failed, and the older saves stay as they were.
+
+A new version unpacked into a folder of its own starts without saves: copy the `saves` folder and `aom_settings.ini` over
+from the old one. The in-game update keeps them.
 
 ## What is in it
 

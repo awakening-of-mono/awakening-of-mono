@@ -90,11 +90,9 @@ inline std::uint32_t slotHash(int slot) {
     return h;
 }
 
-inline void readFile(std::vector<Record>& out) {
+inline bool readFile(std::vector<Record>& out) {
     out.assign(kSlots, Record{});
-    std::ifstream in(recordPath(), std::ios::binary);
-    if (in)
-        in.read(reinterpret_cast<char*>(out.data()), static_cast<std::streamsize>(sizeof(Record) * out.size()));
+    return ::kernel::mcHostReadRecords(recordPath(), out.data(), sizeof(Record) * out.size());
 }
 
 inline bool writeFile(const std::vector<Record>& records) {
@@ -366,8 +364,7 @@ inline void saveCharacterWrite(std::int32_t slot) {
         return;
     const std::string name = D::inForce();
     std::vector<D::Record> records;
-    D::readFile(records);
-    const bool ok = D::store(records, slot, name);
+    const bool ok = D::readFile(records) && D::store(records, slot, name);
     SDL_Log("[save-character] write slot=%d %s look=%u hash=0x%08x%s", static_cast<int>(slot), name.c_str(),
             records[static_cast<std::size_t>(slot)].riderLook, records[static_cast<std::size_t>(slot)].hash,
             ok ? "" : " (not written)");
@@ -405,9 +402,9 @@ inline void saveCharacterClear(std::int32_t slot) {
     if (!std::filesystem::is_regular_file(D::recordPath(), ec))
         return;
     std::vector<D::Record> records;
-    D::readFile(records);
+    bool ok = D::readFile(records);
     records[static_cast<std::size_t>(slot)] = D::Record{};
-    const bool ok = D::writeFile(records);
+    ok = ok && D::writeFile(records);
     SDL_Log("[save-character] cleared slot=%d%s", static_cast<int>(slot), ok ? "" : " (not written)");
     std::vector<D::ModsLine> mods;
     D::readMods(mods);
@@ -427,7 +424,7 @@ inline void saveCharacterLoaded(std::int32_t slot) {
     if (!D::valid(slot))
         return;
     std::vector<D::Record> records;
-    D::readFile(records);
+    const bool readable = D::readFile(records);
     {
         std::vector<D::ModsLine> mods;
         D::readMods(mods);
@@ -455,7 +452,7 @@ inline void saveCharacterLoaded(std::int32_t slot) {
     const std::string name = D::resolve(records, slot);
     saveCharacterPending() = name;
     const bool characters = characterChoices().size() > 1;
-    const bool fix = characters && !D::hasRecord(records, slot);
+    const bool fix = readable && characters && !D::hasRecord(records, slot);
     const bool ok = fix && D::store(records, slot, name);
     if (characters || name != "wander")
         SDL_Log("[save-character] load slot=%d plays as %s%s", static_cast<int>(slot), name.c_str(),

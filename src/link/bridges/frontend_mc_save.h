@@ -36,6 +36,14 @@ static std::int32_t aom_mcHostWorkSlot(std::int32_t work) {
            0x5800;
 }
 
+// The records are bound to the save by its image in the card file, so they follow it.
+inline void kernel::mcHostSlotSaved(std::int32_t slot) {
+    ::gamecore::aom_coopSaveRecordWrite(slot);
+    ::gamecore::saveCharacterWrite(slot);
+    ::gamecore::aom_achievementsSaved();
+    ::gamecore::stats::flush();
+}
+
 // The handler words initgc hands initMcManager (GAMECORE 0x402093B8 / 0x402093C8).
 inline int32_t kernel::mcHostCallHandler(std::uint32_t handler, int32_t work) {
     namespace fn = ::kernel::name_registry::fn;
@@ -45,10 +53,10 @@ inline int32_t kernel::mcHostCallHandler(std::uint32_t handler, int32_t work) {
         const std::int32_t r = ::gamecore::gStatMcSave(work);
         SDL_Log("[mc-host] save slot=%d result=%d image=0x%08x", slot, r, aom_mcHostImageHash());
         if (r == 0) {
-            ::gamecore::aom_coopSaveRecordWrite(slot);
-            ::gamecore::saveCharacterWrite(slot);
-            ::gamecore::aom_achievementsSaved();
-            ::gamecore::stats::flush();
+            if (::kernel::mcHostStage().on)
+                ::kernel::mcHostStage().savedSlot = slot;
+            else
+                ::kernel::mcHostSlotSaved(slot);
         }
         return r;
     }

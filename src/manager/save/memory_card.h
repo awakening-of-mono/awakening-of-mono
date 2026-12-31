@@ -616,6 +616,7 @@ inline void initMcManager(int32_t* fileTable, int32_t optionList, int32_t gameLi
 }
 
 // Exact port of mcManager (PREVIEW MANAGER 0x402C27B8)
+// UPGRADED: pc_save_ui -- a save is made in a copy, which replaces the card's main file once it is whole
 // UPGRADED: mods -- mcManager is hookable
 inline void mcManager() {
     AOM_MOD_HOOK(mcManager);
@@ -631,7 +632,10 @@ inline void mcManager() {
             mcGetMainDataInfoWorker(reinterpret_cast<uint8_t*>(cmd));
             break;  // 402c2858
         case ::manager::kMcCmdSaveGameData:
-            mcSaveGameDataWorker(reinterpret_cast<uint8_t*>(cmd));
+            if (::kernel::mcHostSaveBegin(&cmd[11])) {
+                mcSaveGameDataWorker(reinterpret_cast<uint8_t*>(cmd));
+                ::kernel::mcHostSaveEnd(&cmd[11]);
+            }
             break;  // 402c2868
         case ::manager::kMcCmdLoadGameData:
             mcLoadGameDataWorker(reinterpret_cast<uint8_t*>(cmd));
