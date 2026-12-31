@@ -306,6 +306,7 @@ inline void tick(std::uint64_t frameNo) {
     static const char* const prefix = std::getenv("AOM_FUR_ALL");
     if (prefix == nullptr)
         return;
+    ::manager::ModelRenderer::finishAllSkins();
     static Clip slide, move;
     static long states[8] = {}, every = 0;
     static int nStates = 0;

@@ -23,6 +23,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - For mod makers: each release now has the [Blender add-on](docs_site/docs/authoring-blender.md) and a [VS Code extension](docs_site/docs/getting-started/vscode.md) to download next to the game
 - Button Icons: choose in Options, Controls, which controller's buttons the menus and hints show. Auto, the default, follows the controller you use
 - The sword now rests in its sheath while you hold the bow, another item or nothing at all. Options, General, **Sword in Sheath** switches back to the original
+- Less work for the main processor core near large colossi: characters are animated on spare cores, and collision checks cost less
 
 ### Fixes
 

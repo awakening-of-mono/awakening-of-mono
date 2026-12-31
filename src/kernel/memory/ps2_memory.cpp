@@ -656,7 +656,7 @@ std::uint32_t readRegion32(std::uint32_t ps2addr) {
     return v;
 }
 
-bool isMapped(std::uintptr_t addr, std::size_t n) {
+bool isMappedRegion(std::uintptr_t addr, std::size_t n) {
     if (n == 0)
         n = 1;
     const std::uintptr_t lo = addr;

@@ -219,6 +219,12 @@ inline void eyeCentres(const RenderSurface& rs, const float* pos, size_t stride,
     }
 }
 
+}  // namespace manager
+
+#include "skin_jobs_backend.h"
+
+namespace manager {
+
 class ModelRenderer {
 public:
     ~ModelRenderer() { destroy(); }
@@ -1505,6 +1511,7 @@ public:
     }
 
     void destroy() {
+        finishSkin();
         // Surfaces of one model share a texture per NTO2 (finishFromMemory): each handle goes once.
         std::vector<uint16_t> destroyedTex;
         for (uint16_t idx : m_sharedTex) {
@@ -1665,6 +1672,7 @@ public:
     // Diagnostics for the GS-seam (verify real geometry submits, not a degenerate mesh).
     // Local-space AABB of all loaded surfaces (for debug auto-framing). false if no geometry.
     bool getBounds(float out_min[3], float out_max[3]) const {
+        finishSkin();
         if (!m_hasBounds)
             return false;
         for (int k = 0; k < 3; k++) {
@@ -1732,6 +1740,39 @@ public:
         return src;
     }
 
+    // The vertices, their copies and bounds of applyWorldPalette are there only after this (SkinJobs): a renderer's own,
+    // or every renderer's.
+    void finishSkin() const {
+        if (m_skinPending != 0)
+            SkinJobs::get().finish();
+    }
+    static void finishAllSkins() { SkinJobs::get().finish(); }
+    void storeSkin(SkinBatch& b) {
+        m_skinPending = 0;
+        m_hasBounds = false;
+        for (SkinJob& j : b.jobs) {
+            RenderSurface& rs = m_surfaces[j.surface];
+            for (int k = 0; k < 3; k++) {
+                if (!m_hasBounds || j.lo[k] < m_min[k])
+                    m_min[k] = j.lo[k];
+                if (!m_hasBounds || j.hi[k] > m_max[k])
+                    m_max[k] = j.hi[k];
+            }
+            m_hasBounds = true;
+            if (rs.skinBox.size() <= b.slot)
+                rs.skinBox.resize(b.slot + 1);
+            DrawBox& box = rs.skinBox[b.slot];
+            std::copy(j.lo, j.lo + 3, box.lo);
+            std::copy(j.hi, j.hi + 3, box.hi);
+            box.ok = true;
+            if (j.eye) {
+                if (rs.eyeCen.size() <= b.slot)
+                    rs.eyeCen.resize(b.slot + 1);
+                rs.eyeCen[b.slot].swap(j.eyeCen);
+            }
+        }
+    }
+
     // morph: per surface, the weight VU1 programs 5/6 entry 0xF0 add the displacement with (0 for every other
     // entry); nullptr when no surface takes that entry. batchAlpha: per surface, the factor entry 0xF0 scales
     // the alpha of each batch's first vertex by (GsMeshBackend::morphEntry); nullptr for none.
@@ -1774,6 +1815,9 @@ public:
             skinDumpLine(paletteKey, skinSlot, m_paletteBones, 0);
             return m_paletteBones;
         }
+        const uint64_t pendingBit = uint64_t{1} << std::min<size_t>(slotIx, 63);
+        if (m_skinPending & pendingBit)
+            finishSkin();
         uint64_t dumpDigest = 0x9E3779B97F4A7C15ull ^ paletteKey;
 
         std::vector<uint8_t>& valid = m_validScratch;
@@ -1879,10 +1923,6 @@ public:
                     total, maxJ, accepted, hi, badSum, (double)worstSum, blended, zeroInfl);
             }
         }
-        // The bounds are kept in locals while the vertices are written (stores to the vertex arrays may alias
-        // members), and stored after the last surface.
-        bool hasBounds = false;
-        float bMin[3] = {m_min[0], m_min[1], m_min[2]}, bMax[3] = {m_max[0], m_max[1], m_max[2]};
         static const bool s_diagHeadSurf = AOM_DBG_ON(DiagHeadsurf);
         size_t s_totalV = 0;
         if (s_diagHeadSurf) {
@@ -1926,13 +1966,22 @@ public:
                          s_hcSnaps, s_hcMax, s_hcCall, mats[12], mats[13], mats[14]);
         const float* const normalScale = big_head::normalScale(paletteKey, mats, maxBones);
         using GpuVertex = SkinnedVertex;
+        SkinJobs& jobs = SkinJobs::get();
+        SkinBatch& batch = jobs.next();
+        batch.owner = this;
+        batch.slot = slotIx;
+        batch.maxBones = maxBones;
+        batch.valid.swap(valid);
+        batch.camPal.swap(camPal);
+        batch.normalScale.assign(normalScale, normalScale ? normalScale + maxBones : normalScale);
+        std::copy(camInv, camInv + 16, batch.camInv);
         for (auto& rs : m_surfaces) {
             if (rs.srcVerts.empty())
                 continue;
             if (!bgfx::isValid(rs.vbh) && !bgfx::isValid(rs.dvbh))
                 continue;
             SkinUpload* const upload = takeSkinUpload(rs.srcVerts.size());
-            std::vector<GpuVertex>& gpuVerts = upload->v;  // every field of every vertex is written below
+            std::vector<GpuVertex>& gpuVerts = upload->v;  // runSkinJob writes every field of every vertex
             std::vector<float>* env = nullptr;
             if (rs.envMap) {
                 if (rs.envSkin.size() <= slotIx)
@@ -1940,113 +1989,67 @@ public:
                 env = &rs.envSkin[slotIx];
                 env->resize(rs.srcVerts.size() * 9);
             }
-            float* const envOut = env ? env->data() : nullptr;
-            const size_t surfIx = static_cast<size_t>(&rs - &m_surfaces[0]);
-            const float mw = (morph && surfIx < morph->size()) ? (*morph)[surfIx] : 0.0f;
-            const float ba = (batchAlpha && surfIx < batchAlpha->size()) ? (*batchAlpha)[surfIx] : 1.0f;
-            // Back to world for bgfx, whose view 0 applies Cam (ctx+0x1A0) again: camInv's rows by column pair.
-            const __m128d ci01 = _mm_loadu_pd(camInv + 0), ci23 = _mm_loadu_pd(camInv + 2);
-            const __m128d ci45 = _mm_loadu_pd(camInv + 4), ci67 = _mm_loadu_pd(camInv + 6);
-            const __m128d ci89 = _mm_loadu_pd(camInv + 8), ci1011 = _mm_loadu_pd(camInv + 10);
-            const __m128d ci1213 = _mm_loadu_pd(camInv + 12), ci1415 = _mm_loadu_pd(camInv + 14);
-            float sLo[3] = {0.0f, 0.0f, 0.0f}, sHi[3] = {0.0f, 0.0f, 0.0f};
-            for (size_t i = 0; i < rs.srcVerts.size(); i++) {
-                const auto& sv = rs.srcVerts[i];
-                GpuVertex& gv = gpuVerts[i];
-                const float ax = mw != 0.0f ? sv.px + sv.dx * mw : sv.px;
-                const float ay = mw != 0.0f ? sv.py + sv.dy * mw : sv.py;
-                const float az = mw != 0.0f ? sv.pz + sv.dz * mw : sv.pz;
-                // Lanes x, y, z hold px += w * (ax * m[0] + ay * m[4] + az * m[8] + m[12]) and the normal's sums, each
-                // operation in the scalar order; lane w is unused.
-                const __m128 vax = _mm_set1_ps(ax), vay = _mm_set1_ps(ay), vaz = _mm_set1_ps(az);
-                const __m128 vnx = _mm_set1_ps(sv.nx), vny = _mm_set1_ps(sv.ny), vnz = _mm_set1_ps(sv.nz);
-                __m128 pos = _mm_setzero_ps(), nrm = _mm_setzero_ps();
-                for (int k = 0; k < 4; k++) {
-                    float w = sv.weights[k];
-                    if (w == 0.0f)
-                        continue;
-                    int b = sv.joints[k];
-                    if (b >= maxBones || !valid[static_cast<size_t>(b)])
-                        b = 0;
-                    const float* m = camPal.data() + b * 16;
-                    const __m128 r0 = _mm_loadu_ps(m), r1 = _mm_loadu_ps(m + 4), r2 = _mm_loadu_ps(m + 8);
-                    const __m128 t = _mm_add_ps(
-                        _mm_add_ps(_mm_add_ps(_mm_mul_ps(vax, r0), _mm_mul_ps(vay, r1)), _mm_mul_ps(vaz, r2)),
-                        _mm_loadu_ps(m + 12));
-                    pos = _mm_add_ps(pos, _mm_mul_ps(_mm_set1_ps(w), t));
-                    const float wn = normalScale ? w * normalScale[b] : w;
-                    const __m128 tn =
-                        _mm_add_ps(_mm_add_ps(_mm_mul_ps(vnx, r0), _mm_mul_ps(vny, r1)), _mm_mul_ps(vnz, r2));
-                    nrm = _mm_add_ps(nrm, _mm_mul_ps(_mm_set1_ps(wn), tn));
-                }
-                float pv[4], nv[4];
-                _mm_storeu_ps(pv, pos);
-                _mm_storeu_ps(nv, nrm);
-                const float px = pv[0], py = pv[1], pz = pv[2], nx = nv[0], ny = nv[1], nz = nv[2];
-                // In double: ((px * ci[0] + py * ci[4]) + pz * ci[8]) + ci[12] for x and y, and z the same.
-                const __m128d dpx = _mm_set1_pd(px), dpy = _mm_set1_pd(py), dpz = _mm_set1_pd(pz);
-                const __m128d dnx = _mm_set1_pd(nx), dny = _mm_set1_pd(ny), dnz = _mm_set1_pd(nz);
-                float wv[4], gn[4];
-                _mm_storeu_ps(
-                    wv, _mm_movelh_ps(
-                            _mm_cvtpd_ps(_mm_add_pd(_mm_add_pd(_mm_add_pd(_mm_mul_pd(dpx, ci01), _mm_mul_pd(dpy, ci45)),
-                                                               _mm_mul_pd(dpz, ci89)),
-                                                    ci1213)),
-                            _mm_cvtpd_ps(_mm_add_pd(_mm_add_pd(_mm_add_pd(_mm_mul_pd(dpx, ci23), _mm_mul_pd(dpy, ci67)),
-                                                               _mm_mul_pd(dpz, ci1011)),
-                                                    ci1415))));
-                _mm_storeu_ps(
-                    gn, _mm_movelh_ps(_mm_cvtpd_ps(_mm_add_pd(_mm_add_pd(_mm_mul_pd(dnx, ci01), _mm_mul_pd(dny, ci45)),
-                                                              _mm_mul_pd(dnz, ci89))),
-                                      _mm_cvtpd_ps(_mm_add_pd(_mm_add_pd(_mm_mul_pd(dnx, ci23), _mm_mul_pd(dny, ci67)),
-                                                              _mm_mul_pd(dnz, ci1011)))));
-                const float wx = wv[0], wy = wv[1], wz = wv[2];
-                gv.px = wx;
-                gv.py = wy;
-                gv.pz = wz;
-                gv.nx = gn[0];
-                gv.ny = gn[1];
-                gv.nz = gn[2];
-                if (envOut) {
-                    float* e = envOut + i * 9;
-                    e[0] = wx;
-                    e[1] = wy;
-                    e[2] = wz;
-                    e[3] = px;
-                    e[4] = py;
-                    e[5] = pz;
-                    e[6] = nx;
-                    e[7] = ny;
-                    e[8] = nz;
-                }
-                gv.u = sv.u;
-                gv.v = sv.v;
-                std::memcpy(&gv.rgba, sv.color, 4);
-                if (sv.batchFirst && ba != 1.0f)
-                    reinterpret_cast<uint8_t*>(&gv.rgba)[3] =
-                        static_cast<uint8_t>(static_cast<float>(sv.color[3]) * ba);  // ftoi0
-                gv.lit = sv.lit ? 1.0f : 0.0f;
-                const float p[3] = {wx, wy, wz};
-                for (int k = 0; k < 3; k++) {
-                    if (i == 0 || p[k] < sLo[k])
-                        sLo[k] = p[k];
-                    if (i == 0 || p[k] > sHi[k])
-                        sHi[k] = p[k];
-                }
+            SkinJob job;
+            job.batch = &batch;
+            job.rs = &rs;
+            job.surface = static_cast<size_t>(&rs - &m_surfaces[0]);
+            job.morph = morph && job.surface < morph->size() ? (*morph)[job.surface] : 0.0f;
+            job.batchAlpha = batchAlpha && job.surface < batchAlpha->size() ? (*batchAlpha)[job.surface] : 1.0f;
+            job.out = gpuVerts.data();
+            job.env = env ? env->data() : nullptr;
+            if (rs.eyeGlow) {
+                if (rs.eyeCluster.size() != rs.srcVerts.size())
+                    eyeClusterize(rs);
+                job.eye = true;
             }
-            for (int k = 0; k < 3; k++) {
-                if (!hasBounds || sLo[k] < bMin[k])
-                    bMin[k] = sLo[k];
-                if (!hasBounds || sHi[k] > bMax[k])
-                    bMax[k] = sHi[k];
+            if (bgfx::isValid(rs.vbh2)) {
+                if (rs.pass2Skin.size() <= slotIx)
+                    rs.pass2Skin.resize(slotIx + 1);
+                rs.pass2Skin[slotIx].resize(gpuVerts.size() * sizeof(GpuVertex));
+                job.pass2 = rs.pass2Skin[slotIx].data();
             }
-            hasBounds = true;
-            if (rs.skinBox.size() <= slotIx)
-                rs.skinBox.resize(slotIx + 1);
-            DrawBox& box = rs.skinBox[slotIx];
-            std::memcpy(box.lo, sLo, sizeof(sLo));
-            std::memcpy(box.hi, sHi, sizeof(sHi));
-            box.ok = true;
+            const bgfx::Memory* mem =
+                bgfx::makeRef(gpuVerts.data(), static_cast<uint32_t>(gpuVerts.size() * sizeof(GpuVertex)),
+                              &releaseSkinUpload, upload);
+            if (skinSlot > 0) {
+                const size_t k = static_cast<size_t>(skinSlot - 1);
+                if (rs.dvbhInst.size() <= k)
+                    rs.dvbhInst.resize(k + 1, bgfx::DynamicVertexBufferHandle{BGFX_INVALID_HANDLE});
+                if (!bgfx::isValid(rs.dvbhInst[k]))
+                    rs.dvbhInst[k] = bgfx::createDynamicVertexBuffer(mem, m_layout);
+                else
+                    bgfx::update(rs.dvbhInst[k], 0, mem);
+            } else if (!bgfx::isValid(rs.dvbh)) {
+                rs.dvbh = bgfx::createDynamicVertexBuffer(mem, m_layout);
+            } else {
+                bgfx::update(rs.dvbh, 0, mem);
+            }
+            if (::kernel::platform::furLayers() > 0 && furCandidate(rs)) {
+                if (rs.furSkin.size() <= slotIx)
+                    rs.furSkin.resize(slotIx + 1);
+                rs.furSkin[slotIx].resize(gpuVerts.size());
+                job.fur = rs.furSkin[slotIx].data();
+            }
+            if (keepSkinTick) {
+                if (rs.skinTick.size() <= slotIx)
+                    rs.skinTick.resize(slotIx + 1);
+                rs.skinTick[slotIx].resize(gpuVerts.size());
+                job.tick = rs.skinTick[slotIx].data();
+            } else if (slotIx < rs.skinTick.size()) {
+                rs.skinTick[slotIx].clear();
+            }
+            batch.jobs.push_back(std::move(job));
+        }
+        jobs.post(batch);
+        m_skinPending |= pendingBit;
+        // What reads the vertices here waits for them.
+        if (doHeadSurf || doHeadCen || skinDumpFile())
+            finishSkin();
+        for (const SkinJob& job : batch.jobs) {
+            if (!doHeadSurf && !doHeadCen && !skinDumpFile())
+                break;
+            const RenderSurface& rs = m_surfaces[job.surface];
+            const std::vector<GpuVertex> gpuVerts(job.out, job.out + rs.srcVerts.size());
             if (doHeadSurf) {
                 size_t sidx = static_cast<size_t>(&rs - &m_surfaces[0]);
                 float smn[3] = {1e9f, 1e9f, 1e9f}, smx[3] = {-1e9f, -1e9f, -1e9f}, cen[3] = {0, 0, 0};
@@ -2126,70 +2129,16 @@ public:
                              sidx, gpuVerts.size(), domJ, domN, cen[0], cen[1], cen[2], smn[0], smn[1], smn[2], smx[0],
                              smx[1], smx[2], dm[12], dm[13], dm[14], dm[0], dm[1], dm[2]);
             }
-            if (rs.eyeGlow && !gpuVerts.empty()) {
-                if (rs.eyeCluster.size() != rs.srcVerts.size())
-                    eyeClusterize(rs);
-                if (rs.eyeCen.size() <= slotIx)
-                    rs.eyeCen.resize(slotIx + 1);
-                static_assert(sizeof(GpuVertex) % sizeof(float) == 0);
-                eyeCentres(rs, &gpuVerts[0].px, sizeof(GpuVertex) / sizeof(float), rs.eyeCen[slotIx]);
-            }
-            if (bgfx::isValid(rs.vbh2)) {
-                if (rs.pass2Skin.size() <= slotIx)
-                    rs.pass2Skin.resize(slotIx + 1);
-                std::vector<GpuVertex>& p2 = m_pass2Scratch;
-                p2.assign(gpuVerts.begin(), gpuVerts.end());
-                for (size_t i = 0; i < p2.size(); ++i) {
-                    p2[i].u = rs.srcVerts[i].u2;
-                    p2[i].v = rs.srcVerts[i].v2;
-                }
-                const uint8_t* b = reinterpret_cast<const uint8_t*>(p2.data());
-                rs.pass2Skin[slotIx].assign(b, b + p2.size() * sizeof(GpuVertex));
-            }
             if (skinDumpFile()) {
                 dumpDigest = skinDigest(dumpDigest, gpuVerts.data(), gpuVerts.size() * sizeof(GpuVertex));
-                if (env)
-                    dumpDigest = skinDigest(dumpDigest, env->data(), env->size() * sizeof(float));
-                if (bgfx::isValid(rs.vbh2))
-                    dumpDigest = skinDigest(dumpDigest, rs.pass2Skin[slotIx].data(), rs.pass2Skin[slotIx].size());
-            }
-            const bgfx::Memory* mem =
-                bgfx::makeRef(gpuVerts.data(), static_cast<uint32_t>(gpuVerts.size() * sizeof(GpuVertex)),
-                              &releaseSkinUpload, upload);
-            if (skinSlot > 0) {
-                const size_t k = static_cast<size_t>(skinSlot - 1);
-                if (rs.dvbhInst.size() <= k)
-                    rs.dvbhInst.resize(k + 1, bgfx::DynamicVertexBufferHandle{BGFX_INVALID_HANDLE});
-                if (!bgfx::isValid(rs.dvbhInst[k]))
-                    rs.dvbhInst[k] = bgfx::createDynamicVertexBuffer(mem, m_layout);
-                else
-                    bgfx::update(rs.dvbhInst[k], 0, mem);
-            } else if (!bgfx::isValid(rs.dvbh)) {
-                rs.dvbh = bgfx::createDynamicVertexBuffer(mem, m_layout);
-            } else {
-                bgfx::update(rs.dvbh, 0, mem);
-            }
-            if (::kernel::platform::furLayers() > 0 && furCandidate(rs)) {
-                if (rs.furSkin.size() <= slotIx)
-                    rs.furSkin.resize(slotIx + 1);
-                rs.furSkin[slotIx].assign(gpuVerts.begin(), gpuVerts.end());
-            }
-            if (keepSkinTick) {
-                if (rs.skinTick.size() <= slotIx)
-                    rs.skinTick.resize(slotIx + 1);
-                rs.skinTick[slotIx].assign(gpuVerts.begin(), gpuVerts.end());
-            } else if (slotIx < rs.skinTick.size()) {
-                rs.skinTick[slotIx].clear();
+                if (job.env)
+                    dumpDigest = skinDigest(dumpDigest, job.env, gpuVerts.size() * 9 * sizeof(float));
+                if (job.pass2)
+                    dumpDigest = skinDigest(dumpDigest, job.pass2, gpuVerts.size() * sizeof(GpuVertex));
             }
         }
         if (doHeadSurf)
             s_headSurfDone = true;
-        if (hasBounds)
-            for (int k = 0; k < 3; k++) {
-                m_min[k] = bMin[k];
-                m_max[k] = bMax[k];
-            }
-        m_hasBounds = hasBounds;
         m_slotInputs[slotIx].swap(m_inputScratch);
         m_paletteBones = accepted;
         if (skinDumpFile()) {
@@ -2569,6 +2518,7 @@ private:
         // varSerial. Kept so h can take them should var move on before this texture decodes again (liveOwnLevels).
         std::shared_ptr<std::vector<uint8_t>> levels;
         uint64_t varSerial = 0;
+        uint64_t sameGen = 0;  // the replay (liveReplayGen) in which `clut` was last found to be the game's
     };
     std::vector<LiveTex> m_live;
     bgfx::TextureHandle shownOf(int32_t live, bgfx::TextureHandle own) const {
@@ -2804,8 +2754,12 @@ private:
             return;
         AOM_HOST_PROF(LiveTex);
         LiveTex& L = m_live[static_cast<size_t>(i)];
-        const uint8_t* live = ntolive::clut(L.nto, L.clut.size());
+        // One comparison a replay, as one decode: PS2 memory is constant there.
+        const uint64_t replay = liveReplayGen();
+        const bool same = (replay & 1) && L.sameGen == replay;
+        const uint8_t* live = same ? nullptr : ntolive::clut(L.nto, L.clut.size());
         if (!live || std::memcmp(live, L.clut.data(), L.clut.size()) == 0) {
+            L.sameGen = replay;
             liveOwnLevels(L);
             if (L.wait.upKeyed)
                 showLive(L, texenh::choose(L.wait, BGFX_SAMPLER_NONE));
@@ -3037,7 +2991,8 @@ private:
     // applyWorldPalette's working storage, kept between calls.
     std::vector<uint8_t> m_validScratch;
     std::vector<float> m_camPalScratch;
-    std::vector<SkinnedVertex> m_pass2Scratch;
+    friend class SkinJobs;
+    mutable uint64_t m_skinPending = 0;  // the slots (63: any above) whose batch SkinJobs has not stored yet
     // The skinned vertices go to bgfx by reference from buffers kept for reuse; bgfx hands each back once it has read
     // it (releaseSkinUpload, on its render thread).
     struct SkinUpload {
@@ -3131,5 +3086,24 @@ private:
         return s_untextured;
     }
 };
+
+inline void SkinJobs::finish() {
+    if (m_used == 0)
+        return;
+    if (m_threads != 0) {
+        std::unique_lock<std::mutex> lk(m_mutex);
+        while (SkinJob* const j = take()) {
+            lk.unlock();
+            runSkinJob(*j);
+            lk.lock();
+        }
+        m_idle.wait(lk, [this] { return m_running == 0; });
+        m_queue.clear();
+        m_next = 0;
+    }
+    for (size_t i = 0; i < m_used; ++i)
+        m_batches[i]->owner->storeSkin(*m_batches[i]);
+    m_used = 0;
+}
 
 }  // namespace manager

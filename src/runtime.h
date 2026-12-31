@@ -1928,6 +1928,8 @@ inline void submitFirstHalf() {
     h.copyFrame = vram.frameCopyFrame;
     h.copyScissor = vram.frameCopyScissor;
     submitHalf(0, false);
+    // Here and before every bgfx::frame below: bgfx takes the skinned vertices by reference.
+    manager::ModelRenderer::finishAllSkins();
     bgfx::frame();
     bgfx::touch(0);
     manager::debugDraw().submit(254, state().colorProg);
@@ -1950,6 +1952,7 @@ template <typename Replay> inline void replayHalves(Replay&& replayOne) {
         kernel::getGsVramBackend().quiet = quietPass() || half == 0;
         replayOne(half);
         if (half == 0) {
+            manager::ModelRenderer::finishAllSkins();
             bgfx::frame();
             bgfx::touch(0);
             aom::dbg::takeDeferredShot();  // a replay capture of the presented frame, not of this one
@@ -1983,6 +1986,7 @@ inline void restoreHeldTickPicture() {
             manager::getGsMeshBackend().rigid.alpha = 1.0f;
             manager::getGsMeshBackend().replayHeldTick();
         });
+        manager::ModelRenderer::finishAllSkins();
         bgfx::frame();
         setQuietPass(false);
         return;
@@ -1995,6 +1999,7 @@ inline void restoreHeldTickPicture() {
     kernel::platform::coop::openReplayWindow();  // a P2 tick draws from P2's camera context, as in dlSwap
     manager::getGsMeshBackend().replayHeldTick();
     kernel::platform::coop::closeReplayWindow();
+    manager::ModelRenderer::finishAllSkins();
     noteFrameSubmitted(bgfx::frame(), true);
     setQuietPass(false);
 }
@@ -2109,6 +2114,7 @@ inline void presentAgain() {
     ::kernel::platform::androidPerfWorkEnd();
 #endif
     blendPaceHandOver(false);
+    manager::ModelRenderer::finishAllSkins();
     noteFrameSubmitted(bgfx::frame(), scene);
 #if defined(__ANDROID__) && AOM_ANDROID_APK
     ::kernel::platform::androidPerfFrameDone(true,
@@ -3363,6 +3369,7 @@ inline void dlSwap() {
         bgfx::setDebug(kernel::bgfxDebugFlags() | BGFX_DEBUG_IFH);
     if (!quietPass())
         blendPaceHandOver(true);
+    manager::ModelRenderer::finishAllSkins();
     const uint32_t bgfxFrameNo = bgfx::frame();
     if (dropDraws)
         bgfx::setDebug(kernel::bgfxDebugFlags());

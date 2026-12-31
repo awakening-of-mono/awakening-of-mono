@@ -248,7 +248,13 @@ void* writeRegion(std::uint32_t ps2addr, const void* bytes, std::size_t n);
 // address (returns 0 outside the main-RAM window, the root-heap arena and MODEL_RES).
 std::uint32_t readRegion32(std::uint32_t ps2addr);
 
-bool isMapped(std::uintptr_t addr, std::size_t n = 4);
+bool isMappedRegion(std::uintptr_t addr, std::size_t n);
+inline bool isMapped(std::uintptr_t addr, std::size_t n = 4) {
+    // Main RAM, mapped on every platform; n == 0 wraps and takes the search.
+    if (addr >= INFO_AREA_BASE && addr < MAIN_RAM_CAPPED_END && n - 1 < MAIN_RAM_CAPPED_END - addr)
+        return true;
+    return isMappedRegion(addr, n);
+}
 
 // The placed module-image cells left zero for a cross-module import (module_data_backend.h's
 // Image::imports): calls bind(cell, importName) for each.

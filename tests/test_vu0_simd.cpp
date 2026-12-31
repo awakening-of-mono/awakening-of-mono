@@ -7,6 +7,7 @@
 // into fixed blocks, so the digest does not depend on --threads and must match on every platform.
 
 #include <atomic>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -18,6 +19,7 @@
 #include <vector>
 
 #include "../src/kernel/math/vu0_intrinsics.h"
+#include "../src/manager/collision/ray_cull_backend.h"
 #include "vu0_scalar_reference.h"
 
 using vu0::vec4f;
@@ -42,7 +44,7 @@ vu0_ref::vec4f toRef(vec4f v) {
     return {v.x, v.y, v.z, v.w};
 }
 
-enum Op { ADD, SUB, MUL, ADD4, SUB4, MUL4, ROWS, COMP, EXH, NOPS };
+enum Op { ADD, SUB, MUL, ADD4, SUB4, MUL4, ROWS, COMP, CULL, EXH, NOPS };
 struct Tally {
     uint64_t run[NOPS] = {}, bad[NOPS] = {};
 };
@@ -303,6 +305,65 @@ void checkComposites(Rng& r, const std::vector<uint32_t>& sp) {
     tl.bad[COMP] += bad;
 }
 
+// RayCull may only reject a sphere ClipCollisionDirectCallBack's own test rejects. Returns how many it rejected.
+uint64_t checkRayCull(Rng& r, const std::vector<uint32_t>& sp, int kind) {
+    auto uni = [&](float lo, float hi) { return lo + (hi - lo) * (static_cast<float>(r.u32() >> 8) / 16777216.0f); };
+    float v[21];  // the matrix, the centre, the radius, the depth
+    if (kind == 0) {
+        for (float& x : v)
+            x = flt(r.u32());
+    } else if (kind == 2) {  // small numbers, so that a flushed product of a denormal and a large value shows
+        for (float& x : v)
+            x = uni(-3.0f, 3.0f);
+    } else {
+        for (int i = 0; i < 12; ++i)
+            v[i] = uni(-1.0f, 1.0f);
+        for (int i = 12; i < 19; ++i)
+            v[i] = uni(-1500.0f, 1500.0f);
+        v[19] = uni(0.0f, 30.0f);
+        v[20] = uni(0.0f, 60.0f);
+        for (int i = 0; i < 16; ++i)
+            if ((i & 3) == 3)
+                v[i] = i == 15 ? 1.0f : 0.0f;
+    }
+    float* const m = v;
+    const float* const c = v + 16;
+    float &rad = v[19], &depth = v[20];
+    auto through = [&](float* o) {
+        vu0::store(o, vu0::mat4_mul_vec4(vu0::load(m), vu0::load(m + 4), vu0::load(m + 8), vu0::load(m + 12),
+                                         vec4f{c[0], c[1], c[2], 1.0f}));
+    };
+    float o[4];
+    if (kind == 1) {  // within a few ulp of the cylinder's side, and of either end
+        through(o);
+        const float k = rad * (1.0f + uni(-2e-6f, 2e-6f)), side = uni(-1.0f, 1.0f);
+        m[12] += k * side - o[0];
+        m[13] += k * std::sqrt(1.0f - side * side) - o[1];
+        const float end = (r.u32() & 1u) ? -rad : depth + rad;
+        m[14] += ((r.u32() & 1u) ? end * (1.0f + uni(-2e-6f, 2e-6f)) : uni(0.0f, depth)) - o[2];
+    } else if (kind == 2) {
+        for (int n = 1 + static_cast<int>(r.u32() % 4); n > 0; --n)
+            v[r.u32() % 21] = flt(sp[r.u32() % sp.size()]);
+        if (r.u32() & 1u) {  // denormals VU0 reads as 0, against a centre that would make them count
+            const uint32_t k = r.u32() % 3;
+            for (uint32_t row = 0; row < 3; ++row)
+                v[4 * k + row] = flt((r.u32() & 0x80000000u) | (0x00400000u + (r.u32() >> 10)));
+            v[16 + k] = flt(0x7E800000u + (r.u32() >> 9));
+        }
+    }
+    through(o);
+    const float side2 = o[0] * o[0] + o[1] * o[1], r2 = kind == 2 ? rad : rad * rad;
+    const bool cylinder = side2 < rad * rad && -rad < o[2] && o[2] < depth + rad;
+    bool capsule = side2 < r2 && (0.0f <= o[2] || o[2] * o[2] < r2);
+    if (capsule && !(o[2] <= depth))
+        capsule = (o[2] - depth) * (o[2] - depth) < r2;
+    const manager::RayCull cull(m, depth);
+    const bool a = cull.missesCylinder(c, rad), b = cull.missesCapsule(c, r2);
+    tl.run[CULL] += 2;
+    tl.bad[CULL] += (a && cylinder) + (b && capsule);
+    return static_cast<uint64_t>(a) + b;
+}
+
 void line(const char* name, Op op) {
     std::printf("  %-22s %14llu checked  %llu mismatched\n", name, static_cast<unsigned long long>(g_total.run[op]),
                 static_cast<unsigned long long>(g_total.bad[op]));
@@ -386,7 +447,20 @@ int main(int argc, char** argv) {
     std::printf("  digest %016llx\n", static_cast<unsigned long long>(dRandom));
     totalBad += takeBad();
 
-    // (c) all 2^32 patterns against each fixed operand, in both orders and in lane (pattern & 3).
+    // (c) spheres against a ray: random bits, the test's own edge, special values.
+    std::atomic<uint64_t> culled{0};
+    parallelBlocks(threads, (calls + kBlock - 1) / kBlock, [&](uint64_t blk) {
+        Rng r{0xC0110000ull + blk * 0x1000193ull};
+        uint64_t n = 0;
+        for (uint64_t i = 0; i < kBlock; ++i)
+            n += checkRayCull(r, sp, static_cast<int>(i % 4));
+        culled += n;
+    });
+    std::printf("ray culling (%llu rejected early):\n", static_cast<unsigned long long>(culled.load()));
+    line("wrongly rejected", CULL);
+    totalBad += takeBad() + (culled.load() == 0);
+
+    // (d) all 2^32 patterns against each fixed operand, in both orders and in lane (pattern & 3).
     if (exhaustive) {
         const uint32_t fixed[] = {0x00000000u, 0x80000000u, 0x00000001u, 0x807FFFFFu, 0x00800000u, 0x3F800000u,
                                   0xBF800000u, 0x3FC00001u, 0x4B7FFFFFu, 0x33800000u, 0xB3FFFFFFu, 0x7F7FFFFFu,

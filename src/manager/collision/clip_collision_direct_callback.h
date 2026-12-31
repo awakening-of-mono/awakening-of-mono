@@ -14,6 +14,7 @@
 #include "../../kernel/memory/ps2_memory.h"
 #include "collision_db_header_struct.h"
 #include "collision_point_struct.h"
+#include "ray_cull_backend.h"
 
 namespace manager {
 namespace clipcolldirect_callback_re {
@@ -70,6 +71,8 @@ inline int64_t ClipCollisionDirectCallBack(int32_t* out, float* pos, float* ray,
     // 0x7d9c c.olt.s f20,0 ; bc1t 0x7dc8 -> if f20 < 0 return 0 (0x7dc8 -> tail).
     if (rayDepth < 0.0f)
         return 0;
+    const RayCull rayCull(M, rayDepth);
+    const bool cull = preCb == nullptr && sweepCb == nullptr;  // either is handed M, and could write it
 
     // ---- 0x7da8..0x7dbc : bestSeed = load(ray); iter = isysGroupForFirst(params,0) ----
     store(bestSeed, load(reinterpret_cast<const uint8_t*>(ray)));  // sq v0,128(sp)
@@ -319,6 +322,8 @@ inline int64_t ClipCollisionDirectCallBack(int32_t* out, float* pos, float* ray,
                                             recB[3] = 1.0f;                      // swc1 f0(=1.0),284(sp)
                                             float radius =
                                                 reinterpret_cast<const ::vu0::vec4f*>(surfB)->w;  // lwc1 f3,12(v0)
+                                            if (cull && rayCull.missesCylinder(recB, radius))
+                                                continue;
                                             float vc[4];
                                             store(vc, ::vu0::mat4_mul_vec4(::vu0::load(M8), ::vu0::load(M8 + 16),
                                                                            ::vu0::load(M8 + 32), ::vu0::load(M8 + 48),
@@ -410,6 +415,7 @@ inline int64_t ClipCollisionDirectCallBack(int32_t* out, float* pos, float* ray,
                                                                                ::vu0::load(M8 + 48),
                                                                                load(qr + 16 * c)));
                                             }
+                                            const RayCull segCull(segXform, rayDepth);
                                             // ---- setup (0x841c..0x8478) ----
                                             int32_t depCount2 =
                                                 curGroup
@@ -472,6 +478,8 @@ inline int64_t ClipCollisionDirectCallBack(int32_t* out, float* pos, float* ray,
                                                                     static_cast<uint32_t>(s2cursor))
                                                                     ->w *
                                                                 objScale;
+                                                    if (cull && segCull.missesCylinder(recLo, fd3))
+                                                        continue;
                                                     // s7 boundary = (segXform spill) * recLo : a0 = *(sp+0x1DC) = the spilled
                                                     // outer s7 (segXform = sp+0xB0) reloaded @0x84b4 as the transform matrix.
                                                     float vcd[4];
@@ -506,6 +514,8 @@ inline int64_t ClipCollisionDirectCallBack(int32_t* out, float* pos, float* ray,
                                                 float cornerR2 = ::kernel::ps2mem::ps2ptr<const ::vu0::vec4f>(
                                                                      static_cast<uint32_t>(cornerA))
                                                                      ->w;  // f2 = *(s1+0xC)
+                                                if (cull && rayCull.missesCapsule(&bq.x, cornerR2))
+                                                    continue;
                                                 float vc2[4];
                                                 store(vc2,
                                                       ::vu0::mat4_mul_vec4(::vu0::load(M8), ::vu0::load(M8 + 16),

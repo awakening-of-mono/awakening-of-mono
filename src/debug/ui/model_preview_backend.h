@@ -262,6 +262,7 @@ struct ModelPreview {
                     bindPalette[static_cast<size_t>(b) * 16 + k * 5] = 1.0f;
             if (mr->applyWorldPalette(bindPalette.data(), bones, 0, kIdent, kSkinSlot) > 0)
                 skinSlot = kSkinSlot;
+            mr->finishSkin();  // submitPass2 below reads the slot's vertices
         }
 
         // Frame on the local-space AABB.

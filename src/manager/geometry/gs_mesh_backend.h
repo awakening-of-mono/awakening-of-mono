@@ -3799,6 +3799,7 @@ struct GsMeshBackend {
 
     void submitLayered(bool replay = false) {
         AOM_HOST_PROF(Layered);
+        ModelRenderer::finishAllSkins();
         ::kernel::GsVramBackend& vram = ::kernel::getGsVramBackend();
         ::kernel::GsPath1Backend& path1 = ::kernel::getGsPath1Backend();
         const bool hold = !replay && holdTicks;
