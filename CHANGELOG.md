@@ -57,6 +57,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Mods: a mod that still has to be built from your copy of the game says so on the Mods page, instead of showing errors
 - Aiming the bow up or down: Wander's body and bow no longer jump while he draws
 - Fixed the ground missing near the fruit trees at the Western Cape, where Wander and Agro fell through the world
+- Ambient sound changes with the ground you stand on, as on the PlayStation 2; the storm at the Broken Seal is heard again
 
 ## [1.0.0] - 2026-12-25
 

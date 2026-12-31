@@ -54,10 +54,6 @@ inline void player_setGripHangPointGeometry(uint8_t* playerObj, uint8_t* hangWor
     ::manager::charrootdyn_setFallDownLandingOffset(ccObj, geoPtr);
 }
 
-// Global: player last parent object, RETAIL 0x4022d868.
-// RETAIL-ONLY GLOBAL -- verified absent from the PREVIEW build (proof below).
-extern int32_t g_playerLastParentObj;
-
 // Global: player status disable fade compare switch at 0x4022d9d4 (retail-only)
 extern int32_t g_playerStatusDisableFadeCompareSwitch;
 
@@ -65,7 +61,7 @@ extern int32_t g_playerStatusDisableFadeCompareSwitch;
 // UPGRADED: mods -- getPlayerLastParentObj is hookable
 inline int32_t getPlayerLastParentObj() {
     AOM_MOD_HOOK(getPlayerLastParentObj);
-    return g_playerLastParentObj;
+    return static_cast<int32_t>(playerLastParentObj());
 }
 
 // Exact port of SCRPlayerSendDeathDamageLater (RETAIL GAMECORE 0x4017ABC8)

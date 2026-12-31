@@ -12,8 +12,6 @@ inline uint32_t is_LwsOrientObj(void* obj) {
     return (type == ::kernel::kScriptLwsOrientObj) ? 1 : 0;
 }
 
-inline int g_playerLastParentObj = 0;  // RETAIL 0x4022d868
-
 // --- Forced Memory Allocation ---
 
 inline int32_t& g_forceMemSizeKB =
