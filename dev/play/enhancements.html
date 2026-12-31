@@ -6827,10 +6827,14 @@ game's own textures.</p>
   count: over Options when you choose or add the pack, or over the title menu for a pack that is new or has changed
   since. It takes a minute or so on most computers, longer on a phone. DDS pictures that hold their own mipmaps, down
   to about 32 pixels or less, are used as they are: a pack of only those has nothing to prepare.</li>
+<li>Many phones have a graphics chip that cannot read DDS pictures. There the preparation converts every one of them, once,
+  to a format of the same size that the chip does read, so a large pack fits in memory and all of it is drawn. This takes
+  longer, a few minutes for the largest packs, and the converted pictures need more room than the pack's DDS pictures:
+  up to a third more. The game says how much free space it needs if there is too little.</li>
 <li><strong>Cancel</strong> leaves the pack out of use: from Options the game goes back to the pack in use before, and from the title
   menu Texture Pack is turned off. The pack itself stays, without the copies made so far; choose it again to prepare it
   from the beginning. Without the free space for the copies the pack is in use all the same, but the game may run slower.</li>
-<li>The copies stay in the pack's folder, in <code>.prepared</code>, take up to about a third of the size of those pictures and go
+<li>The copies stay in the pack's folder, in <code>.prepared</code>, take up to about a third of the size of those pictures, or more where they are converted, and go
   when the pack is removed; the pack's own files are never changed.</li>
 <li>Where the pack has no picture for a texture, Texture Upscale applies, or else the game's own texture.</li>
 <li>A pack can use up to 2048 MB of video memory, and textures past that draw as the originals. <code>texture_pack_vram</code> in
