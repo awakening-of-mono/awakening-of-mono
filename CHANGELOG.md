@@ -63,6 +63,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Texture packs: grass, leaves and the map no longer turn black on phones that cannot read the pack's compressed textures, nor with BC1 textures on Vulkan
 - Camera: while climbing some colossi, the camera's resting direction follows the body part it is meant to follow
 - Android: large texture packs fit in memory on phones whose graphics chip cannot read DDS pictures, instead of showing only part of the pack. The game converts the pack once, with a progress window
+- Co-op: a player can no longer mount the other player's horse, which also left the camera and controls wrong after getting off
 
 ## [1.0.0] - 2026-12-25
 
