@@ -313,6 +313,7 @@ Performance levels are a proposal per entry: Preset -, Render Scale High, Anti-a
 | `texpack_remove_failed` | {name} could not be removed. | {name} n'a pas pu être retiré. | {name} konnte nicht entfernt werden. | Non è stato possibile rimuovere {name}. | No se pudo quitar {name}. | {name}を削除できませんでした。 | NEW (FR-JA machine translation, for review) |
 | `texpack_step` | Step {n} of {m}: {what} | Étape {n} sur {m} : {what} | Schritt {n} von {m}: {what} | Passaggio {n} di {m}: {what} | Paso {n} de {m}: {what} | ステップ {n} / {m}：{what} |
 | `texpack_step_check` | Checking the textures | Vérification des textures | Texturen werden geprüft | Controllo delle texture | Comprobando las texturas | テクスチャを確認中 |
+| `texpack_step_convert` | Preparing the textures | Préparation des textures | Texturen werden vorbereitet | Preparazione delle texture | Preparando las texturas | テクスチャを準備中 |
 | `texpack_step_make` | Preparing distant detail | Préparation des détails lointains | Ferne Details werden vorbereitet | Preparazione dei dettagli lontani | Preparando los detalles lejanos | 遠景用のテクスチャを準備中 |
 | `texpack_step_unpack` | Unpacking | Extraction | Wird entpackt | Estrazione | Extrayendo | 展開中 |
 | `texpack_not_added` | {name} was not added. | {name} n'a pas été ajouté. | {name} wurde nicht hinzugefügt. | {name} non è stato aggiunto. | No se añadió {name}. | {name}は追加されませんでした。 |

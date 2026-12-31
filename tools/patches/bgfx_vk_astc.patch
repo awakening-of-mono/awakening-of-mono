@@ -1,0 +1,10 @@
+--- a/bgfx/src/renderer_vk.cpp
++++ b/bgfx/src/renderer_vk.cpp
+@@ -1734,6 +1734,7 @@
+ 				m_deviceFeatures.largePoints                       = supportedFeatures.largePoints;
+ 				m_deviceFeatures.samplerAnisotropy                 = supportedFeatures.samplerAnisotropy;
+ 				m_deviceFeatures.textureCompressionETC2            = supportedFeatures.textureCompressionETC2;
++				m_deviceFeatures.textureCompressionASTC_LDR        = supportedFeatures.textureCompressionASTC_LDR;
+ 				m_deviceFeatures.textureCompressionBC              = supportedFeatures.textureCompressionBC;
+ 				m_deviceFeatures.vertexPipelineStoresAndAtomics    = supportedFeatures.vertexPipelineStoresAndAtomics;
+ 				m_deviceFeatures.fragmentStoresAndAtomics          = supportedFeatures.fragmentStoresAndAtomics;

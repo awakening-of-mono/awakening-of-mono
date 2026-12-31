@@ -165,7 +165,7 @@ private:
             step_ = Step::Inspecting;
             std::thread([j = job_, packs = tx::packsDir()] {
                 ti::inspect(*j, packs, [](const ti::Job& job) -> std::uint64_t {
-                    return tx::drawsBlocks() ? ::manager::texprep::copiesOf(job) : 0;
+                    return tx::drawsBlocks() ? ::manager::texprep::copiesOf(job, tx::toAstc()) : 0;
                 });
                 j->finished = true;
             }).detach();

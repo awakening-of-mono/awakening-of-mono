@@ -16,6 +16,9 @@ struct Texel {
     uint8_t r, g, b, a;
 };
 
+static uint64_t copies(const ti::Job& j) {
+    return tp::copiesOf(j);
+}
 static void put32(Bytes& b, uint32_t v) {
     for (int i = 0; i < 4; ++i)
         b.push_back(static_cast<uint8_t>(v >> (8 * i)));
@@ -339,7 +342,7 @@ static void run() {
         CHECK(f->why == ti::Why::Store && same(), ti::whyText(f->why));
         // Room for the files, but not for what is made of them too.
         texpack_install_test::setFree(std::to_string(j->stored + ti::kSpareBytes + 4096).c_str());
-        const auto both = b.job(zip, "New.zip", tp::copiesOf);
+        const auto both = b.job(zip, "New.zip", copies);
         texpack_install_test::setFree("");
         CHECK(both->why == ti::Why::NoSpace && same(), ti::whyText(both->why));
     }
@@ -411,7 +414,7 @@ static void run() {
                 tp::Source s;
                 uint32_t at = 0;
                 tp::blockSource(file.data(), file.size(), file.size(), s, at);
-                const std::vector<uint8_t> rest = tp::makeLower(s, file.data() + at, false);
+                const std::vector<uint8_t> rest = tp::makeLevels(s, file.data() + at, false);
                 const int alpha = f == bimg::TextureFormat::BC1 ? 255 : 128;
                 Bytes px(64);
                 bool ok = rest.size() == tp::lowerBytes(s);
@@ -450,7 +453,7 @@ static void run() {
             auto j = std::make_shared<ti::Job>();
             j->file.reset(kp::dataOpen(b.root / "in.zip", "rb"), [](std::FILE* q) { std::fclose(q); });
             j->fileName = name;
-            ti::inspect(*j, b.packs, tp::copiesOf);
+            ti::inspect(*j, b.packs, copies);
             return j;
         };
         const auto j = look(t::makeZip(mixed), "Mixed.zip");
@@ -556,6 +559,185 @@ static void run() {
         while (!p->finished)
             SDL_Delay(1);
         CHECK(busy && removed && filesIn(packs) == 0, "left behind");
+    }
+    // The converted files, read back by Arm's own decoder (in bimg).
+    constexpr uint32_t kToAstc = 1u << bimg::TextureFormat::BC1 | 1u << bimg::TextureFormat::BC2 |
+                                 1u << bimg::TextureFormat::BC3 | 1u << bimg::TextureFormat::BC7;
+    fs::create_directories(pack);
+    static bx::DefaultAllocator s_alloc;
+    const auto decoded = [&](Format f, const uint8_t* blocks, uint32_t w, uint32_t h) {
+        Bytes px(static_cast<size_t>(w) * h * 4);
+        bimg::imageDecodeToRgba8(&s_alloc, px.data(), blocks, w, h, w * 4, f);
+        return px;
+    };
+    TEST(
+        "texpack astc: a file of every format is converted whole, each level as the file or the BC preparation has it");
+    {
+        std::string wrong;
+        // Hues that turn, and alpha that runs apart from them, flat, or cut out.
+        for (const Format f : kFormats)
+            for (int kind = 0; kind < 3; ++kind)
+                for (const uint32_t own : {1u, 3u, 8u}) {
+                    const auto at = [&](uint32_t lod, uint32_t x, uint32_t y) {
+                        x <<= lod;
+                        y <<= lod;
+                        const uint8_t a = kind == 0 ? 128 : kind == 1 ? static_cast<uint8_t>(x) : (y & 64) ? 128 : 0;
+                        return Texel{static_cast<uint8_t>(255 - 2 * y), static_cast<uint8_t>(x + y),
+                                     static_cast<uint8_t>(2 * x),
+                                     f == bimg::TextureFormat::BC1 && a ? uint8_t(255) : a};
+                    };
+                    const tp::Item it{pack / "c.dds", prepared, kToAstc};
+                    const Bytes file = ddsChain(f, 128, 128, own, own, at);
+                    write(it.source, file);
+                    fs::remove_all(prepared);
+                    tp::Preparation p, again;
+                    tp::prepare(p, {it}, 1);
+                    tp::prepare(again, {it}, 1);
+                    tp::Source s;
+                    const Bytes kept = tp::readAstc(prepared, it.source, kToAstc, s);
+                    tp::Source bc;
+                    uint32_t offset = 0;
+                    tp::blockSource(file.data(), file.size(), file.size(), bc, offset);
+                    const Bytes lower = tp::lowerBytes(bc) ? tp::makeLevels(bc, file.data() + offset, false) : Bytes{};
+                    bool ok = p.made == 1 && p.converts && again.kept == 1 && again.total == 0 && s.astc &&
+                              kept.size() == tp::madeBytes(s) && read(it.source) == file && filesIn(prepared) == 1;
+                    size_t atKept = 0, atBc = offset, atLower = 0;
+                    std::string where;
+                    for (uint32_t lod = 0; ok && lod < 3; ++lod) {  // the smallest are all edges
+                        const uint32_t n = 128 >> lod;
+                        const Bytes got = decoded(bimg::TextureFormat::ASTC4x4, kept.data() + atKept, n, n);
+                        Bytes want = decoded(f, lod < own ? file.data() + atBc : lower.data() + atLower, n, n);
+                        double err = 0;
+                        for (size_t i = 0; i < got.size(); ++i) {
+                            int v = want[i];
+                            if (i % 4 == 3 && lod < own && f != bimg::TextureFormat::BC1)
+                                v = std::min(255, v * 2);
+                            if (i % 4 == 3 && lod >= own && f == bimg::TextureFormat::BC1)
+                                continue;  // half clear is something BC1 cannot say
+                            const int solid = i % 4 == 3 ? 255 : std::min(255, want[i | 3] * 2);
+                            err += (got[i] - v) * (got[i] - v) * solid / 255.0;
+                        }
+                        err = std::sqrt(err / static_cast<double>(got.size()));
+                        if (err > 6.0)
+                            where += " level " + std::to_string(lod) + " " + std::to_string(err);
+                        atKept += tp::levelBytes(bimg::TextureFormat::ASTC4x4, n, n);
+                        (lod < own ? atBc : atLower) += tp::levelBytes(f, n, n);
+                    }
+                    if (!ok || !where.empty())
+                        wrong +=
+                            std::to_string(f) + "/" + std::to_string(kind) + "/" + std::to_string(own) + where + "; ";
+                }
+        CHECK(wrong.empty(), wrong.c_str());
+    }
+    TEST("texpack astc: every block of one alpha keeps its four colours, and flat clear and solid blocks are exact");
+    {
+        std::string wrong;
+        uint32_t seed = 7;
+        const auto rnd = [&seed] { return seed = seed * 1664525u + 1013904223u, seed >> 16; };
+        Bytes bc, astc;
+        for (int i = 0; i < 4096; ++i) {
+            const uint8_t alpha = static_cast<uint8_t>(i % 5 == 0 ? 0 : i % 5 == 1 ? 128 : rnd() % 129);
+            uint8_t b[16] = {alpha, alpha};
+            for (int k = 8; k < 16; ++k)
+                b[k] = static_cast<uint8_t>(rnd());
+            if (i % 7 == 0)
+                std::memcpy(b + 10, b + 8, 2);
+            bc.insert(bc.end(), b, b + 16);
+        }
+        const tp::Source s{bimg::TextureFormat::BC3, 256, 256, 1, true};
+        astc = tp::makeLevels(s, bc.data(), false);
+        const Bytes got = decoded(bimg::TextureFormat::ASTC4x4, astc.data(), 256, 256),
+                    want = decoded(s.fmt, bc.data(), 256, 256);
+        int colour = 0, alpha = 0;
+        for (size_t i = 0; i < want.size(); ++i)
+            if (i % 4 == 3)
+                alpha = std::max(alpha, std::abs(got[i] - std::min(255, want[i] * 2)));
+            else
+                colour = std::max(colour, std::abs(got[i] - want[i]));
+        CHECK(colour <= 3 && alpha == 0, (std::to_string(colour) + " " + std::to_string(alpha)).c_str());
+    }
+    TEST("texpack astc: a changed, cut or damaged one is not read, a half written one goes, and it is made again");
+    {
+        const tp::Item it{pack / "c.dds", prepared, kToAstc};
+        const fs::path kept = tp::keptPath(prepared, it.source, true);
+        const auto have = [&] {
+            tp::Source s;
+            return !tp::readAstc(prepared, it.source, kToAstc, s).empty();
+        };
+        const auto made = [&] {
+            tp::Preparation p;
+            tp::prepare(p, {it}, 1);
+            return p.made == 1 && have() && filesIn(prepared) == 1;
+        };
+        write(it.source, dds(bimg::TextureFormat::BC3, 128, 64, picture));
+        const bool first = made();
+        const Bytes good = read(kept);
+        Bytes bad = good;
+        bad[bad.size() / 2] ^= 0x40;
+        write(kept, bad);
+        const bool damaged = have();
+        bad = good;
+        bad.resize(bad.size() - 100);
+        write(kept, bad);
+        write(prepared / "c.dds.astc.3.part", Bytes(5000, 1));
+        write(prepared / "c.dds.levels", Bytes(500, 1));
+        const bool cut = have(), second = made() && read(kept) == good;
+        write(it.source, dds(bimg::TextureFormat::BC3, 128, 64, [](uint32_t, uint32_t) { return Texel{9, 9, 9, 9}; }));
+        fs::last_write_time(it.source, fs::last_write_time(it.source) + std::chrono::seconds(5));
+        const bool stale = have(), third = made() && read(kept) != good;
+        CHECK(first && !damaged && !cut && second && !stale && third, "not remade");
+        // On a graphics chip that takes the file as it is, its own preparation replaces it.
+        tp::Preparation p;
+        tp::prepare(p, {{it.source, prepared}}, 1);
+        CHECK(p.made == 1 && !p.converts && filesIn(prepared) == 1 && fs::exists(tp::keptPath(prepared, it.source)),
+              "both kept");
+        fs::remove(it.source);
+    }
+    TEST("texpack astc: the estimate counts what is converted, a cancelled add leaves nothing, a done one is ready");
+    {
+        namespace t = texpack_install_test;
+        t::Bench b;
+        b.root = root / "astc";
+        b.packs = b.root / "texture_packs";
+        fs::create_directories(b.packs);
+        std::vector<t::In> in;
+        for (int i = 0; i < 24; ++i)
+            in.push_back({t::tex(i, ".dds"),
+                          i % 2 ? dds(bimg::TextureFormat::BC3, 256, 256, picture)
+                                : ddsChain(bimg::TextureFormat::BC3, 256, 256, 9, 9,
+                                           [&](uint32_t, uint32_t x, uint32_t y) { return picture(x, y); }),
+                          false});
+        const Bytes zip = t::makeZip(in);
+        const auto itemsOf = [](const fs::path& folder) {
+            std::vector<tp::Item> v;
+            for (const auto& e : fs::directory_iterator(folder))
+                if (e.path().extension() == ".dds")
+                    v.push_back({e.path(), folder / ti::kPreparedFolder, kToAstc});
+            return v;
+        };
+        const auto room = [](const ti::Job& j) { return tp::copiesOf(j, kToAstc); };
+        const auto no = b.job(zip, "New.zip", room);
+        no->cancel = false;
+        tp::Preparation p1, p2, again;
+        std::thread th([&] { tp::addPack(*no, p1, b.packs, itemsOf); });
+        while (p1.step != 2 || p1.done < 3)
+            std::this_thread::yield();
+        no->cancel = true;
+        p1.cancel = true;
+        th.join();
+        const bool nothing = no->why == ti::Why::Cancelled && b.list().empty() && b.clean();
+        const auto yes = b.job(zip, "New.zip", room);
+        const uint64_t said = yes->need - ti::kSpareBytes;
+        yes->cancel = false;
+        tp::addPack(*yes, p2, b.packs, itemsOf);
+        uint64_t took = 0;
+        for (const auto& e : fs::recursive_directory_iterator(b.packs / "New"))
+            if (!e.is_directory())
+                took += (e.file_size() + 4095) & ~4095ull;
+        tp::prepare(again, itemsOf(b.packs / "New"), 1);
+        CHECK(nothing && yes->why == ti::Why::None && p2.made == 24 && said == took && again.kept == 24 &&
+                  again.total == 0,
+              (std::to_string(said) + " said, " + std::to_string(took)).c_str());
     }
     std::error_code ec;
     fs::remove_all(root, ec);

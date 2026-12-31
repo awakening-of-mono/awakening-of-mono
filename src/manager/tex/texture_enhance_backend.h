@@ -248,12 +248,54 @@ inline bool compressedOk(bgfx::TextureFormat::Enum f) {
            f == bgfx::TextureFormat::BC7;
 }
 
+// The renderer takes `f` as it is. Any thread.
+inline bool samples(bgfx::TextureFormat::Enum f) {
+#if AOM_DEBUG_TOOLS
+    // AOM_TEXTURE_PACK_DECODE=1: as on a graphics chip without block compression, which many phones have; =2: and
+    // without ASTC.
+    static const int s_decode = [] {
+        const char* v = std::getenv("AOM_TEXTURE_PACK_DECODE");
+        return v ? std::max(1, std::atoi(v)) : 0;
+    }();
+    if (s_decode >= (compressedOk(f) ? 1 : 2))
+        return false;
+#endif
+    const bgfx::Caps* const caps = bgfx::getCaps();
+    return caps && (caps->formats[f] & BGFX_CAPS_FORMAT_TEXTURE_2D) != 0;
+}
+
+// texprep::Item::toAstc of this renderer: the BC formats it does not take, if it takes ASTC.
+inline uint32_t toAstc() {
+    uint32_t m = 0;
+    if (samples(bgfx::TextureFormat::ASTC4x4))
+        for (const auto f :
+             {bgfx::TextureFormat::BC1, bgfx::TextureFormat::BC2, bgfx::TextureFormat::BC3, bgfx::TextureFormat::BC7})
+            m |= samples(f) ? 0 : 1u << f;
+    return m;
+}
+
 // Reads a PNG or DDS replacement (GSTextureReplacementLoaders.cpp's formats). A BC1/BC2/BC3/BC7 DDS the
 // renderer can sample stays compressed, with its own mips; the ones it lacks are made here when they are few,
 // and else are those the game keeps for it in `prepared` (texprep; empty: no folder). Until those are there it
-// has its first level alone. Everything else becomes RGBA8 with generated mips.
+// has its first level alone. Where the renderer takes ASTC and not the file's format, it is converted: read from
+// `prepared` when it was, else made here, which is slow. Everything else becomes RGBA8 with generated mips.
 inline std::shared_ptr<Image> loadImage(const std::string& path, std::string& why,
                                         const std::filesystem::path& prepared) {
+    const bgfx::Caps* caps = bgfx::getCaps();
+    const uint32_t maxSize = caps ? caps->limits.maxTextureSize : 16384, astc = toAstc();
+    if (astc != 0 && !prepared.empty()) {
+        texprep::Source s;
+        if (std::vector<uint8_t> kept = texprep::readAstc(prepared, u8p(path), astc, s);
+            !kept.empty() && s.w <= maxSize && s.h <= maxSize) {
+            auto img = std::make_shared<Image>();
+            img->fmt = bgfx::TextureFormat::ASTC4x4;
+            img->w = s.w;
+            img->h = s.h;
+            img->mips = true;
+            img->data = std::move(kept);
+            return img;
+        }
+    }
     std::ifstream f(u8p(path), std::ios::binary | std::ios::ate);
     if (!f) {
         why = "unreadable";
@@ -268,8 +310,6 @@ inline std::shared_ptr<Image> loadImage(const std::string& path, std::string& wh
     }
     static bx::DefaultAllocator s_alloc;
     auto img = std::make_shared<Image>();
-    const bgfx::Caps* caps = bgfx::getCaps();
-    const uint32_t maxSize = caps ? caps->limits.maxTextureSize : 16384;
     const bool dds = std::memcmp(bytes.data(), "DDS ", 4) == 0;
     if (dds) {
         bimg::ImageContainer ic;
@@ -286,13 +326,8 @@ inline std::shared_ptr<Image> loadImage(const std::string& path, std::string& wh
             return nullptr;
         }
         const auto fmt = static_cast<bgfx::TextureFormat::Enum>(ic.m_format);
-        bool sampled = caps && (caps->formats[fmt] & BGFX_CAPS_FORMAT_TEXTURE_2D) != 0;
-#if AOM_DEBUG_TOOLS
-        // AOM_TEXTURE_PACK_DECODE=1: as on a graphics chip without block compression, which many phones have.
-        static const bool s_decode = std::getenv("AOM_TEXTURE_PACK_DECODE") != nullptr;
-        sampled = sampled && !s_decode;
-#endif
-        if (compressedOk(fmt) && sampled && img->w % 4 == 0 && img->h % 4 == 0) {
+        const bool convert = compressedOk(fmt) && (astc >> fmt & 1) != 0;
+        if (compressedOk(fmt) && (convert || samples(fmt)) && img->w % 4 == 0 && img->h % 4 == 0) {
             texprep::Source s;
             uint32_t at = 0;
             if (!texprep::blockSource(bytes.data(), bytes.size(), bytes.size(), s, at)) {
@@ -300,6 +335,13 @@ inline std::shared_ptr<Image> loadImage(const std::string& path, std::string& wh
                 return nullptr;
             }
             const uint8_t* const first = bytes.data() + at;
+            if (convert) {
+                s.astc = true;
+                img->data = texprep::makeLevels(s, first, false);
+                img->fmt = bgfx::TextureFormat::ASTC4x4;
+                img->mips = true;
+                return img;
+            }
             img->data.assign(first, first + texprep::ownBytes(s));
             img->fmt = fmt;
             img->mips = true;
@@ -562,11 +604,9 @@ inline std::array<float, 65536>& packLevels() {
     return s;
 }
 
-// The renderer takes block-compressed textures, so a pack's are worth preparing.
+// The renderer takes block-compressed textures, a pack's own or converted ones, so a pack's are worth preparing.
 inline bool drawsBlocks() {
-    const bgfx::Caps* const caps = bgfx::getCaps();
-    return caps && ((caps->formats[bgfx::TextureFormat::BC7] | caps->formats[bgfx::TextureFormat::BC3]) &
-                    BGFX_CAPS_FORMAT_TEXTURE_2D);
+    return samples(bgfx::TextureFormat::BC7) || samples(bgfx::TextureFormat::BC3) || toAstc() != 0;
 }
 
 // The files to prepare of a pack that is not in the game yet, as Pack::preparationItems. Any thread.
@@ -580,7 +620,7 @@ inline std::vector<texprep::Item> packItems(const std::filesystem::path& folder)
     scanReplacements(root, files, n, dups, other);
     for (const auto& f : files)
         if (const std::filesystem::path p = u8p(f.second); texinstall::lower(u8s(p.extension())) == ".dds")
-            items.push_back({p, root / texinstall::kPreparedFolder});
+            items.push_back({p, root / texinstall::kPreparedFolder, toAstc()});
     return items;
 }
 
@@ -793,7 +833,7 @@ private:
         for (const auto& f : m_files) {
             const std::filesystem::path p = u8p(f.second), to = preparedFolder(f.second);
             if (!to.empty() && texinstall::lower(u8s(p.extension())) == ".dds")
-                items.push_back({p, to});
+                items.push_back({p, to, toAstc()});
         }
         return items;
     }

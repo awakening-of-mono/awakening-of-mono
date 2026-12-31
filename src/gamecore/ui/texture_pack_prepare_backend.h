@@ -74,7 +74,9 @@ inline mui::PopupLaid drawPackPreparation(const char* title, const std::string& 
             : fill(fill(tr("update_progress"), "done", std::to_string(p->done)), "total", std::to_string(total));
     return drawPackProgress(fill(tr(title), "name", label) + "\n" + tr("texpack_once"), p ? p->permille.load() : 0,
                             packStepText(before + step, before + ::manager::texprep::Preparation::kSteps,
-                                         step < 2 ? "texpack_step_check" : "texpack_step_make"),
+                                         step < 2      ? "texpack_step_check"
+                                         : p->converts ? "texpack_step_convert"
+                                                       : "texpack_step_make"),
                             count, ink, c, bottom);
 }
 
