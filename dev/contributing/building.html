@@ -6329,6 +6329,10 @@ bash tools/package_windows.sh pack &lt;output folder&gt;
 </code></pre></div>
 <p><code>build</code> makes a test package's program in <code>build_package/</code>, with link-time optimization, so it takes a while. With
 <code>--release</code> it comes from <code>tools/build_pgo.sh</code>, optimized by a profile it trains on the disc <code>AOM_DISC_DIR</code> names.</p>
+<p>Without the disc, a profile made on another PC does the same: <code>--profile &lt;file&gt;</code> on both commands, for a test package or
+with <code>--release --no-pgo</code>. <code>bash tools/build_pgo.sh gen</code>, then <code>train</code> and <code>pack &lt;file&gt;</code>, make one, and
+<code>tools/data/pgo_profile.txt</code> can name one for the GitHub builds. The build stops when too little of the profile fits the
+source.</p>
 <p><code>pack</code> does not ship the Visual C++ runtime: the player installs Microsoft's (see
 <a href="../play/first-start.html#if-the-game-does-not-open-on-windows">If the game does not open on Windows</a>). It prints which of
 the runtime's DLLs the program needs, and refuses it if it needs any other DLL that is not part of Windows 10.</p>
