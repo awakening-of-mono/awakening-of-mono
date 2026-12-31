@@ -1,0 +1,10 @@
+# The profile the Windows packages of .github/workflows/release.yml are tuned with. Both values empty: they are not tuned.
+#
+# A profile comes from running the game, which needs the disc, so it is made on a PC that has it:
+#   bash tools/build_pgo.sh gen
+#   bash tools/build_pgo.sh train
+#   bash tools/build_pgo.sh pack awakening_of_mono.pgd.xz
+# Upload the file, then write its address and the SHA-256 that pack prints here, in a pull request. Never commit the
+# profile itself. A release stops when too little of the profile fits its source: make a new one, or empty both values.
+url = https://github.com/awakening-of-mono/awakening-of-mono/releases/download/build-profile-1/awakening_of_mono.pgd.xz
+sha256 = a6b18911f45f96f0c1f40f11833a6a41ce242064bdf8ea86e2d41c8460f00550

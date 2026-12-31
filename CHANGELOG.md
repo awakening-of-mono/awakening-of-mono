@@ -24,6 +24,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Button Icons: choose in Options, Controls, which controller's buttons the menus and hints show. Auto, the default, follows the controller you use
 - The sword now rests in its sheath while you hold the bow, another item or nothing at all. Options, General, **Sword in Sheath** switches back to the original
 - Less work for the main processor core near large colossi: characters are animated on spare cores, and collision checks cost less
+- Windows: the game needs less of the processor, about 8% less on its main core
 
 ### Fixes
 

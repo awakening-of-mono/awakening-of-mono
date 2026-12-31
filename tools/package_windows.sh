@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Windows packaging, from Git Bash: one portable .zip with one folder in it (tools/package_linux.sh is the Linux one).
 #
-#   bash tools/package_windows.sh [--release [--no-pgo]] [--m1] build      the exe of this checkout, RelWithDebInfo
-#   bash tools/package_windows.sh [--release [--no-pgo]] pack <out_dir>    awakening_of_mono-<version>-windows-x86_64.zip
+#   bash tools/package_windows.sh [--release [--no-pgo]] [--profile PGD] [--m1] build      the exe of this checkout, RelWithDebInfo
+#   bash tools/package_windows.sh [--release [--no-pgo]] [--profile PGD] pack <out_dir>    awakening_of_mono-<version>-windows-x86_64.zip
 #
 # --release, on both build and pack: an official release (AOM_BUILD_KIND=release: the plain version, the game's GitHub
 # choices). It needs HEAD at a v* tag with nothing uncommitted and is checked (tools/check_release_build.sh). Without
@@ -11,6 +11,8 @@
 # build: a test package is a plain optimized exe (AOM_LTO=ON) in build_package/. A release takes the exe from
 # tools/build_pgo.sh --release (it trains on the disc, AOM_DISC_DIR), in build_pgo/. --no-pgo, on both build and pack,
 # is a release without the disc (CI): built as a test package is, in build_package/.
+# --profile, on both build and pack, for a test package or a release: the exe is tuned without the disc by a profile that
+# tools/build_pgo.sh made elsewhere, in build_pgo/ (tools/data/pgo_profile.txt).
 # AOM_VS names the Visual Studio 2022 folder when it is not the one vswhere finds.
 # pack: the exe, in a release its PDB beside it (a crash report names its functions from it), assets/ text, achievements, licenses, gameover (the re-rendered game-over images, encrypted), map (Sad Origami's map art) and title (the Japanese title logo),
 # README.txt. The exe links the Visual C++ runtime dynamically and it is not shipped: README.txt says where to get it.
@@ -33,23 +35,25 @@ die() {
   exit 1
 }
 usage() {
-  sed -n '2,9p' "$0" >&2
+  sed -n '2,5p' "$0" >&2
   exit 64
 }
 KIND=auto
 M1=
 PGO=1
+PROFILE=
 while [[ ${1:-} = --* ]]; do
   case $1 in
   --release) KIND=release ;;
   --no-pgo) PGO= ;;
+  --profile) PROFILE=${2:?--profile needs a .pgd}; shift ;;
   --m1) M1=--m1 ;;
-  *) die "unknown option $1 (--release, --no-pgo or --m1)" ;;
+  *) die "unknown option $1 (--release, --no-pgo, --profile or --m1)" ;;
   esac
   shift
 done
 BUILD=$ROOT/build_package
-[ $KIND = auto ] || [ -z "$PGO" ] || BUILD=$ROOT/build_pgo
+{ [ $KIND = auto ] || [ -z "$PGO" ]; } && [ -z "$PROFILE" ] || BUILD=$ROOT/build_pgo
 BIN=$BUILD/RelWithDebInfo
 
 check_release() { bash "$HERE/check_release_build.sh" "$ROOT" "$@" || exit 1; }
@@ -60,7 +64,14 @@ cmd_build() {
   local b
   b=$(cygpath -m "$BUILD")
   [ $KIND = auto ] || check_release
-  if [ $KIND = release ] && [ -n "$PGO" ]; then
+  if [ -n "$PROFILE" ]; then
+    local release=
+    [ $KIND = auto ] || release=--release
+    bash "$HERE/build_pgo.sh" $release $M1 --profile "$PROFILE" use || {
+      tail -n 40 "$ROOT/build_pgo_out.log" >&2
+      die "tools/build_pgo.sh failed (build_pgo_out.log)"
+    }
+  elif [ $KIND = release ] && [ -n "$PGO" ]; then
     bash "$HERE/build_pgo.sh" --release $M1 all || die "tools/build_pgo.sh failed (build_pgo_out.log)"
   else
     local deps=() common d

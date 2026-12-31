@@ -85,6 +85,7 @@
 + tools/package_windows.sh
 + tools/check_stack_probes.py
 + tools/pdb_paths.py
++ tools/pgo_profile.py
 + tools/patches/*.patch
 + tools/shaderc/**
 + tools/upscale_texture_sample.cpp
@@ -101,6 +102,7 @@
 + tools/data/map/map_all.dds
 + tools/data/map/map_bg.dds
 + tools/data/map/smoke_rend_set.dds
++ tools/data/pgo_profile.txt
 
 # --- tools/: the Japanese title logo, the project's own redrawing ---
 + tools/data/title/title_logo_ja.png

@@ -94,13 +94,26 @@ jobs:
         with:
           python-version: "3.13"
 
-      # --no-pgo: the profile of a tuned build comes from running the game, which needs the disc.
+      # The profile of a tuned build comes from running the game, which needs the disc. tools/data/pgo_profile.txt names
+      # one made elsewhere; while it names none, the package is not tuned.
+      - name: Fetch the tuning profile
+        run: |
+          sha256=$(python -I tools/pgo_profile.py pin sha256)
+          if [ -n "$sha256" ]; then
+            folder=$(cygpath -m "$RUNNER_TEMP")
+            curl -fsSL --proto '=https' --retry 5 -o "$folder/aom.pgd.xz" "$(python -I tools/pgo_profile.py pin url)"
+            python -I tools/pgo_profile.py unpack "$folder/aom.pgd.xz" "$folder/aom.pgd" "$sha256"
+            echo "PROFILE=$folder/aom.pgd" >>"$GITHUB_ENV"
+          else
+            echo "::notice::tools/data/pgo_profile.txt names no profile: the Windows package is not tuned"
+          fi
+
       - name: Build
-        run: bash tools/package_windows.sh ${RELEASE:+"$RELEASE" --no-pgo} --m1 build
+        run: bash tools/package_windows.sh ${RELEASE:+"$RELEASE" --no-pgo} ${PROFILE:+--profile "$PROFILE"} --m1 build
 
       # A release's zip holds the PDBs too, so Windows needs no symbols file of its own.
       - name: Package
-        run: bash tools/package_windows.sh ${RELEASE:+"$RELEASE" --no-pgo} pack out
+        run: bash tools/package_windows.sh ${RELEASE:+"$RELEASE" --no-pgo} ${PROFILE:+--profile "$PROFILE"} pack out
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
