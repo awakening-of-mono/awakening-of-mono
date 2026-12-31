@@ -59,6 +59,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Fixed the ground missing near the fruit trees at the Western Cape, where Wander and Agro fell through the world
 - Ambient sound changes with the ground you stand on, as on the PlayStation 2; the storm at the Broken Seal is heard again
 - Co-op: the game no longer freezes when both players pray at a shrine, and a save that fails no longer destroys the old one (#111).
+- Camera: while climbing some colossi, the camera's resting direction follows the body part it is meant to follow
 
 ## [1.0.0] - 2026-12-25
 
