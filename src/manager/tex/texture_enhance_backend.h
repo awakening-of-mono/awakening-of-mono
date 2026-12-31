@@ -286,7 +286,12 @@ inline std::shared_ptr<Image> loadImage(const std::string& path, std::string& wh
             return nullptr;
         }
         const auto fmt = static_cast<bgfx::TextureFormat::Enum>(ic.m_format);
-        const bool sampled = caps && (caps->formats[fmt] & BGFX_CAPS_FORMAT_TEXTURE_2D) != 0;
+        bool sampled = caps && (caps->formats[fmt] & BGFX_CAPS_FORMAT_TEXTURE_2D) != 0;
+#if AOM_DEBUG_TOOLS
+        // AOM_TEXTURE_PACK_DECODE=1: as on a graphics chip without block compression, which many phones have.
+        static const bool s_decode = std::getenv("AOM_TEXTURE_PACK_DECODE") != nullptr;
+        sampled = sampled && !s_decode;
+#endif
         if (compressedOk(fmt) && sampled && img->w % 4 == 0 && img->h % 4 == 0) {
             texprep::Source s;
             uint32_t at = 0;
@@ -317,9 +322,13 @@ inline std::shared_ptr<Image> loadImage(const std::string& path, std::string& wh
         img->data.resize(static_cast<size_t>(img->w) * img->h * 4);
         bimg::imageDecodeToRgba8(&s_alloc, img->data.data(), mip.m_data, img->w, img->h, img->w * 4,
                                  static_cast<bimg::TextureFormat::Enum>(mip.m_format));
-        if (!ic.m_hasAlpha)
-            for (size_t i = 0; i < static_cast<size_t>(img->w) * img->h; ++i)
-                img->data[i * 4 + 3] = 0x80;
+        // m_hasAlpha is a header flag that writers leave out of block-compressed files; their alpha ends at 0x80, as
+        // alphaBlocks leaves it on a renderer that samples them.
+        const bool blocks = compressedOk(fmt);
+        for (size_t i = 0; i < static_cast<size_t>(img->w) * img->h; ++i) {
+            uint8_t& a = img->data[i * 4 + 3];
+            a = blocks ? std::min<uint8_t>(a, 0x80) : ic.m_hasAlpha ? a : 0x80;
+        }
     } else {
         bx::Error err;
         bimg::ImageContainer* ic = bimg::imageParse(&s_alloc, bytes.data(), static_cast<uint32_t>(bytes.size()),

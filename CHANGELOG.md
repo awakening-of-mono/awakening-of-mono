@@ -59,6 +59,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Fixed the ground missing near the fruit trees at the Western Cape, where Wander and Agro fell through the world
 - Ambient sound changes with the ground you stand on, as on the PlayStation 2; the storm at the Broken Seal is heard again
 - Co-op: the game no longer freezes when both players pray at a shrine, and a save that fails no longer destroys the old one (#111).
+- Texture packs: grass, leaves and the map no longer turn black on phones that cannot read the pack's compressed textures, nor with BC1 textures on Vulkan
 
 ## [1.0.0] - 2026-12-25
 
