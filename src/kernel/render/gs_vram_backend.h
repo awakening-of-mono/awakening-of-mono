@@ -4243,6 +4243,19 @@ struct GsVramBackend {
         half43W = frame43W();
     }
 
+    // The display pixel shown at backbuffer pixel (x, y): presentRectIn the other way round, while split in the half the
+    // point lies in. False in the bars beside the picture, where (dx, dy) lies outside what the display shows.
+    bool displayPixelAt(float x, float y, float& dx, float& dy) const {
+        uint16_t ax = 0, aw = winW, rx = 0, ry = 0, rw = 0, rh = 0;
+        if (split().on && presentOwn)
+            splitArea(x < static_cast<float>(winW / 2) ? 0 : 1, ax, aw);
+        presentRectIn(ax, aw, rx, ry, rw, rh);
+        const float px = x - rx, py = y - ry;
+        dx = cropX() + px * (dispW - 2.0f * cropX()) / rw;
+        dy = py * dispH / rh;
+        return px >= 0.0f && px < rw && py >= 0.0f && py < rh;
+    }
+
     // Where the display framebuffer lands in the backbuffer: centred by present(), or at the origin
     // of the window-sized bloom target the composite copies 1:1.
     // A display rendered at a fixed renderSize() or a renderScale() other than 100 is scaled to the

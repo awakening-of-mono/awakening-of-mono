@@ -163,6 +163,23 @@ inline bool displayMap(DisplayMap& m) {
     return m.vw > 0 && m.vh > 0 && m.fbW > 0 && m.fbH > 0;
 }
 
+// Window pixel (x, y) of a winW x winH window to sprite coordinates (the display's centre the origin). inside: the
+// picture is shown there; false in the bars beside it.
+inline bool windowToSprite(float x, float y, int winW, int winH, float& sx, float& sy, bool& inside) {
+    DisplayMap dm;
+    if (winW <= 0 || winH <= 0 || !displayMap(dm))
+        return false;
+    const ::kernel::GsVramBackend& gsv = ::kernel::getGsVramBackend();
+    float hx = x * dm.winW / static_cast<float>(winW), hy = y * dm.winH / static_cast<float>(winH);
+    inside = true;
+    if (gsv.active && gsv.presentOwn && gsv.winW != 0 && gsv.winH != 0)
+        inside = gsv.displayPixelAt(x * gsv.winW / static_cast<float>(winW), y * gsv.winH / static_cast<float>(winH),
+                                    hx, hy);
+    sx = (hx - dm.vx) / dm.vw * dm.fbW - dm.orgX;
+    sy = (hy - dm.vy) / dm.vh * dm.fbH - dm.orgY;
+    return true;
+}
+
 // Reads one frame of menu input. reset: the state seen now counts as held, so a button still down from
 // the press that opened the menu does nothing.
 class MenuInputReader {
@@ -288,15 +305,12 @@ public:
         in.tabPrev = press(kTabPrev, kPadTabPrev);
         in.tabNext = press(kTabNext, kPadTabNext);
 
-        // Mouse: this frame's sample (window pixels) to sprite coordinates through the display's 4:3 rect.
+        // Mouse: this frame's sample. A press in the bars beside the picture is none; a drag goes on into them.
         const ::kernel::platform::HostMenuMouse& hm = ::kernel::platform::hostMenuMouse();
-        DisplayMap dm;
-        if (hm.valid && displayMap(dm)) {
-            const float hx = static_cast<float>(hm.x) * dm.winW / static_cast<float>(hm.winW);
-            const float hy = static_cast<float>(hm.y) * dm.winH / static_cast<float>(hm.winH);
+        bool inside = false;
+        if (hm.valid && windowToSprite(static_cast<float>(hm.x), static_cast<float>(hm.y), hm.winW, hm.winH, in.mouseX,
+                                       in.mouseY, inside)) {
             in.mouseValid = true;
-            in.mouseX = (hx - dm.vx) / dm.vw * dm.fbW - dm.orgX;
-            in.mouseY = (hy - dm.vy) / dm.vh * dm.fbH - dm.orgY;
             in.mouseMoved = haveMouse_ && (hm.x != lastMx_ || hm.y != lastMy_);
             haveMouse_ = true;
             lastMx_ = hm.x;
@@ -304,7 +318,7 @@ public:
         }
         const bool down = hm.left && in.mouseValid;
         in.mouseDown = down;
-        in.mousePressed = down && !mousePrev_;
+        in.mousePressed = down && !mousePrev_ && inside;
         in.mouseReleased = !down && mousePrev_;
         mousePrev_ = down;
         std::copy(cur, cur + kCount, prev_);

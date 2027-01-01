@@ -21,13 +21,9 @@ inline bool bootFirstStartActive();  // ui/boot_screens_backend.h
 inline bool aom_photoModeOpen();     // photo_mode.h
 
 inline bool aom_touchPadToSprite(float x, float y, float& sx, float& sy) {
-    ::manager::menuui::DisplayMap dm;
     const ::kernel::touchpad::Pad& p = ::kernel::touchpad::pad();
-    if (p.winW <= 0 || p.winH <= 0 || !::manager::menuui::displayMap(dm))
-        return false;
-    sx = (x * dm.winW / static_cast<float>(p.winW) - dm.vx) / dm.vw * dm.fbW - dm.orgX;
-    sy = (y * dm.winH / static_cast<float>(p.winH) - dm.vy) / dm.vh * dm.fbH - dm.orgY;
-    return true;
+    bool inside = false;
+    return ::manager::menuui::windowToSprite(x, y, p.winW, p.winH, sx, sy, inside);
 }
 
 // The display's cutouts, read again when the window changes and every two seconds (a phone turned over swaps them).

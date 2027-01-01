@@ -48,17 +48,10 @@ inline MouseClickFn& mouseClickOverride() {
     return f;
 }
 
-// The pointer in sprite coordinates (the display's centre the origin), from this frame's sample.
-inline bool mouseSpritePos(float& x, float& y) {
+// The pointer in sprite coordinates, from this frame's sample. inside: it is on the picture, not in the bars beside it.
+inline bool mouseSpritePos(float& x, float& y, bool& inside) {
     const ::kernel::platform::HostMenuMouse& m = ::kernel::platform::hostMenuMouse();
-    DisplayMap dm;
-    if (!m.valid || !displayMap(dm))
-        return false;
-    const float hx = static_cast<float>(m.x) * dm.winW / static_cast<float>(m.winW);
-    const float hy = static_cast<float>(m.y) * dm.winH / static_cast<float>(m.winH);
-    x = (hx - dm.vx) / dm.vw * dm.fbW - dm.orgX;
-    y = (hy - dm.vy) / dm.vh * dm.fbH - dm.orgY;
-    return true;
+    return m.valid && windowToSprite(static_cast<float>(m.x), static_cast<float>(m.y), m.winW, m.winH, x, y, inside);
 }
 
 // The y the layer draws at below 448 lines (spriteMenuDrawLayer's offset).
@@ -143,8 +136,9 @@ inline bool mouseOverMenuList() {
     const auto& a = mouseListArea();
     const std::uint32_t seq = ::kernel::platform::hostMenuMouse().seq;
     float x = 0, y = 0;
-    return a.seq != 0 && seq - a.seq <= 1u && mouseSpritePos(x, y) && x >= a.box.x0 && x <= a.box.x1 && y >= a.box.y0 &&
-           y <= a.box.y1;
+    bool inside = false;
+    return a.seq != 0 && seq - a.seq <= 1u && mouseSpritePos(x, y, inside) && inside && x >= a.box.x0 &&
+           x <= a.box.x1 && y >= a.box.y0 && y <= a.box.y1;
 }
 
 // Name invented: not in the binary
@@ -201,7 +195,9 @@ inline std::uint32_t spriteMenuMouseMask(std::uint32_t obj, std::uint32_t cls) {
     const int n = static_cast<int>(rows.size());
 
     float mx = 0, my = 0;
-    const bool have = mouseSpritePos(mx, my);
+    bool inside = false;
+    const bool have = mouseSpritePos(mx, my, inside);
+    const bool leftPressed = have && inside && m.leftPressed;
     int hit = -1;
     MouseRow box{1e9f, 1e9f, -1e9f, -1e9f};
     for (int k = 0; k < n; ++k) {
@@ -209,7 +205,7 @@ inline std::uint32_t spriteMenuMouseMask(std::uint32_t obj, std::uint32_t cls) {
         ::kernel::touchpad::menuItem(r.x0 - 4, r.y0 - 2, r.x1 + 4, r.y1 + 2);
         box = {std::min(box.x0, r.x0 - 4), std::min(box.y0, r.y0 - 2), std::max(box.x1, r.x1 + 4),
                std::max(box.y1, r.y1 + 2)};
-        if (have && mx >= r.x0 - 4 && mx <= r.x1 + 4 && my >= r.y0 - 2 && my <= r.y1 + 2)
+        if (have && inside && mx >= r.x0 - 4 && mx <= r.x1 + 4 && my >= r.y0 - 2 && my <= r.y1 + 2)
             hit = k;
     }
     if (n > 0)
@@ -229,11 +225,11 @@ inline std::uint32_t spriteMenuMouseMask(std::uint32_t obj, std::uint32_t cls) {
     }
     std::uint32_t clickBits = 0;
     const MouseClickFn click = mouseClickOverride();
-    if (have && m.leftPressed && !padBusy && mainMode && click && click(layer, mx, my, clickBits)) {
+    if (leftPressed && !padBusy && mainMode && click && click(layer, mx, my, clickBits)) {
         mask |= clickBits;
         st->target = -1;
         st->confirm = false;
-    } else if (have && m.leftPressed && !padBusy) {
+    } else if (leftPressed && !padBusy) {
         if (hit >= 0 && hit != cur && mainMode) {
             st->target = hit;
             st->steps = 0;
@@ -244,8 +240,8 @@ inline std::uint32_t spriteMenuMouseMask(std::uint32_t obj, std::uint32_t cls) {
     }
     if (have && m.rightPressed && !padBusy)
         mask |= kMenuPadCancel;
-    if (have && m.wheel != 0 && mainMode && n > 1 && !padBusy && mx >= box.x0 && mx <= box.x1 && my >= box.y0 &&
-        my <= box.y1) {
+    if (have && inside && m.wheel != 0 && mainMode && n > 1 && !padBusy && mx >= box.x0 && mx <= box.x1 &&
+        my >= box.y0 && my <= box.y1) {
         mask |= m.wheel > 0 ? kMenuPadUp : kMenuPadDown;
         m.wheel += m.wheel > 0 ? -1 : 1;
         st->target = -1;
