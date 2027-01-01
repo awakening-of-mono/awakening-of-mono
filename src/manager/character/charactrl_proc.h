@@ -44,6 +44,7 @@ void ccp_ResetCharacterClassCtrlRelationInfos(uint8_t* charClass);  // 0x4024209
 // Exact port of processCharaCtrlMailAndMotion (RETAIL MANAGER 0x4024FF98)
 // Name invented: not in the binary
 // RETAIL-UPGRADE: replaces PREVIEW MANAGER 0x4024B6E0 -- one time step in f12 for the mail reset and the main/sub animation calls (preview split f12/f13); the after-motion-orient callback at cc+0x9BC runs last
+// UPGRADED: coop -- a passenger's step leaves the horse to its driver's, so she runs once a tick and by one pad
 // UPGRADED: mods -- processCharaCtrlMailAndMotion is hookable
 inline void processCharaCtrlMailAndMotion(int32_t objHandle, int32_t camObj, int32_t ctrlMode, int32_t extended,
                                           float dt) {
@@ -60,7 +61,8 @@ inline void processCharaCtrlMailAndMotion(int32_t objHandle, int32_t camObj, int
     uint8_t* const charClass = ::kernel::ps2mem::ps2ptr<uint8_t>(reinterpret_cast<std::uintptr_t>(
         GetCharacterClass(::kernel::ps2mem::ps2ptr<uint8_t>(static_cast<uint32_t>(s4)))));  // s8
     ::manager::CharacterClass* const charClassObj = reinterpret_cast<::manager::CharacterClass*>(charClass);
-    const int32_t childTarget = charClassObj->controlTarget;                          // childObj
+    const int32_t childTarget = charClassObj->controlTarget;  // childObj
+    const bool pillion = ::aom_coopPillion(s4, childTarget);
     uint8_t* const collWork = reinterpret_cast<uint8_t*>(&charClassObj->controlDef);  // s1
     ::manager::CharaControlInput* const collRec = reinterpret_cast<::manager::CharaControlInput*>(collWork);
 
@@ -94,7 +96,7 @@ inline void processCharaCtrlMailAndMotion(int32_t objHandle, int32_t camObj, int
     }
 
     // ---- P1a: child relation mail/handler — gate on objHandle (0x4024b75c) ----
-    if (stk_1088 == s4) {
+    if (stk_1088 == s4 && !pillion) {
         uint8_t* const childCls = ::kernel::ps2mem::ps2ptr<uint8_t>(reinterpret_cast<std::uintptr_t>(
             GetCharacterClass(::kernel::ps2mem::ps2ptr<uint8_t>(static_cast<uint32_t>(childTarget)))));
         ::manager::CharacterClass* const childClsObj = reinterpret_cast<::manager::CharacterClass*>(childCls);
@@ -661,7 +663,7 @@ inline void processCharaCtrlMailAndMotion(int32_t objHandle, int32_t camObj, int
     // ====================================================================
 
     // ---- Slot A: gate *(charClass+0x950)==s4(objHandle), relation = childObj(s6) ----
-    if (stk_1088 == s4) {
+    if (stk_1088 == s4 && !pillion) {
         uint8_t* const relCls = ::kernel::ps2mem::ps2ptr<uint8_t>(reinterpret_cast<std::uintptr_t>(
             GetCharacterClass(::kernel::ps2mem::ps2ptr<uint8_t>(static_cast<uint32_t>(childTarget)))));  // s2
         ::manager::CharacterClass* const relClsObj = reinterpret_cast<::manager::CharacterClass*>(relCls);
@@ -767,7 +769,7 @@ inline void processCharaCtrlMailAndMotion(int32_t objHandle, int32_t camObj, int
         }
     }
 
-    if (childTarget != s4) {
+    if (childTarget != s4 && !pillion) {
         uint8_t* const cls = ::kernel::ps2mem::ps2ptr<uint8_t>(reinterpret_cast<std::uintptr_t>(
             GetCharacterClass(::kernel::ps2mem::ps2ptr<uint8_t>(static_cast<uint32_t>(childTarget)))));
         ::manager::CharacterClass* const clsObj = reinterpret_cast<::manager::CharacterClass*>(cls);

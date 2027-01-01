@@ -58,9 +58,11 @@ inline void GAMEUTIL_reset_look_at_vs_offset(float* param) {
 }
 
 inline void aom_coopCollisionFrame();  // link/bridges/coop_collision.h
+inline void aom_coopPillionFrame();    // link/bridges/coop_pillion.h
 
 // Exact port of gameMainLoop (PREVIEW GAMECORE 0x4010AA10)
 // Name invented: not in the binary
+// UPGRADED: coop -- the riders of one horse are told apart, a driver and a passenger
 // UPGRADED: coop -- the two Wanders and the two horses are pushed apart after every character has moved
 // UPGRADED: mods -- gameMainLoop is hookable
 [[noreturn]] inline void gameMainLoop() {
@@ -68,6 +70,7 @@ inline void aom_coopCollisionFrame();  // link/bridges/coop_collision.h
     // Timer cell 0x40209078 (gcGlobalVar+0x78, reloc), 64-bit `sd`.
     while (true) {
         gcGlobal()->mainTaskTick = static_cast<uint64_t>(::kernel::platform::iosGetTCountExtension());
+        aom_coopPillionFrame();
         aom_coopCollisionFrame();
         ::gamecore::scrRun();  // NICO script VM tick
     }
