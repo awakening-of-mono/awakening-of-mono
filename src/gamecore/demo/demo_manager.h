@@ -189,8 +189,11 @@ inline void transitionCameraDemoMode(int controlBlockAddr, ::gamecore::LwsAnimeM
     initCameraWorkStruct(reinterpret_cast<std::uint32_t*>(lwsMode));
 }
 
+inline bool itemLineWaits(std::int32_t onceFlag);  // omake/restored_items_backend.h
+
 // Exact port of SCRFuncStartEventDemo (RETAIL GAMECORE 0x40218018)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x401F6890 -- f15 is read and passed to the creator as its 8(sp) word
+// UPGRADED: restored_items, new_game_plus -- an item's line waits while the shrine part that holds it is leaving
 // UPGRADED: mods -- SCRFuncStartEventDemo is hookable
 // Reads a0..a3, t1..t3, the 0(sp) word and f12..f15 (t0 is never read). The tail jump moves them to
 // createScrEventDemoManager's t0 = a1, t1 = (int)f13, t2 = 0(sp), t3 = (int)f14, 0(sp) = a3, 8(sp) = (int)f15.
@@ -200,6 +203,8 @@ inline void SCRFuncStartEventDemo(void* obj, int32_t flagId, int32_t lwsMode, in
     AOM_MOD_HOOK(SCRFuncStartEventDemo, obj, flagId, lwsMode, spawnChild, lwsRef, bgmRef, condRef, condListRef,
                  duration, activeFlagId, clsFlagId, gateFlags);
     if (flagId != 0 && _gameFlagChk(static_cast<uint32_t>(flagId)) != 0)
+        return;
+    if (itemLineWaits(flagId))
         return;
     const uint32_t objWord = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(obj));
     if (execCondition(objWord, condRef) == 0)
