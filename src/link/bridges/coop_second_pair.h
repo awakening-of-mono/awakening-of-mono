@@ -1359,7 +1359,8 @@ inline void aom_coopDemoHideTick() {
         d.saved.clear();
         d.waited = 0;
         d.horseStays =
-            d.horse != 0 && ::kernel::platform::coop::riderSlot(static_cast<std::uint32_t>(d.horse)) == d.about;
+            d.horse != 0 && ::kernel::platform::coop::horseUnder(::kernel::platform::coop::slotPlayer(d.about)) ==
+                                static_cast<std::uint32_t>(d.horse);
         if (!d.horseStays) {
             C::recordTree(d.horse);
             C::hideTree(d.horse);

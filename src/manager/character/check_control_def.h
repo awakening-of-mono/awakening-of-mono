@@ -54,7 +54,7 @@ inline std::int32_t SearchSubAnimation(::manager::CharacterClass* cc, std::int32
 // RETAIL-UPGRADE: replaces PREVIEW MANAGER 0x40248830 -- 130-entry table: new kinds 0x35/0x52/0x5C/0x64 shift the rest, clear count tests >=; character class offsets
 // UPGRADED: ta_any_difficulty -- the clear-count condition (only the idols' Time Attack rows use it) passes in any game
 // UPGRADED: control_style -- in Modern the parachute's key fails after a Grab condition: Action alone opens it
-// UPGRADED: coop -- a mount row's horse condition fails on a horse another player has, as with no horse there
+// UPGRADED: coop -- a mount row's horse condition fails on a horse with no place for the player, as with no horse there
 inline bool evalCharaCtrlConditionRow(std::int32_t obj, ::manager::CharacterClass* cObj, std::int32_t def,
                                       std::uint32_t row) {
     const std::uint32_t c = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(cObj));
