@@ -6,6 +6,7 @@
 #include "../ai/ai_util/animal_work_struct.h"
 #include "../ai/small_manager_work_struct.h"
 #include "achievements_backend.h"
+#include "../../kernel/platform/coop_horse_backend.h"
 
 namespace gamecore {
 
@@ -58,9 +59,15 @@ constexpr int kPlayers = 2;
 inline std::uint32_t playerObj(int p) {
     return p == 0 ? static_cast<std::uint32_t>(GAMEUTIL_get_player_obj()) : ::kernel::platform::coop::playerObject(1);
 }
+// The horse player `p` rides, else the player's own unless another player rides it.
 inline std::uint32_t horseObj(int p) {
-    return p == 0 ? static_cast<std::uint32_t>(GAMEUTIL_get_horse_obj())
-                  : ::kernel::platform::coop::state().horseObj[1];
+    namespace C = ::kernel::platform::coop;
+    const std::uint32_t own = p == 0 ? static_cast<std::uint32_t>(GAMEUTIL_get_horse_obj()) : C::state().horseObj[1];
+    if (!C::colossusRulesOn())
+        return own;
+    if (const std::uint32_t horse = C::horseUnder(playerObj(p)); horse != 0)
+        return horse;
+    return C::riderSlot(own) < 0 ? own : 0u;
 }
 
 // Stuntman's stunts begun since the last look, one bit each: 0..7 from the player and horse control modes, 8 (quick

@@ -11,6 +11,7 @@
 #include "../../kernel/math/ios_math.h"  // ::kernel::iosGetRandom (KERNEL 0x400117F8)
 #include "../../kernel/isys/xff_import_backend.h"
 #include "../../manager/character/character_class_struct.h"
+#include "../../kernel/platform/coop_horse_backend.h"  // riddenHorse (UPGRADED)
 #include "../../manager/geometry/layout_class_struct.h"
 #include "../script/scr_data_ctrl_work_struct.h"
 #include "../path/path_info_struct.h"
@@ -484,14 +485,16 @@ inline float getHorseInterpSpeed(void* obj) {
 }
 
 // Exact port of SCRConditionHorseControlModeCheck (RETAIL GAMECORE 0x4021F7A0)
+// UPGRADED: coop -- asks for the horse the player rides, whoever owns it
 // UPGRADED: mods -- SCRConditionHorseControlModeCheck is hookable
 inline int32_t SCRConditionHorseControlModeCheck(int32_t scriptVM, int32_t p1, int32_t p2, int32_t p3,
                                                  int32_t* modePtr) {
     AOM_MOD_HOOK(SCRConditionHorseControlModeCheck, scriptVM, p1, p2, p3, modePtr);
     // gcGlobalVar+0x26C = the HORSE object group (preview).  Retail spelling 0x4022C7A4; see the
     // record above for the retail->preview proof.
-    void* horseObj = reinterpret_cast<void*>(static_cast<uintptr_t>(::gamecore::SCRGetFirstObj(
-        static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&gcGlobal()->horseGroup)))));
+    void* horseObj = reinterpret_cast<void*>(static_cast<uintptr_t>(
+        ::kernel::platform::coop::riddenHorse(static_cast<std::uint32_t>(::gamecore::SCRGetFirstObj(
+            static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&gcGlobal()->horseGroup)))))));
 
     if (horseObj == nullptr) {
         return 0;
@@ -526,13 +529,14 @@ inline int32_t SCRConditionHorseControlModeCheck(int32_t scriptVM, int32_t p1, i
 }
 
 // Exact port of SCRConditionHorseMotionCheck (RETAIL GAMECORE 0x4021F240)
+// UPGRADED: coop -- asks for the horse the player rides, whoever owns it
 // UPGRADED: mods -- SCRConditionHorseMotionCheck is hookable
 inline int32_t SCRConditionHorseMotionCheck(int32_t scriptVM, int32_t p1, int32_t p2, int32_t p3, int32_t* motionPtr) {
     AOM_MOD_HOOK(SCRConditionHorseMotionCheck, scriptVM, p1, p2, p3, motionPtr);
     // gcGlobalVar+0x26C = the HORSE object group (preview).  Retail spelling 0x4022C7A4; see the
     // record above for the retail->preview proof.
-    const uint32_t horseObj = static_cast<uint32_t>(::gamecore::SCRGetFirstObj(
-        static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&gcGlobal()->horseGroup))));
+    const uint32_t horseObj = ::kernel::platform::coop::riddenHorse(static_cast<uint32_t>(::gamecore::SCRGetFirstObj(
+        static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&gcGlobal()->horseGroup)))));
 
     if (horseObj == 0) {
         return 0;

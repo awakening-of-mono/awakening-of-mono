@@ -2,6 +2,7 @@
 #include <cstdint>
 #include "../../debug/harness/chara_hide_notes.h"
 #include "../../kernel/platform/coop_view_backend.h"  // co-op: whose view this frame draws
+#include "../../kernel/platform/coop_horse_backend.h"  // co-op: riderSlot
 namespace manager {
 inline int32_t getSizeGazeIKWork();
 }  // namespace manager
@@ -141,11 +142,14 @@ extern "C" void aomcc_charaHideCallback(std::uint32_t ps2CodeWord, std::int32_t 
 #endif
     // Co-op split: the verdict is the drawn view's, and it sets bits that the player's weapons and the
     // owner's other view read, so a player's or horse's callback runs only in its owner's view.
+    // A ridden horse's owner here is its rider.
     // With full split the other half's pass (otherView) leaves them too, so they change on the frames they change
     // with alternate halves.
     if (::kernel::platform::coopOn() && ::kernel::platform::coop::view().split &&
         (::kernel::platform::coop::view().otherView ||
-         ::kernel::platform::coop::playerOfObject(static_cast<std::uint32_t>(obj)) !=
+         (::kernel::platform::coop::riderSlot(static_cast<std::uint32_t>(obj)) >= 0
+              ? ::kernel::platform::coop::riderSlot(static_cast<std::uint32_t>(obj))
+              : ::kernel::platform::coop::playerOfObject(static_cast<std::uint32_t>(obj))) !=
              ::kernel::platform::coop::viewPlayer())) {
         const int f = ::kernel::name_registry::functionOf(ps2CodeWord);
         if (f == fn::gamecore::horseHydeObjectCallback || f == fn::gamecore::nico_hydePlayerByNearClip)

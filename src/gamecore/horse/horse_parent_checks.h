@@ -3,6 +3,7 @@
 #include <cstdint>
 #include "../../manager/character/character_class_struct.h"
 #include "../../manager/geometry/layout_class_struct.h"
+#include "../../kernel/platform/coop_horse_backend.h"  // riddenHorse (UPGRADED)
 
 namespace gamecore {
 
@@ -102,6 +103,7 @@ inline int32_t AI_CheckHorseParent(int32_t objHandle) {
 }
 
 // Exact port of SCRConditionHorseParentColAttr (RETAIL GAMECORE 0x4021DF20)
+// UPGRADED: coop -- asks for the horse the player rides, whoever owns it
 // UPGRADED: mods -- SCRConditionHorseParentColAttr is hookable
 // RETAIL-ONLY at 0x4021DF20.  This SETTLES the
 //   UNRECOVERABLE: on the R5900 the integer argument registers are $4..$11, so t0/t1 are GPR
@@ -114,8 +116,9 @@ inline int32_t AI_CheckHorseParent(int32_t objHandle) {
 inline int SCRConditionHorseParentColAttr(int32_t unreadA0, int32_t unreadA1, int32_t unreadA2, int32_t unreadA3,
                                           uint64_t attrMask, int64_t expectedAttr) {
     AOM_MOD_HOOK(SCRConditionHorseParentColAttr, unreadA0, unreadA1, unreadA2, unreadA3, attrMask, expectedAttr);
-    uintptr_t horseObj = static_cast<uintptr_t>(::gamecore::SCRGetFirstObj(static_cast<uint32_t>(
-        reinterpret_cast<std::uintptr_t>(&gcGlobal()->horseGroup))));  // 4021df40 gcGlobalVar+0x2b4
+    uintptr_t horseObj = ::kernel::platform::coop::riddenHorse(
+        static_cast<std::uint32_t>(::gamecore::SCRGetFirstObj(static_cast<uint32_t>(
+            reinterpret_cast<std::uintptr_t>(&gcGlobal()->horseGroup)))));  // 4021df40 gcGlobalVar+0x2b4
     if (horseObj == 0)
         return 0;  // 4021df4c
 
