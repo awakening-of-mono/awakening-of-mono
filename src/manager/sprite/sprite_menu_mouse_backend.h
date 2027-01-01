@@ -141,9 +141,16 @@ inline bool mouseOverMenuList() {
            x <= a.box.x1 && y >= a.box.y0 && y <= a.box.y1;
 }
 
+// The last mask's up or down takes the selection to the row under the pointer: the steps on the way are no scrolling.
+inline bool& mouseWalksRows() {
+    static bool walks = false;
+    return walks;
+}
+
 // Name invented: not in the binary
 inline std::uint32_t spriteMenuMouseMask(std::uint32_t obj, std::uint32_t cls) {
     using ::kernel::ps2mem::ps2ptr;
+    mouseWalksRows() = false;
     if (!::gamecore::optionsUiEnabled())
         return 0;
     const auto W = [](std::uint32_t a) { return *ps2ptr<std::uint32_t>(a); };
@@ -258,6 +265,7 @@ inline std::uint32_t spriteMenuMouseMask(std::uint32_t obj, std::uint32_t cls) {
         } else {
             const int down = (st->target - cur + n) % n, up = (cur - st->target + n) % n;
             mask |= down <= up ? kMenuPadDown : kMenuPadUp;
+            mouseWalksRows() = true;
         }
     }
     if (mouseDiag() && mask != 0)

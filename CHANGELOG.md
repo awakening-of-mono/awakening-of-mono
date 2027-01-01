@@ -67,6 +67,8 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Photo mode and the photo album: the menus are no longer stretched or cut off with a 4:3 picture on a wide screen, or missing at a low Render Scale (#122)
 - Menus: the mouse and touch now hit what they are on when the picture has black bars (4:3 on a wide screen, or a tall window), and a click on a bar does nothing
 - Co-op: either player can ride any horse, and a horse carries only one player at a time
+- The grouped Item menu no longer flashes the original list while it closes (#134)
+- With Grouped Item Menu off, the Item list also shows the restored items and those carried over from the other difficulty (#132)
 
 ## [1.0.0] - 2026-12-25
 

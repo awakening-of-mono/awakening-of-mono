@@ -171,7 +171,7 @@ Options.
 | `colossus_records` | General: Records | The [Records](../play/extras.md#records) page |
 | `stats` | General: Stats | The [Stats](../play/extras.md#stats) window |
 | `restored_items` | General: Restored Items | The [restored items](../play/extras.md#restored-items) and stronger masks |
-| `new_game_plus` | General: New Game+ | Keep Progress From at New Game ([New Game+](../play/extras.md#new-game)), and carried items of the other difficulty in the grouped Item menu |
+| `new_game_plus` | General: New Game+ | Keep Progress From at New Game ([New Game+](../play/extras.md#new-game)), and carried items of the other difficulty in the Item menu |
 | `skins` | Settings file only | The [Skins](../play/extras.md#skins) row in the pause menu |
 | `photo_album` | Settings file only | The photo album in the Gallery, and Photos in the pause menu |
 | `item_menu` | General: Grouped Item Menu | The pause Item menu, grouped |

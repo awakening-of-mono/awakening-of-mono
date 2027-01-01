@@ -22,6 +22,8 @@ namespace gamecore {
 // ui/pause_save_ui_backend.h: the pause list's host rows put among rows and ids, and the selected row.
 inline void pauseListHostRows(std::uint32_t layer, std::vector<::manager::menuui::PopupRow>& rows,
                               std::vector<int>& ids, int& sel);
+// ui/item_menu_backend.h: the name values of every item the original item list scrolls through.
+inline std::vector<int> itemMenuSlotValues(std::uint32_t layer);
 // ui/pause_save_ui_backend.h: the legend line of the menu's selected layer.
 inline void menuLegendDraw(std::uint32_t cls);
 }  // namespace gamecore
@@ -366,6 +368,13 @@ inline bool viewOf(std::uint32_t cls, std::uint32_t layer, View& v) {
         PopupRow r{s};
         if (list)
             r.lineH = textRoleLine(TextRole::Row);
+        if (list && v.rows.empty() && !c.values.empty())
+            for (const int value : ::gamecore::itemMenuSlotValues(layer)) {
+                const auto key = pack->layerValues.find(c.values + ":" + std::to_string(value));
+                std::string other;
+                if (key != pack->layerValues.end() && layerString(*pack, row, layer, key->second, other))
+                    v.content.rowsW = std::max(v.content.rowsW, textWidth(other, r.lineH));
+            }
         r.gameFade = entryAlpha(entry);
         r.gameRest = entryRest(entry);
         if (c.id == selId)

@@ -29,6 +29,7 @@ inline void SpriteMenuSetDispFlagNoFade(uint8_t* menuObjPtr, int layerIndex, int
 
 namespace gamecore {
 
+inline bool itemMenuEnabled();
 inline int aom_coopMenuPlayer();  // link/bridges/coop_second_pair.h
 inline bool aom_coopSecondFromPack();
 inline std::string coopCharacter(int player);  // link/bridges/coop_character.h
@@ -98,6 +99,7 @@ struct Row {
 
 struct Page {
     bool open = false, replay = false;
+    bool closing = false;  // closed, its layer still fading out: the page draws as it was left and reads no input
     std::uint32_t obj = 0, cls = 0, itemLayer = 0;
     int listLayerNo = -1;
     int sel = 0;
@@ -264,12 +266,15 @@ inline bool listedAnywhere(int flag) {
     return (flag != restoredItems::kTitansFlag && flag != restoredItems::kEyeFlag) || restoredItemListed(flag);
 }
 
+// An item no difficulty's list but this port's gives a save: a restored one, or with new_game_plus the other list's.
+inline bool listedBeyond(int flag) {
+    return restoredItemListed(flag) || (::kernel::platform::newGamePlus() && listedAnywhere(flag));
+}
+
 // Owned and in this difficulty's list, or with new_game_plus an item carried over from the other one's; or a mask or
 // cloak being worn that the list lacks: the game wears it in either difficulty, so the group's selection is that row.
 inline bool rowOffered(const ItemDef& d, std::uint32_t slot, std::uint32_t& offList) {
-    if (_omakeGetFlagChk(static_cast<std::uint32_t>(d.flag)) != 0 &&
-        (slot != zeroHash() || restoredItemListed(d.flag) ||
-         (::kernel::platform::newGamePlus() && listedAnywhere(d.flag))))
+    if (_omakeGetFlagChk(static_cast<std::uint32_t>(d.flag)) != 0 && (slot != zeroHash() || listedBeyond(d.flag)))
         return true;
     const std::uint32_t bit = 1u << d.flag;
     if ((d.group == kMasks || d.group == kCloaks) && _omakeSelectFlagChk(d.flag) != 0)
@@ -374,6 +379,7 @@ inline void close() {
     ::manager::SpriteMenuClass* const c = ps2ptr<::manager::SpriteMenuClass>(p.cls);
     mui::playSound("SeList_cancel");
     p.open = false;
+    p.closing = !p.rows.empty();
     c->selectLayer = -1;
     if (p.listLayerNo >= 0)
         ::manager::SpriteMenuSetDispFlagNoFade(ps2ptr<std::uint8_t>(p.obj), p.listLayerNo, 1);
@@ -433,7 +439,7 @@ constexpr float kPanelGap = 6.0f, kPanelBlockGap = 6.0f, kPanelMaxText = 232.0f,
 constexpr float kDisplayW = 496.0f, kLegendClear = 14.0f, kTop = -205.0f;
 constexpr std::uint32_t kQuoteInk = 0xACACACu;
 
-enum Glyph { kBoxOff, kBoxOn, kRadioOff, kRadioOn, kLock, kGlyphCount };
+enum Glyph { kBoxOff, kBoxOn, kRadioOff, kRadioOn, kLock, kMoreUp, kMoreDown, kGlyphCount };
 
 // The list's glyphs, drawn once at 4x their size (white, straight alpha).
 inline bgfx::TextureHandle glyphTexture(Glyph g) {
@@ -467,6 +473,11 @@ inline bgfx::TextureHandle glyphTexture(Glyph g) {
                 const float s = std::sqrt(bx * bx + (sy < 0.0f ? sy * sy : 0.0f));
                 const bool shackle = dy <= -8.0f && dy >= -21.0f && s >= 7.0f && s <= 12.0f;
                 return body || (bx >= 7.0f && bx <= 12.0f && std::abs(dy + 4.0f) <= 4.0f) || shackle ? 1.0f : 0.0f;
+            }
+            case kMoreUp:
+            case kMoreDown: {
+                const float down = (g == kMoreDown ? dy : -dy) + 10.0f;  // 0 at the base, 20 at the point
+                return down < 0.0f ? 0.0f : std::clamp(20.0f - down - std::abs(dx) + 0.5f, 0.0f, 1.0f);
             }
             default:
                 return 0.0f;
@@ -597,9 +608,15 @@ inline void draw(Page& p) {
 
 inline bool hiddenLayer(std::uint32_t cls, std::uint32_t layer) {
     const Page& p = page();
-    return p.open && p.cls == cls && p.itemLayer == layer;
+    return (p.open || p.closing) && p.cls == cls && p.itemLayer == layer;
 }
 inline const bool kHiddenLayer = (::manager::menuui::hostHiddenLayer() = &hiddenLayer, true);
+
+// Ends the closing page with its layer's fade, or when another menu runs.
+inline void stepClosing(Page& p, std::uint32_t cls) {
+    if (p.closing && (p.cls != cls || (W(p.itemLayer + 8) & ::manager::kSpriteLayerStateMask) == 0))
+        p.closing = false;
+}
 
 inline void openPage(std::uint32_t obj, std::uint32_t cls, bool replay) {
     Page& p = page();
@@ -621,6 +638,7 @@ inline void openPage(std::uint32_t obj, std::uint32_t cls, bool replay) {
     p.offList = 0;
     p.rects.clear();
     p.open = true;
+    p.closing = false;
     if (diag())
         std::printf("[item-menu] open (%s), itemLayer 0x%08x, list layer %d, get=%08x select=%08x hard=%d\n",
                     replay ? "replay" : "pause", p.itemLayer, p.listLayerNo, omakeBytes(cell::gamecore::omakeGetFlags),
@@ -633,7 +651,194 @@ inline void openPage(std::uint32_t obj, std::uint32_t cls, bool replay) {
             p.sel = static_cast<int>(k);
 }
 
+// The original list (item_menu off) once the player owns an item its difficulty's table has no slot for: its slots show
+// the owned items, the difficulty's own first and in their order, and scroll when there are more items than slots.
+struct SlotList {
+    struct Slot {
+        int menuId;
+        std::uint32_t parts, name;
+    };
+    struct Item {
+        int order, row, flag;
+        std::uint32_t link;
+    };
+    std::uint32_t obj = 0, cls = 0;
+    int top = 0, sel = 0;
+    std::vector<Slot> slots;
+    std::vector<Item> items;
+
+    // The menu that runs this frame: another one's slots are forgotten.
+    void follow(std::uint32_t menu, std::uint32_t menuCls) {
+        if (obj != menu)
+            obj = 0;
+        cls = menuCls;
+    }
+};
+inline SlotList& slotList() {
+    static SlotList s;
+    return s;
+}
+
+inline bool ownsBeyondList() {
+    const bool hard = getGameHardMode() != 0;
+    for (const ItemDef& d : kItems) {
+        std::uint32_t row = 0;
+        if (listedBeyond(d.flag) && _omakeGetFlagChk(static_cast<std::uint32_t>(d.flag)) != 0 &&
+            tableRowOf(d.flag, row) >= 0 && W(row + (hard ? 8u : 4u)) == zeroHash())
+            return true;
+    }
+    return false;
+}
+
+inline std::uint32_t checkboxHash() {
+    return static_cast<std::uint32_t>(
+        ::kernel::MakeStrHashValue(ps2ptr<const char>(cell::gamecore::strOmakeItemCheckbox)));
+}
+
+inline void readSlots(SlotList& s, std::uint32_t obj) {
+    const bool hard = getGameHardMode() != 0;
+    s.obj = obj;
+    s.slots.clear();
+    s.items.clear();
+    for (const ItemDef& d : kItems) {
+        std::uint32_t row = 0;
+        const int index = tableRowOf(d.flag, row);
+        if (index < 0)
+            continue;
+        const std::uint32_t name = W(row + (hard ? 8u : 4u));
+        const bool own = name != zeroHash();
+        int order = 0x100 + index;
+        if (own) {
+            order = static_cast<int>(::manager::SpriteMenuGetMenuIdByHash(
+                ps2ptr<std::uint8_t>(obj), static_cast<int>(checkboxHash()), static_cast<int>(name)));
+            s.slots.push_back({order, W(row + (hard ? 0x10u : 0xCu)), name});
+        }
+        if (_omakeGetFlagChk(static_cast<std::uint32_t>(d.flag)) != 0 && (own || listedBeyond(d.flag)))
+            s.items.push_back({order, index, d.flag, W(row + 0x1Cu)});
+    }
+    std::sort(s.slots.begin(), s.slots.end(), [](const auto& a, const auto& b) { return a.menuId < b.menuId; });
+    std::sort(s.items.begin(), s.items.end(), [](const auto& a, const auto& b) { return a.order < b.order; });
+}
+
+inline void fillSlots(const SlotList& s) {
+    std::uint8_t* const menu = ps2ptr<std::uint8_t>(s.obj);
+    const int layerNo = static_cast<int>(::SpriteMenuGetLayerNoByHash(s.obj, checkboxHash()));
+    for (std::size_t k = 0; k < s.slots.size(); ++k) {
+        const std::size_t at = static_cast<std::size_t>(s.top) + k;
+        const bool shown = at < s.items.size();
+        ::manager::SpriteMenuSetMenuDispFlag(menu, layerNo, s.slots[k].menuId, shown ? 1 : 0);
+        if (!shown)
+            continue;
+        ::manager::SpriteMenuSetPartsDefValueByHash(menu, checkboxHash(), s.slots[k].parts, s.items[at].row);
+        ::manager::SpriteMenuSetCheckBoxByHash(menu, checkboxHash(), s.slots[k].name,
+                                               static_cast<int>(_omakeSelectFlagChk(s.items[at].flag)));
+    }
+}
+
+// The menu's Up at the first slot and Down at the last one, which it has just taken around to the other end.
+inline void scrollSlots(SlotList& s, ::manager::SpriteMenuClass* c, std::uint32_t layer) {
+    const int slots = static_cast<int>(s.slots.size()), n = static_cast<int>(s.items.size());
+    const int id = static_cast<std::int32_t>(W(layer + 0x38) << 11) >> 22;
+    int sel = 0;
+    for (int k = 0; k < slots; ++k)
+        if (s.slots[static_cast<std::size_t>(k)].menuId == id)
+            sel = k;
+    const bool up = (c->padEvent & ::manager::kMenuPadUp) != 0;
+    if (n > slots && (up || (c->padEvent & ::manager::kMenuPadDown) != 0) && !mui::mouseWalksRows() &&
+        s.sel == (up ? 0 : slots - 1)) {
+        const int last = n - slots;
+        const bool around = s.top == (up ? 0 : last);
+        s.top = around ? (up ? last : 0) : s.top + (up ? -1 : 1);
+        sel = up == around ? slots - 1 : 0;
+        ::manager::SpriteMenuSetSelectMenuId(ps2ptr<std::uint8_t>(s.obj),
+                                             static_cast<std::uint32_t>(s.slots[static_cast<std::size_t>(sel)].menuId));
+    }
+    s.sel = sel;
+}
+
+inline void drawMore(const SlotList& s) {
+    const int slots = static_cast<int>(s.slots.size()), n = static_cast<int>(s.items.size());
+    if (s.obj == 0 || n <= slots || itemMenuEnabled())
+        return;
+    const std::uint32_t layer = ps2ptr<::manager::SpriteMenuClass>(s.cls)->layers.addr +
+                                static_cast<std::uint32_t>(::SpriteMenuGetLayerNoByHash(s.obj, checkboxHash())) * 68u;
+    float box[4];
+    if ((W(layer + 8) & ::manager::kSpriteLayerStateMask) == 0 || !mui::alertExtent(s.cls, layer, box))
+        return;
+    constexpr float kSize = 10.0f;
+    const float x = (box[0] + box[2] - kSize) * 0.5f;
+    const mui::DrawCtx ctx = pauseSaveUi::ctxFor(layer, mui::layerDrawAlpha(layer), 0);
+    if (s.top > 0)
+        drawGlyph(kMoreUp, x, box[1] + 6.0f, kSize, 1.0f, ctx);
+    if (s.top + slots < n)
+        drawGlyph(kMoreDown, x, box[3] - 6.0f, kSize, 1.0f, ctx);
+}
+
 }  // namespace itemMenu
+
+// SetItemMenuDisp, and each frame the original list is open: false when its table's own slots hold every item owned.
+// Name invented: not in the binary
+inline bool itemMenuSlotsShow(std::uint32_t obj) {
+    using namespace itemMenu;
+    SlotList& s = slotList();
+    if (itemMenuEnabled() || !ownsBeyondList()) {
+        s.obj = 0;
+        return false;
+    }
+    readSlots(s, obj);
+    ::manager::SpriteMenuClass* const c = ::GetSpriteMenuClass(obj);
+    const std::uint32_t layer =
+        c->layers.addr + static_cast<std::uint32_t>(::SpriteMenuGetLayerNoByHash(obj, checkboxHash())) * 68u;
+    if ((W(layer + 8) & ::manager::kSpriteLayerStateMask) == ::manager::kSpriteLayerFadeInRequest) {  // it opens
+        s.top = s.sel = 0;
+        ::manager::SpriteMenuSetSelectMenuId(ps2ptr<std::uint8_t>(obj), 0);
+    } else {
+        scrollSlots(s, c, layer);
+    }
+    fillSlots(s);
+    return true;
+}
+
+// The name values of every item those slots scroll through, for a window that keeps its width; none for another layer.
+// Name invented: not in the binary
+inline std::vector<int> itemMenuSlotValues(std::uint32_t layer) {
+    using namespace itemMenu;
+    const SlotList& s = slotList();
+    std::vector<int> values;
+    if (s.obj != 0 && s.items.size() > s.slots.size() && !itemMenuEnabled() && W(W(layer) + 4) == checkboxHash())
+        for (const SlotList::Item& it : s.items)
+            values.push_back(it.row);
+    return values;
+}
+
+// SelectOmakeItem over those slots: the item under menuId, ticked and unticked by the game's own rule.
+// Name invented: not in the binary
+inline bool itemMenuSlotsSelect(std::uint32_t obj, int menuId) {
+    using namespace itemMenu;
+    SlotList& s = slotList();
+    if (itemMenuEnabled() || s.obj != obj || !ownsBeyondList())
+        return false;
+    for (std::size_t k = 0; k < s.slots.size() && s.top + k < s.items.size(); ++k) {
+        if (s.slots[k].menuId != menuId)
+            continue;
+        const SlotList::Item& it = s.items[s.top + k];
+        if (_omakeSelectFlagChk(it.flag) == 0)
+            _omakeSelectFlagSet(it.flag);
+        else if (((it.link >> ::kernel::ps2mem::kBackRefIndexShift) & ::kernel::ps2mem::kBackRefIndexMask) !=
+                 static_cast<std::uint32_t>(getSelectWeapon()))
+            _omakeSelectFlagCls(it.flag);
+        if (diag())
+            std::printf("[item-menu] slot %d flag %d select=%08x\n", menuId, it.flag,
+                        omakeBytes(cell::gamecore::omakeSelectFlags));
+    }
+    fillSlots(s);
+    return true;
+}
+
+// Name invented: not in the binary
+inline bool itemMenuOwnsBeyondList() {
+    return itemMenu::ownsBeyondList();
+}
 
 // The items a save's GET flags hold, of both difficulties (new_game_carry_backend.h).
 // Name invented: not in the binary
@@ -650,9 +855,10 @@ inline bool itemMenuEnabled() {
     return ::kernel::platform::itemMenu();
 }
 
-// The pause list's Item row. item_menu: always, since the mask and cloak groups always have their default rows.
+// The pause list's Item row. item_menu: always, since the mask and cloak groups always have their default rows. Off: the
+// original's rule, or an item only this port gives.
 inline bool pauseItemRowOffered() {
-    return itemMenuEnabled() || (::getGameClearCnt() > 0 && GetNumOmakeItem() > 0);
+    return itemMenuEnabled() || (::getGameClearCnt() > 0 && GetNumOmakeItem() > 0) || itemMenuOwnsBeyondList();
 }
 
 // After the pause menu's POST (state 5 is the item list).
@@ -660,14 +866,22 @@ inline bool pauseItemRowOffered() {
 inline void itemMenuAfterPost(std::uint32_t obj, std::uint32_t cls, std::uint32_t state) {
     using namespace itemMenu;
     Page& p = page();
+    stepClosing(p, cls);
+    slotList().follow(obj, cls);
     if (p.open) {
         if (p.replay)
             return;
         stepInput(p, false);
         return;
     }
-    if (state == static_cast<std::uint32_t>(kPauseState) && itemMenuEnabled())
+    if (state != static_cast<std::uint32_t>(kPauseState))
+        return;
+    if (itemMenuEnabled()) {
         openPage(obj, cls, false);
+    } else {
+        const ::kernel::platform::coop::Scope owner(aom_coopMenuPlayer());
+        itemMenuSlotsShow(obj);
+    }
 }
 
 // The Item page is open over the pause list.
@@ -680,8 +894,9 @@ inline bool itemMenuPauseOpen() {
 // Name invented: not in the binary
 inline void itemMenuPauseDraw() {
     using namespace itemMenu;
+    drawMore(slotList());
     Page& p = page();
-    if (p.open && !p.replay)
+    if ((p.open || p.closing) && !p.replay)
         draw(p);
 }
 
@@ -690,15 +905,16 @@ inline void itemMenuPauseDraw() {
 inline void itemMenuReplayFrame(std::uint32_t obj, std::uint32_t cls, std::int32_t state) {
     using namespace itemMenu;
     Page& p = page();
-    if (!p.open) {
-        if (state != kReplayState || !itemMenuEnabled())
-            return;
+    stepClosing(p, cls);
+    if (!p.open && state == kReplayState && itemMenuEnabled())
         openPage(obj, cls, true);
-    }
-    if (!p.open || !p.replay)
+    slotList().follow(obj, cls);
+    drawMore(slotList());
+    if (!p.replay)
         return;
-    stepInput(p, false);
     if (p.open)
+        stepInput(p, false);
+    if (p.open || p.closing)
         draw(p);
 }
 
