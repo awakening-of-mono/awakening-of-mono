@@ -178,9 +178,9 @@ inline int coopPathBegin() {
         c.table2 = reinterpret_cast<PathInfo*>(::kernel::ps2mem::createPartition(kPathRows * sizeof(PathInfo), 0x10));
     const std::uint32_t player2 = C::playerObject(1);
     coopPathHorseWay(0, pathInfoPlayerObj(),
-                     static_cast<std::uint32_t>(SCRGetFirstObj(
-                         static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&gcGlobal()->horseGroup)))));
-    coopPathHorseWay(1, player2, C::state().horseObj[1]);
+                     C::horseRunningAs(0, static_cast<std::uint32_t>(SCRGetFirstObj(static_cast<std::uint32_t>(
+                                              reinterpret_cast<std::uintptr_t>(&gcGlobal()->horseGroup))))));
+    coopPathHorseWay(1, player2, C::horseRunningAs(1, C::state().horseObj[1]));
     c.charaClass2 = player2 != 0 ? static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
                                        ::manager::GetCharacterClass(::kernel::ps2mem::ps2ptr<std::uint8_t>(player2))))
                                  : 0u;

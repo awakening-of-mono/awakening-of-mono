@@ -4,6 +4,7 @@
 #include <cstdint>
 #include "cameraman_struct.h"
 #include "../../kernel/memory/ps2_memory.h"  // ::kernel::ps2mem::createPartition
+#include "../../kernel/platform/coop_whistle_backend.h"  // calledHorse (UPGRADED)
 #include "camera_options_backend.h"
 #include "camera_colossus_turn_backend.h"
 #include "camera_control_block_struct.h"
@@ -136,6 +137,7 @@ namespace gamecore {
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x401C70A8 -- retail control block; button gates read the gameCam+0x3110 pair
 // UPGRADED: AOM_CAM_NO_RECENTER -- the player or ridden motion's direction-reset attribute no longer selects mode 2
 // UPGRADED: mouse_look -- the mouse moving this frame selects the free camera as the stick does, unless the focus key is held
+// UPGRADED: coop -- while the free horse answers the player's whistle, the view turns to that horse
 // UPGRADED: mods -- followEyeModeDetect is hookable
 inline int32_t followEyeModeDetect(void* gameCamera, void* cameramanWork) {
     AOM_MOD_HOOK(followEyeModeDetect, gameCamera, cameramanWork);
@@ -249,7 +251,8 @@ inline int32_t followEyeModeDetect(void* gameCamera, void* cameramanWork) {
                         }
                         if (pressed) {
                             horse = true;
-                            word(gameCam, 0x3118) = ::gamecore::GAMEUTIL_get_horse_obj();
+                            word(gameCam, 0x3118) = static_cast<std::int32_t>(::kernel::platform::coop::calledHorse(
+                                static_cast<std::uint32_t>(::gamecore::GAMEUTIL_get_horse_obj())));
                         }
                     }
                     if (!horse) {
