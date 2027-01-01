@@ -1,0 +1,321 @@
+/* The landing page's code panel (awakening-of-mono-site: palettes.ts, CodePanel.tsx and the
+   .code rules of global.css): five palettes, each on the half-black panel or on white, one choice for
+   the whole site (assets/javascripts/code.js, overrides/main.html). Without a saved background the code follows
+   the page. As on the landing, the bar wears the page and the code under it wears the choice. */
+
+[data-md-color-scheme="slate"] {
+  --aom-code-panel: rgba(0, 0, 0, 0.5);
+  --aom-code-head: rgba(255, 255, 255, 0.08);
+  --aom-code-edge: rgba(225, 225, 225, 0.35);
+  --md-code-fg-color: #ececec;
+}
+[data-md-color-scheme="default"] {
+  --aom-code-panel: #ffffff;
+  --aom-code-head: rgba(16, 18, 20, 0.06);
+  --aom-code-edge: rgba(16, 18, 20, 0.3);
+  --md-code-fg-color: #2f3134;
+}
+
+/* ---------------------------------------------------------------- the palettes: -d on the dark panel, -l on white */
+
+.md-typeset div.highlight,
+.md-typeset .aom-code-sw[data-palette="lavender"] {
+  --ck-d: #d4b8ff;
+  --cs-d: #b5e3a1;
+  --cn-d: #ffc590;
+  --cf-d: #8ed9f2;
+  --cc-d: #b4bfcc;
+  --ct-d: #ececec;
+  --ck-l: #7350a0;
+  --cs-l: #457929;
+  --cn-l: #9e5d0c;
+  --cf-l: #04718b;
+  --cc-l: #677382;
+  --ct-l: #2f3134;
+}
+:root[data-aom-code-palette="forbidden"] .md-typeset div.highlight,
+.md-typeset .aom-code-sw[data-palette="forbidden"] {
+  --ck-d: #e8b86a;
+  --cs-d: #a9d18e;
+  --cn-d: #9fd0e3;
+  --cf-d: #f3e2b8;
+  --cc-d: #beb8ac;
+  --ct-d: #ececec;
+  --ck-l: #815902;
+  --cs-l: #4b7824;
+  --cn-l: #37748a;
+  --cf-l: #5d4f29;
+  --cc-l: #787165;
+  --ct-l: #2f3134;
+}
+:root[data-aom-code-palette="two"] .md-typeset div.highlight,
+.md-typeset .aom-code-sw[data-palette="two"] {
+  --ck-d: #f89cc8;
+  --cs-d: #6fd6c1;
+  --cn-d: #f2d06b;
+  --cf-d: #c9d6ff;
+  --cc-d: #b4b8c0;
+  --ct-d: #ececec;
+  --ck-l: #a23973;
+  --cs-l: #077a6a;
+  --cn-l: #846905;
+  --cf-l: #596693;
+  --cc-l: #6e727c;
+  --ct-l: #2f3134;
+}
+:root[data-aom-code-palette="ember"] .md-typeset div.highlight,
+.md-typeset .aom-code-sw[data-palette="ember"] {
+  --ck-d: #ff9f66;
+  --cs-d: #c3e388;
+  --cn-d: #86d6f2;
+  --cf-d: #ffd58f;
+  --cc-d: #b9bcc4;
+  --ct-d: #ececec;
+  --ck-l: #974501;
+  --cs-l: #5a7606;
+  --cn-l: #027693;
+  --cf-l: #946908;
+  --cc-l: #6f727c;
+  --ct-l: #2f3134;
+}
+:root[data-aom-code-palette="quiet"] .md-typeset div.highlight,
+.md-typeset .aom-code-sw[data-palette="quiet"] {
+  --ck-d: #ffffff;
+  --cs-d: #dccb9c;
+  --cn-d: #dccb9c;
+  --cf-d: #ececec;
+  --cc-d: #b8bcc2;
+  --ct-d: #cfd3d8;
+  --ck-l: #1b1d1f;
+  --cs-l: #7e6b31;
+  --cn-l: #7e6b31;
+  --cf-l: #2f3134;
+  --cc-l: #6e7279;
+  --ct-l: #4b5057;
+}
+
+/* The panel's own background, and on each swatch its palette in the panel's background. Light: the visitor chose
+   it, or chose nothing on the light page. */
+.md-typeset div.highlight,
+.md-typeset .aom-code-sw {
+  --ck: var(--ck-d);
+  --cs: var(--cs-d);
+  --cn: var(--cn-d);
+  --cf: var(--cf-d);
+  --cc: var(--cc-d);
+  --ct: var(--ct-d);
+  --aom-code-fill: transparent;
+  --aom-code-face: #16181a;
+  --aom-code-scheme: dark;
+  --aom-code-glow: 0 1px 1px rgba(0, 0, 0, 0.6);
+  --aom-code-ui: rgba(242, 242, 242, 0.55);
+  --aom-code-lit: #f4f4f4;
+  --aom-code-scroll: rgba(242, 242, 242, 0.4);
+}
+:root[data-aom-code-theme="light"] .md-typeset div.highlight,
+:root[data-aom-code-theme="light"] .md-typeset .aom-code-sw,
+:root:not([data-aom-code-theme]) [data-md-color-scheme="default"] .md-typeset div.highlight,
+:root:not([data-aom-code-theme]) [data-md-color-scheme="default"] .md-typeset .aom-code-sw {
+  --ck: var(--ck-l);
+  --cs: var(--cs-l);
+  --cn: var(--cn-l);
+  --cf: var(--cf-l);
+  --cc: var(--cc-l);
+  --ct: var(--ct-l);
+  --aom-code-fill: #ffffff;
+  --aom-code-face: #ffffff;
+  --aom-code-scheme: light;
+  --aom-code-glow: none;
+  --aom-code-ui: rgba(16, 18, 20, 0.5);
+  --aom-code-lit: #101214;
+  --aom-code-scroll: rgba(16, 18, 20, 0.35);
+}
+/* The dark palettes were checked at 4.5:1 over rgb(72, 72, 72). Over the light page the half-black would be lighter
+   than that, so there it lies on that grey: rgb(36, 36, 36). */
+:root[data-aom-code-theme="dark"] [data-md-color-scheme="default"] .md-typeset div.highlight {
+  --aom-code-fill: rgb(36, 36, 36);
+}
+
+/* ---------------------------------------------------------------- the panel: the popup frame, the landing's fill */
+
+.md-typeset div.highlight {
+  margin: 1em 0;
+  overflow: hidden;
+  background: var(--aom-code-panel);
+  border: 2px solid var(--aom-frame);
+  border-radius: var(--aom-radius);
+  box-shadow: 2px 2px 0 var(--aom-frame-shadow);
+}
+.md-typeset div.highlight pre {
+  display: flex;
+  margin: 0;
+  background: var(--aom-code-fill);
+}
+/* Material bleeds code to the window's edges on narrow screens; here it keeps the window's gutter. */
+@media screen and (max-width: 44.984375em) {
+  .md-content__inner > pre {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+.md-typeset div.highlight pre > code {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.6;
+  color: var(--ct);
+  background: none;
+  border-radius: 0;
+  text-shadow: var(--aom-code-glow);
+  color-scheme: var(--aom-code-scheme);
+  scrollbar-color: var(--aom-code-scroll) transparent;
+}
+.md-typeset div.highlight pre > code:hover {
+  scrollbar-color: var(--aom-code-lit) transparent;
+}
+.md-typeset div.highlight pre > code:focus-visible {
+  outline: 2px solid var(--aom-code-lit);
+  outline-offset: -4px;
+}
+
+/* Pygments' tokens on the six colours: keyword, string, number, function, comment, text. */
+.md-typeset div.highlight :is(.k, .kc, .kd, .kn, .kp, .kr, .kt, .ow, .bp, .cp, .gh, .gu) {
+  color: var(--ck);
+  font-weight: 700;
+}
+.md-typeset div.highlight :is(.s, .sa, .sb, .sc, .dl, .s1, .s2, .se, .sh, .si, .sr, .ss, .sx, .cpf) {
+  color: var(--cs);
+}
+.md-typeset div.highlight :is(.m, .mb, .mf, .mh, .mi, .mo, .il, .no) {
+  color: var(--cn);
+}
+.md-typeset div.highlight :is(.nf, .fm, .nb, .nc, .ne, .nd, .nt, .na) {
+  color: var(--cf);
+}
+.md-typeset div.highlight :is(.c, .c1, .ch, .cm, .cs, .sd, .gp) {
+  color: var(--cc);
+  font-style: italic;
+}
+.md-typeset div.highlight :is(.n, .nv, .nx, .py, .nl, .nn, .ni, .vc, .vg, .vi, .vm, .o, .p, .l, .ld, .ge, .go, .gr, .gs, .gt, .err) {
+  color: var(--ct);
+}
+
+/* Material's copy button: at the bar's end when there is a bar (code.js), else beside the one line, never over it. */
+.md-typeset div.highlight pre > .md-code__nav,
+.md-typeset div.highlight pre:hover > .md-code__nav {
+  position: static;
+  order: 1;
+  flex: none;
+  align-self: center;
+  background: none;
+}
+.md-typeset div.highlight pre .md-code__button {
+  color: var(--aom-code-ui);
+}
+.md-typeset div.highlight pre .md-code__button:is(:hover, :focus-visible, .focus-visible) {
+  color: var(--aom-code-lit);
+}
+
+/* ---------------------------------------------------------------- the bar: the title or language, the picker */
+
+.md-typeset .aom-code-bar,
+.md-typeset div.highlight > .filename {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 12px;
+  min-height: 42px;
+  margin: 0;
+  padding: 5px 8px 5px 16px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: rgba(var(--aom-ink), 0.7);
+  background: var(--aom-code-head);
+  border-radius: 0;
+}
+.md-typeset .aom-code-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* Swatches drawn as three lines of code, a sun for the white background; the choice wears the popup frame. */
+.md-typeset .aom-code-looks {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.md-typeset .aom-code-looks button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: rgba(var(--aom-ink), 0.72);
+  background: none;
+  border: 2px solid transparent;
+  border-radius: var(--aom-radius);
+  cursor: pointer;
+}
+.md-typeset .aom-code-looks button:hover {
+  border-color: rgba(163, 158, 149, 0.45);
+  color: var(--aom-lit);
+}
+.md-typeset .aom-code-looks button[aria-pressed="true"] {
+  border-color: var(--aom-frame);
+  color: var(--aom-lit);
+}
+.md-typeset .aom-code-light,
+.md-typeset .aom-code-looks .md-code__button {
+  margin-left: 12px;
+}
+.md-typeset .aom-code-looks .md-code__button::after {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.md-typeset .aom-code-light svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.md-typeset .aom-code-sw i {
+  width: 22px;
+  height: 18px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px var(--aom-code-edge);
+  background:
+    linear-gradient(var(--ck) 0 0) 3px 3px / 7px 3px no-repeat,
+    linear-gradient(var(--cs) 0 0) 12px 3px / 7px 3px no-repeat,
+    linear-gradient(var(--cf) 0 0) 6px 8px / 10px 3px no-repeat,
+    linear-gradient(var(--cn) 0 0) 6px 13px / 4px 3px no-repeat,
+    linear-gradient(var(--cc) 0 0) 12px 13px / 7px 3px no-repeat,
+    var(--aom-code-face);
+}
+
+/* ---------------------------------------------------------------- "Copied to clipboard": the landing's popup window */
+
+/* It fades, without Material's slide. */
+.md-dialog {
+  min-width: 0;
+  padding: 0;
+  background: var(--aom-popup);
+  border: 2px solid var(--aom-frame);
+  border-radius: var(--aom-radius);
+  box-shadow: 2px 2px 0 var(--aom-frame-shadow);
+  transform: none;
+  transition: opacity 0.15s;
+}
+.md-dialog__inner {
+  display: flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--aom-lit);
+  text-shadow: var(--aom-text-shadow);
+}

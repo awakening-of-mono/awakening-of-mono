@@ -1,0 +1,8 @@
+The header's wordmark (v6_flat_*.svg), the home page's logo (v5_stacked_*.svg) and app_icon.png are copies of the
+landing page's (awakening-of-mono-site, public/assets/logo and public/assets/icon). Both logos are set in Caslon Antique
+and outlined by the site's scripts/draw_site_logo.py; the SVGs hold plain paths and no font file is kept here.
+
+  Caslon Antique   "Copyright (c) Typographer Mediengestaltung, 2000. All rights reserved."   commercial, not OFL
+
+Check that the font's licence covers its use in the logos before the documentation is published.
+"on-light" is black, for the light theme; "on-dark" is white, for the dark one.
