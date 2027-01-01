@@ -537,15 +537,20 @@ inline void draw(Page& p) {
     for (std::size_t k = 0; k < p.rows.size(); ++k)
         panelOuterMax = std::max(panelOuterMax, panelTextW(k) + 2.0f * kPopupMarginX);
 
-    float listH = 2.0f * kPopupMarginY;
+    float gaps = 2.0f * kPopupMarginY;
+    int lines = static_cast<int>(p.rows.size());
     Group last = kGroups;
     for (const Row& r : p.rows) {
         if (r.group != last) {
-            listH += kPitch + (last == kGroups ? 0.0f : kGroupGap);
+            ++lines;
+            gaps += last == kGroups ? 0.0f : kGroupGap;
             last = r.group;
         }
-        listH += kPitch;
     }
+    // A list too tall for the room over the legend sets its lines closer.
+    const float pitch =
+        std::min(kPitch, (pauseSaveUi::kLegendY - kLegendClear - kTop - gaps) / static_cast<float>(std::max(lines, 1)));
+    const float listH = gaps + static_cast<float>(lines) * pitch;
     // The gap between the list and the panel on the screen's centre line. The top: the pause page's at pausePageTop,
     // just under the pause list window's top; the replay page's (no list above it) at kTop. Either is raised only as
     // far as a list needs to clear the legend, never above kTop.
@@ -568,12 +573,12 @@ inline void draw(Page& p) {
         const Row& r = p.rows[k];
         if (r.group != last) {
             y += last == kGroups ? 0.0f : kGroupGap;
-            mui::drawText(text(kGroupHeads[r.group]), x0 + kPopupMarginX, y + kPitch * 0.5f, kHeadLine, ink,
+            mui::drawText(text(kGroupHeads[r.group]), x0 + kPopupMarginX, y + pitch * 0.5f, kHeadLine, ink,
                           mui::Align::Left, 0.7f, ctx, lang);
-            y += kPitch;
+            y += pitch;
             last = r.group;
         }
-        const float mid = y + kPitch * 0.5f;
+        const float mid = y + pitch * 0.5f;
         const bool selected = static_cast<int>(k) == p.sel;
         const float a = selected ? selectedAlpha : restAlpha;
         const Glyph glyph = r.radio ? (r.ticked ? kRadioOn : kRadioOff) : (r.ticked ? kBoxOn : kBoxOff);
@@ -583,8 +588,8 @@ inline void draw(Page& p) {
             drawGlyph(kLock, x1 - kPopupMarginX - kLockW, mid, kLockW, a, ctx);
         if (selected && ctx.cursor)
             ctx.cursor(glyphX - mui::kPopupListCursorX, mid, 1.0f, false, 1.0f);
-        p.rects[k] = {x0 + kPopupMarginX, y, x1 - kPopupMarginX, y + kPitch};
-        y += kPitch;
+        p.rects[k] = {x0 + kPopupMarginX, y, x1 - kPopupMarginX, y + pitch};
+        y += pitch;
     }
 
     const std::size_t s = static_cast<std::size_t>(p.sel);
