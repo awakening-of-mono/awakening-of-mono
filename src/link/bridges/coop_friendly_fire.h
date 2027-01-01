@@ -18,6 +18,7 @@
 #include "../../manager/geometry/layout_class_struct.h"
 #include "../../gamecore/script/character_work_struct.h"
 #include "../../manager/animation/skel_focus_def_struct.h"
+#include "coop_pillion.h"
 
 namespace gamecore {
 
@@ -229,6 +230,10 @@ inline bool aom_coopFriendlyArrow(std::uint32_t arrowObj, const float* from, con
     }
     for (int other = 0; other < D::coop::kMaxPlayers; ++other) {
         if (!D::isTarget(shooter, other))
+            continue;
+        // On one horse the bow sits inside the other rider's body, so every shot past them would hit.
+        if (coop_pillion::shareHorse(static_cast<std::int32_t>(D::playerObj(shooter)),
+                                     static_cast<std::int32_t>(D::playerObj(other))))
             continue;
         D::closest() = 1e30f;
         const bool body = D::hitsBody(D::playerObj(other), from, end);

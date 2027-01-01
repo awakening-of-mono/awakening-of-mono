@@ -99,6 +99,7 @@ static constexpr std::uintptr_t SS_GCGLOBALVAR = cell::gamecore::gcGlobalVar;  /
 // Name invented: not in the binary
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x40164128 -- the dead-zone and ratio limits are the 0x...B8C2 roundings, and the final doit_nico_yaw_pitch_cntrl gets inZ unnegated
 // UPGRADED: AOM_CAM_AIM_TURNS_PLAYER -- riding, +0x290 (the mounted sword's) no longer pins the aim to the body: the mounted bow's arm runs, and Agro takes its sight-on turn only while the aim's base yaw is past the twist limits
+// UPGRADED: coop -- a passenger's raised sword aims freely as the mounted bow does, and asks no turn of the horse (the passenger turns on the seat, link/bridges/coop_pillion.h)
 // UPGRADED: mods -- updateYawPitchControllerFromInput is hookable
 extern "C" inline void updateYawPitchControllerFromInput(std::uint32_t obj, float inX, float inZ) {
     AOM_MOD_HOOK(updateYawPitchControllerFromInput, obj, inX, inZ);
@@ -120,7 +121,9 @@ extern "C" inline void updateYawPitchControllerFromInput(std::uint32_t obj, floa
         computeSightOnDirection(obj, f24, f25);        // h1644a0(obj, inX, inZ)
 
         bool checkTempStopByMode = false;
-        if (work->turnBodyToAim == 0 ||
+        const bool passenger = ::aom_coopPillion(static_cast<std::int32_t>(work->charaObj),
+                                                 ::gamecore::GAMEUTIL_get_riding_horse_object(work->charaObj));
+        if (work->turnBodyToAim == 0 || passenger ||
             (::gamecore::CameraOptionsBackend::aimTurnsPlayer() &&
              ::gamecore::GAMEUTIL_get_riding_horse_object(work->charaObj) != 0)) {  // work[0xa4]==0
             if (work->doing == 2) {                                                 // *work == 2
@@ -132,7 +135,7 @@ extern "C" inline void updateYawPitchControllerFromInput(std::uint32_t obj, floa
             }
             // The mounted sword's poses cannot turn the rider: past the twist limits Agro takes the sight-on turn
             // the binary's arm requests from the stick, until the aim's base yaw is back within reach.
-            if (work->turnBodyToAim != 0 && work->yawLimitOn == 1) {
+            if (work->turnBodyToAim != 0 && work->yawLimitOn == 1 && !passenger) {
                 float dir[4] = {0.0f, 0.0f, 0.0f, 0.0f};
                 float facing = 0.0f, facingPitch = 0.0f;
                 ::manager::GAMEUTIL_get_local_directionZ(dir, static_cast<std::int32_t>(work->charaObj));

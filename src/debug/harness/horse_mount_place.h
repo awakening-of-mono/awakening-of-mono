@@ -3,7 +3,7 @@
 // AOM_JM_PLACE=frame:lx:lz:yawoff,...  places the player at horse-local (lx, lz), facing the horse
 // (plus yawoff degrees), at each listed frame. AOM_JM_TRACE=n: one [jm] line per frame for n frames
 // after each placement (the VCol / landing-record cells the mount rows test). Does nothing unset.
-// AOM_JM_PLACE_P2: the same for co-op player 2 at horse 2.
+// AOM_JM_PLACE_P2: the same for co-op player 2 at horse 2, or at player 1's with AOM_JM_P2_HORSE1=1.
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -90,8 +90,9 @@ template <int Who> inline void tickFor(long frame) {
 
     const std::uint32_t player = static_cast<std::uint32_t>(Who == 0 ? ::gamecore::GAMEUTIL_get_player_obj()
                                                                      : ::gamecore::aom_coopSecondPlayer());
-    const std::uint32_t horse =
-        static_cast<std::uint32_t>(Who == 0 ? ::gamecore::GAMEUTIL_get_horse_obj() : ::gamecore::aom_coopSecondHorse());
+    const std::uint32_t horse = static_cast<std::uint32_t>(Who == 0 || std::getenv("AOM_JM_P2_HORSE1") != nullptr
+                                                               ? ::gamecore::GAMEUTIL_get_horse_obj()
+                                                               : ::gamecore::aom_coopSecondHorse());
     if (!ok(player) || !ok(horse))
         return;
     const std::uint32_t hlc = static_cast<std::uint32_t>(

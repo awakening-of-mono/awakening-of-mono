@@ -211,10 +211,13 @@ inline void nico_setHorseBridleDoubleLong(std::int32_t obj) {
 
 // Exact port of nico_setHorseRidingStatusForHorse (RETAIL GAMECORE 0x4015BE38)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x40155448 -- character work offsets
+// UPGRADED: coop -- the reins stay in the driver's hands when a second player mounts
 // UPGRADED: mods -- nico_setHorseRidingStatusForHorse is hookable
 inline void nico_setHorseRidingStatusForHorse(float p1, std::uint64_t horseObj, std::uint64_t bridle, std::uint32_t p4,
                                               std::uint32_t p5) {
     AOM_MOD_HOOK(nico_setHorseRidingStatusForHorse, p1, horseObj, bridle, p4, p5);
+    if (::aom_coopPillion(static_cast<std::int32_t>(bridle), static_cast<std::int32_t>(horseObj)))
+        return;
     const HorseWork* const horse = static_cast<const HorseWork*>(
         GetSCRCharaAIWorkPtr(reinterpret_cast<void*>(static_cast<std::uintptr_t>(horseObj))));
     const std::int32_t bridleWork = static_cast<std::int32_t>(horse->bridleObj.addr);
@@ -245,6 +248,7 @@ inline void nico_setHorseRidingStatusForHorseIndep(std::uint32_t p1, std::uint64
 
 // Exact port of nico_resetPlayerHorseBridle (RETAIL GAMECORE 0x4017A648)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x40171640 -- character class offsets
+// UPGRADED: coop -- a passenger does not move the reins
 // UPGRADED: mods -- nico_resetPlayerHorseBridle is hookable
 inline void nico_resetPlayerHorseBridle(std::int32_t obj) {
     AOM_MOD_HOOK(nico_resetPlayerHorseBridle, obj);
@@ -261,7 +265,7 @@ inline void nico_resetPlayerHorseBridle(std::int32_t obj) {
             horse = 0;
         }
     }
-    if (horse != 0) {
+    if (horse != 0 && !::aom_coopPillion(obj, horse)) {
         nico_resetHorseRidingStatusForHorse(reinterpret_cast<void*>(static_cast<std::uintptr_t>(horse)));
     }
 }
@@ -347,6 +351,7 @@ inline void nico_resetHorseRidingStatusForHorse(void* horseObj) {
 
 // Exact port of nico_setPlayerHorseBridleDoubleShort (RETAIL GAMECORE 0x4017B380)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x401721D8 -- character class offsets
+// UPGRADED: coop -- a passenger does not move the reins
 // UPGRADED: mods -- nico_setPlayerHorseBridleDoubleShort is hookable
 inline void nico_setPlayerHorseBridleDoubleShort(std::int32_t obj) {
     AOM_MOD_HOOK(nico_setPlayerHorseBridleDoubleShort, obj);
@@ -362,13 +367,14 @@ inline void nico_setPlayerHorseBridleDoubleShort(std::int32_t obj) {
             horse = 0;
         }
     }
-    if (horse != 0) {
+    if (horse != 0 && !::aom_coopPillion(obj, horse)) {
         nico_setHorseBridleDoubleShort(horse);
     }
 }
 
 // Exact port of nico_setPlayerHorseBridleLeftLong (RETAIL GAMECORE 0x4017B3F0)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x40172248 -- character class offsets
+// UPGRADED: coop -- a passenger does not move the reins
 // UPGRADED: mods -- nico_setPlayerHorseBridleLeftLong is hookable
 inline void nico_setPlayerHorseBridleLeftLong(std::int32_t obj) {
     AOM_MOD_HOOK(nico_setPlayerHorseBridleLeftLong, obj);
@@ -384,13 +390,14 @@ inline void nico_setPlayerHorseBridleLeftLong(std::int32_t obj) {
             horse = 0;
         }
     }
-    if (horse != 0) {
+    if (horse != 0 && !::aom_coopPillion(obj, horse)) {
         nico_setHorseBridleLeftLong(horse);
     }
 }
 
 // Exact port of nico_setPlayerHorseBridleRightLong (RETAIL GAMECORE 0x4017B460)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x401722B8 -- character class offsets
+// UPGRADED: coop -- a passenger does not move the reins
 // UPGRADED: mods -- nico_setPlayerHorseBridleRightLong is hookable
 inline void nico_setPlayerHorseBridleRightLong(std::int32_t obj) {
     AOM_MOD_HOOK(nico_setPlayerHorseBridleRightLong, obj);
@@ -406,13 +413,14 @@ inline void nico_setPlayerHorseBridleRightLong(std::int32_t obj) {
             horse = 0;
         }
     }
-    if (horse != 0) {
+    if (horse != 0 && !::aom_coopPillion(obj, horse)) {
         nico_setHorseBridleRightLong(horse);
     }
 }
 
 // Exact port of nico_setPlayerHorseBridleDoubleLong (RETAIL GAMECORE 0x4017B4D0)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x40172328 -- character class offsets
+// UPGRADED: coop -- a passenger does not move the reins
 // UPGRADED: mods -- nico_setPlayerHorseBridleDoubleLong is hookable
 inline void nico_setPlayerHorseBridleDoubleLong(std::int32_t obj) {
     AOM_MOD_HOOK(nico_setPlayerHorseBridleDoubleLong, obj);
@@ -428,7 +436,7 @@ inline void nico_setPlayerHorseBridleDoubleLong(std::int32_t obj) {
             horse = 0;
         }
     }
-    if (horse != 0) {
+    if (horse != 0 && !::aom_coopPillion(obj, horse)) {
         nico_setHorseBridleDoubleLong(horse);
     }
 }

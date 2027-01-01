@@ -10,6 +10,7 @@ inline int32_t GAMEUTIL_get_riding_horse_object(uint32_t obj);  // horse/gameuti
 // Exact port of set_parameter_nico_sight_on (RETAIL GAMECORE 0x4016E590)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x401646F8 -- degrees convert by one multiply with 0x3C8EFA35, not *pi/180
 // UPGRADED: AOM_CAM_AIM_TURNS_PLAYER -- riding, +0x290 (the mounted sword's) keeps the base-yaw speeds, so the stick turns its aim and the aim camera as the mounted bow's do
+// UPGRADED: coop -- a passenger's raised sword keeps them too
 inline void set_parameter_nico_sight_on(
     float lookHeight,          // f12, stored unscaled -> offset 0x29c
     float centerYawOfsMinDeg,  // degrees -> radians, -> offset 0x2a0
@@ -107,8 +108,9 @@ inline void set_parameter_nico_sight_on(
                                                   offsetYawSlowDownAngleDeg, offsetYawSlowDownPower,
                                                   offsetYawMaxVelocityDeg, yawPitchBase_i, offsetYawSlowMaxVelocityDeg);
 
-    if (w->turnBodyToAim == 0 || (::gamecore::CameraOptionsBackend::aimTurnsPlayer() && w->charaObj != 0 &&
-                                  GAMEUTIL_get_riding_horse_object(w->charaObj) != 0)) {
+    const std::int32_t horse = w->charaObj != 0 ? GAMEUTIL_get_riding_horse_object(w->charaObj) : 0;
+    if (w->turnBodyToAim == 0 || (::gamecore::CameraOptionsBackend::aimTurnsPlayer() && horse != 0) ||
+        ::aom_coopPillion(static_cast<std::int32_t>(w->charaObj), horse)) {
         set_base_yaw_parameter_nico_yaw_pitch_cntrl(baseYawParam0Deg, baseYawParam1Deg, baseYawParam2Deg,
                                                     baseYawParam3Deg, baseYawParam4Deg, baseYawParam5, yawPitchBase_i,
                                                     enableBaseYawRot);

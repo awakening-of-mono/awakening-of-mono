@@ -370,6 +370,9 @@ struct SettingsBackend {
         {"coop_friendly_fire", "AOM_COOP_FRIENDLY_FIRE",
          "Co-op only: 1: a player's sword and arrows hurt and knock down the other player, as a colossus's blow\n"
          "# does; a hit that empties the life downs that player. 0: they pass through each other. Empty: 1."},
+        {"coop_pillion_turn", "AOM_COOP_PILLION_TURN",
+         "Co-op only: how far the player sitting behind on a horse turns to either side to follow the raised\n"
+         "# sword, in degrees, 0..180 (180: all the way round). Standing on the horse has no limit. Empty: 45."},
         {"coop_split_render", "AOM_COOP_SPLIT_RENDER",
          "Co-op split screen: full draws both halves every frame; alternate draws one half per frame, each\n"
          "# half showing every other picture (lighter on the graphics card). Empty: full."},
@@ -890,6 +893,17 @@ inline bool coopFriendlyFire() {
     static const bool s = [] {
         const char* v = setting("AOM_COOP_FRIENDLY_FIRE");
         return !(v && *v) || std::atoi(v) != 0;
+    }();
+    return s;
+}
+
+// coop_pillion_turn: how far a sitting passenger turns on the seat after the raised sword, in degrees to either side.
+inline constexpr int kCoopPillionTurnMax = 180, kCoopPillionTurnDefault = 45;
+inline int coopPillionTurnDegrees() {
+    static const int s = [] {
+        const char* v = setting("AOM_COOP_PILLION_TURN");
+        const int n = (v && *v) ? std::atoi(v) : kCoopPillionTurnDefault;
+        return n < 0 ? 0 : (n > kCoopPillionTurnMax ? kCoopPillionTurnMax : n);
     }();
     return s;
 }

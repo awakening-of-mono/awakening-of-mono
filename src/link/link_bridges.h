@@ -39,6 +39,7 @@
 #include "bridges/coop_stream.h"
 #include "bridges/coop_lookcam.h"
 #include "bridges/coop_down.h"
+#include "bridges/coop_pillion.h"
 #include "bridges/net_puppet.h"
 #include "bridges/player_markers.h"
 #include "bridges/coop_friendly_fire.h"

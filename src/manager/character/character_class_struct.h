@@ -11,6 +11,8 @@
 #include "control_def_rec_struct.h"
 #include "../animation/motion_change_state_struct.h"
 
+bool aom_coopPillion(std::int32_t rider, std::int32_t horse);  // link/bridges/coop_pillion.h
+
 namespace manager {
 
 // The output record of GetRootRotStatus.

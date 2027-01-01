@@ -410,11 +410,12 @@ inline std::int32_t nico_GetPlayerCharacterRidingHorseObject(uint64_t obj) {
 
 // Exact port of setHorseForceKeyIfRiding (PREVIEW GAMECORE 0x401730A8)
 // Name invented: not in the binary
+// UPGRADED: coop -- a passenger does not kick the horse on
 // UPGRADED: mods -- setHorseForceKeyIfRiding is hookable
 inline void setHorseForceKeyIfRiding(uint64_t obj) {
     AOM_MOD_HOOK(setHorseForceKeyIfRiding, obj);
     std::int32_t horseObj = nico_GetPlayerCharacterRidingHorseObject(obj);
-    if (horseObj != 0) {
+    if (horseObj != 0 && !::aom_coopPillion(static_cast<std::int32_t>(obj), horseObj)) {
         // 401730c0/c8 `lui v0,0` + `lw a1,0(v0)`: reloc HI16/LO16 name 'ScriptCtrlDef_SCRHorseKicked'
         // (sym.sect=0), so a1 is the import word itself, the record address.
         const uint32_t cell = ::kernel::xff_import::resolveImport("ScriptCtrlDef_SCRHorseKicked");

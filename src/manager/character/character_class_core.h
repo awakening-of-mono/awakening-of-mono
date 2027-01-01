@@ -277,9 +277,12 @@ inline void DebugResetCharacterObjControlTarget(int32_t objA, int32_t objB) {
 
 // Exact port of ChangeCharacterObjControlledTarget (RETAIL MANAGER 0x40250FF0)
 // RETAIL-UPGRADE: replaces PREVIEW MANAGER 0x4024C760 -- character class offsets
+// UPGRADED: coop -- a horse with a driver keeps it when a second player mounts
 // UPGRADED: mods -- ChangeCharacterObjControlledTarget is hookable
 void ChangeCharacterObjControlledTarget(int32_t obj, int32_t target, uint8_t* geoPtr, int32_t flag) {
     AOM_MOD_HOOK(ChangeCharacterObjControlledTarget, obj, target, geoPtr, flag);
+    if (::aom_coopPillion(target, obj))
+        return;
     ::manager::CharacterClass* cc =
         ::manager::GetCharacterClass(::kernel::ps2mem::ps2ptr<uint8_t>(static_cast<uint32_t>(obj)));
     ::manager::CharacterClass* p = cc;

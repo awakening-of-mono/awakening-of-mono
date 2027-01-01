@@ -1,6 +1,7 @@
 #pragma once
-// Split-screen co-op (PC upgrade, setting coop): any player mounts any horse, and a horse has one rider. The game's
-// mount rows never ask for a rider, and its horse funnels answer a player's own horse whichever one is ridden.
+// Split-screen co-op (PC upgrade, setting coop): any player mounts any horse, and a horse carries a driver and one
+// passenger (link/bridges/coop_pillion.h). The game's mount rows never ask for a rider, and its horse funnels answer a
+// player's own horse whichever one is ridden.
 #include <cstdint>
 #include "../../manager/character/character_class_struct.h"
 #include "../../manager/character/control_def_rec_struct.h"
@@ -59,12 +60,14 @@ inline std::uint32_t horseUnder(std::uint32_t player) {
     return target != player && isPlayersHorse(target) ? target : 0u;
 }
 
-// The slot riding `horse`, -1 for none.
+// The slot riding `horse`, the driver's when two do; -1 for none.
 // Name invented: not in the binary
 inline int riderSlot(std::uint32_t horse) {
     if (horse != 0 && colossusRulesOn())
         for (int p = 0; p < kMaxPlayers; ++p)
-            if (horseUnder(slotPlayer(p)) == horse)
+            if (const std::uint32_t player = slotPlayer(p);
+                horseUnder(player) == horse &&
+                !::aom_coopPillion(static_cast<std::int32_t>(player), static_cast<std::int32_t>(horse)))
                 return p;
     return -1;
 }
@@ -91,6 +94,21 @@ inline bool othersSeat(std::uint32_t player, std::uint32_t horse) {
     return false;
 }
 
+// May `player` get on behind the driver? Only once the driver is mounted, and with no third player on the horse.
+// Name invented: not in the binary
+inline bool pillionFree(std::uint32_t player, std::uint32_t horse) {
+    if (!::aom_coopPillion(static_cast<std::int32_t>(player), static_cast<std::int32_t>(horse)))
+        return false;
+    int others = 0;
+    for (int p = 0; p < kMaxPlayers; ++p) {
+        const std::uint32_t other = slotPlayer(p);
+        if (other != 0 && other != player &&
+            ((seats()[p].player == other && seats()[p].horse == horse) || horseUnder(other) == horse))
+            ++others;
+    }
+    return others == 1;
+}
+
 // Once a frame: a seat is given up when its player neither controls the horse nor is parented to it.
 // Name invented: not in the binary
 inline void seatTick() {
@@ -115,7 +133,7 @@ inline void seatTick() {
 }
 
 // The control condition `row` tests for a horse surface, found at `hit`: true when it belongs to a mount (its list goes
-// on to ask for the jump or grab button; petting asks for neither) and another player has the horse. When the rest of
+// on to ask for the jump or grab button; petting asks for neither) and the horse has no place for `obj`. When the rest of
 // the list passes too (`eval` tests one condition), `obj` has the horse from now on, so of two players on one frame the
 // second is refused.
 // Name invented: not in the binary
@@ -139,7 +157,7 @@ inline bool mountRefused(std::int32_t obj, ::manager::CharacterClass* cObj, std:
     const std::uint32_t horse = static_cast<std::uint32_t>(::manager::GetGeometryPointerObject(hit));
     if (!isPlayersHorse(horse))
         return false;
-    if (othersSeat(player, horse))
+    if (othersSeat(player, horse) && !pillionFree(player, horse))
         return true;
     std::uint32_t next = row;
     do {
