@@ -30,6 +30,7 @@ struct State {
     std::int32_t eeNow = 0;
     std::uint32_t playerObj[kMaxPlayers] = {};
     std::uint32_t horseObj[kMaxPlayers] = {};
+    std::uint32_t lentHorse[kMaxPlayers] = {};  // slot p's horse while it runs as another player
     Owner owner[kMaxPlayers] = {};
     struct Tag {
         std::uint32_t obj;
@@ -66,6 +67,34 @@ inline int playerOfObject(std::uint32_t obj) {
         if (s.tags[i].obj == obj)
             return s.tags[i].player;
     return 0;
+}
+
+// The object's thread runs as `player` from its next wake on. False with no room for the tag.
+// Name invented: not in the binary
+inline bool runObjectAs(std::uint32_t obj, int player) {
+    State& s = state();
+    int at = 0;
+    while (at < s.tagCount && s.tags[at].obj != obj)
+        ++at;
+    if (player == 0) {
+        if (at < s.tagCount)
+            s.tags[at] = s.tags[--s.tagCount];
+        return true;
+    }
+    if (at == kMaxTags)
+        return false;
+    s.tags[at] = {obj, player};
+    s.tagCount += at == s.tagCount ? 1 : 0;
+    return true;
+}
+
+// The horse that walks in `player`'s context: one lent to the player, else `own`.
+// Name invented: not in the binary
+inline std::uint32_t horseRunningAs(int player, std::uint32_t own) {
+    for (std::uint32_t horse : state().lentHorse)
+        if (horse != 0 && playerOfObject(horse) == player)
+            return horse;
+    return own;
 }
 
 inline int padPlayerOfObject(std::uint32_t obj) {

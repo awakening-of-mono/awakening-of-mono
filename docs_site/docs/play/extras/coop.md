@@ -91,6 +91,7 @@ seconds that are left.
 
 ## What changes for two
 
+- Either player can ride any free horse. While your partner has yours, your whistle calls the other one.
 - The players' swords and arrows hit each other, and can knock each other down.
 - A tree's fruit grows back 10 minutes after its last fruit is eaten, so both players can eat from it.
 - There are more white-tailed lizards to find.

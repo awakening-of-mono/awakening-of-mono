@@ -1102,6 +1102,9 @@ inline void aom_coopRegroupTick() {
     namespace C = coop_detail;
     ::kernel::platform::coop::seatTick();
     C::Regroup& g = C::regroup();
+    ::kernel::platform::coop::horseCallTick(g.fightStarter >= 0 || g.player || g.horse ||
+                                                ((::__gameMode() & 1) != 0 && demoBarFadeValue() > 0.0f),
+                                            C::held(false));
     if (g.fightStarter >= 0) {
         if (!C::enabled() || ::kernel::platform::coop::playerObject(1) == 0) {
             g.fightStarter = -1;

@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <cmath>
 #include "../../kernel/math/vu0_intrinsics.h"
+#include "../../kernel/platform/coop_whistle_backend.h"  // horseCallBegin (UPGRADED)
 #include "../ios/isys_accessors.h"
 #include "../../kernel/math/ios_math_constants.h"
 #include "../../manager/character/character_class_struct.h"
@@ -300,12 +301,14 @@ inline void begin_object_interest_game_camera(void* gameCamera);
 
 // Exact port of SCRPlayerCallHorse (RETAIL GAMECORE 0x4017A8A8)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x40171888 -- character work offsets
+// UPGRADED: coop -- with the caller's own horse taken by another player, the free horse answers
 // UPGRADED: mods -- SCRPlayerCallHorse is hookable
 inline void SCRPlayerCallHorse(void* obj) {
     AOM_MOD_HOOK(SCRPlayerCallHorse, obj);
     ::gamecore::PlayerWork* const aiWork = ::kernel::ps2mem::ps2ptr<::gamecore::PlayerWork>(
         static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(::gamecore::GetSCRCharaAIWorkPtr(obj))));
     aiWork->callHorse = 1;
+    ::kernel::platform::coop::horseCallBegin(static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(obj)));
     void* gameCam = ::get_game_camera(::gamecore::get_main_cameraman());
     std::int64_t horse = ::gamecore::SCRGetFirstObj(
         static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&gcGlobal()->horseGroup)));

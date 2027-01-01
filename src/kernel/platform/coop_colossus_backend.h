@@ -93,17 +93,7 @@ inline void noteColossusHit(std::int32_t attackObj, std::int32_t target) {
     // The colossus scores the letter on its next wake (SCRExecBossPreProcess), and the strike reads the charge
     // and grip of the player whose context that wake runs in (calcDamageClassWeightOutput): it runs as the
     // hitter from now, not from the wake after.
-    State& s = state();
-    const std::uint32_t t = static_cast<std::uint32_t>(target);
-    int at = -1;
-    for (int i = 0; i < s.tagCount; ++i)
-        at = s.tags[i].obj == t ? i : at;
-    if (p == 0 && at >= 0)
-        s.tags[at] = s.tags[--s.tagCount];
-    else if (p > 0 && at >= 0)
-        s.tags[at].player = p;
-    else if (p > 0 && s.tagCount < kMaxTags)
-        s.tags[s.tagCount++] = {t, p};
+    runObjectAs(static_cast<std::uint32_t>(target), p);
     std::fprintf(stderr, "[coop-boss] colossus 0x%08x hit by player %d (sender 0x%08x)\n",
                  static_cast<unsigned>(target), p + 1, static_cast<unsigned>(attackObj));
 }
