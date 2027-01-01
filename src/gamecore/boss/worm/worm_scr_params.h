@@ -2,6 +2,7 @@
 #include "worm_decls.h"
 #include "../../../manager/geometry/layout_class_struct.h"
 #include "../../script/scr_data_ctrl_work_struct.h"
+#include "../../../kernel/platform/coop_horse_backend.h"  // riddenHorse (UPGRADED)
 
 namespace gamecore {
 
@@ -21,12 +22,14 @@ inline void SCRFuncResetWormCtrlParam(void* ctx) {
 
 // Exact port of SCRFuncSetSpeedByHorseForWormCtrl (RETAIL GAMECORE 0x402193C0)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x401F7880 -- script control work offsets
+// UPGRADED: coop -- asks for the horse the player rides, whoever owns it
 // UPGRADED: mods -- SCRFuncSetSpeedByHorseForWormCtrl is hookable
 inline void SCRFuncSetSpeedByHorseForWormCtrl(float horseSpeedLimit, float fixedSpeed, float speedScale,
                                               uint64_t selfObj, uint64_t condRef) {
     AOM_MOD_HOOK(SCRFuncSetSpeedByHorseForWormCtrl, horseSpeedLimit, fixedSpeed, speedScale, selfObj, condRef);
-    int horse = static_cast<int>(::gamecore::SCRGetFirstObj(
-        static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&gcGlobal()->horseGroup))));
+    int horse =
+        static_cast<int>(::kernel::platform::coop::riddenHorse(static_cast<std::uint32_t>(::gamecore::SCRGetFirstObj(
+            static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&gcGlobal()->horseGroup))))));
     float horseSpeed =
         getHorseInterpSpeed(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(horse))));
     auto ctrlAddr = reinterpret_cast<uintptr_t>(
@@ -46,6 +49,7 @@ inline void SCRFuncSetSpeedByHorseForWormCtrl(float horseSpeedLimit, float fixed
 
 // Exact port of SCRFuncSetDistByHorseForWormCtrl (RETAIL GAMECORE 0x402195F8)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x401F7950 -- script control work offsets
+// UPGRADED: coop -- asks for the horse the player rides, whoever owns it
 // UPGRADED: mods -- SCRFuncSetDistByHorseForWormCtrl is hookable
 inline void SCRFuncSetDistByHorseForWormCtrl(float distThreshold1, float distThreshold2, float maxDist,
                                              uint8_t* scrWork, uint8_t* wormWork) {
@@ -53,8 +57,9 @@ inline void SCRFuncSetDistByHorseForWormCtrl(float distThreshold1, float distThr
     using namespace vu0;
 
     // gcGlobalVar+0x2B4, the HORSE object group.
-    const int horseObj = static_cast<int>(::gamecore::SCRGetFirstObj(
-        static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&gcGlobal()->horseGroup))));
+    const int horseObj =
+        static_cast<int>(::kernel::platform::coop::riddenHorse(static_cast<std::uint32_t>(::gamecore::SCRGetFirstObj(
+            static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&gcGlobal()->horseGroup))))));
     const float horseSpeed =
         getHorseInterpSpeed(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(horseObj))));
     const auto scrData = reinterpret_cast<uintptr_t>(getSCRDataCtrlWork(scrWork));

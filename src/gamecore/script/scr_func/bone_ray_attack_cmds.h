@@ -7,6 +7,7 @@
 #include "../scr_mode_status_struct.h"
 #include "../../../manager/animation/skel_focus_def_struct.h"
 #include "../../../manager/animation/script_animation_info_struct.h"
+#include "../../../kernel/platform/coop_horse_backend.h"  // riddenHorse (UPGRADED)
 
 namespace manager {
 int64_t ClipCollisionDirectCallBackDoubleSide(int32_t* out, float* pos, float* ray, int32_t params, int32_t dbConfig,
@@ -335,6 +336,7 @@ inline void SCRFuncSetAttakIKPosForMotionCheck(uint64_t charaObj, uint32_t* moti
 
 // Exact port of SCRFuncCheckBoneColAndSendDamage (RETAIL GAMECORE 0x40215E08)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x401F4C20 -- script control work offsets
+// UPGRADED: coop -- asks for the horse the player rides, whoever owns it
 // UPGRADED: mods -- SCRFuncCheckBoneColAndSendDamage is hookable
 //   Walks consecutive packed bone-collision entries from $t1, checks whether either
 //   endpoint is within segment length + reachMargin of the current/player reference
@@ -367,8 +369,9 @@ inline void SCRFuncCheckBoneColAndSendDamage(uint32_t sphereRadiusBits, float re
     int32_t pairCount = static_cast<int32_t>(cnt1) - 1;
 
     float referencePos[4];
-    std::int32_t firstObj = ::gamecore::SCRGetFirstObj(
-        static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&gcGlobal()->horseGroup)));
+    std::int32_t firstObj = static_cast<std::int32_t>(
+        ::kernel::platform::coop::riddenHorse(static_cast<std::uint32_t>(::gamecore::SCRGetFirstObj(
+            static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&gcGlobal()->horseGroup))))));
     if (firstObj == 0) {
         uintptr_t posPtr = static_cast<uintptr_t>(scrWork->playerLayout->posPtr.addr);
         std::memcpy(referencePos, reinterpret_cast<void*>(posPtr), sizeof(float) * 4);

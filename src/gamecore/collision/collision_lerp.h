@@ -11,6 +11,7 @@
 #include "boss_search_collision_effect_work_struct.h"
 #include "../boss/weak_point_hit_record_struct.h"
 #include "../player/weapon_list_struct.h"
+#include "../../kernel/platform/coop_horse_backend.h"  // riddenHorse (UPGRADED)
 
 extern "C" std::int32_t (*aomcc_clip_ccdFilterFn(std::uint32_t ps2CodeWord))(void*, void*);
 extern "C" std::int32_t (*aomcc_clip_ccdObjPreFn(std::uint32_t ps2CodeWord))(void*, void*, void*, void*, float);
@@ -296,6 +297,7 @@ namespace boss_search_collision_effect_re {
 // Name invented: not in the binary
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x401ACCD8 -- character class offsets
 // UPGRADED: coop -- the fade fiber runs in the context of the player whose beam started it
+// UPGRADED: coop -- the ray leaves out the horse the player rides, whoever owns it
 // UPGRADED: mods -- computeScalarLerpNormalizeChain is hookable
 // a0 = the sword point, a1 = the marker direction, f12 = the lerp t. The work block is .bss
 // 0x4022B110 (sect 11 + 0x1B710); its fade fiber is weaponFrameUpdateLoop.
@@ -351,8 +353,9 @@ inline void computeScalarLerpNormalizeChain(void* swordPos, void* swordDir, floa
         store(end, vec4f{v.x + o.x, v.y + o.y, v.z + o.z, v.w});  // vadd.xyz
     }
     rayEnd[3] = 1.0f;  // 0x401ACDE8, jal delay slot
-    const std::uint64_t secondObj = ::gamecore::SCRGetFirstObj(
-        static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&gcGlobal()->horseGroup)));  // 0x401ACDE4
+    const std::uint64_t secondObj =
+        ::kernel::platform::coop::riddenHorse(static_cast<std::uint32_t>(::gamecore::SCRGetFirstObj(
+            static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&gcGlobal()->horseGroup)))));  // 0x401ACDE4
     *reinterpret_cast<std::uint32_t*>(sp) = static_cast<std::uint32_t>(secondObj);  // 0x401ACE2C, the 9th argument
 
     const std::int16_t idx = cls->characterType;  // 0x401ACDEC lh

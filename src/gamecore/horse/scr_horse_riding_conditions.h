@@ -6,6 +6,7 @@
 #include "../script/sscript_work_struct.h"
 #include "../../kernel/isys/sheet_header_struct.h"
 #include "../../manager/animation/skel_focus_def_struct.h"
+#include "../../kernel/platform/coop_horse_backend.h"  // riddenHorse (UPGRADED)
 
 namespace manager {
 void GetMotionNodeQuaternionPos(float* outQuat, float* outPos, std::uint8_t* obj, std::int32_t nodeId,
@@ -28,11 +29,12 @@ inline bool SCRConditionPlayerRidingHorse(void* ctx) {
 }
 
 // Exact port of SCRConditionLessHorseSpeed (PREVIEW GAMECORE 0x401FDA40)
+// UPGRADED: coop -- asks for the horse the player rides, whoever owns it
 // UPGRADED: mods -- SCRConditionLessHorseSpeed is hookable
 inline uint64_t SCRConditionLessHorseSpeed(float speedLimit) {
     AOM_MOD_HOOK(SCRConditionLessHorseSpeed, speedLimit);
-    std::int32_t horse = static_cast<std::int32_t>(
-        ::gamecore::SCRGetFirstObj(static_cast<uint32_t>(reinterpret_cast<std::uintptr_t>(&gcGlobal()->horseGroup))));
+    std::int32_t horse = static_cast<std::int32_t>(::kernel::platform::coop::riddenHorse(static_cast<std::uint32_t>(
+        ::gamecore::SCRGetFirstObj(static_cast<uint32_t>(reinterpret_cast<std::uintptr_t>(&gcGlobal()->horseGroup))))));
     bool slower = false;  // 0x401FDA60 early-out leaves v0 = 0
     if (horse != 0) {
         float horseSpeed = getHorseInterpSpeed(
