@@ -23,8 +23,8 @@ not touched.
 
 A rider's look carries over to another character only if that character has earned it (see [Skins](skins.md)).
 
-Items of the other difficulty are listed only in the grouped Item menu (**Grouped Item Menu** in
-[Options](../options.md#general)).
+Items of the other difficulty are in the pause menu's Item list with the rest. With **Grouped Item Menu** off in
+[Options](../options.md#general), they come after the difficulty's own, and the list scrolls when it holds more than eight.
 
 Loading a finished save still starts it over on its own difficulty, as in the original. In [co-op](coop.md), New Game
 does not offer Keep Progress From.

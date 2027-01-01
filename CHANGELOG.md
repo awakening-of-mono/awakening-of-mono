@@ -68,6 +68,8 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Menus: the mouse and touch now hit what they are on when the picture has black bars (4:3 on a wide screen, or a tall window), and a click on a bar does nothing
 - Co-op: either player can ride any horse, and a horse carries only one player at a time
 - Android: the touch controls show on phones whose fingerprint sensor counts as a controller (#135)
+- The grouped Item menu no longer flashes the original list while it closes (#134)
+- With Grouped Item Menu off, the Item list also shows the restored items and those carried over from the other difficulty (#132)
 
 ## [1.0.0] - 2026-12-25
 

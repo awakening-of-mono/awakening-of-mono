@@ -735,7 +735,8 @@ inline void menuLegendDraw(std::uint32_t cls) {
         const int buttons = menuLegendButtons(cls, out, true);
         if (buttons == 0)
             continue;
-        draw(out, buttons, kLegendY, mui::layerDrawAlpha(out));
+        if (mui::hostHiddenLayer() == nullptr || !mui::hostHiddenLayer()(cls, out))  // a page in its place has its own
+            draw(out, buttons, kLegendY, mui::layerDrawAlpha(out));
         outgoing = std::max(outgoing, popupFade(out));
     }
     if (ly == 0)
