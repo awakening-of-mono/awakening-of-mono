@@ -26,6 +26,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Less work for the main processor core near large colossi: characters are animated on spare cores, and collision checks cost less
 - Windows: the game needs less of the processor, about 8% less on its main core
 - Co-op: when your partner has your horse, your whistle calls the free horse
+- Co-op: both players can ride one horse. The first drives; the second sits behind, can aim and shoot, and turns to follow the raised sword. When the driver gets off, the other takes the reins. `coop_pillion_turn` sets how far the one behind turns while sitting
 
 ### Fixes
 
@@ -66,7 +67,8 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Android: large texture packs fit in memory on phones whose graphics chip cannot read DDS pictures, instead of showing only part of the pack. The game converts the pack once, with a progress window
 - Photo mode and the photo album: the menus are no longer stretched or cut off with a 4:3 picture on a wide screen, or missing at a low Render Scale (#122)
 - Menus: the mouse and touch now hit what they are on when the picture has black bars (4:3 on a wide screen, or a tall window), and a click on a bar does nothing
-- Co-op: either player can ride any horse, and a horse carries only one player at a time
+- Co-op: either player can ride any horse
+- Co-op: the light over a downed player no longer lifts the horse they are falling from
 
 ## [1.0.0] - 2026-12-25
 

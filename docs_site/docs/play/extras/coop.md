@@ -54,6 +54,10 @@ hangs over the partner.
   prays too gets up when it closes. A player can
   change character there: player 2's change comes in as the menu closes, player 1's through a save that the game
   then loads.
+- Both players can ride one horse. The first to mount drives; the second sits behind, and can aim and shoot and point
+  the sword's light around. To follow the light they turn up to 45 degrees to either side while sitting, and all the
+  way round while standing on the horse. Arrows pass between the two riders without harm. When the driver gets off,
+  the other takes the reins. A driver who goes down on a moving horse can bring both of you off it.
 - The pause map shows the partner's trail and position, and where a downed player lies.
 - An arrow in the partner's colour shows where they are, even through walls, and points from the edge of the screen
   when they are out of view. It blinks while they are down. **Player Markers** on the [Display](../options.md#display)
@@ -91,7 +95,7 @@ seconds that are left.
 
 ## What changes for two
 
-- Either player can ride any free horse. While your partner has yours, your whistle calls the other one.
+- Either player can ride any horse. While your partner has yours, your whistle calls the other one.
 - The players' swords and arrows hit each other, and can knock each other down.
 - A tree's fruit grows back 10 minutes after its last fruit is eaten, so both players can eat from it.
 - There are more white-tailed lizards to find.
@@ -108,6 +112,7 @@ Set only in the settings file (see [Saves and settings](../saves.md)):
 | `coop_bleedout_seconds` | Seconds a downed player can wait for a revive, 0 to 600; `0`: no limit | `30` |
 | `coop_friendly_fire` | `0`: the players' weapons pass through each other | `1` |
 | `coop_fruit_regrow_minutes` | Minutes until a tree bears fruit again; `0`: never, as alone | `10` |
+| `coop_pillion_turn` | How far the player sitting behind turns to follow the raised sword, 0 to 180 degrees to either side | `45` |
 | `coop_split_render` | `alternate`: one half of the screen drawn per frame, lighter on the graphics card | `full` |
 
 ## Limits
