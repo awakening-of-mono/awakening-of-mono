@@ -439,6 +439,13 @@ void scenario(const char* title, std::vector<Pad> pads, const std::string& drive
     g_fail += !ok;
 }
 
+// Android's GUIDs, as issue reports give them: which devices count as a pad there.
+void androidGuid(const char* name, const char* guid, bool want) {
+    const bool got = kernel::pad_devices::androidPad(SDL_JoystickGetGUIDFromString(guid));
+    std::printf("%s  Android %s: %s\n", got == want ? "ok  " : "FAIL", name, got ? "a pad" : "no pad");
+    g_fail += got != want;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -472,6 +479,11 @@ int main(int argc, char** argv) {
     scenario("Plain HID pad SDL has a DirectInput mapping for", {dinput}, "d");
     scenario("Ally and PowerA", {ally, powerA}, "xw");
     scenario("Two alike and a PowerA", {x360, x360, powerA}, "xxw");
+    androidGuid("fingerprint sensor, a lone A", "0500dc75660600008808000001000000", false);
+    androidGuid("accelerometer", "05007e98416e64726f69642000000300", true);
+    androidGuid("Xbox Wireless Controller", "0500a0192220000002300000ffff3f00", true);
+    androidGuid("pad with a d-pad only", "0500a01922200000023000000f780000", true);
+    androidGuid("HIDAPI pad", "0500a0195e040000130b000000006800", true);
     std::printf("%s: %d failed\n", g_fail == 0 ? "PASS" : "FAIL", g_fail);
     return g_fail == 0 ? 0 : 1;
 }

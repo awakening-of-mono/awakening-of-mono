@@ -53,6 +53,25 @@ inline const char* driverName(const SDL_JoystickGUID& g) {
     }
 }
 
+// SDL maps every Android device with a face button, also a fingerprint sensor that reports a lone A. Its Android driver
+// writes the device's buttons and axes (SDL_CONTROLLER_BUTTON_* / _AXIS_* bits, a hat as the d-pad) into the GUID's last
+// four bytes: a pad has a d-pad or a left stick.
+inline bool androidPad(const SDL_JoystickGUID& g) {
+    if (g.data[14] == 'h' || g.data[14] == 'v')  // HIDAPI and virtual pads carry their driver's letter there
+        return true;
+    const unsigned buttons = g.data[12] | g.data[13] << 8, axes = g.data[14] | g.data[15] << 8;
+    return (buttons & 1u << SDL_CONTROLLER_BUTTON_DPAD_UP) != 0 || (axes & 1u << SDL_CONTROLLER_AXIS_LEFTX) != 0;
+}
+
+// The joystick is a controller the game can be played with. Every place that looks for one asks this.
+inline bool isPad(int index) {
+#ifdef __ANDROID__
+    if (!androidPad(SDL_JoystickGetDeviceGUID(index)))
+        return false;
+#endif
+    return SDL_IsGameController(index) == SDL_TRUE;
+}
+
 // One joystick for the log and the reports. Not its path, which can hold a Bluetooth address or a serial number.
 inline std::string text(int index) {
     const SDL_JoystickGUID guid = SDL_JoystickGetDeviceGUID(index);
@@ -62,7 +81,9 @@ inline std::string text(int index) {
     std::snprintf(ids, sizeof ids, " (%04X:%04X, %s, %s, ", SDL_JoystickGetDeviceVendor(index),
                   SDL_JoystickGetDeviceProduct(index), driverName(guid), id);
     return std::string(name != nullptr ? name : "unnamed") + ids +
-           (SDL_IsGameController(index) ? "used)" : "not used: no button mapping)");
+           (isPad(index)                  ? "used)"
+            : SDL_IsGameController(index) ? "not used: no stick or d-pad)"
+                                          : "not used: no button mapping)");
 }
 
 // A log line for each device not seen before, also one the game cannot use.

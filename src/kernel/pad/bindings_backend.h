@@ -11,6 +11,7 @@
 #include "../platform/coop_options_backend.h"
 #include "../platform/settings_backend.h"
 #include "touch_feed_backend.h"
+#include "pad_devices_backend.h"
 
 namespace kernel {
 namespace bindings {
@@ -349,7 +350,7 @@ inline int padFamily() {
             product = SDL_GameControllerGetProduct(c);
         } else {
             for (int i = 0; i < SDL_NumJoysticks(); ++i)
-                if (SDL_IsGameController(i)) {
+                if (pad_devices::isPad(i)) {
                     // Asked once per device: SDL 2.30.10 leaks a mapping string on every call.
                     static SDL_JoystickID s_typedId = -1;
                     static SDL_GameControllerType s_type = SDL_CONTROLLER_TYPE_UNKNOWN;

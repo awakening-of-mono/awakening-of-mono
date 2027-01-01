@@ -29,6 +29,7 @@
 #include "../../kernel/memory/ps2_memory.h"
 #include "../../kernel/platform/host_menu_mouse_backend.h"
 #include "../../kernel/pad/pad.h"
+#include "../../kernel/pad/pad_devices_backend.h"
 #include "../../kernel/pad/touch_pad_backend.h"
 #include "../../debug/harness/pad_script.h"
 #include "../../kernel/platform/settings_backend.h"
@@ -137,7 +138,7 @@ inline SDL_GameController* menuController() {
             if (SDL_GameControllerGetAttached(c))
                 return c;
     for (int i = 0; i < SDL_NumJoysticks(); ++i) {
-        if (!SDL_IsGameController(i))
+        if (!::kernel::pad_devices::isPad(i))
             continue;
         if (SDL_GameController* c = SDL_GameControllerFromInstanceID(SDL_JoystickGetDeviceInstanceID(i)))
             return c;
@@ -195,7 +196,7 @@ public:
         std::vector<SDL_GameController*> pads;
         if (::kernel::platform::coopOn() && SDL_WasInit(SDL_INIT_GAMECONTROLLER)) {
             for (int i = 0; i < SDL_NumJoysticks(); ++i)
-                if (SDL_IsGameController(i))
+                if (::kernel::pad_devices::isPad(i))
                     if (SDL_GameController* c = SDL_GameControllerFromInstanceID(SDL_JoystickGetDeviceInstanceID(i)))
                         pads.push_back(c);
         } else if (pad != nullptr) {
