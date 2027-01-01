@@ -357,6 +357,7 @@ inline void replayOverMenuSelect(std::uintptr_t obj, std::uint32_t* work, std::u
 
 inline void itemMenuReplayFrame(std::uint32_t obj, std::uint32_t cls, std::int32_t state);  // ui/item_menu_backend.h
 inline bool itemMenuEnabled();                                                              // ui/item_menu_backend.h
+inline bool itemMenuOwnsBeyondList();                                                       // ui/item_menu_backend.h
 
 // Exact port of ReplayPauseScript (RETAIL GAMECORE 0x401C61A8)
 // UPGRADED: item_menu -- the item list is the host page, its frame after the menu's draw
@@ -481,6 +482,7 @@ extern std::int32_t getGameHardMode();
 
 // Exact port of ReplayPauseScriptBegin (RETAIL GAMECORE 0x401C6A68): all 80 executable
 // UPGRADED: item_menu -- the Item row always shows
+// UPGRADED: new_game_plus, restored_items -- an owned item the difficulty's rows lack shows the Item row
 // UPGRADED: mods -- ReplayPauseScriptBegin is hookable
 inline void ReplayPauseScriptBegin() {
     AOM_MOD_HOOK(ReplayPauseScriptBegin);
@@ -529,7 +531,7 @@ inline void ReplayPauseScriptBegin() {
         } while (remaining != 0);  // 0x401C6B20 bne s2,zero
     }
 
-    replay.pauseLayerIndex = (itemMenuEnabled() || hitCount != 0) ? 1 : 0;
+    replay.pauseLayerIndex = (itemMenuEnabled() || hitCount != 0 || itemMenuOwnsBeyondList()) ? 1 : 0;
 
     // 0x401C6B2C/0x401C6B34: t2 = 0x4022DC3C, the pause-anim request flag.  Raw address, not a
     // host static: the address itself is passed on as a3 below, and PS2 globals are mapped 1:1.

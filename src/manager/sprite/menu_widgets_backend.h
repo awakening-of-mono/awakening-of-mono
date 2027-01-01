@@ -1663,6 +1663,7 @@ struct PopupContent {
     // (edge Top) and hugging them from there.
     bool list = false;
     float left = 0.0f, pitch = 0.0f, rowLead = 0.0f;
+    float rowsW = 0.0f;                  // a list that scrolls: its widest row, shown or not
     float belowW = 0.0f, belowH = 0.0f;  // the caller draws this block under the rows (PopupLaid::below)
 };
 
@@ -1923,7 +1924,7 @@ inline PopupPlan popupPlan(const std::string& message, const std::vector<PopupRo
     if (content.list) {
         const float inset = kPopupMarginX + kPopupListCursorRoom;
         const float room = kPopupMaxW - inset - content.rowLead - kPopupMarginX;
-        float rowsW = 0.0f;
+        float rowsW = std::min(content.rowsW, room);
         for (const PopupRow& r : rows) {
             const float natural = std::max(0.0f, textWidth(r.text, r.lineH));
             p.rowLine.push_back(natural > room ? r.lineH * room / natural : r.lineH);

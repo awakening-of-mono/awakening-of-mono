@@ -34,6 +34,9 @@ namespace gamecore {
 
 constexpr int OMAKE_STATE_SIZE = 0x70;
 
+inline bool itemMenuSlotsShow(std::uint32_t obj);                // ui/item_menu_backend.h
+inline bool itemMenuSlotsSelect(std::uint32_t obj, int menuId);  // ui/item_menu_backend.h
+
 // --- Forward declarations ---
 extern int32_t GetNumOmakeItem();
 extern void nico_getOmakeItem(uint32_t itemObj, uint32_t owner);
@@ -404,9 +407,12 @@ inline void itemTakeDeleteShift() {
 
 // Exact port of SetItemMenuDisp (RETAIL GAMECORE 0x401C55C8)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x401B05C8 -- 0x20-byte rows: NORMAL/HARD name +4/+8 (a "0" name is skipped), parts +0xC/+0x10 take the row index, flag +0x18
+// UPGRADED: new_game_plus, restored_items -- the slots also show an owned item the difficulty's rows lack
 // UPGRADED: mods -- SetItemMenuDisp is hookable
 inline void SetItemMenuDisp(uintptr_t menuObj) {
     AOM_MOD_HOOK(SetItemMenuDisp, menuObj);
+    if (itemMenuSlotsShow(static_cast<std::uint32_t>(menuObj)))
+        return;
     using ::kernel::ps2mem::ps2ptr;
     {
         const uint32_t imp = ::kernel::xff_import::resolveImport("SH_ItemMenuDEFAULT");
@@ -454,9 +460,12 @@ inline void SetItemMenuDisp(uintptr_t menuObj) {
 
 // Exact port of SelectOmakeItem (RETAIL GAMECORE 0x401C57A8)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x401B0710 -- 0x20-byte rows: NORMAL/HARD name +4/+8 (a "0" name is skipped), flag +0x18, weapon link +0x1C
+// UPGRADED: new_game_plus, restored_items -- a slot may hold an owned item the difficulty's rows lack
 // UPGRADED: mods -- SelectOmakeItem is hookable
 inline void SelectOmakeItem(uintptr_t menuObj, int selectedMenuId) {
     AOM_MOD_HOOK(SelectOmakeItem, menuObj, selectedMenuId);
+    if (itemMenuSlotsSelect(static_cast<std::uint32_t>(menuObj), selectedMenuId))
+        return;
     using ::kernel::ps2mem::ps2ptr;
     {
         const uint32_t imp = ::kernel::xff_import::resolveImport("SH_ItemMenuDEFAULT");
