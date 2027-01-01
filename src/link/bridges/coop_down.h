@@ -409,9 +409,18 @@ inline std::uint32_t checkContainer() {
     return (c == 0 || c == static_cast<std::uint32_t>(::gamecore::DldSysUndefSymbol)) ? 0u : c;
 }
 
+// The body is still on a horse or falling off it. The check object is solid: raised there, it lifts the horse.
+inline bool fallsOffHorse(std::uint32_t obj) {
+    const ::manager::CharacterClass* const cc =
+        ::manager::GetCharacterClass(::kernel::ps2mem::ps2ptr<std::uint8_t>(obj));
+    return cc != nullptr &&
+           ((cc->curMotionRootDyn != 0 && cc->curMotionRootDyn == ::manager::MotRootDyn_CHARNODE_PARENT) ||
+            motionIs(cc, "_uma_"));
+}
+
 inline void columnRaise(int p, std::uint32_t obj) {
     Column& c = column(p);
-    if (c.handle != 0)
+    if (c.handle != 0 || fallsOffHorse(obj))
         return;
     const std::uint32_t container = checkContainer();
     float pos[3];
