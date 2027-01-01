@@ -67,6 +67,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Photo mode and the photo album: the menus are no longer stretched or cut off with a 4:3 picture on a wide screen, or missing at a low Render Scale (#122)
 - Menus: the mouse and touch now hit what they are on when the picture has black bars (4:3 on a wide screen, or a tall window), and a click on a bar does nothing
 - Co-op: either player can ride any horse, and a horse carries only one player at a time
+- Android: the touch controls show on phones whose fingerprint sensor counts as a controller (#135)
 
 ## [1.0.0] - 2026-12-25
 

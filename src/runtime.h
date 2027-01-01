@@ -271,7 +271,7 @@ inline void hostPadsSync() {
         return;
     kernel::pad_devices::logNew();
     for (int i = 0; i < SDL_NumJoysticks(); ++i) {
-        if (!SDL_IsGameController(i))
+        if (!kernel::pad_devices::isPad(i))
             continue;
         const SDL_JoystickID id = SDL_JoystickGetDeviceInstanceID(i);
         const bool have = std::any_of(s.pads.begin(), s.pads.end(), [id](SDL_GameController* c) {
@@ -314,7 +314,7 @@ inline void hostPadsOpen() {
     if (!automatedRun && SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER) == 0) {
         hostPadsSync();
         for (int i = 0; i < SDL_NumJoysticks(); i++) {
-            if (SDL_IsGameController(i)) {
+            if (kernel::pad_devices::isPad(i)) {
                 s.controller = SDL_GameControllerOpen(i);
                 if (s.controller) {
                     SDL_Log("Gamepad: %s", SDL_GameControllerName(s.controller));
@@ -2463,7 +2463,7 @@ inline void padFeedPorts() {
             return;
         const SDL_JoystickID taken = instanceOf(other);
         for (int i = 0; i < SDL_NumJoysticks(); i++) {
-            if (!SDL_IsGameController(i) || (taken != -1 && SDL_JoystickGetDeviceInstanceID(i) == taken))
+            if (!kernel::pad_devices::isPad(i) || (taken != -1 && SDL_JoystickGetDeviceInstanceID(i) == taken))
                 continue;
             slot = SDL_GameControllerOpen(i);
             if (slot) {

@@ -10,6 +10,7 @@
 #include "android_lifecycle_backend.h"
 #include "../pad/controller_light_backend.h"
 #include "../pad/pad.h"
+#include "../pad/pad_devices_backend.h"
 #include "../../debug/harness/pad_script.h"
 #include "../../manager/input/menu_back_button_backend.h"
 
@@ -147,7 +148,7 @@ inline void openAll() {
     if (!SDL_WasInit(SDL_INIT_GAMECONTROLLER))
         return;
     for (int i = 0; i < SDL_NumJoysticks(); ++i) {
-        if (!SDL_IsGameController(i))
+        if (!::kernel::pad_devices::isPad(i))
             continue;
         const SDL_JoystickID id = SDL_JoystickGetDeviceInstanceID(i);
         bool have = false;
@@ -313,7 +314,7 @@ inline SDL_GameController* slotController(int slot) {
         return s.ctrl[slot];
     const SDL_JoystickID other = s.slot[slot ^ 1].kind == Kind::Controller ? s.slot[slot ^ 1].instance : -1;
     for (int i = 0; i < SDL_NumJoysticks(); ++i) {
-        if (!SDL_IsGameController(i) || SDL_JoystickGetDeviceInstanceID(i) == other)
+        if (!::kernel::pad_devices::isPad(i) || SDL_JoystickGetDeviceInstanceID(i) == other)
             continue;
         const SDL_JoystickGUID g = SDL_JoystickGetDeviceGUID(i);
         if (std::memcmp(&g, &d.guid, sizeof g) != 0)
