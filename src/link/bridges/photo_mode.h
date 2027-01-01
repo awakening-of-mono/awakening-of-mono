@@ -128,7 +128,7 @@ inline void aom_photoPanelAlpha(bgfx::ProgramHandle program) {
     bgfx::setState(BGFX_STATE_WRITE_A);
     bgfx::submit(kPanelView, program);
 }
-// Save Photo's flash: white over the whole window at `alpha`, after the panel.
+// Save Photo's flash: white over the whole picture at `alpha`, after the panel.
 inline void aom_photoFlash(bgfx::ProgramHandle program, float alpha) {
     if (alpha <= 0.0f || !bgfx::isValid(program) ||
         bgfx::getAvailTransientVertexBuffer(6, ::render::Vertex::layout) < 6)
@@ -160,7 +160,9 @@ inline void aom_photoPanelDraw() {
     float identity[16];
     bx::mtxIdentity(identity);
     bgfx::setViewFrameBuffer(kPanelView, BGFX_INVALID_HANDLE);
-    bgfx::setViewRect(kPanelView, 0, 0, gv.winW, gv.winH);
+    std::uint16_t x = 0, y = 0, w = 0, h = 0;
+    gv.overlayRect(x, y, w, h);
+    bgfx::setViewRect(kPanelView, x, y, w, h);
     bgfx::setViewClear(kPanelView, BGFX_CLEAR_NONE);
     bgfx::setViewMode(kPanelView, bgfx::ViewMode::Sequential);
     bgfx::setViewTransform(kPanelView, identity, identity);

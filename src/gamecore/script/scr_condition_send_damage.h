@@ -51,6 +51,7 @@
 #include "../../manager/geometry/layout_class_struct.h"
 #include "scr_data_ctrl_work_struct.h"
 #include "../../kernel/isys/sheet_header_struct.h"
+#include "../../kernel/platform/coop_horse_backend.h"  // riddenHorse (UPGRADED)
 
 namespace manager {
 int64_t ClipCollisionDirectCallBack(int32_t* out, float* pos, float* ray, int32_t params,
@@ -161,6 +162,7 @@ inline uint32_t SCRConditionSendDamageToCollisionObject3(
 }
 
 // Exact port of SCRFuncDamageSendFunc (RETAIL GAMECORE 0x40216288)
+// UPGRADED: coop -- asks for the horse the player rides, whoever owns it
 // UPGRADED: mods -- SCRFuncDamageSendFunc is hookable
 // UNRECOVERABLE: the argument list. The body reads a0, a3, t0 and t2 only; no call site exists.
 //   CHOICE: one slot per register a0..t2 in order, the unread a1/a2/t1 left unnamed. Tie-breaker:
@@ -174,8 +176,8 @@ inline void SCRFuncDamageSendFunc(void* obj, uint64_t a1, uint64_t a2, int64_t a
     ::gamecore::SCRDataCtrlWork* const work = getSCRDataCtrlWork(obj);
     const bool riding = ::gamecore::nico_GetPlayerCharacterRidingHorseObject(work->playerObj.addr) != 0;
     const uint32_t player = work->playerObj.addr;
-    const uint32_t horse = static_cast<uint32_t>(::gamecore::SCRGetFirstObj(
-        static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&gcGlobal()->horseGroup))));  // gcGlobalVar+0x2B4
+    const uint32_t horse = ::kernel::platform::coop::riddenHorse(static_cast<uint32_t>(::gamecore::SCRGetFirstObj(
+        static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&gcGlobal()->horseGroup)))));  // gcGlobalVar+0x2B4
     ::manager::LayoutClass* const target = work->playerLayout.get();
     uint8_t* const horseLayout = reinterpret_cast<uint8_t*>(::manager::GetLayoutClass(ps2ptr<uint8_t>(horse)));
 

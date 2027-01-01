@@ -10,6 +10,8 @@
 
 namespace gamecore {
 
+inline void aom_coopBeforeForcedMount(std::uint32_t player, std::uint32_t horse);  // link/bridges/coop_second_pair.h
+
 // Exact port of st_nico_horseBridle (PREVIEW GAMECORE 0x401567F8)
 // UPGRADED: mods -- st_nico_horseBridle is hookable
 // `::manager::` is load-bearing: gamecore:: carries FOUR GetLayoutClass overloads, all defined,
@@ -321,6 +323,7 @@ inline void nico_ChangePlayerHorseRidingControlWithHCol(uint64_t playerObj) {
 
 // Exact port of nico_ForceChangePlayerHorseRidingControl (RETAIL GAMECORE 0x4017B7C8)
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x40172620 -- character work offsets
+// UPGRADED: coop -- another rider of the horse, and the player from another horse, get off first
 // UPGRADED: mods -- nico_ForceChangePlayerHorseRidingControl is hookable
 inline void nico_ForceChangePlayerHorseRidingControl(uint64_t playerObj) {
     AOM_MOD_HOOK(nico_ForceChangePlayerHorseRidingControl, playerObj);
@@ -328,6 +331,7 @@ inline void nico_ForceChangePlayerHorseRidingControl(uint64_t playerObj) {
     uint64_t horse =
         ::gamecore::SCRGetFirstObj(static_cast<uint32_t>(reinterpret_cast<std::uintptr_t>(&gcGlobal()->horseGroup)));
     if (horse != 0) {
+        aom_coopBeforeForcedMount(static_cast<std::uint32_t>(playerObj), static_cast<std::uint32_t>(horse));
         // In the low-4GB arena: GetGeometryPointerObject and SendCharaControlledChangeMsg take it
         // as a 4-byte word.
         static thread_local const std::uintptr_t s_geoPointer = ::kernel::ps2mem::createPartition(64, 0x10);

@@ -78,7 +78,9 @@ inline void aom_photoAlbumView() {
     float identity[16];
     bx::mtxIdentity(identity);
     bgfx::setViewFrameBuffer(kPanelView, BGFX_INVALID_HANDLE);
-    bgfx::setViewRect(kPanelView, 0, 0, gv.winW, gv.winH);
+    std::uint16_t x = 0, y = 0, w = 0, h = 0;
+    gv.overlayRect(x, y, w, h);
+    bgfx::setViewRect(kPanelView, x, y, w, h);
     bgfx::setViewClear(kPanelView, BGFX_CLEAR_NONE);
     bgfx::setViewMode(kPanelView, bgfx::ViewMode::Sequential);
     bgfx::setViewTransform(kPanelView, identity, identity);

@@ -7,6 +7,7 @@
 #include "../../manager/geometry/layout_class_struct.h"
 #include "../boss/missile_work_struct.h"
 #include "../../manager/geometry/geometry_pointer_struct.h"
+#include "../../kernel/platform/coop_horse_backend.h"  // riddenHorse (UPGRADED)
 
 namespace gamecore {
 inline uint64_t getPlayerLastAttrStatus();            // player/player_aiwork_getters.h
@@ -153,6 +154,7 @@ inline uint32_t isProjectileCollisionTargetExcluded(uint32_t obj) {
 // Name invented: not in the binary
 // RETAIL-UPGRADE: replaces PREVIEW GAMECORE 0x40161FC8 -- hits on the shooter's own +0x5B4 geometry, the player or horse,
 // and the world are told apart; each type has its own lifetime (the table at 0x40230560)
+// UPGRADED: coop -- asks for the horse the player rides, whoever owns it
 // UPGRADED: mods -- projectileUpdateCoroutine is hookable
 inline void projectileUpdateCoroutine(uint8_t* missileWork) {
     AOM_MOD_HOOK(projectileUpdateCoroutine, missileWork);
@@ -285,7 +287,7 @@ inline void projectileUpdateCoroutine(uint8_t* missileWork) {
         uint32_t aim = first(kPlayer);
         if (::gamecore::nico_returnPlayerRidingFlag(
                 reinterpret_cast<void*>(static_cast<std::uintptr_t>(first(kPlayer)))) != 0) {
-            aim = first(kHorse);
+            aim = ::kernel::platform::coop::riddenHorse(first(kHorse));
         }
         ::manager::LayoutClass* const aimLc = ::manager::GetLayoutClass(ps2ptr<uint8_t>(aim));  // sp+0x11C
         float* const past = reinterpret_cast<float*>(ps2ptr<uint8_t>(s5Obj->prevPosPtr.addr));
@@ -303,7 +305,8 @@ inline void projectileUpdateCoroutine(uint8_t* missileWork) {
             if (first(kPlayer) == geo) {
                 return true;
             }
-            return first(kHorse) == static_cast<uint32_t>(::manager::GetGeometryPointerObject(s6));
+            return ::kernel::platform::coop::riddenHorse(first(kHorse)) ==
+                   static_cast<uint32_t>(::manager::GetGeometryPointerObject(s6));
         };
         if (type < 2) {  // 4016ab68
             if (clip(nullptr) != 0) {
@@ -337,7 +340,7 @@ inline void projectileUpdateCoroutine(uint8_t* missileWork) {
             }
         } else {  // 4016ad40: the Buddha shots ignore the player and the horse
             projectileExcludedPlayer() = first(kPlayer);
-            projectileExcludedHorse() = first(kHorse);
+            projectileExcludedHorse() = ::kernel::platform::coop::riddenHorse(first(kHorse));
             hitAny = clip(reinterpret_cast<int32_t (*)(void*, void*)>(&isProjectileCollisionTargetExcluded)) != 0;
         }
 

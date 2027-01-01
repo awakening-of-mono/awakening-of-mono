@@ -18,6 +18,7 @@
 #include <SDL.h>
 #include "../../gamecore/player/coop_player_backend.h"  // coopSyncPlayer / coopUnregisterPlayer
 #include "../../gamecore/ui/achievements_backend.h"
+#include "../../kernel/platform/coop_horse_backend.h"
 #include "../../kernel/isys/strhash_resolve.h"     // kernel::xff2sym::resolveExternal / MakeStrHashValue
 #include "../../kernel/isys/xff_import_backend.h"  // kernel::xff_import::resolveImport / rd32
 #include "../../kernel/memory/malloc_alloc_struct.h"
@@ -284,10 +285,36 @@ inline bool resetSecondCamera() {
     return true;
 }
 
+// Puts a rider on foot beside the horse, before the horse goes or another player is put on it.
+inline void takeOffHorse(std::uint32_t player) {
+    const std::uint32_t horse = ::kernel::platform::coop::horseUnder(player);
+    if (horse == 0)
+        return;
+    const bool placing = std::exchange(regroup().placing, true);
+    ::manager::ForceUnparentLayoutObj(static_cast<std::int32_t>(player));
+    placeBeside(static_cast<std::int32_t>(horse), static_cast<std::int32_t>(player), 1.2f, -1.0f);
+    regroup().placing = placing;
+    SDL_Log("[coop] player 0x%08x off horse 0x%08x", player, horse);
+}
+
+// Horse 2 may carry P1, and P1's horse may carry P2: on foot before P2 and horse 2 go.
+inline void takeOffCrossedRiders() {
+    const Pair& p = pair();
+    if (::kernel::platform::coop::playerObject(1) == 0)
+        return;
+    const std::uint32_t player1 = ::kernel::platform::coop::slotPlayer(0);
+    const std::uint32_t player2 = static_cast<std::uint32_t>(p.player), horse2 = static_cast<std::uint32_t>(p.horse);
+    if (::kernel::platform::coop::horseUnder(player1) == horse2)
+        takeOffHorse(player1);
+    if (::kernel::platform::coop::horseUnder(player2) != horse2)
+        takeOffHorse(player2);
+}
+
 inline void despawn(const char* why, std::int32_t unloading = 0) {
     Pair& p = pair();
     if (p.objects.empty())
         return;
+    takeOffCrossedRiders();
     // Each of P2's objects shares its GameObject entry with P1's (layout class +0x1A4), and its delete
     // (FlushLayoutObjImmediate) clears that entry's cached handle, which is P1's: without it, the stage's
     // deleteGameObject skips P1's object, the segment goes, and the next draw clips a freed model.
@@ -768,6 +795,7 @@ inline void aom_coopBeforePlayerAccessories() {
     ::manager::LayoutClass* const lcObj = ::kernel::ps2mem::ps2ptr<::manager::LayoutClass>(lc);
     if (lc == 0 || lcObj->posPtr.addr == 0 || lcObj->quatPtr.addr == 0)
         return;
+    C::takeOffCrossedRiders();
     std::memcpy(rb.pos, C::ps2ptr<float>(lcObj->posPtr.addr), 16);
     std::memcpy(rb.quat, C::ps2ptr<float>(lcObj->quatPtr.addr), 16);
     rb.pos[3] = 1.0f;
@@ -794,6 +822,7 @@ inline void aom_coopBeforeHorseCoat() {
     ::manager::LayoutClass* const lcObj = ::kernel::ps2mem::ps2ptr<::manager::LayoutClass>(lc);
     if (lc == 0 || lcObj->posPtr.addr == 0 || lcObj->quatPtr.addr == 0)
         return;
+    C::takeOffCrossedRiders();
     std::memcpy(rb.pos, C::ps2ptr<float>(lcObj->posPtr.addr), 16);
     std::memcpy(rb.quat, C::ps2ptr<float>(lcObj->quatPtr.addr), 16);
     rb.pos[3] = 1.0f;
@@ -1071,6 +1100,7 @@ inline void fightRegroup(Regroup& g) {
 // play and release it.
 inline void aom_coopRegroupTick() {
     namespace C = coop_detail;
+    ::kernel::platform::coop::seatTick();
     C::Regroup& g = C::regroup();
     if (g.fightStarter >= 0) {
         if (!C::enabled() || ::kernel::platform::coop::playerObject(1) == 0) {
@@ -1104,6 +1134,17 @@ inline void aom_coopRegroupTick() {
     SDL_Log("[coop] regroup after a teleport: P2 %d, horse2 %d, P2 camera reset %d", placed ? 1 : 0,
             horsePlaced ? 1 : 0, camera ? 1 : 0);
     g.player = g.horse = false;
+}
+
+// nico_ForceChangePlayerHorseRidingControl: the game's script and a coat change put a player on that player's own horse.
+inline void aom_coopBeforeForcedMount(std::uint32_t player, std::uint32_t horse) {
+    namespace coop = ::kernel::platform::coop;
+    if (!coop::colossusRulesOn())
+        return;
+    for (int p = 0; p < coop::kMaxPlayers; ++p)
+        if (const std::uint32_t rider = coop::slotPlayer(p);
+            rider != 0 && (rider == player) == (coop::horseUnder(rider) != horse))
+            coop_detail::takeOffHorse(rider);
 }
 
 inline void aom_coopDownBeforeStageUnload();  // link/bridges/coop_down.h
@@ -1209,6 +1250,7 @@ struct DemoHide {
     bool on = false;
     int about = 0;                       // the player the demo is about (shown)
     std::int32_t player = 0, horse = 0;  // the other player and horse (hidden)
+    bool horseStays = false;             // the demo's player rides that horse
     std::vector<std::pair<std::int32_t, std::int8_t>> saved;
     int waited = 0;
 };
@@ -1293,7 +1335,8 @@ inline void aom_coopDemoHideTick() {
                 static_cast<std::uint32_t>(d.horse));
         d = C::DemoHide{};
     } else if (d.on && d.about == 1 && p2Gone) {
-        C::showTree(d.horse);
+        if (!d.horseStays)
+            C::showTree(d.horse);
         C::showTree(d.player);
         SDL_Log("[coop] demo hide dropped: P2 despawned, P1 0x%08x horse1 0x%08x back",
                 static_cast<std::uint32_t>(d.player), static_cast<std::uint32_t>(d.horse));
@@ -1312,9 +1355,13 @@ inline void aom_coopDemoHideTick() {
         d.horse = d.about == 1 ? GAMEUTIL_get_horse_obj() : p.horse;
         d.saved.clear();
         d.waited = 0;
-        C::recordTree(d.horse);
+        d.horseStays =
+            d.horse != 0 && ::kernel::platform::coop::riderSlot(static_cast<std::uint32_t>(d.horse)) == d.about;
+        if (!d.horseStays) {
+            C::recordTree(d.horse);
+            C::hideTree(d.horse);
+        }
         C::recordTree(d.player);
-        C::hideTree(d.horse);
         C::hideTree(d.player);
         SDL_Log("[coop] frame %u: demo hide on: about player %d; player %d 0x%08x horse 0x%08x, %zu object(s) "
                 "switched off (game mode 0x%x, bars %.3f)",
@@ -1325,11 +1372,13 @@ inline void aom_coopDemoHideTick() {
     const C::Regroup& g = C::regroup();
     const bool pending = g.player || g.horse || g.fightStarter >= 0;
     if (C::held(false) || (pending && ++d.waited <= C::kDemoShowWaitFrames)) {
-        C::hideTree(d.horse);
+        if (!d.horseStays)
+            C::hideTree(d.horse);
         C::hideTree(d.player);
         return;
     }
-    C::showTree(d.horse);
+    if (!d.horseStays)
+        C::showTree(d.horse);
     C::showTree(d.player);
     SDL_Log("[coop] frame %u: demo hide off: player %d 0x%08x horse 0x%08x back (waited %d frame(s) for the regroup)",
             ::kernel::platform::coop::view().frame, 2 - d.about, static_cast<std::uint32_t>(d.player),
