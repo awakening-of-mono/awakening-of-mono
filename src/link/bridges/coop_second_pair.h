@@ -154,10 +154,8 @@ inline std::vector<Element> elementsOf(std::int32_t stage, bool released = false
 // Free bytes in rootPtn's top-level block chain (the walk partitionDumpRecursive does).
 inline std::uint32_t rootFree() {
     std::uint32_t total = 0, prev = 0;
-    std::uint32_t block =
-        (ps2ptr<const ::kernel::MallocPtn>(static_cast<std::uint32_t>(::kernel::rootPtn))->firstBlock &
-         ::kernel::kMallocWordMask)
-        << 2;
+    std::uint32_t block = ::kernel::heaplink::lnkAddr(
+        ps2ptr<const ::kernel::MallocPtn>(static_cast<std::uint32_t>(::kernel::rootPtn))->firstBlock);
     for (int guard = 0; block != 0 && block > prev && guard < 200000; ++guard) {
         const ::kernel::MallocAlloc* const alloc = ps2ptr<const ::kernel::MallocAlloc>(block);
         if (((alloc->prevAllocAndFlags >> 24) & 1u) == 0)
