@@ -157,11 +157,13 @@ inline void iosIopRead(int32_t lsn, int32_t sectorCount, int32_t iopAddr) {
     }
     int64_t at = static_cast<int64_t>(static_cast<uint32_t>(lsn)) << 11;  // 400003b4 dsll32/dsrl
     std::uint32_t dst = static_cast<std::uint32_t>(iopAddr);
+    if (s.overlay && sectorCount > 0)
+        discAwait(static_cast<uint64_t>(at), static_cast<uint64_t>(sectorCount) << 11);
     static std::uint8_t s_bounce[0x2000];                 // the 0x2000-byte frame buffer at sp+0x30
     for (int32_t left = sectorCount << 11; left > 0;) {   // 400003bc sll s1,s3,11
         const int32_t n = left < 0x2000 ? left : 0x2000;  // 400003e0..e8
         if (s.overlay) {
-            nicoOverlay().read(static_cast<uint64_t>(at), s_bounce, static_cast<size_t>(n));
+            discTake(static_cast<uint64_t>(at), s_bounce, static_cast<size_t>(n));
         } else {
             cdStreamSeek(s.fp, at);
             std::fread(s_bounce, 1, static_cast<size_t>(n), s.fp);  // 400003f4 LoaderSysFRead

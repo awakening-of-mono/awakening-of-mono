@@ -896,6 +896,18 @@ struct NicoOverlay {
 
     bool covers(const std::string& path) const { return nicoDisc().covers(path); }
 
+    // Whether read() gives [off, off+n) as the disc holds it: no slot's blob, no header a slot's pair is put into.
+    bool plainDisc(uint64_t off, uint64_t n) const {
+        std::lock_guard<std::recursive_mutex> lock(mu);
+        if (!active)
+            return off + n <= nicoDisc().size();
+        uint64_t header = vheader.size();
+        for (const Slot& s : slots)
+            for (const uint32_t at : s.pairOffsets)
+                header = std::max<uint64_t>(header, at + 8ull);
+        return off >= header && off + n <= nicoSize;
+    }
+
     // Bytes [off, off+n) of the virtual disc; returns the count read (short only at its end).
     size_t read(uint64_t off, void* dst, size_t n) {
         std::lock_guard<std::recursive_mutex> lock(mu);
