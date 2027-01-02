@@ -258,13 +258,21 @@ struct GsMeshBackend {
     bgfx::ProgramHandle xfadeProgram[2] = {BGFX_INVALID_HANDLE, BGFX_INVALID_HANDLE};
     bgfx::ProgramHandle (*makeXfadeProgram)(bool lit) = nullptr;
     bgfx::UniformHandle u_lodXfade = BGFX_INVALID_HANDLE;
-    bool xfadeDraw = false;  // the draw being submitted fades: each of its passes takes xfadeProgram
+    // Its forms (createModelXfadeForm), [taps2][form][lit], made with it (modelProgramFor).
+    bgfx::ProgramHandle xfadeForm[2][4][2] = {};
+    bgfx::ProgramHandle (*makeXfadeForm)(bool lit, int form, bool taps2) = nullptr;
+    bool xfadeDraw = false;  // the draw being submitted fades: each of its passes takes xfadeProgram or a form of it
+    uint8_t xfadeMask = 0;   // the draw's MODELTEX_MASK: 1 kBandMark or kBandShare, 2 and its alpha test passes all
     float lodXfadeU[8] = {};
     void makeXfadePrograms() {
         if (makeXfadeProgram == nullptr || bgfx::isValid(xfadeProgram[0]))
             return;
         for (int lit = 0; lit < 2; ++lit)
             xfadeProgram[lit] = makeXfadeProgram(lit != 0);
+        for (int f = 0; f < 16; ++f)
+            xfadeForm[f >> 3][(f >> 1) & 3][f & 1] = makeXfadeForm != nullptr
+                                                         ? makeXfadeForm((f & 1) != 0, (f >> 1) & 3, f >= 8)
+                                                         : bgfx::ProgramHandle(BGFX_INVALID_HANDLE);
         u_lodXfade = bgfx::createUniform("u_lodXfade", bgfx::UniformType::Vec4, 2);
     }
     bool xfadeReady() {
@@ -373,8 +381,6 @@ struct GsMeshBackend {
     // `unorm`: its texture is not RGBA16F. Called after the draw's fog uniforms and u_gsZ (gsZ) are set.
     bgfx::ProgramHandle modelProgramFor(bgfx::ProgramHandle full, bool lit, const float lod[4], const float* atest,
                                         bool front = false, bool unorm = false) const {
-        if (xfadeDraw)
-            return full;
         if (!bgfx::isValid(modelProgram) || !(lod[0] > 0.5f) || getFogBackend().eyeTone[0] > 0.0f)
             return full;
         const bool an = lod[0] > 1.5f;
@@ -388,6 +394,14 @@ struct GsMeshBackend {
             (atstOn() && ((atest[1] == static_cast<float>(::kernel::gsp1::ATST_ALWAYS) && atest[3] < 0.5f) ||
                           (atest[1] == static_cast<float>(::kernel::gsp1::ATST_NEVER) && atest[3] > 0.5f)));
         const int l = lit ? 1 : 0;
+        if (xfadeDraw) {
+            if (!front || !(perDraw() & 1u) || !foldOn() || !(getFogBackend().appliedClip > 0.0f) || !(gsZ[7] > 0.5f) ||
+                gsZ[6] != 0.0f || (an && (!(lod[0] < 3.0f) || !aniso2On())))
+                return full;
+            const int form = xfadeMask == 2 || (xfadeMask != 0 && none) ? 3 : geq ? (xfadeMask != 0 ? 2 : 0) : 1;
+            const bgfx::ProgramHandle f = geq || none ? xfadeForm[an ? 1 : 0][form][l] : full;
+            return bgfx::isValid(f) ? f : full;
+        }
         const AnisoForms& af = an && lod[0] < 3.0f && aniso2On() ? aniso2 : aniso;
         const bgfx::ProgramHandle v = none ? (an ? af.ref : refProgram)[l] : geq ? (an ? af.geq : geqProgram)[l] : full;
         if (!bgfx::isValid(v))
@@ -2722,6 +2736,7 @@ struct GsMeshBackend {
     }
     int32_t bandOpen = INT32_MIN;  // the group being drawn
     uint8_t bandAt = kBandNone;
+    uint8_t bandSeen = kBandNone;  // the last step past kBandOut it came to, drawn or not
     bool bandZero = false;    // its stencil is still to be zeroed
     bool bandCopied = false;  // its outgoing copies' picture is in xfBefore
     bgfx::ViewId bandView = ::kernel::GsVramBackend::kNoView;
@@ -2744,13 +2759,88 @@ struct GsMeshBackend {
         p1.drawQuad(bandView, q, state | BGFX_STATE_DEPTH_TEST_ALWAYS, stencil,
                     bgfx::isValid(tex) ? p1.clipTexProgram : p1.clipColorProgram, tex);
     }
+    // The box of a band surface's vertices, in the model's space. False: unknown.
+    static bool bandBox(const ModelRenderer& mr, const SurfaceRecord& r, float lo[3], float hi[3]) {
+        const DrawBox a = mr.drawBox(r.i, 1, r.skinSlot), b = mr.drawBox(r.i, 3, r.skinSlot);
+        for (int c = 0; c < 3; ++c) {
+            lo[c] = std::min(a.lo[c], b.lo[c]);
+            hi[c] = std::max(a.hi[c], b.hi[c]);
+        }
+        return a.ok && b.ok;
+    }
+    // The least and the most share (fs_modeltex_xfade) a pixel in the box can have. False: not a number.
+    static bool bandShares(const SurfaceRecord& r, const float* mv, const float* lo, const float* hi, float& least,
+                           float& most) {
+        float vlo[3] = {1e30f, 1e30f, 1e30f}, vhi[3] = {-1e30f, -1e30f, -1e30f}, farthest = 0.0f;
+        for (int k = 0; k < 8; ++k) {
+            const float q[3] = {(k & 1) ? hi[0] : lo[0], (k & 2) ? hi[1] : lo[1], (k & 4) ? hi[2] : lo[2]};
+            float len = 0.0f;
+            for (int c = 0; c < 3; ++c) {
+                const float v = q[0] * mv[c] + q[1] * mv[4 + c] + q[2] * mv[8 + c] + mv[12 + c];
+                vlo[c] = std::min(vlo[c], v);
+                vhi[c] = std::max(vhi[c], v);
+                len += v * v;
+            }
+            farthest = std::max(farthest, std::sqrt(len));
+        }
+        float nearest = 0.0f;
+        for (int c = 0; c < 3; ++c) {
+            const float d = std::max({vlo[c], -vhi[c], 0.0f});
+            nearest += d * d;
+        }
+        constexpr float kMargin = 1.0f;  // units: the shader's own rounding is far below it
+        auto share = [&](float d) {
+            return std::max(r.band.lo, std::min(r.band.hi, (r.band.edge - d) / r.band.width));
+        };
+        least = share(farthest + kMargin);
+        most = share(std::sqrt(nearest) - kMargin);
+        return std::isfinite(farthest);
+    }
+    // What the dither of a band draw (fs_modeltex_xfade's share) leaves of its surface, by the distances from the eye
+    // its box can have: nothing, every pixel, or some of them (also when the box or the projection proves nothing).
+    enum class BandKeeps : uint8_t { kNone, kAll, kSome };
+    BandKeeps bandKeeps(const ModelRenderer& mr, const SurfaceRecord& r, const float* mtx, uint8_t step) const {
+        const ::kernel::GsVramBackend& gv = ::kernel::getGsVramBackend();
+        // The shader's distance is the view position's length where the clip w is the view depth.
+        if (gv.proj[3] != 0.0f || gv.proj[7] != 0.0f || gv.proj[15] != 0.0f || gv.proj[11] != 1.0f)
+            return BandKeeps::kSome;
+        float mv[16], lo[3], hi[3], least = 0.0f, most = 0.0f;
+        bx::mtxMul(mv, mtx, gv.view);
+        if (!bandBox(mr, r, lo, hi) || !bandShares(r, mv, lo, hi, least, most))
+            return BandKeeps::kSome;
+        const bool out = r.band.kind == ::kernel::platform::TerrainBandDraw::kOut;
+        if (out ? least >= 1.0f : most <= 0.0f)
+            return BandKeeps::kNone;
+        bool all = false;
+        switch (step) {
+        case kBandNone:
+            all = out ? most <= 0.0f : least >= 1.0f;
+            break;
+        case kBandOut:
+            all = most < 0.6f;
+            break;
+        case kBandIn:
+            all = least > 0.0f;
+            break;
+        case kBandRest:
+            all = least > 0.6f;
+            break;
+        default:  // kBandMark and kBandShare write what only fs_modeltex_xfade does
+            break;
+        }
+        return all ? BandKeeps::kAll : BandKeeps::kSome;
+    }
     // Before a band draw takes its view. False: the step has nothing to draw.
-    bool bandBegin(int32_t layer, uint8_t step) {
-        if (bandGroup(layer) != bandOpen || step < bandAt) {
+    bool bandBegin(int32_t layer, uint8_t step, bool draws) {
+        if (bandGroup(layer) != bandOpen || step < bandSeen) {
             bandEnd();
             bandOpen = bandGroup(layer);
             bandZero = true;
         }
+        if (step > kBandOut)
+            bandSeen = step;
+        if (!draws)
+            return false;
         if (step > kBandOut && bandAt < kBandMark) {
             ::kernel::GsVramBackend& vram = ::kernel::getGsVramBackend();
             ::kernel::GsVramBackend::EnhanceScope scope(vram);
@@ -2782,7 +2872,7 @@ struct GsMeshBackend {
                                                         BGFX_STATE_BLEND_ONE, BGFX_STATE_BLEND_ZERO),
                      bandStencil(kBandIn), bgfx::getTexture(::kernel::getGsVramBackend().xfBefore));
         bandOpen = INT32_MIN;
-        bandAt = kBandNone;
+        bandAt = bandSeen = kBandNone;
         bandZero = bandCopied = false;
     }
     void bandEndBefore(const LayeredDraw& d) {
@@ -2943,10 +3033,15 @@ struct GsMeshBackend {
         if (!banded && d.bandStep != kBandNone && d.bandStep != kBandOut && d.bandStep != kBandRest)
             return;
         const uint8_t step = banded ? d.bandStep : static_cast<uint8_t>(kBandNone);
-        if (step != kBandNone && !bandBegin(layer, step))
-            return;
         const size_t i = r.i;
         const float* const mtx = rigid.matrix(r.rigidPair, r.mtx.data());
+        BandKeeps keeps = BandKeeps::kSome;
+        if (banded && d.reflRank < 0) {
+            if (const auto c = findCached(r.meshResource); c != cache.end() && i < c->second.surfaceCount())
+                keeps = bandKeeps(c->second, r, mtx, step);
+        }
+        if (step != kBandNone ? !bandBegin(layer, step, keeps != BandKeeps::kNone) : keeps == BandKeeps::kNone)
+            return;
         uint64_t state = r.state;
         // haze_terrain: a faded water plane's alpha (and colour, toward the far sea's 0.72) goes from 1 to 0 over
         // the stream's outer cell; the uniform goes back to 0 (no fade) for every other draw.
@@ -3069,9 +3164,13 @@ struct GsMeshBackend {
             bgfx::setUniform(u_seaFade, seaFade, 2);
         struct XfadeEnd {
             bool& on;
-            ~XfadeEnd() { on = false; }
-        } xfadeEnd{xfadeDraw};
-        xfadeDraw = banded || (r.xfadeT > 0.0f && xfadeReady());
+            uint8_t& mask;
+            ~XfadeEnd() {
+                on = false;
+                mask = 0;
+            }
+        } xfadeEnd{xfadeDraw, xfadeMask};
+        xfadeDraw = banded ? keeps != BandKeeps::kAll : r.xfadeT > 0.0f && xfadeReady();
         lodXfadeU[0] = r.xfadeT;
         lodXfadeU[1] = r.xfadeOut ? 1.0f : 0.0f;
         lodXfadeU[2] = 0.0f;
@@ -3116,6 +3215,12 @@ struct GsMeshBackend {
                 if (k == 1 && !d.fade && !r.eye && !bossTex &&
                     model.alphaFailEmpty(i, skinSlot, atest, lit ? vu.v[33] : 1.0f))
                     continue;
+                // What no fragment can fail as pass 1, every one passes as pass 0.
+                xfadeMask = !maskOnly ? 0
+                            : k == 0 && !d.fade && !r.eye && !bossTex &&
+                                    model.alphaFailEmpty(i, skinSlot, atest, lit ? vu.v[33] : 1.0f)
+                                ? 2
+                                : 1;
                 greaterAsGequal(atest);
                 float lod[4] = {0.0f, 0.0f, 1.0f, 0.0f};
                 if (setDrawLod) {

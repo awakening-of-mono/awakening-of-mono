@@ -76,6 +76,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - The grouped Item menu with every item no longer lies under the button line
 - Fixed a crash or white screen after skipping the opening in New Game+, or on returning from a colossus, when you owned an item Dormin had not spoken about yet (#131)
 - The Whistling Arrow's text in the Item menu says that it has to be selected as the weapon, and no longer that it draws animals
+- Android: riding into a forest with Terrain Detail on slows the game down less
 
 ## [1.0.0] - 2026-12-25
 
