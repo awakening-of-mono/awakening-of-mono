@@ -100,6 +100,23 @@ inline bool restoredItemListed(int flag) {
            ::kernel::platform::restoredItems();
 }
 
+// Dormin's lines about the items (once-only flags 217 to 232) are only in the shrine's segment variation 1. An item
+// owned before its line was heard, a restored one or one a New Game+ took over, would start the line at the end of the
+// opening or of the return from a colossus, in the frames before the shrine's script swaps variation 1 for 2: the swap
+// unloads the line's camera records, and the next cut reads freed memory (#131). The line waits for a variation 1 that
+// stays, where the player stands on its floor.
+// Name invented: not in the binary
+inline bool itemLineWaits(std::int32_t onceFlag) {
+    constexpr std::int32_t kFirstLine = 217, kLastLine = 232;
+    constexpr std::uint32_t kLineVariation = 1;
+    if (onceFlag < kFirstLine || onceFlag > kLastLine)
+        return false;
+    if (!::kernel::platform::restoredItems() && !::kernel::platform::newGamePlus())
+        return false;
+    return ::segmentVariationSwapBusy() != 0 || static_cast<std::uint32_t>(::segmentVariation()) != kLineVariation ||
+           static_cast<std::uint32_t>(::segmentVariationRequest()) != kLineVariation;
+}
+
 // A Boss Rush finished (every colossus defeated): mode 0 Normal, 1 Hard, 2 Co-op, 3 Co-op Hard; both co-op modes
 // run on Hard Mode and earn its item.
 // Name invented: not in the binary
