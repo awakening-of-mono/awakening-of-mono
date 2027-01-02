@@ -1580,15 +1580,14 @@ inline void noteFrameSubmitted(std::uint32_t frameNo, bool scene) {
                                   : r.ahead                      ? 2u
                                                                  : 0u);
     const bgfx::Stats* st = bgfx::getStats();
-    if (st == nullptr || st->gpuTimerFreq <= 0 || st->gpuFrameNum == r.lastGpuFrame ||
-        st->gpuTimeEnd <= st->gpuTimeBegin)
+    const double gpuMs = st != nullptr ? kernel::platform::perfOverlay::frameGpuMs(*st) : -1.0;
+    if (gpuMs < 0.0 || st->gpuFrameNum == r.lastGpuFrame)
         return;
     r.lastGpuFrame = st->gpuFrameNum;
     const std::uint32_t slot = st->gpuFrameNum % BlendRoom::kRing;
     if (r.ringFrame[slot] != st->gpuFrameNum || !r.ringScene[slot])
         return;
-    r.gpuMs[r.head] = static_cast<float>(static_cast<double>(st->gpuTimeEnd - st->gpuTimeBegin) * 1000.0 /
-                                         static_cast<double>(st->gpuTimerFreq));
+    r.gpuMs[r.head] = static_cast<float>(gpuMs);
     r.head = (r.head + 1) % BlendRoom::kSamples;
     r.count = std::min(r.count + 1, BlendRoom::kSamples);
     if (r.count == BlendRoom::kSamples) {

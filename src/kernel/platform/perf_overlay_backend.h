@@ -220,6 +220,16 @@ inline bool dxgiVideoMemory(std::int64_t& usedMb, std::int64_t& budgetMb) {
 #endif
 }
 
+// The last measured frame's time on the GPU, -1 when there is none. On an Adreno a begin stamp can read 0, around loads
+// for many frames on end: the difference is then the GPU's clock, which can also restart, so it can be a small number.
+inline double frameGpuMs(const bgfx::Stats& st) {
+    constexpr double kMaxMs = 1000.0;
+    if (st.gpuTimerFreq <= 0 || st.gpuTimeBegin <= 0 || st.gpuTimeEnd <= st.gpuTimeBegin)
+        return -1.0;
+    const double ms = double(st.gpuTimeEnd - st.gpuTimeBegin) * 1000.0 / double(st.gpuTimerFreq);
+    return ms <= kMaxMs ? ms : -1.0;
+}
+
 inline void sample() {
     Metrics& m = metrics();
     const std::uint64_t now = SDL_GetPerformanceCounter(), freq = SDL_GetPerformanceFrequency();
@@ -228,9 +238,7 @@ inline void sample() {
     m.lastSample = now;
 
     if (const bgfx::Stats* st = bgfx::getStats()) {
-        m.gpuMs = (st->gpuTimerFreq > 0 && st->gpuTimeEnd > st->gpuTimeBegin)
-                      ? double(st->gpuTimeEnd - st->gpuTimeBegin) * 1000.0 / double(st->gpuTimerFreq)
-                      : -1.0;
+        m.gpuMs = frameGpuMs(*st);
         m.vramUsedMb = st->gpuMemoryUsed > 0 ? st->gpuMemoryUsed >> 20 : -1;
         m.vramMaxMb = st->gpuMemoryMax > 0 ? st->gpuMemoryMax >> 20 : -1;
     }
