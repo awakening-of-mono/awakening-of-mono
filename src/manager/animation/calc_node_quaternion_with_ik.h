@@ -577,9 +577,7 @@ inline std::uint64_t sampleKeyframedQuaternion(unsigned char* outQuat, unsigned 
     const float frac = wrappedFrame - static_cast<float>(baseFrame);  // f20 = f12 - baseFrame
 
     if (frac == 0.0f) {
-        // exact keyframe — sample into outQuat directly
-        ::manager::GetMotionColSphereInfoIntFrame(reinterpret_cast<float*>(outQuat), e16, baseFrame);
-        return 0;  // v0 stays 0 on this path
+        return ::manager::GetMotionColSphereInfoIntFrame(reinterpret_cast<float*>(outQuat), e16, baseFrame);
     }
 
     float qA[4], qB[4];
