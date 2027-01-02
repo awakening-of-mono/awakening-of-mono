@@ -71,6 +71,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - The grouped Item menu no longer flashes the original list while it closes (#134)
 - With Grouped Item Menu off, the Item list also shows the restored items and those carried over from the other difficulty (#132)
 - The grouped Item menu with every item no longer lies under the button line
+- Android: Match Screen no longer holds back in-between pictures after a load because of false GPU times, and the performance overlay no longer shows them
 
 ## [1.0.0] - 2026-12-25
 
