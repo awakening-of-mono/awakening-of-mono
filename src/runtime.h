@@ -902,6 +902,7 @@ inline void graphInit() {
     // lod_crossfade: made after every other model program, and only while it is on, so with it off every program
     // keeps its handle (bgfx sorts a view that is not sequential by program).
     manager::getGsMeshBackend().makeXfadeProgram = &render::createModelXfadeProgram;
+    manager::getGsMeshBackend().makeXfadeForm = &render::createModelXfadeForm;
     if (kernel::platform::lodCrossfadeOn())
         manager::getGsMeshBackend().makeXfadePrograms();
 

@@ -96,6 +96,27 @@
 #include "compiled/fs_modeltex_xfade.dx11.h"
 #include "compiled/fs_modeltex_xfade.spirv.h"
 #include "compiled/fs_modeltex_xfade.glsl.h"
+#include "compiled/fs_modeltex_xfadeg.dx11.h"
+#include "compiled/fs_modeltex_xfadeg.spirv.h"
+#include "compiled/fs_modeltex_xfadeg.glsl.h"
+#include "compiled/fs_modeltex_xfadeg2.dx11.h"
+#include "compiled/fs_modeltex_xfadeg2.spirv.h"
+#include "compiled/fs_modeltex_xfadeg2.glsl.h"
+#include "compiled/fs_modeltex_xfader.dx11.h"
+#include "compiled/fs_modeltex_xfader.spirv.h"
+#include "compiled/fs_modeltex_xfader.glsl.h"
+#include "compiled/fs_modeltex_xfader2.dx11.h"
+#include "compiled/fs_modeltex_xfader2.spirv.h"
+#include "compiled/fs_modeltex_xfader2.glsl.h"
+#include "compiled/fs_modeltex_bandg.dx11.h"
+#include "compiled/fs_modeltex_bandg.spirv.h"
+#include "compiled/fs_modeltex_bandg.glsl.h"
+#include "compiled/fs_modeltex_bandg2.dx11.h"
+#include "compiled/fs_modeltex_bandg2.spirv.h"
+#include "compiled/fs_modeltex_bandg2.glsl.h"
+#include "compiled/fs_modeltex_bandn.dx11.h"
+#include "compiled/fs_modeltex_bandn.spirv.h"
+#include "compiled/fs_modeltex_bandn.glsl.h"
 // Their folded forms: the near clip and the GS Z on, an affine Z map (MODELTEX_FOLD 2); *0 with MXL 0
 #include "compiled/fs_modeltex_geqf.dx11.h"
 #include "compiled/fs_modeltex_geqf.spirv.h"
@@ -323,6 +344,13 @@
 #include "compiled/fs_modeltex_geq.essl.h"
 #include "compiled/fs_modeltex_ref.essl.h"
 #include "compiled/fs_modeltex_xfade.essl.h"
+#include "compiled/fs_modeltex_xfadeg.essl.h"
+#include "compiled/fs_modeltex_xfadeg2.essl.h"
+#include "compiled/fs_modeltex_xfader.essl.h"
+#include "compiled/fs_modeltex_xfader2.essl.h"
+#include "compiled/fs_modeltex_bandg.essl.h"
+#include "compiled/fs_modeltex_bandg2.essl.h"
+#include "compiled/fs_modeltex_bandn.essl.h"
 #include "compiled/fs_modeltex_geqf.essl.h"
 #include "compiled/fs_modeltex_geqf0.essl.h"
 #include "compiled/fs_modeltex_reff.essl.h"
@@ -459,6 +487,20 @@ inline void esslOf(const uint8_t*& data, uint32_t& size) {
         {fs_modeltex_ref_glsl, sizeof(fs_modeltex_ref_glsl), fs_modeltex_ref_essl, sizeof(fs_modeltex_ref_essl)},
         {fs_modeltex_xfade_glsl, sizeof(fs_modeltex_xfade_glsl), fs_modeltex_xfade_essl,
          sizeof(fs_modeltex_xfade_essl)},
+        {fs_modeltex_xfadeg_glsl, sizeof(fs_modeltex_xfadeg_glsl), fs_modeltex_xfadeg_essl,
+         sizeof(fs_modeltex_xfadeg_essl)},
+        {fs_modeltex_xfadeg2_glsl, sizeof(fs_modeltex_xfadeg2_glsl), fs_modeltex_xfadeg2_essl,
+         sizeof(fs_modeltex_xfadeg2_essl)},
+        {fs_modeltex_xfader_glsl, sizeof(fs_modeltex_xfader_glsl), fs_modeltex_xfader_essl,
+         sizeof(fs_modeltex_xfader_essl)},
+        {fs_modeltex_xfader2_glsl, sizeof(fs_modeltex_xfader2_glsl), fs_modeltex_xfader2_essl,
+         sizeof(fs_modeltex_xfader2_essl)},
+        {fs_modeltex_bandg_glsl, sizeof(fs_modeltex_bandg_glsl), fs_modeltex_bandg_essl,
+         sizeof(fs_modeltex_bandg_essl)},
+        {fs_modeltex_bandg2_glsl, sizeof(fs_modeltex_bandg2_glsl), fs_modeltex_bandg2_essl,
+         sizeof(fs_modeltex_bandg2_essl)},
+        {fs_modeltex_bandn_glsl, sizeof(fs_modeltex_bandn_glsl), fs_modeltex_bandn_essl,
+         sizeof(fs_modeltex_bandn_essl)},
         {fs_modeltex_geqf_glsl, sizeof(fs_modeltex_geqf_glsl), fs_modeltex_geqf_essl, sizeof(fs_modeltex_geqf_essl)},
         {fs_modeltex_geqf0_glsl, sizeof(fs_modeltex_geqf0_glsl), fs_modeltex_geqf0_essl,
          sizeof(fs_modeltex_geqf0_essl)},
@@ -661,6 +703,35 @@ inline bgfx::ProgramHandle createModelXfadeProgram(bool lit) {
                                  sizeof(fs_modeltex_xfade_spirv), lit ? vs_modellit_glsl : vs_modeltex_glsl,
                                  lit ? sizeof(vs_modellit_glsl) : sizeof(vs_modeltex_glsl), fs_modeltex_xfade_glsl,
                                  sizeof(fs_modeltex_xfade_glsl));
+}
+
+// createModelXfadeProgram's forms for a draw with the near clip and the affine GS Z on, in front of the eye
+// (GsMeshBackend::modelProgramFor): `form` 0 fs_modeltex_xfadeg (ATST GEQUAL), 1 _xfader (no alpha test), 2 _bandg and
+// 3 _bandn (MODELTEX_MASK 1 and 2); `taps2`: _xfadeg2, _xfader2, _bandg2 for two anisotropy taps.
+inline bgfx::ProgramHandle createModelXfadeForm(bool lit, int form, bool taps2) {
+    const char* off = std::getenv("AOM_MODELTEX_VARIANTS");
+    if (off != nullptr && std::strcmp(off, "0") == 0)
+        return BGFX_INVALID_HANDLE;
+    struct Fs {
+        const uint8_t *dx, *sp, *gl;
+        uint32_t dxSz, spSz, glSz;
+    };
+#define AOM_MODELTEX_FS(n)                                                                                             \
+    {                                                                                                                  \
+        n##_dx11, n##_spirv, n##_glsl, sizeof(n##_dx11), sizeof(n##_spirv), sizeof(n##_glsl)                           \
+    }
+    const Fs kForms[2][4] = {{AOM_MODELTEX_FS(fs_modeltex_xfadeg), AOM_MODELTEX_FS(fs_modeltex_xfader),
+                              AOM_MODELTEX_FS(fs_modeltex_bandg), AOM_MODELTEX_FS(fs_modeltex_bandn)},
+                             {AOM_MODELTEX_FS(fs_modeltex_xfadeg2), AOM_MODELTEX_FS(fs_modeltex_xfader2),
+                              AOM_MODELTEX_FS(fs_modeltex_bandg2), AOM_MODELTEX_FS(fs_modeltex_bandn)}};
+#undef AOM_MODELTEX_FS
+    const Fs& f = kForms[taps2 ? 1 : 0][form];
+    return detail::createProgram(lit ? vs_modellit_dx11 : vs_modeltex_dx11,
+                                 lit ? sizeof(vs_modellit_dx11) : sizeof(vs_modeltex_dx11), f.dx, f.dxSz,
+                                 lit ? vs_modellit_spirv : vs_modeltex_spirv,
+                                 lit ? sizeof(vs_modellit_spirv) : sizeof(vs_modeltex_spirv), f.sp, f.spSz,
+                                 lit ? vs_modellit_glsl : vs_modeltex_glsl,
+                                 lit ? sizeof(vs_modellit_glsl) : sizeof(vs_modeltex_glsl), f.gl, f.glSz);
 }
 
 // vs_modellit (lit) or vs_modeltex + fs_modeltex_geq (geq) or fs_modeltex_ref, unless AOM_MODELTEX_VARIANTS=0:

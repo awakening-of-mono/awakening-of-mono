@@ -15,6 +15,8 @@
 //                    or with u_lodXfade[0].y 1 the others: the two pictures of a cross-fade share no pixel. With
 //                    u_lodXfade[0].z above 0 (terrain_detail's band) the share goes by the pixel's distance, and
 //                    u_lodXfade[1].z is the step of GsMeshBackend's band sequence (kBand*).
+//   MODELTEX_MASK    (with MODELTEX_XFADE and MODELTEX_LEAN) a step of it that writes no colour of the surface
+//                    (kBandMark, kBandShare); 2: and every pixel passes the alpha test, so no texture is read.
 SAMPLER2D(s_texColor, 0);
 
 uniform vec4 u_fogColor;  // xyz=fog color (0-1), w=unused
@@ -70,6 +72,7 @@ void main()
 #else
     if (u_gsClip.x > 0.0 && v_lodw < u_gsClip.x) discard;
 #endif
+#if MODELTEX_MASK != 2
     // LOD = (log2(1/|Q|) << L) + K, Q = 1/w, clamped to [0, MXL]; at 0 the sampler takes MMAG,
     // above it MMIN and the mip filter.
     vec4 color;
@@ -156,6 +159,7 @@ void main()
 #else
     if (u_alphaRef > 0.0 && color.a < u_alphaRef) discard;
 #endif
+#endif
 #if MODELTEX_XFADE
     // After the texture reads: a pixel the dither discards still gives its quad neighbours their derivatives.
     vec2 px = floor(gl_FragCoord.xy);
@@ -186,6 +190,14 @@ void main()
     if ((dither < share) == (u_lodXfade[0].y > 0.5)) discard;
 #endif
 
+#if MODELTEX_MASK
+    gl_FragColor = vec4(0.0, 0.0, 0.0, blend);
+#if BGFX_SHADER_LANGUAGE_ESSL
+    float z = floor(v_gsz * gl_FragCoord.w);
+#else
+    float z = floor(v_gsz);
+#endif
+#else
     // NO shader lighting: the PS2 GS has none — lighting is baked into the
     // VERTEX COLORS by the VU1 light pass (host equivalent: ModelRenderer::
     // applyVertexLighting modulates Color0 from the staged disp-class light
@@ -256,14 +268,11 @@ void main()
     if (u_lodXfade[0].z > 0.0 && u_lodXfade[1].z > 2.5)
         gl_FragColor = vec4(0.0, 0.0, 0.0, blend);
 #endif
+#endif
 
     // The GS tests and stores the integer part of the Z it interpolates linearly across the
     // primitive, so two layers whose Z truncate alike tie, and ZTST GEQUAL lets the later one win.
-#if MODELTEX_FOLD == 2
-    gl_FragDepth = clamp(u_gsZ[1].x * z + u_gsZ[1].y, 0.0, 1.0);
-#elif MODELTEX_FOLD
-    gl_FragDepth = clamp((u_gsZ[1].x * z + u_gsZ[1].y) / (u_gsZ[1].z * z + 1.0), 0.0, 1.0);
-#else
+#if !MODELTEX_FOLD
 #if BGFX_SHADER_LANGUAGE_ESSL
     float z = floor(v_gsz * gl_FragCoord.w);
 #else
@@ -271,12 +280,18 @@ void main()
 #endif
     if (v_eye.x > 0.0)
         z = floor((u_gsZ[0].x * v_eye.y + u_gsZ[0].z) / (u_gsZ[0].y * v_eye.y + u_gsZ[0].w));
+#endif
 #if MODELTEX_XFADE
     if (u_lodXfade[0].z > 0.0 && u_lodXfade[1].w > 0.0) {
         float d = max(v_eye.y - u_lodXfade[1].w, 1.0);
         z = floor((u_gsZ[0].x * d + u_gsZ[0].z) / (u_gsZ[0].y * d + u_gsZ[0].w));
     }
 #endif
+#if MODELTEX_FOLD == 2
+    gl_FragDepth = clamp(u_gsZ[1].x * z + u_gsZ[1].y, 0.0, 1.0);
+#elif MODELTEX_FOLD
+    gl_FragDepth = clamp((u_gsZ[1].x * z + u_gsZ[1].y) / (u_gsZ[1].z * z + 1.0), 0.0, 1.0);
+#else
     gl_FragDepth = u_gsZ[1].w > 0.5 ? clamp((u_gsZ[1].x * z + u_gsZ[1].y) / (u_gsZ[1].z * z + 1.0), 0.0, 1.0)
                                     : gl_FragCoord.z;
 #endif
