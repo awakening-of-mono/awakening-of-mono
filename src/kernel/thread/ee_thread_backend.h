@@ -304,6 +304,44 @@ inline int32_t ThreadSystem::WaitCdSync() {
     return 0;
 }
 
+// file_backend.h: the sheet servicer's wait for a disc read, in the state the console's thread has while the drive
+// works. Data the system has at hand comes within kAtOnce, and the load goes on in the same field.
+// A disk that keeps one read waiting for kHold (asleep, or failing) holds the picture, as every read did before: the
+// rider would outrun the ground. The console's drive takes about a tenth of a second for a seek.
+inline void discAwait(uint64_t off, uint64_t n) {
+    using namespace std::chrono_literals;
+    constexpr auto kAtOnce = 1000us, kAtOncePerField = 2000us, kHold = 1000000us, kSlice = 100000us;
+    ThreadSystem& ts = getThreadSystem();
+    const int32_t cur = ts.currentThread;
+    if (cur <= 0 || cur >= THREAD_MAX || cur == ts.hostMainThread || ts.inInterrupt || ts.intcHandler[2] == nullptr ||
+        n > DiscReadAhead::kMaxWant || !discReadAheadOn() || !nicoOverlay().plainDisc(off, n))
+        return;
+    DiscReadAhead& ahead = discReadAhead();
+    ahead.want(off, n);
+    using Clock = std::chrono::steady_clock;
+    const Clock::time_point t0 = Clock::now();
+    static uint32_t s_field = ~0u;
+    static std::chrono::microseconds s_spent{0};
+    if (s_field != ts.vblankSerial) {
+        s_field = ts.vblankSerial;
+        s_spent = 0us;
+    }
+    const auto since = [&] { return std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - t0); };
+    bool here = ahead.wait(off, n, std::min<std::chrono::microseconds>(kAtOnce, kAtOncePerField - s_spent));
+    s_spent = std::min<std::chrono::microseconds>(s_spent + since(), kAtOncePerField);
+    while (!here) {
+        // A main thread that waits for this load has no picture to hold: a VBlank would only put the read off.
+        const EeThreadState gp = ts.threads[ts.hostMainThread].state;
+        if (since() >= kHold || (gp != EeThreadState::Ready && gp != EeThreadState::WaitFrame)) {
+            here = ahead.wait(off, n, kSlice);
+            continue;
+        }
+        ts.threads[cur].state = EeThreadState::WaitCd;
+        ts.reschedule();
+        here = ahead.wait(off, n, 0us);
+    }
+}
+
 // Time is the seam's VBlank count (vblankSerial, one per INTC 2): the clock every blocked thread
 // here already waits on, at the field rate displaymode() selects.
 // UNRECOVERABLE: DelayThread is an EE-kernel import (libkernl), not in the binary, and its alarm

@@ -6,6 +6,7 @@
 #include <string>
 #include "disc_path_case_backend.h"
 #include "nico_overlay_backend.h"
+#include "disc_read_ahead_backend.h"
 
 namespace kernel {
 
@@ -133,6 +134,31 @@ inline void iosCdStStart(int32_t sector) {
         cdStreamSeek(s.fp, s.position);
 }
 
+// The reads of the stream and of iosIopRead, off the main thread. Off in headless and frame-locked runs: there a load
+// takes the same fields every time. AOM_DISC_READ_AHEAD=0 turns it off anywhere.
+inline bool discReadAheadOn() {
+    static const bool s_on = [] {
+        const char* v = std::getenv("AOM_DISC_READ_AHEAD");
+        return std::getenv("AOM_HEADLESS") == nullptr && std::getenv("AOM_NO_FPS_CAP") == nullptr && !(v && *v == '0');
+    }();
+    return s_on;
+}
+inline DiscReadAhead& discReadAhead() {
+    nicoDisc();  // made first, so that it outlives the worker that reads it
+    static DiscReadAhead s_ahead(
+        [](std::uint64_t off, void* dst, std::size_t n) { return nicoDisc().read(off, dst, n); });
+    return s_ahead;
+}
+// The calling EE thread blocks until [off, off+n) of the overlay is in memory; the others run on
+// (ee_thread_backend.h). It returns at once where the read has to be made on the spot.
+inline void discAwait(uint64_t off, uint64_t n);
+// nicoOverlay().read, from memory when discAwait left the bytes there.
+inline size_t discTake(uint64_t off, void* dst, size_t n) {
+    if (discReadAheadOn() && nicoOverlay().plainDisc(off, n) && discReadAhead().copy(off, dst, n))
+        return n;
+    return nicoOverlay().read(off, dst, n);
+}
+
 inline int32_t sceCdSync(int32_t mode);
 // Host equivalent of iosCdStRead (PREVIEW KERNEL 0x40000498): read from stream
 inline int32_t iosCdStRead(void* buffer, int32_t bytes) {
@@ -145,14 +171,15 @@ inline int32_t iosCdStRead(void* buffer, int32_t bytes) {
             s.ringStart = (s.position / 2048) * 2048;               // 40000558..68, 40000078
             s.ringEnd = s.ringStart + 16 * 2048;                    // 40000234..68
             sceCdSync(0);
+            if (s.overlay)
+                discAwait(static_cast<uint64_t>(s.ringStart), 16 * 2048);
             continue;
         }
         const int64_t n = (s.ringEnd - s.position) < left ? (s.ringEnd - s.position) : left;
         char* dst = static_cast<char*>(buffer) + total;
         int32_t read;
         if (s.overlay) {
-            read = static_cast<int32_t>(
-                nicoOverlay().read(static_cast<uint64_t>(s.position), dst, static_cast<size_t>(n)));
+            read = static_cast<int32_t>(discTake(static_cast<uint64_t>(s.position), dst, static_cast<size_t>(n)));
         } else {
             read = static_cast<int32_t>(std::fread(dst, 1, static_cast<size_t>(n), s.fp));
         }

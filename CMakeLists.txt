@@ -1103,6 +1103,9 @@ target_link_libraries(test_nico_disc PRIVATE SDL2::SDL2-static)
 # The test's own main(), which SDL's header would rename.
 target_compile_definitions(test_nico_disc PRIVATE SDL_MAIN_HANDLED)
 
+# The disc's read-ahead worker against a made-up disc
+add_executable(test_disc_read_ahead tests/test_disc_read_ahead.cpp)
+
 # The VU0 / COP1 lane core against the scalar core it replaced (bit identity)
 add_executable(test_vu0_simd tests/test_vu0_simd.cpp)
 

@@ -66,6 +66,7 @@ Each release has one section here. Its text becomes the release notes. Versions 
 - Android: large texture packs fit in memory on phones whose graphics chip cannot read DDS pictures, instead of showing only part of the pack. The game converts the pack once, with a progress window
 - Photo mode and the photo album: the menus are no longer stretched or cut off with a 4:3 picture on a wide screen, or missing at a low Render Scale (#122)
 - Menus: the mouse and touch now hit what they are on when the picture has black bars (4:3 on a wide screen, or a tall window), and a click on a bar does nothing
+- Riding into a new area no longer makes the game hang for a few frames when its files are on a slow disk (#130)
 - Co-op: either player can ride any horse, and a horse carries only one player at a time
 - Android: the touch controls show on phones whose fingerprint sensor counts as a controller (#135)
 - Android: Match Screen no longer holds back in-between pictures after a load because of false GPU times, and the performance overlay no longer shows them
